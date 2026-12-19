@@ -41,13 +41,45 @@ jobs:
           channel: stable
           cache: true
 
-      # Assinatura fixa: restaura a keystore de debug do cache para todas as
-      # releases terem a mesma assinatura e atualizarem por cima.
+      # Assinatura fixa: restaura a keystore guardada do cache.
+      # ATENÇÃO (bug 2026-12-19): só restaurar para
+      # ~/.android/debug.keystore NÃO bastava — o build final
+      # regenerava a keystore padrão do AGP em vez de reusar a
+      # restaurada, cada release saía com assinatura nova e
+      # instalar por cima dava conflito de pacote (shema-6 e
+      # shema-8 têm certificados diferentes; o APK bootstrap
+      # embutido, assinado com a keystore do cache, é igual nas
+      # duas). Por isso a keystore é materializada no caminho
+      # explícito que o build.gradle.kts usa para assinar, e a
+      # impressão digital é conferida antes de publicar.
       - name: Restore signing keystore
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: shema-android-signing-v1
+
+      # Materializa a keystore fixa onde o Gradle assina com ela.
+      # Fonte preferida: segredo SHEMA_DEBUG_KEYSTORE_BASE64 (não
+      # expira). Sem segredo: a keystore do cache acima. Sem
+      # nenhuma das duas, o build FALHA aqui — nunca gerar uma
+      # keystore nova em silêncio e publicar assinatura trocada.
+      - name: Materialize fixed signing keystore
+        env:
+          SHEMA_DEBUG_KEYSTORE_BASE64: ${{ secrets.SHEMA_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p android/app/signing
+          if [ -n "$SHEMA_DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$SHEMA_DEBUG_KEYSTORE_BASE64" | base64 -d > android/app/signing/debug.keystore
+            echo "Keystore fixa vinda do segredo do repositório."
+          elif [ -s "$HOME/.android/debug.keystore" ]; then
+            cp "$HOME/.android/debug.keystore" android/app/signing/debug.keystore
+            echo "Keystore fixa vinda do cache shema-android-signing-v1."
+          else
+            echo "::error::Keystore fixa do Shemá não encontrada (cache expirado e sem segredo SHEMA_DEBUG_KEYSTORE_BASE64). Build interrompido para NÃO publicar APK com assinatura nova, que não instala por cima."
+            exit 1
+          fi
+          test -s android/app/signing/debug.keystore
+          ls -l android/app/signing/debug.keystore
 
       - name: Dependencies
         run: flutter pub get
@@ -68,6 +100,24 @@ jobs:
       - name: Build bootstrap APK
         run: flutter build apk --release --target-platform android-arm64
 
+      # Trava de assinatura: o certificado tem de ser EXATAMENTE o
+      # da keystore fixa guardada (a mesma do APK bootstrap das
+      # releases shema-6/shema-8). Se mudar, o CI falha e nada é
+      # publicado — nunca mais release que não instala por cima.
+      - name: Verify bootstrap APK signature
+        env:
+          SHEMA_CERT_SHA256: 9b67e31de044b7347c16777c3447a718d8d88db875d08b56f609ccef88df45d6
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          CERT=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          echo "Certificado do bootstrap: $CERT"
+          echo "Esperado (fixo):          $SHEMA_CERT_SHA256"
+          if [ "$CERT" != "$SHEMA_CERT_SHA256" ]; then
+            echo "::error::Assinatura do Shemá mudou! APK NÃO publicado. Restaure a keystore fixa (cache shema-android-signing-v1 ou segredo SHEMA_DEBUG_KEYSTORE_BASE64) em vez de gerar outra."
+            exit 1
+          fi
+
       - name: Bundle APK for local Wi-Fi installation
         run: |
           mkdir -p assets/installer
@@ -81,13 +131,22 @@ jobs:
           flutter pub get
           flutter build apk --release --target-platform android-arm64
 
-      - name: Verify applicationId and embedded installer
+      - name: Verify applicationId, signature and embedded installer
+        env:
+          SHEMA_CERT_SHA256: 9b67e31de044b7347c16777c3447a718d8d88db875d08b56f609ccef88df45d6
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
           "$AAPT" dump badging "$APK" | grep "package: name='br.com.cainalo.shema'"
           "$APKSIGNER" verify --print-certs "$APK"
+          CERT=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          echo "Certificado da release: $CERT"
+          echo "Esperado (fixo):        $SHEMA_CERT_SHA256"
+          if [ "$CERT" != "$SHEMA_CERT_SHA256" ]; then
+            echo "::error::Assinatura do Shemá mudou! Release NÃO publicada. Restaure a keystore fixa (cache shema-android-signing-v1 ou segredo SHEMA_DEBUG_KEYSTORE_BASE64) em vez de gerar outra."
+            exit 1
+          fi
           unzip -l "$APK" | grep -F "assets/flutter_assets/assets/installer/Shema.apk"
           cp "$APK" Shema.apk
           ls -lh Shema.apk

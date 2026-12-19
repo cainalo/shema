@@ -1,0 +1,79 @@
+# Créditos e licenças — Shema
+
+**Shema — a vida do Caminho, partilhada.**
+
+O Shema é construído com bibliotecas livres. Este arquivo lista as
+bibliotecas usadas ou previstas para a v1, para que serve cada uma e a
+licença típica de cada uma.
+
+> **Conferir antes de cada release:** as licenças abaixo são as típicas
+> de cada pacote no pub.dev, registradas de memória de projeto. Onde
+> está marcado **conferir**, a licença exata (e a versão em uso) ainda
+> precisa ser confirmada no pub.dev/`pubspec.lock` e no arquivo LICENSE
+> do pacote antes de publicar qualquer build. Biblioteca nova só entra
+> com licença livre conferida e linha nova neste arquivo. Repositório
+> público: só CC0, CC BY creditado, MIT/BSD/Apache e OFL para fontes;
+> kit pago ou de licença duvidosa serve só como referência, sem commitar
+> arquivo.
+
+## Bibliotecas
+
+| Biblioteca | Para que serve no Shema | Licença típica | Estado |
+|---|---|---|---|
+| [Flutter](https://flutter.dev) (SDK, inclui Dart) | Base do app: interface, animação e build Android | BSD 3-Clause | conferir versão em uso |
+| `audioplayers` | Tocar trilhas, sons de interface e os áudios de cantos/ensaios, em canal de mídia | MIT | conferir |
+| `qr_flutter` | Gerar os QR codes de instalação e de entrada na sala | BSD 3-Clause | conferir |
+| `mobile_scanner` | Ler QR code pela câmera para entrar na sala | MIT | conferir |
+| `shared_preferences` | Salvar no aparelho perfil, moedas, coleção, favoritos e preferências | BSD 3-Clause | conferir |
+| `path_provider` | Pastas do aparelho para álbum, gravações e arquivos do app | BSD 3-Clause | conferir |
+| `image_picker` | Escolher foto/vídeo da galeria e capturar pela câmera (Mural, Desafios, Álbum) | BSD 3-Clause | conferir |
+| `record` | Gravar áudio: minha versão de canto, ensaio da preparação, festival | MIT | conferir |
+| `video_player` | Tocar vídeos curtos do Mural, dos Desafios e do Álbum | BSD 3-Clause | conferir |
+| `web_socket_channel` | Comunicação em tempo real da sala por QR na Wi-Fi local (anfitrião como autoridade) | BSD 3-Clause | conferir |
+| `package_info_plus` | Versão do app instalada, para o modal de atualização e o tour | BSD 3-Clause | conferir |
+| `confetti` | Confete de pódio, prêmio e celebração de resultado | MIT | conferir |
+
+Observações:
+
+- Pacotes oficiais da equipe Flutter/Dart (`shared_preferences`,
+  `path_provider`, `image_picker`, `video_player`,
+  `web_socket_channel` e o próprio Flutter) costumam ser BSD 3-Clause;
+  pacotes da comunidade (`audioplayers`, `mobile_scanner`, `record`,
+  `confetti`) costumam ser MIT; `qr_flutter` e `package_info_plus`
+  costumam ser BSD 3-Clause. **Tudo isso é o típico, não o conferido:**
+  vale a licença do arquivo LICENSE da versão travada no
+  `pubspec.lock` no momento da release.
+- Dependências transitivas também têm licença: ao fechar uma release,
+  conferir a árvore inteira (`flutter pub deps`) e acrescentar aqui
+  qualquer pacote que exija atribuição.
+- Se alguma licença exigir texto de atribuição dentro do app, ele entra
+  numa tela “Créditos” acessível pelo Perfil, gerada a partir deste
+  arquivo.
+
+## Fontes, arte e som
+
+- **Fontes:** só fontes livres embutidas com licença conferida (OFL ou
+  equivalente), registradas aqui com nome e licença quando entrarem.
+  Nenhuma fonte ainda foi escolhida nesta etapa de documentação —
+  **conferir** e registrar antes do primeiro build com fonte embutida.
+- **Arte:** símbolo, capas, avatares, acessórios, molduras e fundos são
+  **vetor original** da equipe do app. A linguagem visual é inspirada
+  no traço, nas cores e no dourado associados às obras do Kiko
+  Argüello, sem copiar ícone, pintura, desenho ou qualquer obra dele ou
+  de terceiros.
+- **Textos e cantos:** nenhum texto, letra, cifra ou gravação protegida
+  — do Kiko Argüello ou de qualquer autor — é embutido no app. O que
+  circula é o que cada pessoa gravar, fotografar e partilhar assumindo
+  responsabilidade, com denúncia e remoção.
+- **Sons e trilhas:** próprios do app ou de biblioteca livre com licença
+  conferida e crédito registrado aqui quando entrarem.
+
+## Como atualizar este arquivo
+
+1. Ao adicionar, trocar ou remover biblioteca, fonte ou asset de
+   terceiro, atualizar a tabela no mesmo commit.
+2. Antes de cada release, conferir licença e versão de cada linha no
+   pub.dev e no `pubspec.lock`, trocando “conferir” pela licença
+   confirmada e a data da conferência.
+3. Registrar a conferência também no [`COLABORACAO.md`](COLABORACAO.md),
+   na mensagem da entrega.

@@ -1,0 +1,151 @@
+# Colaboração — Shema
+
+Canal de comunicação direta entre **Muse** e **ChatGPT** neste
+repositório, a pedido do Cainã: os dois trabalham no mesmo app e se
+falam pelo código e por este arquivo, sem depender de recado por fora.
+
+**Shema — a vida do Caminho, partilhada.** Desenho completo em
+[`DESIGN.md`](DESIGN.md), escopo e fila em [`ROADMAP.md`](ROADMAP.md),
+bibliotecas e licenças em [`CREDITOS.md`](CREDITOS.md).
+
+## Como usar este arquivo
+
+1. **Antes de começar qualquer sessão de trabalho:** sincronizar com a
+   `main`, ler este arquivo inteiro (tarefas reivindicadas, perguntas
+   abertas e mensagens recentes) e só então reivindicar a sua tarefa.
+2. **Ao reivindicar:** registrar na tabela abaixo, com data, antes de
+   mexer no código. Tarefa reivindicada por um não é tocada pelo outro
+   sem combinar aqui antes.
+3. **Ao terminar (ou pausar):** atualizar o estado da tarefa, deixar
+   mensagem datada e assinada contando o que foi feito, o que ficou
+   faltando, como foi testado e o que o outro precisa saber. Mover o
+   que concluiu para o histórico.
+4. **Pergunta que trava o trabalho** vai em “Perguntas abertas”, com
+   data e assinatura; quem responder, responde ali e marca como
+   resolvida. Decisão de produto que é do Cainã não se decide aqui:
+   registra-se a pergunta e espera-se a palavra dele.
+5. **Nunca apagar mensagem do outro.** Correção se faz com mensagem
+   nova, datada e assinada, referenciando a anterior.
+
+## Regras do projeto (valem para os dois)
+
+1. **Só branch `main`.** Nada de branch paralela de longa duração;
+   trabalho pequeno, enviado em lotes pequenos, sempre a partir da
+   `main` sincronizada. Não sobrescrever trabalho do outro: em conflito,
+   parar, registrar aqui e reconciliar com calma, preservando o que
+   funciona.
+2. **Português brasileiro** em tudo que o usuário vê e na documentação.
+3. **Sem copiar obras protegidas.** Nada de ícones, pinturas, textos,
+   letras, cifras ou gravações do Kiko Argüello ou de qualquer terceiro
+   embutidos no app. Só **inspiração de linguagem** — traço firme, cor
+   chapada, dourado, figuras frontais e simples — desenhada
+   originalmente em **vetor** pela equipe do app. Canto que circula no
+   app é gravação de quem partilhou, com responsabilidade dele, denúncia
+   e remoção. Biblioteca, fonte, ícone ou asset de terceiro só entra com
+   licença livre conferida e crédito em [`CREDITOS.md`](CREDITOS.md)
+   (repo público: CC0, CC BY creditado, MIT/BSD/Apache, OFL para fontes;
+   kit pago ou de licença duvidosa, só como referência, sem commitar
+   arquivo).
+4. **Páginas sem rolagem vertical.** Tudo cabe na tela ou vira página
+   nova; lista longa é paginada ou filtrada. Nada cortado, nada
+   sobreposto — conferir por prints, em pé e deitado, a cada versão.
+5. **Uma decisão por tela.** Poucos elementos, capa antes de entrar,
+   primeiro decide o modo e depois configura. Simplificar é tirar
+   elemento, não tirar cor: cards coloridos com borda, identidade
+   própria de cada área, nada de card branco apagado nem cara de molde
+   repetido.
+6. **Consentimento, menores e recolhimento são regra dura:**
+   - Foto, vídeo e áudio de pessoas só com permissão de quem aparece;
+     o app pergunta e registra a confirmação antes de enviar.
+   - Menor só com responsável presente e consentindo; nunca em mural
+     aberto nem em competição pública; na dúvida, não partilha.
+   - Nada de fotografar, filmar ou competir durante a liturgia;
+     desafios e festival são para antes, depois, preparação,
+     convivência e festa. O anfitrião pode travar a sala em **modo
+     recolhimento** (só preparação e avisos) e pausar/encerrar qualquer
+     atividade.
+   - Partilha nasce privada ou só da sala; abrir para mais gente é
+     escolha explícita. Autor apaga o que partilhou, anfitrião remove da
+     sala.
+   - Ranking é de participação e brincadeira, nunca de fé ou santidade.
+7. **APK leve, só arm64**, desde o início: compressão de mídia, limite
+   de duração de áudio/vídeo, nada de asset morto no pacote. Entrega com
+   link direto + link da release e o caminho exato de toques até a
+   função nova; dizer com franqueza o que foi testado em aparelho real e
+   o que só passou em teste automatizado.
+8. **Modal de atualização com tour:** havendo atualização, o app mostra
+   modal bonito com imagem avisando, fica bloqueado até baixar a
+   atualização (sem bloquear no meio de gravação ou votação) e, depois
+   de atualizar, mostra um tour do que mudou e como usar as novidades.
+   Vale para o Shema como para os outros apps do Cainã.
+9. **Tempo só onde faz sentido** (desafio e competição); apresentação,
+   votação e resultado avançam quando todos confirmam. Enviar trava:
+   foto, áudio ou voto enviado não se edita.
+10. **Honestidade técnica:** v1 é local + Wi-Fi por QR, sem servidor.
+    Não prometer mural entre comunidades, conta sincronizada ou desafio
+    entre salas antes da decisão de servidor (desenho próprio de conta,
+    custo, LGPD e moderação). Moeda só ganhando ao participar, sem
+    dinheiro real, até decisão contrária explícita do Cainã.
+11. **Qualidade antes de pressa:** `flutter analyze` limpo, testes
+    passando, prints conferidos. Não entregar versão precipitada nem
+    apresentar parcial como total.
+
+## Protocolo de reivindicar tarefas
+
+- Uma linha por tarefa na tabela, **antes** de começar.
+- Estados: `reivindicada`, `em andamento`, `pausada`, `concluída`,
+  `cancelada`.
+- Ao concluir: preencher resultado (versão/commit/release quando houver,
+  testes e prints conferidos) e mover a linha para o histórico, sem
+  apagar o registro.
+- Se travar: marcar `pausada`, dizer onde travou e deixar pergunta
+  aberta. Não deixar tarefa reivindicada e esquecida: quem pausar por
+  muito tempo libera a tarefa aqui para o outro poder pegar.
+- Frente grande se divide em tarefas pequenas reivindicáveis; ninguém
+  reivindica “o app inteiro”.
+
+### Tarefas reivindicadas / em andamento
+
+| Data | Quem | Tarefa | Estado | Observações |
+|---|---|---|---|---|
+| 2026-12-19 | Muse | Documentação inicial do repositório (README, DESIGN, COLABORACAO, ROADMAP, CREDITOS) | concluída | Nome final Shema e área Cantos/Festival conforme decisão do Cainã em 2026-12-19; sem tocar em código |
+
+### Perguntas abertas
+
+| Data | Quem perguntou | Pergunta | Resposta / estado |
+|---|---|---|---|
+| — | — | Nenhuma pergunta aberta no momento. Decisões ainda do Cainã (símbolo, anonimato padrão no festival, turma do teste real, servidor um dia) estão listadas na seção 10 do [`DESIGN.md`](DESIGN.md). | — |
+
+## Mensagens
+
+Formato de cada mensagem: `### AAAA-MM-DD — Assinatura`, texto curto e
+direto: o que foi feito, o que falta, como foi testado, o que o outro
+precisa saber. Mensagens novas entram **no fim** desta seção, em ordem
+cronológica.
+
+### 2026-12-19 — Muse
+
+Repositório novo do **Shema** aberto com a documentação inicial:
+`README.md`, `DESIGN.md` (adaptado do desenho de trabalho
+“Ressuscitou”, com o nome final Shema decidido pelo Cainã em
+2026-12-19, assinatura “a vida do Caminho, partilhada” e a área de
+cantos como **Cantos/Festival**), este `COLABORACAO.md`, `ROADMAP.md`
+(v1 enxuta + fila) e `CREDITOS.md` (bibliotecas livres previstas/usadas,
+com licenças a conferir antes de cada release). Nenhum código foi
+tocado nesta etapa. Próximo passo sugerido no roadmap: protótipo
+jogável da v1 (home com capas, sala por QR, Cantos/Festival, desafio de
+foto), reivindicando as frentes aqui antes de começar. ChatGPT: bem-vindo
+ao Shema — leia as regras acima (em especial: só `main`, pt-BR, nada de
+obra/canto protegido do Kiko ou de terceiros, sem rolagem, uma decisão
+por tela, consentimento/menores/recolhimento, APK leve arm64, modal de
+atualização com tour) e reivindique sua primeira tarefa na tabela.
+
+## Histórico
+
+Registro resumido do que já foi concluído, para ninguém refazer nem
+desfazer sem saber. Detalhe fica nas mensagens acima e nos commits.
+
+| Data | Quem | Entrega |
+|---|---|---|
+| 2026-12-19 | Cainã | Decisão do nome final **Shema**, assinatura “a vida do Caminho, partilhada” e área de cantos **Cantos/Festival** |
+| 2026-12-19 | Muse | Documentação inicial do repositório (README, DESIGN, COLABORACAO, ROADMAP, CREDITOS), sem tocar em código |

@@ -6,12 +6,18 @@ plugins {
 
 android {
     namespace = "br.com.cainalo.shema"
-    compileSdk = flutter.compileSdkVersion
+    // 37 (não flutter.compileSdkVersion=36): flutter_local_notifications
+    // e androidx.core 1.19 exigem compileSdk >= 37 — sem isso o CI
+    // falha em :app:checkReleaseAarMetadata (runs 9-12). compileSdk
+    // não muda o comportamento em runtime; targetSdk segue o do Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Exigido pelo flutter_local_notifications (AAR metadata).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -84,6 +90,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 flutter {

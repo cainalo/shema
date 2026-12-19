@@ -38,8 +38,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // Primeira release: R8/shrink desligados. A compilação de release
+            // falhava no CI (run 4) na etapa do APK; sem minificação o build
+            // fica previsível com os plugins de câmera/áudio/vídeo. Religar
+            // depois, com o log do R8 em mãos e regras conferidas.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

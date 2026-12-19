@@ -1,4 +1,4 @@
-/// Telas do Shema: home, capas, áreas, sala, ranking, loja e álbum.
+/// Telas do Shemá: home, capas, áreas, sala, ranking, loja e álbum.
 /// Regras da casa: uma decisão por tela, sem rolagem vertical, botão
 /// principal embaixo, cards coloridos com borda e sombra dura.
 library;
@@ -13,8 +13,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'avatar.dart';
+import 'liturgia.dart';
 import 'media.dart';
 import 'models.dart';
 import 'room.dart';
@@ -23,6 +25,7 @@ import 'store.dart';
 import 'theme.dart';
 
 part 'screens_areas.dart';
+part 'screens_liturgia.dart';
 part 'screens_sala.dart';
 part 'screens_progressao.dart';
 
@@ -36,7 +39,13 @@ class AreaInfo {
     required this.pastel,
     required this.icone,
     required this.regras,
+    this.imagemCapa,
   });
+
+  /// Ilustração da capa: estilo sereno dourado aprovado pelo Cainã
+  /// (referência "Ó Raiz de Jessé"), símbolo central por área.
+  String get imagem => imagemCapa ?? 'assets/capas/$id.webp';
+  final String? imagemCapa;
 
   final String id;
   final String nome;
@@ -49,6 +58,21 @@ class AreaInfo {
 }
 
 const areas = <AreaInfo>[
+  AreaInfo(
+    id: 'liturgia',
+    nome: 'LITURGIA',
+    subtitulo: 'a Palavra de cada dia',
+    chamada: 'Escutar hoje, viver hoje',
+    cor: ShemaColors.ceu,
+    pastel: ShemaColors.pastelAzul,
+    icone: Icons.menu_book_rounded,
+    imagemCapa: 'assets/capas/album.webp',
+    regras: [
+      'Veja o tempo, a cor, as leituras e o salmo do dia.',
+      'Navegue para ontem e amanhã e volte a hoje quando quiser.',
+      'O texto completo fica na fonte oficial da CNBB; aqui vão referências, reflexão e propósito.',
+    ],
+  ),
   AreaInfo(
     id: 'mural',
     nome: 'MURAL',
@@ -137,7 +161,8 @@ const areas = <AreaInfo>[
 
 AreaInfo areaPorId(String id) => areas.firstWhere((a) => a.id == id);
 
-/// Capa de área, como capa de jogo: tocou, entrou.
+/// Capa de área em tela inteira, como capa de jogo: a ilustração cobre
+/// tudo, o nome vem embaixo sobre o véu da noite. Tocou, entrou.
 class CapaArea extends StatelessWidget {
   const CapaArea({super.key, required this.area, required this.aoEntrar});
 
@@ -146,6 +171,7 @@ class CapaArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final deitado = MediaQuery.sizeOf(context).height < 520;
     return Scaffold(
       body: GestureDetector(
         onTap: () {
@@ -153,68 +179,308 @@ class CapaArea extends StatelessWidget {
           ShemaSom.instancia.vibrarLeve();
           aoEntrar();
         },
-        child: FundoShema(
-          corCeu: area.pastel,
+        child: IlustracaoTelaInteira(
+          caminho: area.imagem,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+            padding: EdgeInsets.fromLTRB(24, 8, 24, deitado ? 16 : 30),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
                     icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                    color: ShemaColors.douradoClaro,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ),
                 const Spacer(),
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const SimboloShema(tamanho: 190),
-                    Positioned(
-                      bottom: 6,
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: area.cor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: ShemaColors.tinta,
-                            width: 3,
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: ShemaColors.tinta,
-                              offset: Offset(4, 4),
-                            ),
-                          ],
-                        ),
-                        child: Icon(area.icone, size: 44, color: Colors.white),
-                      ),
-                    ),
-                  ],
+                Align(
+                  alignment: deitado ? Alignment.centerLeft : Alignment.center,
+                  child: MedallhaoArea(
+                    icone: area.icone,
+                    cor: area.cor,
+                    tamanho: deitado ? 48 : 60,
+                  ),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: deitado ? 8 : 14),
                 Text(
                   area.nome,
-                  textAlign: TextAlign.center,
-                  style: estiloTitulo(46, cor: area.cor),
+                  textAlign: deitado ? TextAlign.left : TextAlign.center,
+                  style: estiloTitulo(
+                    deitado ? 40 : 50,
+                    cor: ShemaColors.douradoClaro,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   area.subtitulo,
-                  textAlign: TextAlign.center,
+                  textAlign: deitado ? TextAlign.left : TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: ShemaColors.marfim,
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(area.chamada, textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                Text(
+                  area.chamada,
+                  textAlign: deitado ? TextAlign.left : TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: ShemaColors.areia,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: deitado ? 12 : 20),
+                Align(
+                  alignment: deitado ? Alignment.centerLeft : Alignment.center,
+                  child: const Selo(
+                    texto: 'Toque para entrar',
+                    icone: Icons.touch_app_rounded,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tempo ou data litúrgica com ilustração própria em tela inteira.
+class TempoLiturgico {
+  const TempoLiturgico({
+    required this.nome,
+    required this.chamada,
+    required this.imagem,
+  });
+
+  final String nome;
+  final String chamada;
+  final String imagem;
+}
+
+/// Domingo de Páscoa pelo cômputo gregoriano, para Quaresma e Páscoa
+/// caírem nas datas certas sem tabela manual.
+DateTime _domingoDePascoa(int ano) {
+  final a = ano % 19;
+  final b = ano ~/ 100;
+  final c = ano % 100;
+  final d = b ~/ 4;
+  final e = b % 4;
+  final f = (b + 8) ~/ 25;
+  final g = (b - f + 1) ~/ 3;
+  final h = (19 * a + b - d - g + 15) % 30;
+  final i = c ~/ 4;
+  final k = c % 4;
+  final l = (32 + 2 * e + 2 * i - h - k) % 7;
+  final m = (a + 11 * h + 22 * l) ~/ 451;
+  final mes = (h + l - 7 * m + 114) ~/ 31;
+  final dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return DateTime(ano, mes, dia);
+}
+
+/// O tempo de hoje, ou null no tempo comum. As ilustrações são as serenas
+/// douradas já aprovadas, sempre em tela inteira.
+TempoLiturgico? tempoLiturgico([DateTime? agora]) {
+  final d = agora ?? DateTime.now();
+  final dia = DateTime(d.year, d.month, d.day);
+  bool entre(DateTime inicio, DateTime fim) =>
+      !dia.isBefore(inicio) && !dia.isAfter(fim);
+
+  // Festas de data fixa primeiro.
+  if (d.month == 12 && d.day == 25) {
+    return const TempoLiturgico(
+      nome: 'Natal do Senhor',
+      chamada: 'Hoje nasceu para nós o Salvador',
+      imagem: 'assets/capas/home.webp',
+    );
+  }
+  if (d.month == 1 && d.day == 6) {
+    return const TempoLiturgico(
+      nome: 'Epifania',
+      chamada: 'A estrela conduziu os magos até o Menino',
+      imagem: 'assets/capas/desafio.webp',
+    );
+  }
+  if (d.month == 8 && d.day == 15) {
+    return const TempoLiturgico(
+      nome: 'Assunção de Maria',
+      chamada: 'Maria é elevada ao céu, sinal de esperança',
+      imagem: 'assets/capas/mural.webp',
+    );
+  }
+  if (d.month == 11 && d.day == 1) {
+    return const TempoLiturgico(
+      nome: 'Todos os Santos',
+      chamada: 'A multidão dos que venceram pela fé',
+      imagem: 'assets/capas/festival.webp',
+    );
+  }
+
+  final pascoa = _domingoDePascoa(d.year);
+  if (entre(pascoa, pascoa.add(const Duration(days: 49)))) {
+    return const TempoLiturgico(
+      nome: 'Tempo Pascal',
+      chamada: 'Ressuscitou! A luz venceu a noite',
+      imagem: 'assets/capas/home.webp',
+    );
+  }
+  if (entre(
+    pascoa.subtract(const Duration(days: 46)),
+    pascoa.subtract(const Duration(days: 1)),
+  )) {
+    return const TempoLiturgico(
+      nome: 'Quaresma',
+      chamada: 'Tempo de conversão e escuta',
+      imagem: 'assets/capas/preparacao.webp',
+    );
+  }
+  // Advento: das quatro semanas antes do Natal até a véspera.
+  if (entre(DateTime(d.year, 11, 27), DateTime(d.year, 12, 24))) {
+    return const TempoLiturgico(
+      nome: 'Advento',
+      chamada: 'Ó Raiz de Jessé, vinde salvar-nos sem demora',
+      imagem: 'assets/capas/advento.webp',
+    );
+  }
+  if (entre(DateTime(d.year, 12, 25), DateTime(d.year, 12, 31)) ||
+      entre(DateTime(d.year, 1, 1), DateTime(d.year, 1, 6))) {
+    return const TempoLiturgico(
+      nome: 'Tempo do Natal',
+      chamada: 'O Verbo se fez carne e habitou entre nós',
+      imagem: 'assets/capas/home.webp',
+    );
+  }
+  return null;
+}
+
+/// Ilustração da abertura e do tempo: no tempo litúrgico, a dele;
+/// no tempo comum, a identidade do Shemá.
+String capaDoTempo([DateTime? agora]) =>
+    tempoLiturgico(agora)?.imagem ?? 'assets/capas/home.webp';
+
+/// Abertura do app em tela inteira: ilustração do tempo, símbolo, nome
+/// e toque para entrar. É onde a imagem serena mora, não no card.
+class AberturaShema extends StatelessWidget {
+  const AberturaShema({super.key, required this.aoEntrar, this.agora});
+
+  final VoidCallback aoEntrar;
+
+  /// Só para teste e print; no app vale o relógio.
+  final DateTime? agora;
+
+  @override
+  Widget build(BuildContext context) {
+    final tempo = tempoLiturgico(agora);
+    final deitado = MediaQuery.sizeOf(context).height < 520;
+    return Scaffold(
+      body: GestureDetector(
+        onTap: () {
+          ShemaSom.instancia.tocar('abrir_area');
+          ShemaSom.instancia.vibrarLeve();
+          aoEntrar();
+        },
+        child: IlustracaoTelaInteira(
+          caminho: capaDoTempo(agora),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(24, 16, 24, deitado ? 16 : 34),
+            child: Column(
+              children: [
                 const Spacer(),
+                const SimboloShema(tamanho: 110),
+                const SizedBox(height: 10),
+                Text(
+                  'SHEMÁ',
+                  style: estiloTitulo(54, cor: ShemaColors.douradoClaro),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'a vida do Caminho, partilhada',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: ShemaColors.marfim,
+                  ),
+                ),
+                if (tempo != null) ...[
+                  const SizedBox(height: 14),
+                  Selo(texto: tempo.nome, icone: Icons.wb_sunny_rounded),
+                  const SizedBox(height: 8),
+                  Text(
+                    tempo.chamada,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: ShemaColors.areia,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                SizedBox(height: deitado ? 14 : 26),
                 const Selo(
                   texto: 'Toque para entrar',
                   icone: Icons.touch_app_rounded,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tela inteira do tempo litúrgico, aberta pelo selo de texto da home.
+class TempoScreen extends StatelessWidget {
+  const TempoScreen({super.key, required this.tempo});
+
+  final TempoLiturgico tempo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: GestureDetector(
+        onTap: () => Navigator.of(context).maybePop(),
+        child: IlustracaoTelaInteira(
+          caminho: tempo.imagem,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 34),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                    color: ShemaColors.douradoClaro,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  tempo.nome,
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(42, cor: ShemaColors.douradoClaro),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  tempo.chamada,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: ShemaColors.marfim,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                const Align(
+                  child: Selo(
+                    texto: 'Toque para voltar',
+                    icone: Icons.touch_app_rounded,
+                  ),
                 ),
               ],
             ),
@@ -288,7 +554,7 @@ class _GuiaAreaState extends State<GuiaArea> {
                             : ShemaColors.areia,
                         borderRadius: BorderRadius.circular(99),
                         border: Border.all(
-                          color: ShemaColors.tinta,
+                          color: ShemaColors.dourado,
                           width: 1.5,
                         ),
                       ),
@@ -358,6 +624,7 @@ void abrirArea(
 
 Widget telaDaArea(ShemaStore store, AreaInfo area, {SalaSessao? sessao}) {
   return switch (area.id) {
+    'liturgia' => LiturgiaScreen(store: store, sessao: sessao),
     'mural' => MuralScreen(store: store, sessao: sessao),
     'preparacao' => PreparacaoScreen(store: store, sessao: sessao),
     'cantos' => CantosScreen(store: store, sessao: sessao),
@@ -429,6 +696,7 @@ class HomeScreen extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
+                                color: ShemaColors.areia,
                               ),
                             ),
                           ],
@@ -459,31 +727,56 @@ class HomeScreen extends StatelessWidget {
                   ),
                   SizedBox(height: deitado ? 2 : 8),
                   if (!deitado)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Column(
                       children: [
-                        const SimboloShema(tamanho: 64),
-                        const SizedBox(width: 14),
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'SHEMA',
-                                style: estiloTitulo(
-                                  34,
-                                  cor: ShemaColors.tijolo,
-                                ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SimboloShema(tamanho: 50),
+                            const SizedBox(width: 14),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'SHEMÁ',
+                                    style: estiloTitulo(
+                                      31,
+                                      cor: ShemaColors.douradoClaro,
+                                    ),
+                                  ),
+                                  const Text(
+                                    'a vida do Caminho, partilhada',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: ShemaColors.areia,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const Text(
-                                'a vida do Caminho, partilhada',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
+                        // Tempo litúrgico: selo de texto; a ilustração
+                        // abre em tela inteira ao tocar, nunca no card.
+                        if (tempoLiturgico() != null) ...[
+                          const SizedBox(height: 8),
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    TempoScreen(tempo: tempoLiturgico()!),
+                              ),
+                            ),
+                            child: Selo(
+                              texto: tempoLiturgico()!.nome,
+                              cor: ShemaColors.superficieAlta,
+                              icone: Icons.wb_sunny_rounded,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   SizedBox(height: deitado ? 6 : 14),
@@ -493,7 +786,26 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         if (!deitado) ...[
-                          Text('Encontro com a turma', style: estiloTitulo(20)),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const MedallhaoArea(
+                                icone: Icons.groups_rounded,
+                                cor: ShemaColors.dourado,
+                                tamanho: 42,
+                              ),
+                              const SizedBox(width: 12),
+                              Flexible(
+                                child: Text(
+                                  'Encontro com a turma',
+                                  style: estiloTitulo(
+                                    20,
+                                    cor: ShemaColors.douradoClaro,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 4),
                           const Text(
                             'Crie a sala, a turma entra pelo QR e vocês decidem juntos o roteiro.',
@@ -538,25 +850,25 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: GridView.count(
                       crossAxisCount: deitado ? 3 : 2,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: deitado ? 5.0 : 1.24,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: deitado ? 8.2 : 2.2,
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
                         for (final area in areas)
                           ShemaCard(
                             cor: area.pastel,
-                            padding: EdgeInsets.all(deitado ? 8 : 12),
+                            padding: EdgeInsets.all(deitado ? 8 : 9),
                             onTap: () => abrirArea(context, store, area),
                             child: deitado
                                 ? Row(
                                     children: [
-                                      Icon(
-                                        area.icone,
-                                        size: 22,
-                                        color: area.cor,
+                                      MedallhaoArea(
+                                        icone: area.icone,
+                                        cor: area.cor,
+                                        tamanho: 28,
                                       ),
-                                      const SizedBox(width: 8),
+                                      const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
                                           area.nome,
@@ -564,36 +876,51 @@ class HomeScreen extends StatelessWidget {
                                           overflow: TextOverflow.ellipsis,
                                           style: estiloTitulo(
                                             15,
-                                            cor: area.cor,
+                                            cor: ShemaColors.douradoClaro,
                                           ),
                                         ),
                                       ),
                                     ],
                                   )
-                                : Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                                : Row(
                                     children: [
-                                      Icon(
-                                        area.icone,
-                                        size: 28,
-                                        color: area.cor,
+                                      MedallhaoArea(
+                                        icone: area.icone,
+                                        cor: area.cor,
+                                        tamanho: 40,
                                       ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        area.nome,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: estiloTitulo(17, cor: area.cor),
-                                      ),
-                                      Text(
-                                        area.subtitulo,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
+                                      const SizedBox(width: 11),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Text(
+                                                area.nome,
+                                                maxLines: 1,
+                                                style: estiloTitulo(
+                                                  17,
+                                                  cor: ShemaColors.douradoClaro,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              area.subtitulo,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: ShemaColors.areia,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],
@@ -674,12 +1001,12 @@ class _BotaoRodape extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icone, size: 28, color: ShemaColors.tinta),
+            Icon(icone, size: 28, color: ShemaColors.douradoClaro),
             Text(
               rotulo,
               style: const TextStyle(
                 fontWeight: FontWeight.w800,
-                fontSize: 12.5,
+                fontSize: 11.5,
               ),
             ),
           ],
@@ -837,7 +1164,9 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
       children: [
         for (final opcao in opcoes)
           ShemaCard(
-            cor: selecionado(opcao) ? ShemaColors.pastelDourado : Colors.white,
+            cor: selecionado(opcao)
+                ? ShemaColors.pastelDourado
+                : ShemaColors.superficie,
             padding: const EdgeInsets.all(6),
             onTap: () => aoTocar(opcao),
             child: Center(child: conteudo(opcao)),
@@ -858,7 +1187,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(personagem: p.$1, acessorio: 'nenhum'),
-                tamanho: 44,
+                tamanho: 40,
               ),
               const SizedBox(height: 3),
               Text(
@@ -890,7 +1219,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(acessorio: a.$1),
-                tamanho: 44,
+                tamanho: 40,
               ),
               const SizedBox(height: 3),
               Text(
@@ -915,7 +1244,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(expressao: e.$1),
-                tamanho: 44,
+                tamanho: 40,
               ),
               const SizedBox(height: 3),
               Text(
@@ -940,7 +1269,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(moldura: m.$1),
-                tamanho: 44,
+                tamanho: 40,
               ),
               const SizedBox(height: 3),
               Text(
@@ -1013,15 +1342,17 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                       color: cores[i],
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: ShemaColors.tinta,
+                        color: i == selecionada
+                            ? ShemaColors.douradoClaro
+                            : ShemaColors.dourado.withValues(alpha: 0.55),
                         width: i == selecionada ? 4 : 2,
                       ),
                     ),
                     child: i == selecionada
-                        ? const Icon(
+                        ? Icon(
                             Icons.check_rounded,
                             size: 20,
-                            color: Colors.white,
+                            color: corTextoSobre(cores[i]),
                           )
                         : null,
                   ),
@@ -1072,21 +1403,22 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                 maxLength: 24,
                 decoration: InputDecoration(
                   hintText: 'Seu nome ou apelido',
+                  hintStyle: const TextStyle(color: ShemaColors.areia),
                   counterText: '',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: ShemaColors.superficie,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: const BorderSide(
-                      color: ShemaColors.tinta,
-                      width: 2.5,
+                      color: ShemaColors.dourado,
+                      width: 2.2,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: const BorderSide(
-                      color: ShemaColors.tinta,
-                      width: 2.5,
+                      color: ShemaColors.dourado,
+                      width: 2.2,
                     ),
                   ),
                 ),
@@ -1106,7 +1438,10 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                     label: Text(_abas[i]),
                     selected: _aba == i,
                     selectedColor: ShemaColors.pastelDourado,
-                    side: const BorderSide(color: ShemaColors.tinta, width: 2),
+                    side: const BorderSide(
+                      color: ShemaColors.dourado,
+                      width: 1.8,
+                    ),
                     labelStyle: const TextStyle(fontWeight: FontWeight.w900),
                     onSelected: (_) => setState(() => _aba = i),
                   ),

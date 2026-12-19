@@ -303,96 +303,104 @@ class SalaScreen extends StatelessWidget {
       listenable: sessao,
       builder: (context, _) {
         final engine = sessao.engine;
-        return Scaffold(
-          body: FundoShema(
-            corCeu: engine.recolhimento
-                ? ShemaColors.pastelAzul
-                : ShemaColors.pastelDourado,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-              child: Column(
+        // Recolhimento e pódio são momentos de ilustração em tela
+        // inteira; o resto da sala vive no fundo escuro gráfico.
+        final ilustracaoMomento = engine.recolhimento
+            ? 'assets/capas/preparacao.webp'
+            : engine.fase == 'podio'
+            ? 'assets/capas/festival.webp'
+            : null;
+        final conteudo = Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+          child: Column(
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_rounded, size: 30),
-                        onPressed: () async {
-                          final sair = await _confirmar(
-                            context,
-                            sessao.souAnfitriao
-                                ? 'Encerrar a sala para todos?'
-                                : 'Sair da sala?',
-                            sessao.souAnfitriao
-                                ? 'A sala fecha e o encontro termina.'
-                                : 'Você pode voltar pelo QR, sem perder seu lugar.',
-                          );
-                          if (!sair || !context.mounted) return;
-                          sessao.dispose();
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                      Expanded(
-                        child: Text(
-                          engine.nomeSala,
-                          style: estiloTitulo(22),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (sessao.souAnfitriao && !sessao.solo)
-                        IconButton(
-                          icon: const Icon(Icons.qr_code_2_rounded, size: 30),
-                          tooltip: 'QR da sala',
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => QrSalaScreen(sessao: sessao),
-                            ),
-                          ),
-                        ),
-                    ],
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                    onPressed: () async {
+                      final sair = await _confirmar(
+                        context,
+                        sessao.souAnfitriao
+                            ? 'Encerrar a sala para todos?'
+                            : 'Sair da sala?',
+                        sessao.souAnfitriao
+                            ? 'A sala fecha e o encontro termina.'
+                            : 'Você pode voltar pelo QR, sem perder seu lugar.',
+                      );
+                      if (!sair || !context.mounted) return;
+                      sessao.dispose();
+                      Navigator.of(context).pop();
+                    },
                   ),
-                  if (!sessao.conectado)
-                    ShemaCard(
-                      cor: ShemaColors.pastelTijolo,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.wifi_off_rounded),
-                          const SizedBox(width: 10),
-                          const Expanded(
-                            child: Text(
-                              'Conexão caiu. Seu lugar e votos estão guardados.',
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => sessao.reconectar(
-                              store.perfil.nome.isEmpty
-                                  ? 'Irmão'
-                                  : store.perfil.nome,
-                              store.perfil.estilo.codificar(),
-                            ),
-                            child: const Text('Reconectar'),
-                          ),
-                        ],
-                      ),
+                  Expanded(
+                    child: Text(
+                      engine.nomeSala,
+                      style: estiloTitulo(22),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  if (sessao.ultimoErro != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        sessao.ultimoErro!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: ShemaColors.tijolo,
-                          fontWeight: FontWeight.w800,
+                  ),
+                  if (sessao.souAnfitriao && !sessao.solo)
+                    IconButton(
+                      icon: const Icon(Icons.qr_code_2_rounded, size: 30),
+                      tooltip: 'QR da sala',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => QrSalaScreen(sessao: sessao),
                         ),
                       ),
                     ),
-                  const SizedBox(height: 10),
-                  Expanded(child: _conteudo(context)),
                 ],
               ),
-            ),
+              if (!sessao.conectado)
+                ShemaCard(
+                  cor: ShemaColors.pastelTijolo,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.wifi_off_rounded),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Conexão caiu. Seu lugar e votos estão guardados.',
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => sessao.reconectar(
+                          store.perfil.nome.isEmpty
+                              ? 'Irmão'
+                              : store.perfil.nome,
+                          store.perfil.estilo.codificar(),
+                        ),
+                        child: const Text('Reconectar'),
+                      ),
+                    ],
+                  ),
+                ),
+              if (sessao.ultimoErro != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    sessao.ultimoErro!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: ShemaColors.tijolo,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 10),
+              Expanded(child: _conteudo(context)),
+            ],
           ),
+        );
+        return Scaffold(
+          body: ilustracaoMomento != null
+              ? IlustracaoTelaInteira(
+                  caminho: ilustracaoMomento,
+                  child: conteudo,
+                )
+              : FundoShema(corCeu: ShemaColors.pastelDourado, child: conteudo),
         );
       },
     );
@@ -556,12 +564,15 @@ class SalaScreen extends StatelessWidget {
     return Column(
       children: [
         const Spacer(),
-        const SimboloShema(tamanho: 170),
+        const SimboloShema(tamanho: 140),
         const SizedBox(height: 18),
-        Text('Recolhimento', style: estiloTitulo(34, cor: ShemaColors.azul)),
+        Text(
+          'Recolhimento',
+          style: estiloTitulo(34, cor: ShemaColors.douradoClaro),
+        ),
         const SizedBox(height: 10),
         const Text(
-          'Tempo de celebrar e escutar.\nO Shema espera em silêncio.',
+          'Tempo de celebrar e escutar.\nO Shemá espera em silêncio.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
@@ -799,14 +810,16 @@ class _PodioEncontroState extends State<_PodioEncontro> {
             const SimboloShema(tamanho: 120),
             Text(
               'Pódio do encontro',
-              style: estiloTitulo(28, cor: ShemaColors.tijolo),
+              style: estiloTitulo(28, cor: ShemaColors.douradoClaro),
             ),
             const SizedBox(height: 16),
             for (var i = 0; i < widget.placar.length && i < 6; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: ShemaCard(
-                  cor: i == 0 ? ShemaColors.pastelDourado : Colors.white,
+                  cor: i == 0
+                      ? ShemaColors.pastelDourado
+                      : ShemaColors.superficie,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 9,
@@ -909,7 +922,7 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
                     child: ShemaCard(
                       cor: _escolhas.contains(areaId)
                           ? areaPorId(areaId).pastel
-                          : Colors.white,
+                          : ShemaColors.superficie,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 6,
@@ -998,14 +1011,14 @@ class QrSalaScreen extends StatelessWidget {
                 child: PageView(
                   children: [
                     _PaginaQr(
-                      tituloQr: '1. Instalar o Shema',
+                      tituloQr: '1. Instalar o Shemá',
                       texto: 'Quem ainda não tem o app lê este QR e baixa direto do seu celular, sem internet.',
                       dados: sessao.qrInstalar,
                     ),
                     _PaginaQr(
                       tituloQr: '2. Entrar na sala',
                       texto:
-                          'Com o Shema aberto: Entrar com QR e ler este código. Código da sala: ${sessao.engine.codigo}',
+                          'Com o Shemá aberto: Entrar com QR e ler este código. Código da sala: ${sessao.engine.codigo}',
                       dados: sessao.qrEntrada,
                     ),
                   ],
@@ -1038,17 +1051,19 @@ class _PaginaQr extends StatelessWidget {
         Text(tituloQr, style: estiloTitulo(26)),
         const SizedBox(height: 16),
         ShemaCard(
+          // QR sempre sobre claro, para a câmera ler sem esforço.
+          cor: Colors.white,
           padding: const EdgeInsets.all(18),
           child: QrImageView(
             data: dados,
             size: 250,
             eyeStyle: const QrEyeStyle(
               eyeShape: QrEyeShape.square,
-              color: ShemaColors.tinta,
+              color: ShemaColors.douradoClaro,
             ),
             dataModuleStyle: const QrDataModuleStyle(
               dataModuleShape: QrDataModuleShape.square,
-              color: ShemaColors.tinta,
+              color: ShemaColors.douradoClaro,
             ),
           ),
         ),
@@ -1278,7 +1293,7 @@ class CompeticaoSalaView extends StatelessWidget {
                 )
               : engine.competicao == 'festival'
               ? ShemaCard(
-                  cor: Colors.white,
+                  cor: ShemaColors.superficie,
                   child: Center(
                     child: GravadorAudio(
                       textoEnviar: 'Enviar meu canto',
@@ -1451,7 +1466,10 @@ class _ResultadoCompeticaoState extends State<_ResultadoCompeticao> {
       children: [
         Column(
           children: [
-            Text('Resultado', style: estiloTitulo(28, cor: ShemaColors.tijolo)),
+            Text(
+              'Resultado',
+              style: estiloTitulo(28, cor: ShemaColors.douradoClaro),
+            ),
             const SizedBox(height: 6),
             Text(engine.temaCompeticao, textAlign: TextAlign.center),
             const SizedBox(height: 14),
@@ -1465,7 +1483,7 @@ class _ResultadoCompeticaoState extends State<_ResultadoCompeticao> {
                         child: ShemaCard(
                           cor: i == 0
                               ? ShemaColors.pastelDourado
-                              : Colors.white,
+                              : ShemaColors.superficie,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 8,
@@ -1574,7 +1592,7 @@ class _GradeEntradas extends StatelessWidget {
           ShemaCard(
             cor: selecionada == entradas[i].id
                 ? ShemaColors.pastelDourado
-                : Colors.white,
+                : ShemaColors.superficie,
             padding: const EdgeInsets.all(10),
             onTap: entradas[i].id == minhaEntrada
                 ? null

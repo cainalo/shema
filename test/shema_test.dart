@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shema/avatar.dart';
+import 'package:shema/liturgia.dart';
 import 'package:shema/models.dart';
 import 'package:shema/room.dart';
 import 'package:shema/screens.dart';
@@ -274,6 +275,118 @@ void main() {
     });
   });
 
+  group('liturgia diária', () {
+    test('19/12/2026: Advento, Raiz de Jessé e referências verificadas', () {
+      final l = liturgiaDoDia(DateTime(2026, 12, 19));
+      expect(l.titulo, 'Sábado da 3ª Semana do Advento');
+      expect(l.tempo, 'Advento');
+      expect(l.cor, 'Roxo');
+      expect(l.cicloDominical, 'B');
+      expect(l.cicloSemanal, 'I');
+      expect(l.santo, 'Beato Urbano V');
+      expect(l.antifonaEspecial, contains('Raiz de Jessé'));
+      expect(l.referenciasCompletas, isTrue);
+      expect(l.leituras.map((e) => e.referencia), contains('Jz 13,2-7.24-25a'));
+      expect(l.leituras.map((e) => e.referencia), contains('Lc 1,5-25'));
+      expect(l.salmo, contains('Sl 70(71)'));
+      expect(l.refraoSalmo, contains('Minha boca se encha de louvor'));
+    });
+
+    test('calendário calculado: tempos, ciclos e Brasil', () {
+      expect(
+        liturgiaDoDia(DateTime(2026, 11, 29)).titulo,
+        '1º Domingo do Advento',
+      );
+      expect(
+        liturgiaDoDia(DateTime(2026, 12, 13)).cor,
+        'Roxo (rosa permitido)',
+      );
+      expect(liturgiaDoDia(DateTime(2026, 12, 25)).titulo, 'Natal do Senhor');
+      expect(liturgiaDoDia(DateTime(2027, 1, 3)).titulo, 'Epifania do Senhor');
+      expect(
+        liturgiaDoDia(DateTime(2026, 2, 18)).titulo,
+        'Quarta-feira de Cinzas',
+      );
+      expect(
+        liturgiaDoDia(DateTime(2026, 4, 5)).titulo,
+        'Domingo da Páscoa da Ressurreição',
+      );
+      expect(
+        liturgiaDoDia(DateTime(2026, 5, 24)).titulo,
+        'Domingo de Pentecostes',
+      );
+      expect(
+        liturgiaDoDia(DateTime(2026, 6, 4)).titulo,
+        contains('Corpus Christi'),
+      );
+      expect(
+        liturgiaDoDia(DateTime(2026, 10, 12)).titulo,
+        contains('Aparecida'),
+      );
+      expect(
+        liturgiaDoDia(DateTime(2026, 11, 22)).titulo,
+        contains('Rei do Universo'),
+      );
+    });
+
+    test('fora da base verificada não inventa referência', () {
+      final l = liturgiaDoDia(DateTime(2026, 6, 1));
+      expect(l.referenciasCompletas, isFalse);
+      expect(l.leituras.first.referencia, contains('CNBB'));
+      expect(l.reflexao, isNotEmpty);
+      expect(l.proposito, isNotEmpty);
+    });
+
+    testWidgets('navega dias, páginas e prepara a celebração', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final store = ShemaStore();
+      await store.carregar();
+      store.perfil.nome = 'Cainã';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LiturgiaScreen(store: store, data: DateTime(2026, 12, 19)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Sábado da 3ª Semana do Advento'), findsOneWidget);
+      expect(find.textContaining('Raiz de Jessé'), findsWidgets);
+      await tester.tap(find.byTooltip('Dia seguinte'));
+      await tester.pump();
+      expect(find.text('4º Domingo do Advento'), findsOneWidget);
+      await tester.tap(find.byTooltip('Dia anterior'));
+      await tester.pump();
+      await tester.tap(find.text('Próxima'));
+      await tester.pump();
+      expect(find.text('Leituras do dia'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is RichText && w.text.toPlainText().contains('Lc 1,5-25'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Próxima'));
+      await tester.pump();
+      expect(find.text('Salmo e antífonas'), findsOneWidget);
+      await tester.tap(find.text('Próxima'));
+      await tester.pump();
+      expect(find.text('Reflexão e propósito'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Preparar a celebração'));
+      await tester.pumpAndSettle();
+      expect(store.preparacoes.first.nome, contains('Liturgia'));
+      expect(
+        store.preparacoes.first.partes
+            .firstWhere((p) => p.nome == 'Leituras')
+            .nota,
+        contains('Lc 1,5-25'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('atualização', () {
     test('compara versões com build', () {
       expect(compararVersoes('1.0.0+2', '1.0.0+1'), greaterThan(0));
@@ -298,12 +411,15 @@ void main() {
       final store = await storePronta();
       await tester.pumpWidget(MaterialApp(home: HomeScreen(store: store)));
       await tester.pump();
-      expect(find.text('SHEMA'), findsOneWidget);
+      expect(find.text('SHEMÁ'), findsOneWidget);
       expect(find.text('Criar sala'), findsOneWidget);
       expect(find.text('Entrar com QR'), findsOneWidget);
+      expect(find.text('LITURGIA'), findsOneWidget);
       expect(find.text('MURAL'), findsOneWidget);
       expect(find.text('FESTIVAL'), findsOneWidget);
       expect(find.text('Ranking'), findsOneWidget);
+      // Card é gráfico: nenhuma ilustração miniatura na home.
+      expect(find.byType(Image), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -375,6 +491,50 @@ void main() {
       await tester.tap(find.text('Votar no roteiro do encontro'));
       await tester.pump();
       expect(find.text('O que a turma quer fazer?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    test('ilustrações de tela inteira: áreas e tempos litúrgicos', () {
+      for (final area in areas) {
+        expect(
+          area.imagem,
+          area.id == 'liturgia'
+              ? 'assets/capas/album.webp'
+              : 'assets/capas/${area.id}.webp',
+        );
+      }
+      expect(capaDoTempo(DateTime(2026, 12, 19)), 'assets/capas/advento.webp');
+      expect(tempoLiturgico(DateTime(2026, 12, 19))?.nome, 'Advento');
+      expect(tempoLiturgico(DateTime(2026, 12, 25))?.nome, 'Natal do Senhor');
+      expect(capaDoTempo(DateTime(2026, 12, 25)), 'assets/capas/home.webp');
+      expect(tempoLiturgico(DateTime(2027, 1, 6))?.nome, 'Epifania');
+      // Páscoa de 2026: 5 de abril; Quaresma começa 18 de fevereiro.
+      expect(tempoLiturgico(DateTime(2026, 2, 18))?.nome, 'Quaresma');
+      expect(tempoLiturgico(DateTime(2026, 4, 5))?.nome, 'Tempo Pascal');
+      expect(tempoLiturgico(DateTime(2026, 5, 24))?.nome, 'Tempo Pascal');
+      expect(tempoLiturgico(DateTime(2026, 8, 15))?.nome, 'Assunção de Maria');
+      expect(tempoLiturgico(DateTime(2026, 6, 1)), isNull);
+      expect(capaDoTempo(DateTime(2026, 6, 1)), 'assets/capas/home.webp');
+    });
+
+    testWidgets('abertura em tela inteira entra ao tocar', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var entrou = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AberturaShema(
+            agora: DateTime(2026, 12, 19),
+            aoEntrar: () => entrou = true,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('SHEMÁ'), findsOneWidget);
+      expect(find.text('Advento'), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      await tester.tap(find.text('Toque para entrar'));
+      expect(entrou, isTrue);
       expect(tester.takeException(), isNull);
     });
   });

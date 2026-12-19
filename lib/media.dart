@@ -60,15 +60,53 @@ class MidiaView extends StatelessWidget {
     this.caminho,
     this.base64,
     this.altura = 220,
+    this.texto = '',
   });
 
   final String tipo;
   final String? caminho;
   final String? base64;
   final double altura;
+  final String texto;
 
   @override
   Widget build(BuildContext context) {
+    if (tipo == 'texto') {
+      return Container(
+        height: altura,
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: ShemaColors.pastelAzul,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: ShemaColors.dourado, width: 2),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.menu_book_rounded,
+              size: 42,
+              color: ShemaColors.douradoClaro,
+            ),
+            const SizedBox(height: 12),
+            Flexible(
+              child: Text(
+                texto,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 8,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     if (tipo == 'foto') {
       final Widget imagem;
       if (caminho != null && File(caminho!).existsSync()) {
@@ -112,7 +150,7 @@ class _SemMidia extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icone, size: 52, color: ShemaColors.tinta),
+          Icon(icone, size: 52, color: ShemaColors.douradoClaro),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -182,8 +220,11 @@ class _VideoViewState extends State<_VideoView> {
                 iconSize: 44,
                 style: IconButton.styleFrom(
                   backgroundColor: ShemaColors.tijolo,
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: ShemaColors.tinta, width: 3),
+                  foregroundColor: ShemaColors.marfim,
+                  side: const BorderSide(
+                    color: ShemaColors.dourado,
+                    width: 2.4,
+                  ),
                 ),
                 icon: Icon(
                   _c.value.isPlaying
@@ -303,8 +344,8 @@ class _BotaoAudioState extends State<BotaoAudio> {
             iconSize: 34,
             style: IconButton.styleFrom(
               backgroundColor: ShemaColors.azul,
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: ShemaColors.tinta, width: 3),
+              foregroundColor: ShemaColors.marfim,
+              side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
             ),
             icon: Icon(
               _tocando ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -328,8 +369,8 @@ class _BotaoAudioState extends State<BotaoAudio> {
                   value: progresso,
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(99),
-                  backgroundColor: Colors.white,
-                  color: ShemaColors.tijolo,
+                  backgroundColor: ShemaColors.noite,
+                  color: ShemaColors.dourado,
                 ),
               ],
             ),
@@ -466,10 +507,10 @@ class _GravadorAudioState extends State<GravadorAudio> {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
                     side: const BorderSide(
-                      color: ShemaColors.tinta,
+                      color: ShemaColors.douradoClaro,
                       width: 2.5,
                     ),
-                    foregroundColor: ShemaColors.tinta,
+                    foregroundColor: ShemaColors.marfim,
                   ),
                 ),
               ),

@@ -1,4 +1,4 @@
-/// Shema — a vida do Caminho, partilhada.
+/// Shemá — a vida do Caminho, partilhada.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +34,7 @@ class ShemaApp extends StatefulWidget {
 class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   final _mensageiro = GlobalKey<ScaffoldMessengerState>();
   final _navegador = GlobalKey<NavigatorState>();
+  bool _entrou = false;
 
   @override
   void initState() {
@@ -75,12 +76,15 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Shema',
+      title: 'Shemá',
       debugShowCheckedModeBanner: false,
       theme: shemaTheme(),
       scaffoldMessengerKey: _mensageiro,
       navigatorKey: _navegador,
-      home: HomeScreen(store: widget.store),
+      // Abertura em tela inteira com a ilustração do tempo; tocou, entrou.
+      home: _entrou
+          ? HomeScreen(store: widget.store)
+          : AberturaShema(aoEntrar: () => setState(() => _entrou = true)),
     );
   }
 }

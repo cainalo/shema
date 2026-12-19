@@ -49,7 +49,7 @@ class _RankingScreenState extends State<RankingScreen> {
                         selected: _area == _filtros[i].$1,
                         selectedColor: ShemaColors.pastelOliva,
                         side: const BorderSide(
-                          color: ShemaColors.tinta,
+                          color: ShemaColors.douradoClaro,
                           width: 2,
                         ),
                         labelStyle: const TextStyle(
@@ -73,7 +73,7 @@ class _RankingScreenState extends State<RankingScreen> {
                                     ? ShemaColors.pastelDourado
                                     : i == 0
                                     ? ShemaColors.pastelOliva
-                                    : Colors.white,
+                                    : ShemaColors.superficie,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 6,
@@ -194,7 +194,7 @@ class _LojaScreenState extends State<LojaScreen> {
                         selected: _categoria == categorias[i],
                         selectedColor: ShemaColors.pastelDourado,
                         side: const BorderSide(
-                          color: ShemaColors.tinta,
+                          color: ShemaColors.douradoClaro,
                           width: 2,
                         ),
                         labelStyle: const TextStyle(
@@ -279,7 +279,7 @@ class _CardItemLoja extends StatelessWidget {
           ? ShemaColors.pastelVinho
           : item.raridade == 'raro'
           ? ShemaColors.pastelAzul
-          : Colors.white,
+          : ShemaColors.superficie,
       padding: const EdgeInsets.all(10),
       child: Column(
         children: [
@@ -315,7 +315,7 @@ class _CardItemLoja extends StatelessWidget {
                     : posso
                     ? ShemaColors.tijolo
                     : Colors.grey,
-                side: const BorderSide(color: ShemaColors.tinta, width: 2),
+                side: const BorderSide(color: ShemaColors.dourado, width: 1.8),
               ),
               icon: Icon(
                 tenho ? Icons.check_rounded : Icons.monetization_on_rounded,

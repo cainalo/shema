@@ -766,12 +766,12 @@ class SalaSessao extends ChangeNotifier {
       '''
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shema — instalar</title></head>
+<title>Shemá — instalar</title></head>
 <body style="font-family:sans-serif;background:#FFF7E8;color:#2B2118;text-align:center;padding:32px">
-<h1>Shema</h1><p>A vida do Caminho, partilhada.</p>
+<h1>Shemá</h1><p>A vida do Caminho, partilhada.</p>
 <p><a href="/Shema.apk" style="display:inline-block;background:#B3402A;color:#fff;
 padding:16px 28px;border-radius:16px;text-decoration:none;font-weight:bold">
-Baixar o Shema</a></p>
+Baixar o Shemá</a></p>
 <p>Depois de instalar, abra o app e toque em <b>Entrar com QR</b>.</p>
 <p>Código da sala: <b>${engine.codigo}</b></p>
 </body></html>''';

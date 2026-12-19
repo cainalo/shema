@@ -1,4 +1,4 @@
-/// Persistência local do Shema: perfil, mural, cantos, preparações e álbum
+/// Persistência local do Shemá: perfil, mural, cantos, preparações e álbum
 /// salvos no aparelho (SharedPreferences + arquivos de mídia copiados).
 library;
 

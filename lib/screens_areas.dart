@@ -56,7 +56,7 @@ class _MuralScreenState extends State<MuralScreen> {
                         selected: _filtro == categoriasMural[i],
                         selectedColor: ShemaColors.pastelTijolo,
                         side: const BorderSide(
-                          color: ShemaColors.tinta,
+                          color: ShemaColors.douradoClaro,
                           width: 2,
                         ),
                         labelStyle: const TextStyle(
@@ -191,6 +191,7 @@ class _CardPartilha extends StatelessWidget {
               tipo: partilha.tipo,
               caminho: partilha.caminho,
               base64: partilha.base64,
+              texto: partilha.legenda,
               altura: double.infinity,
             ),
           ),
@@ -286,6 +287,7 @@ class PartilhaDetalheScreen extends StatelessWidget {
                   tipo: partilha.tipo,
                   caminho: partilha.caminho,
                   base64: partilha.base64,
+                  texto: partilha.legenda,
                   altura: double.infinity,
                 ),
               ),
@@ -310,9 +312,9 @@ class PartilhaDetalheScreen extends StatelessWidget {
                     iconSize: 30,
                     style: IconButton.styleFrom(
                       backgroundColor: ShemaColors.tijolo,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ShemaColors.superficie,
                       side: const BorderSide(
-                        color: ShemaColors.tinta,
+                        color: ShemaColors.douradoClaro,
                         width: 2.5,
                       ),
                     ),
@@ -383,10 +385,10 @@ Future<bool> _confirmar(
   final resposta = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: ShemaColors.marfim,
+      backgroundColor: ShemaColors.superficie,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: ShemaColors.tinta, width: 3),
+        side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
       ),
       title: Text(titulo, style: estiloTitulo(22)),
       content: Text(texto),
@@ -396,7 +398,10 @@ Future<bool> _confirmar(
           child: const Text('Voltar'),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: ShemaColors.tijolo),
+          style: FilledButton.styleFrom(
+            backgroundColor: ShemaColors.tijolo,
+            foregroundColor: ShemaColors.tinta,
+          ),
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Apagar'),
         ),
@@ -408,9 +413,17 @@ Future<bool> _confirmar(
 
 /// Partilhar: escolher mídia, legenda, categoria e consentimento.
 class PartilharScreen extends StatefulWidget {
-  const PartilharScreen({super.key, required this.store, this.sessao});
+  const PartilharScreen({
+    super.key,
+    required this.store,
+    this.sessao,
+    this.categoriaInicial = 'Convivência',
+    this.legendaInicial = '',
+  });
   final ShemaStore store;
   final SalaSessao? sessao;
+  final String categoriaInicial;
+  final String legendaInicial;
 
   @override
   State<PartilharScreen> createState() => _PartilharScreenState();
@@ -418,11 +431,11 @@ class PartilharScreen extends StatefulWidget {
 
 class _PartilharScreenState extends State<PartilharScreen> {
   MidiaEscolhida? _midia;
-  String _categoria = 'Convivência';
+  late String _categoria = widget.categoriaInicial;
   bool _consentimento = false;
   bool _temPessoas = false;
   bool _enviando = false;
-  final _legenda = TextEditingController();
+  late final _legenda = TextEditingController(text: widget.legendaInicial);
 
   Future<void> _escolher(Future<MidiaEscolhida?> Function() fonte) async {
     final escolhida = await fonte();
@@ -576,7 +589,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
                         selected: _categoria == categoria,
                         selectedColor: ShemaColors.pastelTijolo,
                         side: const BorderSide(
-                          color: ShemaColors.tinta,
+                          color: ShemaColors.douradoClaro,
                           width: 2,
                         ),
                         labelStyle: const TextStyle(
@@ -642,22 +655,22 @@ class _PartilharScreenState extends State<PartilharScreen> {
 
 ButtonStyle _estiloOutline() => OutlinedButton.styleFrom(
   minimumSize: const Size.fromHeight(54),
-  side: const BorderSide(color: ShemaColors.tinta, width: 2.5),
-  foregroundColor: ShemaColors.tinta,
+  side: const BorderSide(color: ShemaColors.dourado, width: 2.2),
+  foregroundColor: ShemaColors.marfim,
 );
 
 InputDecoration _decoracaoCampo(String dica) => InputDecoration(
   hintText: dica,
   counterText: '',
   filled: true,
-  fillColor: Colors.white,
+  fillColor: ShemaColors.superficie,
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
-    borderSide: const BorderSide(color: ShemaColors.tinta, width: 2.5),
+    borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.2),
   ),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
-    borderSide: const BorderSide(color: ShemaColors.tinta, width: 2.5),
+    borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.2),
   ),
 );
 
@@ -845,7 +858,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                               child: ShemaCard(
                                 cor: parte.estado == 'pronto'
                                     ? ShemaColors.pastelOliva
-                                    : Colors.white,
+                                    : ShemaColors.superficie,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 6,
@@ -1093,10 +1106,10 @@ Future<String?> _pedirTexto(
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: ShemaColors.marfim,
+      backgroundColor: ShemaColors.superficie,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: ShemaColors.tinta, width: 3),
+        side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
       ),
       title: Text(tituloDialogo, style: estiloTitulo(22)),
       content: TextField(
@@ -1111,7 +1124,10 @@ Future<String?> _pedirTexto(
           child: const Text('Voltar'),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: ShemaColors.oliva),
+          style: FilledButton.styleFrom(
+            backgroundColor: ShemaColors.oliva,
+            foregroundColor: ShemaColors.tinta,
+          ),
           onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
           child: const Text('Salvar'),
         ),
@@ -1190,7 +1206,7 @@ class _CantosScreenState extends State<CantosScreen> {
                           selected: _filtro == filtro,
                           selectedColor: ShemaColors.pastelAzul,
                           side: const BorderSide(
-                            color: ShemaColors.tinta,
+                            color: ShemaColors.douradoClaro,
                             width: 2,
                           ),
                           labelStyle: const TextStyle(
@@ -1392,7 +1408,10 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
                     label: Text(momentosCanto[i]),
                     selected: _momento == momentosCanto[i],
                     selectedColor: ShemaColors.pastelAzul,
-                    side: const BorderSide(color: ShemaColors.tinta, width: 2),
+                    side: const BorderSide(
+                      color: ShemaColors.dourado,
+                      width: 1.8,
+                    ),
                     labelStyle: const TextStyle(fontWeight: FontWeight.w900),
                     onSelected: (_) =>
                         setState(() => _momento = momentosCanto[i]),
@@ -1411,7 +1430,7 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
               ),
               const Spacer(),
               ShemaCard(
-                cor: Colors.white,
+                cor: ShemaColors.superficie,
                 child: GravadorAudio(
                   textoEnviar: 'Partilhar canto',
                   maxSegundos: 120,

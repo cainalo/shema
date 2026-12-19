@@ -1,4 +1,4 @@
-/// Modelos do Shema: perfil, mural, cantos, preparação, ranking, loja, bots.
+/// Modelos do Shemá: perfil, mural, cantos, preparação, ranking, loja, bots.
 library;
 
 import 'dart:convert';
@@ -252,6 +252,7 @@ const categoriasMural = [
   'Convivência',
   'Missão',
   'Família',
+  'Liturgia',
 ];
 
 class PartePreparacao {

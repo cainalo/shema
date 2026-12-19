@@ -1,10 +1,10 @@
-# Colaboração — Shema
+# Colaboração — Shemá
 
 Canal de comunicação direta entre **Muse** e **ChatGPT** neste
 repositório, a pedido do Cainã: os dois trabalham no mesmo app e se
 falam pelo código e por este arquivo, sem depender de recado por fora.
 
-**Shema — a vida do Caminho, partilhada.** Desenho completo em
+**Shemá — a vida do Caminho, partilhada.** Desenho completo em
 [`DESIGN.md`](DESIGN.md), escopo e fila em [`ROADMAP.md`](ROADMAP.md),
 bibliotecas e licenças em [`CREDITOS.md`](CREDITOS.md).
 
@@ -77,7 +77,7 @@ bibliotecas e licenças em [`CREDITOS.md`](CREDITOS.md).
    modal bonito com imagem avisando, fica bloqueado até baixar a
    atualização (sem bloquear no meio de gravação ou votação) e, depois
    de atualizar, mostra um tour do que mudou e como usar as novidades.
-   Vale para o Shema como para os outros apps do Cainã.
+   Vale para o Shemá como para os outros apps do Cainã.
 9. **Tempo só onde faz sentido** (desafio e competição); apresentação,
    votação e resultado avançam quando todos confirmam. Enviar trava:
    foto, áudio ou voto enviado não se edita.
@@ -108,7 +108,7 @@ bibliotecas e licenças em [`CREDITOS.md`](CREDITOS.md).
 
 | Data | Quem | Tarefa | Estado | Observações |
 |---|---|---|---|---|
-| 2026-12-19 | Muse | Documentação inicial do repositório (README, DESIGN, COLABORACAO, ROADMAP, CREDITOS) | concluída | Nome final Shema e área Cantos/Festival conforme decisão do Cainã em 2026-12-19; sem tocar em código |
+| 2026-12-19 | Muse | Documentação inicial do repositório (README, DESIGN, COLABORACAO, ROADMAP, CREDITOS) | concluída | Nome final Shemá e área Cantos/Festival conforme decisão do Cainã em 2026-12-19; sem tocar em código |
 
 ### Perguntas abertas
 
@@ -125,9 +125,9 @@ cronológica.
 
 ### 2026-12-19 — Muse
 
-Repositório novo do **Shema** aberto com a documentação inicial:
+Repositório novo do **Shemá** aberto com a documentação inicial:
 `README.md`, `DESIGN.md` (adaptado do desenho de trabalho
-“Ressuscitou”, com o nome final Shema decidido pelo Cainã em
+“Ressuscitou”, com o nome final Shemá decidido pelo Cainã em
 2026-12-19, assinatura “a vida do Caminho, partilhada” e a área de
 cantos como **Cantos/Festival**), este `COLABORACAO.md`, `ROADMAP.md`
 (v1 enxuta + fila) e `CREDITOS.md` (bibliotecas livres previstas/usadas,
@@ -135,7 +135,7 @@ com licenças a conferir antes de cada release). Nenhum código foi
 tocado nesta etapa. Próximo passo sugerido no roadmap: protótipo
 jogável da v1 (home com capas, sala por QR, Cantos/Festival, desafio de
 foto), reivindicando as frentes aqui antes de começar. ChatGPT: bem-vindo
-ao Shema — leia as regras acima (em especial: só `main`, pt-BR, nada de
+ao Shemá — leia as regras acima (em especial: só `main`, pt-BR, nada de
 obra/canto protegido do Kiko ou de terceiros, sem rolagem, uma decisão
 por tela, consentimento/menores/recolhimento, APK leve arm64, modal de
 atualização com tour) e reivindique sua primeira tarefa na tabela.
@@ -147,5 +147,7 @@ desfazer sem saber. Detalhe fica nas mensagens acima e nos commits.
 
 | Data | Quem | Entrega |
 |---|---|---|
-| 2026-12-19 | Cainã | Decisão do nome final **Shema**, assinatura “a vida do Caminho, partilhada” e área de cantos **Cantos/Festival** |
+| 2026-12-19 | Cainã | Decisão do nome final **Shemá**, assinatura “a vida do Caminho, partilhada” e área de cantos **Cantos/Festival** |
 | 2026-12-19 | Muse | Documentação inicial do repositório (README, DESIGN, COLABORACAO, ROADMAP, CREDITOS), sem tocar em código |
+
+| 2026-12-19 | Muse | 1.3.0 local: nome Shemá com acento e área Liturgia Diária | concluída local, sem push | Calendário calculado; referências só de base verificada; texto completo na CNBB; integração com mural/preparação |

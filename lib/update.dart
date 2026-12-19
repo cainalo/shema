@@ -93,17 +93,17 @@ Future<void> checarAtualizacaoETour(
     builder: (context) => PopScope(
       canPop: false,
       child: AlertDialog(
-        backgroundColor: ShemaColors.marfim,
+        backgroundColor: ShemaColors.superficie,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: ShemaColors.tinta, width: 3),
+          side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
         ),
         title: Column(
           children: [
             const SimboloShema(tamanho: 110),
             const SizedBox(height: 8),
             Text(
-              'Tem Shema novo!',
+              'Tem Shemá novo!',
               style: estiloTitulo(26),
               textAlign: TextAlign.center,
             ),
@@ -141,9 +141,14 @@ class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
     (
-      'Bem-vindo ao Shema novo',
-      'A vida do Caminho, partilhada: fotos, vídeos, cantos e preparação, juntos.',
-      Icons.wb_sunny_rounded,
+      'Agora é Shemá, com acento',
+      'O nome foi corrigido em todo o app: Shemá, escuta. Repositório e instalação continuam os mesmos.',
+      Icons.record_voice_over_rounded,
+    ),
+    (
+      'Liturgia Diária',
+      'Tempo, cor, leituras, salmo, antífonas, reflexão e propósito de cada dia, com navegação entre dias.',
+      Icons.menu_book_rounded,
     ),
     (
       'Sala por QR',
@@ -167,10 +172,10 @@ class _TourDialogState extends State<_TourDialog> {
     final (tituloPagina, texto, icone) = _paginas[_pagina];
     final ultima = _pagina == _paginas.length - 1;
     return AlertDialog(
-      backgroundColor: ShemaColors.marfim,
+      backgroundColor: ShemaColors.superficie,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: ShemaColors.tinta, width: 3),
+        side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
       ),
       title: Column(
         children: [
@@ -205,7 +210,10 @@ class _TourDialogState extends State<_TourDialog> {
                         ? ShemaColors.tijolo
                         : ShemaColors.areia,
                     borderRadius: BorderRadius.circular(99),
-                    border: Border.all(color: ShemaColors.tinta, width: 1.5),
+                    border: Border.all(
+                      color: ShemaColors.douradoClaro,
+                      width: 1.5,
+                    ),
                   ),
                 ),
             ],

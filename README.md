@@ -1,6 +1,6 @@
-# Shema
+# Shemá
 
-**Shema — a vida do Caminho, partilhada.**
+**Shemá — a vida do Caminho, partilhada.**
 
 App do pessoal do Caminho Neocatecumenal para compartilhar a vida do
 Caminho: fotos, vídeos e áudios, preparação de celebrações em conjunto,
@@ -9,10 +9,10 @@ conectado por QR code — no espírito visual e de uso da Turmora: capas,
 cards coloridos com borda, uma decisão por tela, páginas sem rolagem
 vertical, ranking, moedas e colecionáveis.
 
-> **Nome decidido pelo Cainã em 2026-12-19: Shema.** O desenho nasceu
+> **Nome decidido pelo Cainã em 2026-12-19: Shemá.** O desenho nasceu
 > com o nome de trabalho “Ressuscitou” (desenho original em
 > `~/workspace/ressuscitou/DESIGN.md`, fora deste repositório); o nome
-> final do app é **Shema**, e a área de cantos chama-se
+> final do app é **Shemá**, e a área de cantos chama-se
 > **Cantos/Festival**.
 
 Não é um app de estudo nem de oração individual, e não é um canal
@@ -98,7 +98,7 @@ tocou, entrou.
 ## Estado atual
 
 Repositório novo, em construção. A direção e o desenho foram aprovados
-em 2026-12-19, com o nome final **Shema**. A primeira versão jogável
+em 2026-12-19, com o nome final **Shemá**. A primeira versão jogável
 (v1) é enxuta de propósito: home com capas, sala por QR, Cantos/Festival
 na sala e solo, desafios de foto, preparação simples, mural da sala e
 álbum pessoal, ranking/moedas/loja pequena e modal de atualização com

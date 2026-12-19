@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os sons originais do Shema por síntese própria.
+"""Gera os sons originais do Shemá por síntese própria.
 
 Nenhum sample, canto ou melodia de terceiros é usado: todos os sons são
 compostos aqui, a partir de ondas senoidais com envelope (pads, dedilhados

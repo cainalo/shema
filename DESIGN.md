@@ -1,10 +1,10 @@
-# Shema — desenho completo do app
+# Shemá — desenho completo do app
 
 > Documento de desenho do app. Direção aprovada pelo Cainã em
-> 2026-12-19, incluindo o **nome final: Shema** (o desenho nasceu com o
+> 2026-12-19, incluindo o **nome final: Shemá** (o desenho nasceu com o
 > nome de trabalho “Ressuscitou”, em `~/workspace/ressuscitou/DESIGN.md`,
 > e foi adaptado para cá com o nome novo).
-> Assinatura: **“Shema — a vida do Caminho, partilhada.”**
+> Assinatura: **“Shemá — a vida do Caminho, partilhada.”**
 > A área de cantos chama-se **Cantos/Festival**.
 
 ## 1. O que é
@@ -47,15 +47,15 @@ fotografa e guarda memória.
 
 ## 2. Nome e identidade
 
-### Nome: **Shema** (decisão do Cainã, 2026-12-19)
+### Nome: **Shemá** (decisão do Cainã, 2026-12-19)
 
-*Shema* — “escuta” — é curto, forte e bonito, fácil de virar marca, e
+*Shemá* — “escuta” — é curto, forte e bonito, fácil de virar marca, e
 diz o coração do app: escutar a Palavra, escutar os cantos, escutar uns
 aos outros. O nome de trabalho anterior, “Ressuscitou”, fica como
 saudação e anúncio dentro do app (abertura, pódio, festa), sem ser o
 nome do produto.
 
-Assinatura curta, para capa e loja: **“Shema — a vida do Caminho,
+Assinatura curta, para capa e loja: **“Shemá — a vida do Caminho,
 partilhada.”**
 
 ### Símbolo
@@ -75,21 +75,52 @@ Regra: nada de reproduzir ícone, pintura ou desenho específico de
 qualquer artista. Inspiração é de linguagem — traço firme, cor chapada,
 dourado, figuras frontais e simples — nunca de obra.
 
+
+### Direção de arte: noite e dourado (decisão do Cainã, 2026-12-19)
+
+O Cainã achou o estilo claro "um pouco sem graça" e pediu tema mais
+escuro, mais inspirado nos ícones do Kiko Argüello, com as imagens
+serenas em telas inteiras e datas específicas, não como imagem no card.
+Vale a partir da **1.2.0**:
+
+- **Tema escuro profundo como base**: fundo quase preto azul-noite
+  (`#0D0F16`) com degradê quente, arco frontal duplo dourado atrás do
+  conteúdo, estrelas e colinas profundas — moldura de ícone, figuras
+  frontais simples e traço firme como linguagem, sem copiar nenhuma
+  obra, ícone ou texto do Kiko ou de terceiros.
+- **Dourado luminoso** (`#E8B84B`/`#F6D47C`) é a luz do app: bordas,
+  títulos, selos e o sol do símbolo. Vermelho tijolo, azul, oliva,
+  vinho e terracota entram vivos sobre o escuro, cada área com sua
+  cor-mãe e sua superfície profunda tingida. Texto principal marfim
+  (`#FFF3DC`), secundário areia dourada; contraste conferido nos prints.
+- **Card é gráfico, nunca ilustração miniatura**: superfície escura
+  tingida, borda dourada, sombra profunda, medalhão em arco com halo e
+  ícone frontal da área, nome em dourado claro e subtítulo legível.
+- **Ilustração serena só em tela inteira**: abertura do app, capa de
+  cada área (tocou, entrou), tempos e datas litúrgicas, modo
+  recolhimento e pódio/celebração. A imagem cobre a tela com véu da
+  noite nas pontas para o texto respirar legível por cima.
+- **Tempos litúrgicos** com ilustração própria: Advento (Ó Raiz de
+  Jessé, 27/11–24/12), Natal e Epifania, Quaresma e Tempo Pascal
+  calculados pelo cômputo da Páscoa, Assunção e Todos os Santos. Na
+  home o tempo aparece como selo de texto; tocar abre a tela inteira.
+  Ilustrações reaproveitadas por afinidade (sol nascente na Páscoa e no
+  Natal, altar e livro na Quaresma); arte nova por tempo é evolução.
+- As ilustrações existentes (`assets/capas/*.webp`, 720×900, WebP leve)
+  continuam as mesmas; o que mudou é onde elas moram e o tema ao redor.
+
 ### Paleta
 
-Base quente e luminosa, para o app parecer festa e manhã de Páscoa:
+- **Noite** `#0D0F16` — fundo base, quase preto azulado.
+- **Superfície** `#1E1B29` — card escuro; **superfície alta** `#2C2639`.
+- **Dourado** `#E8B84B` e **dourado claro** `#F6D47C` — luz, borda, título.
+- **Tijolo** `#DE6A4E`, **azul** `#6FA3D8`, **oliva** `#A8C686`,
+  **vinho** `#D07A8C`, **terracota** `#E59A63` — cores-mãe das áreas.
+- **Marfim** `#FFF3DC` — texto principal; **areia** `#D8C491` — secundário.
+- **Tinta** `#17110C` — contorno, sombra e texto sobre dourado.
 
-- **Dourado** `#D9A441` — luz, capa, prêmios, destaques.
-- **Vermelho tijolo** `#B3402A` — ação principal, competições.
-- **Azul profundo** `#1F4E79` — noite, escuta, Cantos/Festival.
-- **Verde oliva** `#6B8E4E` — preparação, natureza, confirmação.
-- **Marfim** `#FFF7E8` — fundo claro das páginas.
-- **Tinta** `#2B2118` — texto e bordas grossas.
-
-Cada área tem uma cor-mãe própria, como cada jogo da Turmora tem
-identidade, mas todas compartilham borda grossa de tinta, sombra dura,
-cards pastel e tipografia de título com personalidade. Nada de card
-branco apagado; simplificar é tirar elemento, não tirar cor.
+Simplificar continua sendo tirar elemento, não tirar cor: o escuro é
+profundo, mas cada área segue colorida e reconhecível de longe.
 
 ### Tipografia
 
@@ -143,7 +174,8 @@ Home simples, primeiros 10 segundos claros:
 
 - Topo: avatar, nome, título, sequência de dias e moedas.
 - Botão grande: **Entrar numa sala** e **Criar sala** por QR.
-- Cards grandes das áreas, cada um com capa própria:
+- Cards grandes e gráficos das áreas (medalhão, cor e nome; a
+  ilustração mora na capa em tela inteira ao tocar):
   - **Mural** — fotos e vídeos partilhados.
   - **Preparação** — montar a celebração juntos.
   - **Cantos/Festival** — ouvir, gravar, partilhar e competir cantando.
@@ -218,7 +250,7 @@ guarda como material da equipe.
 
 ### 4.3 Cantos/Festival
 
-A área de cantos do Shema, com os dois lados na mesma capa: **escutar e
+A área de cantos do Shemá, com os dois lados na mesma capa: **escutar e
 partilhar** de um lado, **competir cantando** do outro. Ao entrar, a
 primeira decisão é o modo: **Ouvir e gravar** ou **Festival**.
 
@@ -561,7 +593,7 @@ Detalhe e ordem em [`ROADMAP.md`](ROADMAP.md):
 - **Escopo grande demais:** mural, preparação, Cantos/Festival,
   desafios e loja de uma vez é muito. Primeira versão enxuta e fila
   aprovada protegem o projeto.
-- **Nome e marca:** o nome é **Shema** (decisão de 2026-12-19);
+- **Nome e marca:** o nome é **Shemá** (decisão de 2026-12-19);
   conferir se pode ser usado como nome de app sem conflito e se não
   passa impressão de app oficial do Caminho. O app deve se apresentar
   como iniciativa do pessoal, não como canal oficial, salvo autorização
@@ -571,7 +603,7 @@ Detalhe e ordem em [`ROADMAP.md`](ROADMAP.md):
 
 ### Já decididas
 
-1. **Nome final: Shema** — decisão do Cainã em 2026-12-19. Assinatura:
+1. **Nome final: Shemá** — decisão do Cainã em 2026-12-19. Assinatura:
    “a vida do Caminho, partilhada”.
 2. **Área de cantos: Cantos/Festival** — ouvir/gravar/partilhar e
    competições de cantos na mesma área.
@@ -594,8 +626,31 @@ Detalhe e ordem em [`ROADMAP.md`](ROADMAP.md):
 
 ## 11. Próximo passo sugerido
 
-Com o desenho aprovado e o nome **Shema** fechado, o próximo passo é o
+Com o desenho aprovado e o nome **Shemá** fechado, o próximo passo é o
 **protótipo jogável da primeira versão**: home com capas, sala por QR,
 Cantos/Festival e desafio de foto, com prints conferidos, para o Cainã
 testar no celular antes de abrir o escopo inteiro. Ver
 [`ROADMAP.md`](ROADMAP.md).
+
+## Liturgia Diária e nome Shemá (1.3.0)
+
+- O nome exibido é **Shemá**, com acento agudo no A, em app, capas,
+  tour, página de instalação e documentação. Repositório
+  (`cainalo/shema`), `applicationId` e nomes de arquivo de atualização
+  ficam sem acento para não quebrar instalação nem atualização.
+- Nova área **Liturgia**: capa em tela inteira e páginas simples sem
+  rolagem — dia, leituras, salmo/antífonas e reflexão/propósito — com
+  navegação para dias anteriores/seguintes e volta a hoje.
+- O calendário é calculado no aparelho (Advento, Natal, Quaresma,
+  Tríduo, Páscoa, Tempo Comum, ciclos A/B/C e I/II, cor litúrgica,
+  solenidades móveis no Brasil e celebrações fixas principais).
+- **Fonte e limite:** o Shemá não embute tradução bíblica nem texto
+  litúrgico protegido. Mostra referências do Lecionário numa base
+  verificada (domingos do Advento, 17–24 de dezembro, Natal, Ano Novo,
+  Epifania, Batismo, Cinzas, Tríduo, Páscoa e Pentecostes); fora dela,
+  diz claramente que a referência se confirma na Liturgia Diária
+  oficial das Edições CNBB, aberta por botão. Reflexão e propósito são
+  redação original do Shemá.
+- Integração leve: partilhar intenção em texto ou foto do dia no mural
+  (inclusive da sala) e preparar a celebração já com leituras, salmo e
+  propósito anotados nas partes.

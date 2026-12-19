@@ -1,8 +1,8 @@
-# Créditos e licenças — Shema
+# Créditos e licenças — Shemá
 
-**Shema — a vida do Caminho, partilhada.**
+**Shemá — a vida do Caminho, partilhada.**
 
-O Shema é construído com bibliotecas livres. Este arquivo lista as
+O Shemá é construído com bibliotecas livres. Este arquivo lista as
 bibliotecas usadas ou previstas para a v1, para que serve cada uma e a
 licença típica de cada uma.
 
@@ -18,7 +18,7 @@ licença típica de cada uma.
 
 ## Bibliotecas
 
-| Biblioteca | Para que serve no Shema | Licença típica | Estado |
+| Biblioteca | Para que serve no Shemá | Licença típica | Estado |
 |---|---|---|---|
 | [Flutter](https://flutter.dev) (SDK, inclui Dart) | Base do app: interface, animação e build Android | BSD 3-Clause | conferir versão em uso |
 | `audioplayers` | Tocar trilhas, sons de interface e os áudios de cantos/ensaios, em canal de mídia | MIT | conferir |

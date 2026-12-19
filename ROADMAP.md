@@ -1,6 +1,6 @@
-# Roadmap — Shema
+# Roadmap — Shemá
 
-**Shema — a vida do Caminho, partilhada.**
+**Shemá — a vida do Caminho, partilhada.**
 
 Plano de construção do app: primeira versão (v1) enxuta e jogável num
 encontro real, e a fila de evolução depois dela, um passo de cada vez,
@@ -137,10 +137,19 @@ de atualização com modal + tour a cada entrega:
 
 ## Decisões que destravam o caminho
 
-- **Já decididas (2026-12-19):** nome **Shema**, assinatura “a vida do
+- **Já decididas (2026-12-19):** nome **Shemá**, assinatura “a vida do
   Caminho, partilhada”, área **Cantos/Festival**, v1 local + Wi-Fi sem
   servidor, moedas sem dinheiro real.
 - **Quando chegar a hora, do Cainã:** símbolo final (sol nascente com
   cruz vazada ou peixe com sol atrás), anonimato padrão no festival,
   turma e tipo de encontro do teste real da v1, e um dia a decisão de
   servidor.
+
+## 1.3.0 — Shemá e Liturgia Diária
+
+- Nome exibido corrigido para **Shemá** em todo o app e docs.
+- Área Liturgia Diária com calendário calculado, referências
+  verificadas onde há base, fonte oficial da CNBB para o texto
+  completo, reflexão/propósito originais e integração com mural e
+  preparação. Evolução futura: ampliar a base verificada de
+  referências sem embutir texto protegido sem licença.

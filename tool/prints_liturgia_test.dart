@@ -46,7 +46,6 @@ void main() {
     final store = ShemaStore();
     await store.carregar();
     store.perfil.nome = 'Cainã';
-    store.perfil.moedas = 340;
     store.perfil.pontos = 620;
     store.perfil.estilo = const EstiloAvatar(
       personagem: 'salmista',

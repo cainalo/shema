@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shema/avatar.dart';
+import 'package:shema/biblia.dart';
+import 'package:shema/cantos_caminho.dart';
 import 'package:shema/liturgia.dart';
 import 'package:shema/models.dart';
 import 'package:shema/room.dart';
@@ -36,10 +38,10 @@ void main() {
   });
 
   group('perfil e progressão', () {
-    test('sequência de dias e moedas do dia', () {
+    test('sequência de dias, sem moedas', () {
       final perfil = Perfil();
-      expect(perfil.registrarDia(DateTime(2026, 12, 19)), 15);
-      expect(perfil.registrarDia(DateTime(2026, 12, 19)), 0);
+      expect(perfil.registrarDia(DateTime(2026, 12, 19)), isTrue);
+      expect(perfil.registrarDia(DateTime(2026, 12, 19)), isFalse);
       expect(perfil.sequenciaDias, 1);
       perfil.registrarDia(DateTime(2026, 12, 20));
       expect(perfil.sequenciaDias, 2);
@@ -47,7 +49,7 @@ void main() {
       expect(perfil.sequenciaDias, 1);
     });
 
-    test('título sobe com pontos e título da loja é preservado', () {
+    test('título sobe com pontos e título escolhido é preservado', () {
       final perfil = Perfil();
       perfil.ganhar(pontosGanhos: 500, area: 'festival');
       expect(perfil.titulo, 'Salmista em formação');
@@ -55,20 +57,6 @@ void main() {
       perfil.titulo = 'Voz que acorda a casa';
       perfil.ganhar(pontosGanhos: 10);
       expect(perfil.titulo, 'Voz que acorda a casa');
-    });
-
-    test('loja: compra, equipa e não compra sem moedas', () async {
-      SharedPreferences.setMockInitialValues({});
-      final store = ShemaStore();
-      await store.carregar();
-      store.perfil.moedas = 200;
-      final coroa = catalogoLoja.firstWhere((i) => i.id == 'acc-coroa');
-      expect(store.comprar(coroa), isTrue);
-      expect(store.perfil.estilo.acessorio, 'coroa');
-      expect(store.perfil.moedas, 80);
-      expect(store.comprar(coroa), isFalse);
-      final medalha = catalogoLoja.firstWhere((i) => i.id == 'med-festival');
-      expect(store.comprar(medalha), isFalse);
     });
 
     test('ranking mistura você e bots marcados', () async {
@@ -197,15 +185,18 @@ void main() {
 
     test('preparação: assumir, ensaio e pronto pontua', () {
       final engine = salaComTurma();
-      engine.aplicar('marta', {'tipo': 'preparacao_assumir', 'parte': 'Salmo'});
+      engine.aplicar('marta', {
+        'tipo': 'preparacao_assumir',
+        'parte': 'Canto de entrada',
+      });
       final parte = engine.preparacao.partes.firstWhere(
-        (p) => p.nome == 'Salmo',
+        (p) => p.nome == 'Canto de entrada',
       );
       expect(parte.responsavel, 'Marta');
       expect(parte.estado, 'ensaiando');
       engine.aplicar('marta', {
         'tipo': 'preparacao_estado',
-        'parte': 'Salmo',
+        'parte': 'Canto de entrada',
         'estado': 'pronto',
       });
       expect(parte.estado, 'pronto');
@@ -360,13 +351,8 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Próxima'));
       await tester.pump();
-      expect(find.text('Leituras do dia'), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (w) => w is RichText && w.text.toPlainText().contains('Lc 1,5-25'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Leituras'), findsOneWidget);
+      expect(find.textContaining('Lc 1,5-25'), findsOneWidget);
       await tester.tap(find.text('Próxima'));
       await tester.pump();
       expect(find.text('Salmo e antífonas'), findsOneWidget);
@@ -379,9 +365,9 @@ void main() {
       expect(store.preparacoes.first.nome, contains('Liturgia'));
       expect(
         store.preparacoes.first.partes
-            .firstWhere((p) => p.nome == 'Leituras')
-            .nota,
-        contains('Lc 1,5-25'),
+            .firstWhere((p) => p.categoria == 'evangelho')
+            .referencia,
+        'Lc 1,5-25',
       );
       expect(tester.takeException(), isNull);
     });
@@ -418,6 +404,10 @@ void main() {
       expect(find.text('MURAL'), findsOneWidget);
       expect(find.text('FESTIVAL'), findsOneWidget);
       expect(find.text('Ranking'), findsOneWidget);
+      expect(find.text('ÁLBUM'), findsOneWidget);
+      expect(find.text('Loja'), findsNothing);
+      expect(find.text('a vida do Caminho, partilhada'), findsNothing);
+      expect(find.text('fotos e vídeos partilhados'), findsNothing);
       // Card é gráfico: nenhuma ilustração miniatura na home.
       expect(find.byType(Image), findsNothing);
       expect(tester.takeException(), isNull);
@@ -447,7 +437,7 @@ void main() {
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
       expect(find.text('MURAL'), findsOneWidget);
-      await tester.tap(find.text('Toque para entrar'));
+      await tester.tap(find.text('Entrar'));
       await tester.pumpAndSettle();
       expect(find.text('Partilhar foto ou vídeo'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -493,6 +483,114 @@ void main() {
       expect(find.text('O que a turma quer fazer?'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    test('teminha e temão têm a estrutura explicada pelo Cainã', () {
+      final teminha = Preparacao.teminha(
+        id: 't1',
+        nome: 'Teminha',
+        membros: ['Ana', 'Pedro'],
+      );
+      expect(teminha.celebracoes.length, 1);
+      final nomes = [for (final p in teminha.partes) p.nome];
+      expect(nomes.first, 'Monição ambiental');
+      expect(nomes[1], 'Canto de entrada');
+      expect(nomes.where((n) => n.contains('leitura')).length, 9);
+      expect(nomes, contains('Evangelho — responsável da comunidade'));
+      expect(nomes.where((n) => n.startsWith('Canto de resposta')).length, 3);
+      expect(nomes.last, 'Canto final');
+
+      final temao = Preparacao.temao(
+        id: 't2',
+        nome: 'Temão',
+        membros: ['Ana', 'Pedro'],
+        leiturasPrimeira: 4,
+      );
+      expect(temao.celebracoes.length, 4);
+      expect(
+        temao.celebracoes[0].partes
+            .where((p) => p.categoria == 'monicao-canto')
+            .length,
+        4,
+      );
+      expect(temao.celebracoes[1].tipo, 'catequeses');
+      expect(temao.celebracoes[1].partes.length, 2);
+      expect(temao.celebracoes[2].tipo, 'questionario');
+      expect(temao.perguntas.length, 3);
+      expect(temao.celebracoes[3].partes.map((p) => p.nome), nomes);
+      final volta = Preparacao.fromJson(temao.toJson());
+      expect(volta.celebracoes.length, 4);
+      expect(volta.membros, ['Ana', 'Pedro']);
+    });
+
+    test('catálogo de cantos por etapa, só nomes', () {
+      expect(catalogoCantosCaminho.length, greaterThan(200));
+      expect(etapasCantos, contains('Pré-catecumenato'));
+      expect(etapasCantos, contains('Catecumenato'));
+      expect(etapasCantos, contains('Eleição'));
+      expect(cantosDaEtapa('Pré-catecumenato').length, greaterThan(100));
+    });
+
+    test('Bíblia católica completa e referências da liturgia', () async {
+      final biblia = await Biblia.carregar();
+      expect(biblia.livros.length, 73);
+      expect(
+        biblia.livros.map((l) => l.codigo),
+        containsAll([
+          'TOB',
+          'JDT',
+          'ESG',
+          'WIS',
+          'SIR',
+          'BAR',
+          '1MA',
+          '2MA',
+          'DAG',
+        ]),
+      );
+      final evangelho = biblia.resolver('Lc 1,5-25');
+      expect(evangelho.length, 21);
+      expect(evangelho.first.texto, contains('Zacarias'));
+      final primeira = biblia.resolver('Jz 13,2-7.24-25a');
+      expect(primeira.map((v) => v.numero), [2, 3, 4, 5, 6, 7, 24, 25]);
+      final salmo = biblia.resolver('Sl 70(71),3-4a.5-6ab.16-17');
+      expect(salmo.first.capitulo, 71);
+      expect(salmo.map((v) => v.numero), [3, 4, 5, 6, 16, 17]);
+    });
+
+    testWidgets('todas as áreas abrem pela capa na primeira vez', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = await storePronta();
+      for (final area in areas) {
+        store.perfil.areasVisitadas = {};
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(area.id),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: FilledButton(
+                    onPressed: () => abrirArea(context, store, area),
+                    child: const Text('abrir'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('abrir'));
+        await tester.pumpAndSettle();
+        expect(find.text(area.nome), findsOneWidget, reason: area.id);
+        await tester.tap(find.text('Entrar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Como funciona'), findsNothing, reason: area.id);
+        expect(tester.takeException(), isNull, reason: area.id);
+      }
+    });
+
     test('ilustrações de tela inteira: áreas e tempos litúrgicos', () {
       for (final area in areas) {
         expect(
@@ -533,7 +631,7 @@ void main() {
       expect(find.text('SHEMÁ'), findsOneWidget);
       expect(find.text('Advento'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
-      await tester.tap(find.text('Toque para entrar'));
+      await tester.tap(find.text('Entrar'));
       expect(entrou, isTrue);
       expect(tester.takeException(), isNull);
     });

@@ -654,3 +654,37 @@ testar no celular antes de abrir o escopo inteiro. Ver
 - Integração leve: partilhar intenção em texto ou foto do dia no mural
   (inclusive da sala) e preparar a celebração já com leituras, salmo e
   propósito anotados nas partes.
+
+## 1.4.0 — teste real do Cainã (2026-12-19)
+
+- **Sem letrinha miúda (regra permanente):** nada de subtítulo
+  explicativo, texto explicando a página, rodapé de fonte ou guia
+  antes de entrar. Só título, dado essencial e ação clara.
+  Créditos e licenças ficam na página própria **Créditos** (Perfil).
+- **Home sem corte:** grade calculada pela altura real (4 fileiras em
+  pé, Álbum inteiro embaixo; 3 deitado), sem rolagem. Capa de área em
+  tela inteira: tocou, entrou — sem guia intermediário.
+- **Preparação teminha/temão:** grupo cadastrado e funções
+  distribuídas. Teminha: monição ambiental, canto de entrada, 3
+  leituras (monição, leitor, canto de resposta), Evangelho do
+  responsável da comunidade sem canto de resposta, canto final.
+  Temão: 4 celebrações — leituras em quantidade escolhida com monição
+  do canto de resposta; catequeses divididas entre o grupo;
+  questionário nas casas, comunidade dividida entre os membros e 3
+  perguntas definidas; final igual ao teminha. Cantos escolhidos do
+  catálogo por etapa; preparação partilhada e editável na sala por QR.
+- **Cantos do Caminho:** só nomes e etapas (Pré-catecumenato,
+  Catecumenato, Eleição, Liturgia), pesquisados no Ressuscitou
+  (cn.org.br). Sem letras, partituras ou gravações. Cobertura parcial
+  do repertório; fonte e limite na página de Créditos.
+- **Bíblia no app:** Bíblia Portuguesa Mundial (eBible.org, `porbrbsl`),
+  domínio público, 73 livros (Ester e Daniel gregos). É rascunho em
+  revisão, sem aprovação eclesiástica verificada — nunca apresentar
+  como tradução oficial/CNBB. Liturgia Diária abre as leituras do dia
+  nesse texto; botão CNBB continua para o texto oficial.
+- **Imagens:** nenhuma obra/foto do Kiko ou do Caminho copiada sem
+  licença. Arte original inspirada, em tela inteira e datas
+  específicas, nunca miniatura de card.
+- **Sem loja e sem moedas:** removidas loja, moedas, coleção e
+  recompensa em moeda. Ficam personagem/avatar e ranking leve de
+  participação por pontos.

@@ -1,4 +1,4 @@
-/// Modelos do Shemá: perfil, mural, cantos, preparação, ranking, loja, bots.
+/// Modelos do Shemá: perfil, mural, cantos, preparação, ranking e bots.
 library;
 
 import 'dart:convert';
@@ -9,29 +9,24 @@ class Perfil {
   Perfil({
     this.nome = '',
     this.estilo = const EstiloAvatar(),
-    this.moedas = 60,
     this.pontos = 0,
     this.titulo = 'Chegando agora',
     this.sequenciaDias = 0,
     this.ultimoDia = '',
-    Set<String>? colecao,
     Set<String>? favoritos,
     Map<String, int>? pontosPorArea,
     this.somLigado = true,
     this.versaoVista = '',
     this.areasVisitadas = const {},
-  }) : colecao = colecao ?? {},
-       favoritos = favoritos ?? {},
+  }) : favoritos = favoritos ?? {},
        pontosPorArea = pontosPorArea ?? {};
 
   String nome;
   EstiloAvatar estilo;
-  int moedas;
   int pontos;
   String titulo;
   int sequenciaDias;
   String ultimoDia;
-  final Set<String> colecao;
   final Set<String> favoritos;
   final Map<String, int> pontosPorArea;
   bool somLigado;
@@ -41,12 +36,10 @@ class Perfil {
   Map<String, dynamic> toJson() => {
     'nome': nome,
     'estilo': estilo.codificar(),
-    'moedas': moedas,
     'pontos': pontos,
     'titulo': titulo,
     'sequenciaDias': sequenciaDias,
     'ultimoDia': ultimoDia,
-    'colecao': colecao.toList(),
     'favoritos': favoritos.toList(),
     'pontosPorArea': pontosPorArea,
     'somLigado': somLigado,
@@ -57,12 +50,10 @@ class Perfil {
   static Perfil fromJson(Map<String, dynamic> j) => Perfil(
     nome: j['nome'] as String? ?? '',
     estilo: EstiloAvatar.decodificar(j['estilo'] as String?),
-    moedas: (j['moedas'] as num?)?.toInt() ?? 60,
     pontos: (j['pontos'] as num?)?.toInt() ?? 0,
     titulo: j['titulo'] as String? ?? 'Chegando agora',
     sequenciaDias: (j['sequenciaDias'] as num?)?.toInt() ?? 0,
     ultimoDia: j['ultimoDia'] as String? ?? '',
-    colecao: {...?(j['colecao'] as List?)?.map((e) => '$e')},
     favoritos: {...?(j['favoritos'] as List?)?.map((e) => '$e')},
     pontosPorArea: {
       for (final e in ((j['pontosPorArea'] as Map?) ?? {}).entries)
@@ -73,23 +64,21 @@ class Perfil {
     areasVisitadas: {...?(j['areasVisitadas'] as List?)?.map((e) => '$e')},
   );
 
-  /// Registra o dia de uso e devolve moedas de boas-vindas do dia (0 se já veio).
-  int registrarDia(DateTime agora) {
+  /// Registra o dia de uso (sequência), sem moeda nem recompensa.
+  bool registrarDia(DateTime agora) {
     final hoje =
         '${agora.year}-${agora.month.toString().padLeft(2, '0')}-${agora.day.toString().padLeft(2, '0')}';
-    if (ultimoDia == hoje) return 0;
+    if (ultimoDia == hoje) return false;
     final ontem = agora.subtract(const Duration(days: 1));
     final ontemStr =
         '${ontem.year}-${ontem.month.toString().padLeft(2, '0')}-${ontem.day.toString().padLeft(2, '0')}';
     sequenciaDias = ultimoDia == ontemStr ? sequenciaDias + 1 : 1;
     ultimoDia = hoje;
-    moedas += 15;
-    return 15;
+    return true;
   }
 
-  void ganhar({int pontosGanhos = 0, int moedasGanhas = 0, String area = ''}) {
+  void ganhar({int pontosGanhos = 0, String area = ''}) {
     pontos += pontosGanhos;
-    moedas += moedasGanhas;
     if (area.isNotEmpty && pontosGanhos != 0) {
       pontosPorArea[area] = (pontosPorArea[area] ?? 0) + pontosGanhos;
     }
@@ -112,7 +101,7 @@ String tituloPorPontos(int pontos, {String tituloAtual = ''}) {
   for (final (limite, nome) in escada) {
     if (pontos >= limite) atual = nome;
   }
-  // Título equipado da loja não é sobrescrito pela escada automática.
+  // Título escolhido no perfil não é sobrescrito pela escada automática.
   if (tituloAtual.isNotEmpty &&
       !escada.any((e) => e.$2 == tituloAtual) &&
       tituloAtual != 'Chegando agora') {
@@ -255,245 +244,305 @@ const categoriasMural = [
   'Liturgia',
 ];
 
+/// Parte de uma celebração preparada: monição, canto, leitura, catequese…
+/// [responsavel] é quem faz; [canto] é o nome escolhido no catálogo do
+/// Caminho; [referencia] guarda a leitura (ex.: "Is 11,1-10").
 class PartePreparacao {
   PartePreparacao({
     required this.nome,
+    this.categoria = 'parte',
     this.responsavel = '',
     this.estiloResponsavel = '',
-    this.estado = 'a fazer', // a fazer | ensaiando | pronto
+    this.estado = 'a fazer',
     this.nota = '',
+    this.canto = '',
+    this.referencia = '',
     this.audioCaminho,
     this.audioBase64,
   });
 
-  final String nome;
+  String nome;
+  String categoria;
   String responsavel;
   String estiloResponsavel;
   String estado;
   String nota;
+  String canto;
+  String referencia;
   String? audioCaminho;
   String? audioBase64;
 
   Map<String, dynamic> toJson({bool comMidia = true}) => {
     'nome': nome,
+    'categoria': categoria,
     'responsavel': responsavel,
     'estiloResponsavel': estiloResponsavel,
     'estado': estado,
     'nota': nota,
+    'canto': canto,
+    'referencia': referencia,
     'audioCaminho': audioCaminho,
     if (comMidia) 'audioBase64': audioBase64,
   };
 
   static PartePreparacao fromJson(Map<String, dynamic> j) => PartePreparacao(
     nome: j['nome'] as String? ?? '',
+    categoria: j['categoria'] as String? ?? 'parte',
     responsavel: j['responsavel'] as String? ?? '',
     estiloResponsavel: j['estiloResponsavel'] as String? ?? '',
     estado: j['estado'] as String? ?? 'a fazer',
     nota: j['nota'] as String? ?? '',
+    canto: j['canto'] as String? ?? '',
+    referencia: j['referencia'] as String? ?? '',
     audioCaminho: j['audioCaminho'] as String?,
     audioBase64: j['audioBase64'] as String?,
   );
 }
 
+/// Uma celebração dentro da preparação (teminha tem 1; temão tem 4).
+class CelebracaoPreparacao {
+  CelebracaoPreparacao({
+    required this.titulo,
+    this.tipo = 'celebracao',
+    List<PartePreparacao>? partes,
+  }) : partes = partes ?? [];
+
+  String titulo;
+  String tipo; // celebracao | catequeses | questionario
+  final List<PartePreparacao> partes;
+
+  int get prontas => partes.where((p) => p.estado == 'pronto').length;
+
+  Map<String, dynamic> toJson({bool comMidia = true}) => {
+    'titulo': titulo,
+    'tipo': tipo,
+    'partes': [for (final p in partes) p.toJson(comMidia: comMidia)],
+  };
+
+  static CelebracaoPreparacao fromJson(Map<String, dynamic> j) =>
+      CelebracaoPreparacao(
+        titulo: j['titulo'] as String? ?? 'Celebração',
+        tipo: j['tipo'] as String? ?? 'celebracao',
+        partes: [
+          for (final p in (j['partes'] as List? ?? []))
+            PartePreparacao.fromJson((p as Map).cast<String, dynamic>()),
+        ],
+      );
+}
+
+PartePreparacao _parte(String nome, String categoria) =>
+    PartePreparacao(nome: nome, categoria: categoria);
+
+/// Estrutura do teminha, como o Cainã explicou: monição ambiental, canto
+/// de entrada, 3 leituras (monição + leitor + canto de resposta),
+/// Evangelho (monição + responsável da comunidade, sem canto de
+/// resposta) e canto final.
+List<PartePreparacao> partesTeminha() => [
+  _parte('Monição ambiental', 'monicao'),
+  _parte('Canto de entrada', 'canto'),
+  for (var i = 1; i <= 3; i++) ...[
+    _parte('Monição da $iª leitura', 'monicao'),
+    _parte('$iª leitura', 'leitura'),
+    _parte('Canto de resposta da $iª leitura', 'canto-resposta'),
+  ],
+  _parte('Monição do Evangelho', 'monicao'),
+  _parte('Evangelho — responsável da comunidade', 'evangelho'),
+  _parte('Canto final', 'canto'),
+];
+
+/// 1ª celebração do temão: quantidade de leituras escolhida, sem
+/// Evangelho fixo no fim, e canto de resposta também com monição.
+List<PartePreparacao> partesTemaoPrimeira(int leituras) => [
+  _parte('Monição ambiental', 'monicao'),
+  _parte('Canto de entrada', 'canto'),
+  for (var i = 1; i <= leituras; i++) ...[
+    _parte('Monição da $iª leitura', 'monicao'),
+    _parte('$iª leitura', 'leitura'),
+    _parte('Monição do canto de resposta da $iª leitura', 'monicao-canto'),
+    _parte('Canto de resposta da $iª leitura', 'canto-resposta'),
+  ],
+  _parte('Canto final', 'canto'),
+];
+
 class Preparacao {
   Preparacao({
     required this.id,
     required this.nome,
-    this.tipo = 'Eucaristia',
+    this.tipo = 'teminha', // teminha | temao | livre
+    this.tema = '',
     this.data = '',
-    List<PartePreparacao>? partes,
+    List<String>? membros,
+    this.responsavelComunidade = '',
+    List<CelebracaoPreparacao>? celebracoes,
+    List<String>? perguntas,
+    Map<String, String>? gruposQuestionario,
     DateTime? criadaEm,
-  }) : partes = partes ?? partesPadrao(),
+  }) : membros = membros ?? [],
+       celebracoes =
+           celebracoes ??
+           [
+             CelebracaoPreparacao(
+               titulo: 'Celebração',
+               partes: partesTeminha(),
+             ),
+           ],
+       perguntas = perguntas ?? ['', '', ''],
+       gruposQuestionario = gruposQuestionario ?? {},
        criadaEm = criadaEm ?? DateTime.now();
+
+  factory Preparacao.teminha({
+    required String id,
+    required String nome,
+    String tema = '',
+    List<String> membros = const [],
+  }) => Preparacao(
+    id: id,
+    nome: nome,
+    tipo: 'teminha',
+    tema: tema,
+    membros: [...membros],
+    celebracoes: [
+      CelebracaoPreparacao(
+        titulo: 'Celebração do teminha',
+        partes: partesTeminha(),
+      ),
+    ],
+  );
+
+  factory Preparacao.temao({
+    required String id,
+    required String nome,
+    String tema = '',
+    List<String> membros = const [],
+    int leiturasPrimeira = 3,
+  }) => Preparacao(
+    id: id,
+    nome: nome,
+    tipo: 'temao',
+    tema: tema,
+    membros: [...membros],
+    celebracoes: [
+      CelebracaoPreparacao(
+        titulo: '1ª celebração',
+        partes: partesTemaoPrimeira(leiturasPrimeira),
+      ),
+      CelebracaoPreparacao(
+        titulo: '2ª celebração — catequeses',
+        tipo: 'catequeses',
+        partes: [
+          for (final m in membros)
+            PartePreparacao(
+              nome: 'Catequese de $m',
+              categoria: 'catequese',
+              responsavel: m,
+            ),
+          if (membros.isEmpty)
+            PartePreparacao(nome: 'Catequese 1', categoria: 'catequese'),
+        ],
+      ),
+      CelebracaoPreparacao(
+        titulo: '3ª celebração — questionário',
+        tipo: 'questionario',
+        partes: [
+          for (final m in membros)
+            PartePreparacao(
+              nome: 'Grupo na casa de $m',
+              categoria: 'questionario',
+              responsavel: m,
+            ),
+          if (membros.isEmpty)
+            PartePreparacao(nome: 'Grupo 1', categoria: 'questionario'),
+        ],
+      ),
+      CelebracaoPreparacao(titulo: '4ª celebração', partes: partesTeminha()),
+    ],
+  );
 
   final String id;
   String nome;
   String tipo;
+  String tema;
   String data;
-  final List<PartePreparacao> partes;
+  final List<String> membros;
+  String responsavelComunidade;
+  final List<CelebracaoPreparacao> celebracoes;
+
+  /// As três perguntas do questionário (3ª celebração do temão).
+  final List<String> perguntas;
+
+  /// Membro do grupo → irmãos da comunidade no grupo da casa dele.
+  final Map<String, String> gruposQuestionario;
   final DateTime criadaEm;
 
-  static List<PartePreparacao> partesPadrao() => [
-    for (final nome in const [
-      'Acolhida',
-      'Leituras',
-      'Salmo',
-      'Preces',
-      'Cantos',
-      'Altar e ambiente',
-      'Avisos',
-    ])
-      PartePreparacao(nome: nome),
+  /// Todas as partes, para checklist e compatibilidade com a sala.
+  List<PartePreparacao> get partes => [
+    for (final c in celebracoes) ...c.partes,
   ];
 
   int get prontas => partes.where((p) => p.estado == 'pronto').length;
-  bool get tudoPronto => prontas == partes.length;
+  bool get tudoPronto => partes.isNotEmpty && prontas == partes.length;
+
+  String get rotuloTipo => switch (tipo) {
+    'temao' => 'Temão · 4 celebrações',
+    'teminha' => 'Teminha · 1 celebração',
+    _ => 'Preparação livre',
+  };
 
   Map<String, dynamic> toJson({bool comMidia = true}) => {
     'id': id,
     'nome': nome,
     'tipo': tipo,
+    'tema': tema,
     'data': data,
-    'partes': [for (final p in partes) p.toJson(comMidia: comMidia)],
+    'membros': membros,
+    'responsavelComunidade': responsavelComunidade,
+    'celebracoes': [for (final c in celebracoes) c.toJson(comMidia: comMidia)],
+    'perguntas': perguntas,
+    'gruposQuestionario': gruposQuestionario,
     'criadaEm': criadaEm.toIso8601String(),
   };
 
-  static Preparacao fromJson(Map<String, dynamic> j) => Preparacao(
-    id: j['id'] as String,
-    nome: j['nome'] as String? ?? 'Preparação',
-    tipo: j['tipo'] as String? ?? 'Eucaristia',
-    data: j['data'] as String? ?? '',
-    partes: [
-      for (final p in (j['partes'] as List? ?? []))
-        PartePreparacao.fromJson((p as Map).cast<String, dynamic>()),
-    ],
-    criadaEm:
-        DateTime.tryParse(j['criadaEm'] as String? ?? '') ?? DateTime.now(),
-  );
+  static Preparacao fromJson(Map<String, dynamic> j) {
+    final celebracoesJson = j['celebracoes'] as List?;
+    // Preparações antigas tinham só `partes`: viram uma celebração.
+    final celebracoes = celebracoesJson != null
+        ? [
+            for (final c in celebracoesJson)
+              CelebracaoPreparacao.fromJson((c as Map).cast<String, dynamic>()),
+          ]
+        : [
+            CelebracaoPreparacao(
+              titulo: 'Celebração',
+              partes: [
+                for (final p in (j['partes'] as List? ?? []))
+                  PartePreparacao.fromJson((p as Map).cast<String, dynamic>()),
+              ],
+            ),
+          ];
+    return Preparacao(
+      id: j['id'] as String? ?? novoId(),
+      nome: j['nome'] as String? ?? 'Preparação',
+      tipo: j['tipo'] as String? ?? 'livre',
+      tema: j['tema'] as String? ?? '',
+      data: j['data'] as String? ?? '',
+      membros: [for (final m in (j['membros'] as List? ?? [])) '$m'],
+      responsavelComunidade: j['responsavelComunidade'] as String? ?? '',
+      celebracoes: celebracoes,
+      perguntas: [
+        for (var i = 0; i < 3; i++)
+          i < ((j['perguntas'] as List?)?.length ?? 0)
+              ? '${(j['perguntas'] as List)[i]}'
+              : '',
+      ],
+      gruposQuestionario: {
+        for (final e in ((j['gruposQuestionario'] as Map?) ?? {}).entries)
+          '${e.key}': '${e.value}',
+      },
+      criadaEm:
+          DateTime.tryParse(j['criadaEm'] as String? ?? '') ?? DateTime.now(),
+    );
+  }
 }
-
-class ItemLoja {
-  const ItemLoja({
-    required this.id,
-    required this.nome,
-    required this.categoria,
-    required this.preco,
-    required this.raridade,
-    this.acessorio,
-    this.moldura,
-    this.titulo,
-  });
-
-  final String id;
-  final String nome;
-  final String categoria; // Acessório | Moldura | Título | Medalha
-  final int preco;
-  final String raridade; // comum | raro | especial
-  final String? acessorio;
-  final String? moldura;
-  final String? titulo;
-}
-
-const catalogoLoja = <ItemLoja>[
-  ItemLoja(
-    id: 'acc-coroa',
-    nome: 'Coroa dourada',
-    categoria: 'Acessório',
-    preco: 120,
-    raridade: 'raro',
-    acessorio: 'coroa',
-  ),
-  ItemLoja(
-    id: 'acc-aureola',
-    nome: 'Auréo­la',
-    categoria: 'Acessório',
-    preco: 180,
-    raridade: 'especial',
-    acessorio: 'aureola',
-  ),
-  ItemLoja(
-    id: 'acc-violao',
-    nome: 'Violão do salmista',
-    categoria: 'Acessório',
-    preco: 90,
-    raridade: 'comum',
-    acessorio: 'violao',
-  ),
-  ItemLoja(
-    id: 'acc-flor',
-    nome: 'Flor da manhã',
-    categoria: 'Acessório',
-    preco: 50,
-    raridade: 'comum',
-    acessorio: 'flor',
-  ),
-  ItemLoja(
-    id: 'acc-cachecol',
-    nome: 'Cachecol tijolo',
-    categoria: 'Acessório',
-    preco: 60,
-    raridade: 'comum',
-    acessorio: 'cachecol',
-  ),
-  ItemLoja(
-    id: 'acc-chapeu',
-    nome: 'Chapéu de peregrino',
-    categoria: 'Acessório',
-    preco: 80,
-    raridade: 'raro',
-    acessorio: 'chapeu',
-  ),
-  ItemLoja(
-    id: 'mol-ouro',
-    nome: 'Anel de ouro',
-    categoria: 'Moldura',
-    preco: 150,
-    raridade: 'raro',
-    moldura: 'ouro',
-  ),
-  ItemLoja(
-    id: 'mol-raios',
-    nome: 'Raios do amanhecer',
-    categoria: 'Moldura',
-    preco: 200,
-    raridade: 'especial',
-    moldura: 'raios',
-  ),
-  ItemLoja(
-    id: 'mol-folhas',
-    nome: 'Folhas de oliveira',
-    categoria: 'Moldura',
-    preco: 100,
-    raridade: 'comum',
-    moldura: 'folhas',
-  ),
-  ItemLoja(
-    id: 'mol-estrelas',
-    nome: 'Estrelas da manhã',
-    categoria: 'Moldura',
-    preco: 130,
-    raridade: 'raro',
-    moldura: 'estrelas',
-  ),
-  ItemLoja(
-    id: 'tit-voz',
-    nome: 'Voz que acorda a casa',
-    categoria: 'Título',
-    preco: 70,
-    raridade: 'comum',
-    titulo: 'Voz que acorda a casa',
-  ),
-  ItemLoja(
-    id: 'tit-fotografo',
-    nome: 'Olhar do detalhe bonito',
-    categoria: 'Título',
-    preco: 70,
-    raridade: 'comum',
-    titulo: 'Olhar do detalhe bonito',
-  ),
-  ItemLoja(
-    id: 'tit-preparador',
-    nome: 'Prepara e não aparece',
-    categoria: 'Título',
-    preco: 110,
-    raridade: 'raro',
-    titulo: 'Prepara e não aparece',
-  ),
-  ItemLoja(
-    id: 'med-festival',
-    nome: 'Medalha do Festival',
-    categoria: 'Medalha',
-    preco: 250,
-    raridade: 'especial',
-  ),
-  ItemLoja(
-    id: 'med-album',
-    nome: 'Medalha do Álbum vivo',
-    categoria: 'Medalha',
-    preco: 160,
-    raridade: 'raro',
-  ),
-];
 
 /// Bots do solo simulado: nomes, estilos e personalidades de voto.
 class Bot {

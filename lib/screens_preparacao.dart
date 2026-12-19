@@ -1,0 +1,1162 @@
+part of 'screens.dart';
+
+// ---------------------------------------------------------------------------
+// Preparação das celebrações — teminha e temão, como o Cainã explicou.
+// Teminha: 1 celebração (monição ambiental, canto de entrada, 3 leituras
+// com monição/leitor/canto de resposta, Evangelho do responsável da
+// comunidade sem canto de resposta, canto final).
+// Temão: 4 celebrações (leituras escolhidas com monição do canto de
+// resposta; catequeses divididas; questionário nas casas com 3 perguntas;
+// e uma final igual ao teminha).
+// ---------------------------------------------------------------------------
+
+class PreparacaoScreen extends StatefulWidget {
+  const PreparacaoScreen({super.key, required this.store, this.sessao});
+  final ShemaStore store;
+  final SalaSessao? sessao;
+
+  @override
+  State<PreparacaoScreen> createState() => _PreparacaoScreenState();
+}
+
+class _PreparacaoScreenState extends State<PreparacaoScreen> {
+  int _indice = 0;
+
+  Preparacao get _preparacao {
+    if (widget.sessao != null) return widget.sessao!.engine.preparacao;
+    if (widget.store.preparacoes.isEmpty) {
+      widget.store.preparacoes = [
+        Preparacao.teminha(
+          id: novoId(),
+          nome: 'Teminha de sábado',
+          membros: [
+            if (widget.store.perfil.nome.isNotEmpty) widget.store.perfil.nome,
+          ],
+        ),
+      ];
+    }
+    return widget.store.preparacoes[_indice.clamp(
+      0,
+      widget.store.preparacoes.length - 1,
+    )];
+  }
+
+  void _salvar() {
+    if (widget.sessao != null) {
+      widget.sessao!.agir({
+        'tipo': 'preparacao_substituir',
+        'preparacao': _preparacao.toJson(),
+      });
+    } else {
+      widget.store.atualizar();
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _novaPreparacao() async {
+    final tipo = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nova preparação'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Voltar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop('teminha'),
+            child: const Text('Teminha'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop('temao'),
+            child: const Text('Temão'),
+          ),
+        ],
+      ),
+    );
+    if (tipo == null || !mounted) return;
+    final tema = await _pedirTexto(
+      context,
+      tipo == 'temao' ? 'Tema do temão' : 'Tema sorteado do teminha',
+      'Ex.: O Bom Pastor',
+    );
+    if (!mounted) return;
+    var leituras = 3;
+    if (tipo == 'temao') {
+      leituras =
+          await showDialog<int>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('1ª celebração'),
+              content: const Text('Quantas leituras ela terá?'),
+              actions: [
+                for (final n in [2, 3, 4, 5, 6])
+                  FilledButton(
+                    onPressed: () => Navigator.of(context).pop(n),
+                    child: Text('$n'),
+                  ),
+              ],
+            ),
+          ) ??
+          3;
+    }
+    if (!mounted) return;
+    final membros = [
+      if (widget.store.perfil.nome.isNotEmpty) widget.store.perfil.nome,
+    ];
+    final nova = tipo == 'temao'
+        ? Preparacao.temao(
+            id: novoId(),
+            nome: 'Temão${(tema ?? '').isEmpty ? '' : ' — $tema'}',
+            tema: tema ?? '',
+            membros: membros,
+            leiturasPrimeira: leituras,
+          )
+        : Preparacao.teminha(
+            id: novoId(),
+            nome: 'Teminha${(tema ?? '').isEmpty ? '' : ' — $tema'}',
+            tema: tema ?? '',
+            membros: membros,
+          );
+    if (widget.sessao != null) {
+      widget.sessao!.engine.preparacao = nova;
+      _salvar();
+    } else {
+      widget.store.preparacoes = [nova, ...widget.store.preparacoes];
+      _indice = 0;
+      widget.store.atualizar();
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ouvir = widget.sessao ?? widget.store;
+    return ListenableBuilder(
+      listenable: ouvir,
+      builder: (context, _) {
+        final preparacao = _preparacao;
+        return Scaffold(
+          body: FundoShema(
+            corCeu: ShemaColors.pastelOliva,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+              child: Column(
+                children: [
+                  Cabecalho(
+                    titulo: 'Preparação',
+                    acao: IconButton(
+                      icon: const Icon(Icons.add_rounded, size: 30),
+                      tooltip: 'Nova preparação',
+                      onPressed: _novaPreparacao,
+                    ),
+                  ),
+                  Text(
+                    preparacao.nome,
+                    style: estiloTitulo(21),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Selo(
+                        texto: preparacao.rotuloTipo,
+                        icone: Icons.celebration_rounded,
+                      ),
+                      Selo(
+                        texto:
+                            '${preparacao.prontas}/${preparacao.partes.length} prontas',
+                        cor: ShemaColors.pastelOliva,
+                        icone: Icons.checklist_rounded,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: _CardPreparacao(
+                            icone: Icons.groups_rounded,
+                            titulo: 'Grupo e responsáveis',
+                            detalhe: preparacao.membros.isEmpty
+                                ? 'Cadastre quem faz parte do grupo'
+                                : '${preparacao.membros.length} no grupo'
+                                      '${preparacao.responsavelComunidade.isEmpty ? '' : ' · Evangelho: ${preparacao.responsavelComunidade}'}',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => _GrupoPreparacaoScreen(
+                                  preparacao: preparacao,
+                                  aoSalvar: _salvar,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final celebracao in preparacao.celebracoes) ...[
+                          Expanded(
+                            child: _CardPreparacao(
+                              icone: switch (celebracao.tipo) {
+                                'catequeses' => Icons.school_rounded,
+                                'questionario' => Icons.home_rounded,
+                                _ => Icons.church_rounded,
+                              },
+                              titulo: celebracao.titulo,
+                              detalhe:
+                                  '${celebracao.prontas}/${celebracao.partes.length} partes prontas',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => _CelebracaoScreen(
+                                    store: widget.store,
+                                    sessao: widget.sessao,
+                                    preparacao: preparacao,
+                                    celebracao: celebracao,
+                                    aoSalvar: _salvar,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (preparacao.tipo == 'temao')
+                          Expanded(
+                            child: _CardPreparacao(
+                              icone: Icons.help_rounded,
+                              titulo: 'Perguntas do questionário',
+                              detalhe:
+                                  '${preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 perguntas definidas',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => _QuestionarioScreen(
+                                    preparacao: preparacao,
+                                    aoSalvar: _salvar,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (widget.sessao == null &&
+                      widget.store.preparacoes.length > 1)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.chevron_left_rounded),
+                          onPressed: _indice == 0
+                              ? null
+                              : () => setState(() => _indice--),
+                        ),
+                        Text(
+                          '${_indice + 1} de ${widget.store.preparacoes.length} preparações',
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.chevron_right_rounded),
+                          onPressed:
+                              _indice >= widget.store.preparacoes.length - 1
+                              ? null
+                              : () => setState(() => _indice++),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CardPreparacao extends StatelessWidget {
+  const _CardPreparacao({
+    required this.icone,
+    required this.titulo,
+    required this.detalhe,
+    required this.onTap,
+  });
+  final IconData icone;
+  final String titulo;
+  final String detalhe;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShemaCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      onTap: onTap,
+      child: Row(
+        children: [
+          MedallhaoArea(icone: icone, cor: ShemaColors.oliva, tamanho: 38),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  titulo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  detalhe,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: ShemaColors.areia,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
+    );
+  }
+}
+
+class _GrupoPreparacaoScreen extends StatefulWidget {
+  const _GrupoPreparacaoScreen({
+    required this.preparacao,
+    required this.aoSalvar,
+  });
+  final Preparacao preparacao;
+  final VoidCallback aoSalvar;
+
+  @override
+  State<_GrupoPreparacaoScreen> createState() => _GrupoPreparacaoScreenState();
+}
+
+class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
+  Future<void> _adicionar() async {
+    final nome = await _pedirTexto(context, 'Quem entra no grupo?', 'Nome');
+    if (nome == null || nome.trim().isEmpty) return;
+    if (!widget.preparacao.membros.contains(nome.trim())) {
+      widget.preparacao.membros.add(nome.trim());
+      // Catequeses e questionário ganham a parte do novo membro.
+      for (final c in widget.preparacao.celebracoes) {
+        if (c.tipo == 'catequeses') {
+          c.partes.add(
+            PartePreparacao(
+              nome: 'Catequese de ${nome.trim()}',
+              categoria: 'catequese',
+              responsavel: nome.trim(),
+            ),
+          );
+        }
+        if (c.tipo == 'questionario') {
+          c.partes.add(
+            PartePreparacao(
+              nome: 'Grupo na casa de ${nome.trim()}',
+              categoria: 'questionario',
+              responsavel: nome.trim(),
+            ),
+          );
+        }
+      }
+    }
+    widget.aoSalvar();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preparacao = widget.preparacao;
+    final membros = preparacao.membros.take(8).toList();
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            children: [
+              Cabecalho(
+                titulo: 'Grupo',
+                acao: IconButton(
+                  icon: const Icon(Icons.person_add_rounded, size: 28),
+                  tooltip: 'Adicionar ao grupo',
+                  onPressed: _adicionar,
+                ),
+              ),
+              Expanded(
+                child: membros.isEmpty
+                    ? const _Vazio(
+                        icone: Icons.groups_rounded,
+                        texto: 'Ninguém no grupo ainda.\nToque em + para adicionar.',
+                      )
+                    : Column(
+                        children: [
+                          for (final membro in membros)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 7),
+                                child: ShemaCard(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 4,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.person_rounded,
+                                        color: ShemaColors.oliva,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          membro,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 20,
+                                        ),
+                                        tooltip: 'Tirar do grupo',
+                                        onPressed: () {
+                                          preparacao.membros.remove(membro);
+                                          widget.aoSalvar();
+                                          setState(() {});
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 10),
+              BotaoPrincipal(
+                texto: preparacao.responsavelComunidade.isEmpty
+                    ? 'Responsável da comunidade (Evangelho)'
+                    : 'Evangelho: ${preparacao.responsavelComunidade}',
+                icone: Icons.menu_book_rounded,
+                altura: 56,
+                cor: ShemaColors.dourado,
+                onPressed: () async {
+                  final nome = await _pedirTexto(
+                    context,
+                    'Responsável da comunidade',
+                    'Quem lê o Evangelho',
+                  );
+                  if (nome == null) return;
+                  preparacao.responsavelComunidade = nome.trim();
+                  for (final parte in preparacao.partes) {
+                    if (parte.categoria == 'evangelho') {
+                      parte.responsavel = nome.trim();
+                    }
+                  }
+                  widget.aoSalvar();
+                  setState(() {});
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CelebracaoScreen extends StatefulWidget {
+  const _CelebracaoScreen({
+    required this.store,
+    required this.sessao,
+    required this.preparacao,
+    required this.celebracao,
+    required this.aoSalvar,
+  });
+  final ShemaStore store;
+  final SalaSessao? sessao;
+  final Preparacao preparacao;
+  final CelebracaoPreparacao celebracao;
+  final VoidCallback aoSalvar;
+
+  @override
+  State<_CelebracaoScreen> createState() => _CelebracaoScreenState();
+}
+
+class _CelebracaoScreenState extends State<_CelebracaoScreen> {
+  int _pagina = 0;
+  static const _porPagina = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final partes = widget.celebracao.partes;
+    final paginas = math.max(1, (partes.length / _porPagina).ceil());
+    final pagina = _pagina.clamp(0, paginas - 1);
+    final visiveis = partes.skip(pagina * _porPagina).take(_porPagina).toList();
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            children: [
+              Cabecalho(titulo: widget.celebracao.titulo),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Column(
+                  children: [
+                    for (final parte in visiveis)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: ShemaCard(
+                            cor: parte.estado == 'pronto'
+                                ? ShemaColors.pastelOliva
+                                : ShemaColors.superficie,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 4,
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => _ParteScreen(
+                                  store: widget.store,
+                                  sessao: widget.sessao,
+                                  preparacao: widget.preparacao,
+                                  celebracao: widget.celebracao,
+                                  parte: parte,
+                                  aoSalvar: () {
+                                    widget.aoSalvar();
+                                    setState(() {});
+                                  },
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  parte.estado == 'pronto'
+                                      ? Icons.check_circle_rounded
+                                      : Icons.circle_outlined,
+                                  color: ShemaColors.oliva,
+                                  size: 27,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        parte.nome,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      Text(
+                                        [
+                                          if (parte.responsavel.isNotEmpty)
+                                            parte.responsavel
+                                          else
+                                            'sem responsável',
+                                          if (parte.canto.isNotEmpty)
+                                            parte.canto,
+                                          if (parte.referencia.isNotEmpty)
+                                            parte.referencia,
+                                        ].join(' · '),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: ShemaColors.areia,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_right_rounded),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (paginas > 1)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
+                      onPressed: pagina == 0
+                          ? null
+                          : () => setState(() => _pagina = pagina - 1),
+                    ),
+                    Text('${pagina + 1} de $paginas'),
+                    IconButton(
+                      icon: const Icon(Icons.chevron_right_rounded, size: 30),
+                      onPressed: pagina >= paginas - 1
+                          ? null
+                          : () => setState(() => _pagina = pagina + 1),
+                    ),
+                  ],
+                ),
+              if (widget.celebracao.tipo == 'catequeses' ||
+                  widget.celebracao.tipo == 'questionario')
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final nome = await _pedirTexto(
+                      context,
+                      widget.celebracao.tipo == 'catequeses'
+                          ? 'Nova catequese'
+                          : 'Novo grupo',
+                      'Título da parte',
+                    );
+                    if (nome == null || nome.trim().isEmpty) return;
+                    widget.celebracao.partes.add(
+                      PartePreparacao(
+                        nome: nome.trim(),
+                        categoria: widget.celebracao.tipo == 'catequeses'
+                            ? 'catequese'
+                            : 'questionario',
+                      ),
+                    );
+                    widget.aoSalvar();
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Adicionar parte'),
+                  style: _estiloOutline(),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ParteScreen extends StatefulWidget {
+  const _ParteScreen({
+    required this.store,
+    required this.sessao,
+    required this.preparacao,
+    required this.celebracao,
+    required this.parte,
+    required this.aoSalvar,
+  });
+  final ShemaStore store;
+  final SalaSessao? sessao;
+  final Preparacao preparacao;
+  final CelebracaoPreparacao celebracao;
+  final PartePreparacao parte;
+  final VoidCallback aoSalvar;
+
+  @override
+  State<_ParteScreen> createState() => _ParteScreenState();
+}
+
+class _ParteScreenState extends State<_ParteScreen> {
+  PartePreparacao get parte => widget.parte;
+  bool get _ehCanto =>
+      parte.categoria == 'canto' || parte.categoria == 'canto-resposta';
+  bool get _ehLeitura =>
+      parte.categoria == 'leitura' || parte.categoria == 'evangelho';
+
+  Future<void> _escolherResponsavel() async {
+    final membros = widget.preparacao.membros;
+    final escolhido = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Quem faz esta parte?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final membro in membros)
+              ListTile(
+                leading: const Icon(Icons.person_rounded),
+                title: Text(membro),
+                onTap: () => Navigator.of(context).pop(membro),
+              ),
+            ListTile(
+              leading: const Icon(Icons.edit_rounded),
+              title: const Text('Escrever outro nome'),
+              onTap: () => Navigator.of(context).pop('__outro__'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (escolhido == null || !mounted) return;
+    var nome = escolhido;
+    if (nome == '__outro__') {
+      nome = await _pedirTexto(context, 'Responsável', 'Nome') ?? '';
+    }
+    if (nome.trim().isEmpty) return;
+    parte.responsavel = nome.trim();
+    if (parte.estado == 'a fazer') parte.estado = 'ensaiando';
+    widget.aoSalvar();
+    setState(() {});
+  }
+
+  Future<void> _escolherCanto() async {
+    final escolhido = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const _CatalogoCantosScreen()),
+    );
+    if (escolhido == null || escolhido.isEmpty) return;
+    parte.canto = escolhido;
+    widget.aoSalvar();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            children: [
+              Cabecalho(titulo: widget.celebracao.titulo),
+              Text(
+                parte.nome,
+                style: estiloTitulo(23),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Selo(
+                texto: parte.estado,
+                cor: parte.estado == 'pronto'
+                    ? ShemaColors.pastelOliva
+                    : ShemaColors.pastelDourado,
+                icone: Icons.checklist_rounded,
+              ),
+              const SizedBox(height: 14),
+              ShemaCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      parte.categoria == 'evangelho'
+                          ? 'Lido pelo responsável da comunidade: '
+                                '${parte.responsavel.isEmpty ? widget.preparacao.responsavelComunidade : parte.responsavel}'
+                          : 'Responsável: ${parte.responsavel.isEmpty ? 'ninguém ainda' : parte.responsavel}',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    if (_ehCanto)
+                      Text(
+                        'Canto: ${parte.canto.isEmpty ? 'a escolher' : parte.canto}',
+                      ),
+                    if (_ehLeitura)
+                      Text(
+                        'Leitura: ${parte.referencia.isEmpty ? 'a definir' : parte.referencia}',
+                      ),
+                    if (parte.nota.isNotEmpty) Text('Nota: ${parte.nota}'),
+                    if (widget.celebracao.tipo == 'questionario')
+                      Text(
+                        'Grupo: ${widget.preparacao.gruposQuestionario[parte.responsavel] ?? 'a definir'}',
+                      ),
+                  ],
+                ),
+              ),
+              if (parte.audioCaminho != null || parte.audioBase64 != null) ...[
+                const SizedBox(height: 12),
+                BotaoAudio(
+                  caminho: parte.audioCaminho,
+                  base64: parte.audioBase64,
+                  rotulo: 'Áudio de ensaio',
+                ),
+              ],
+              const Spacer(),
+              BotaoPrincipal(
+                texto: 'Quem faz',
+                icone: Icons.handshake_rounded,
+                altura: 54,
+                cor: ShemaColors.oliva,
+                onPressed: _escolherResponsavel,
+              ),
+              const SizedBox(height: 9),
+              if (_ehCanto)
+                BotaoPrincipal(
+                  texto: parte.canto.isEmpty
+                      ? 'Escolher canto do Caminho'
+                      : 'Trocar canto',
+                  icone: Icons.library_music_rounded,
+                  altura: 54,
+                  cor: ShemaColors.azul,
+                  onPressed: _escolherCanto,
+                ),
+              if (_ehLeitura)
+                BotaoPrincipal(
+                  texto: 'Definir leitura',
+                  icone: Icons.menu_book_rounded,
+                  altura: 54,
+                  cor: ShemaColors.azul,
+                  onPressed: () async {
+                    final ref = await _pedirTexto(
+                      context,
+                      'Referência da leitura',
+                      'Ex.: Is 11,1-10',
+                    );
+                    if (ref == null) return;
+                    parte.referencia = ref.trim();
+                    widget.aoSalvar();
+                    setState(() {});
+                  },
+                ),
+              if (widget.celebracao.tipo == 'questionario') ...[
+                const SizedBox(height: 9),
+                BotaoPrincipal(
+                  texto: 'Quem vai neste grupo',
+                  icone: Icons.groups_rounded,
+                  altura: 54,
+                  cor: ShemaColors.azul,
+                  onPressed: () async {
+                    final grupo = await _pedirTexto(
+                      context,
+                      'Irmãos deste grupo',
+                      'Nomes separados por vírgula',
+                    );
+                    if (grupo == null) return;
+                    widget.preparacao.gruposQuestionario[parte.responsavel] =
+                        grupo.trim();
+                    widget.aoSalvar();
+                    setState(() {});
+                  },
+                ),
+              ],
+              const SizedBox(height: 9),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final nota = await _pedirTexto(
+                          context,
+                          'Nota da parte',
+                          'Ex.: chegar 30 min antes',
+                        );
+                        if (nota == null) return;
+                        parte.nota = nota;
+                        widget.aoSalvar();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.note_alt_rounded),
+                      label: const Text('Nota'),
+                      style: _estiloOutline(),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: parte.estado == 'pronto'
+                          ? 'Pronto ✓'
+                          : 'Marcar pronto',
+                      altura: 50,
+                      cor: ShemaColors.dourado,
+                      onPressed: () {
+                        parte.estado = parte.estado == 'pronto'
+                            ? 'ensaiando'
+                            : 'pronto';
+                        if (parte.estado == 'pronto') {
+                          widget.store.perfil.ganhar(
+                            pontosGanhos: 5,
+                            area: 'preparacao',
+                          );
+                        }
+                        widget.aoSalvar();
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              ShemaCard(
+                cor: ShemaColors.pastelAzul,
+                padding: const EdgeInsets.all(10),
+                child: GravadorAudio(
+                  textoEnviar: 'Enviar ensaio',
+                  maxSegundos: 90,
+                  onEnviar: (caminho, segundos) async {
+                    final salvo = await widget.store.guardarArquivo(
+                      caminho,
+                      'ensaio',
+                    );
+                    parte.audioCaminho = salvo;
+                    parte.audioBase64 = widget.sessao == null
+                        ? null
+                        : await widget.store.lerBase64(salvo ?? caminho);
+                    if (parte.estado == 'a fazer') parte.estado = 'ensaiando';
+                    widget.aoSalvar();
+                    setState(() {});
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestionarioScreen extends StatefulWidget {
+  const _QuestionarioScreen({required this.preparacao, required this.aoSalvar});
+  final Preparacao preparacao;
+  final VoidCallback aoSalvar;
+
+  @override
+  State<_QuestionarioScreen> createState() => _QuestionarioScreenState();
+}
+
+class _QuestionarioScreenState extends State<_QuestionarioScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            children: [
+              const Cabecalho(titulo: 'Questionário'),
+              Expanded(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ShemaCard(
+                            onTap: () async {
+                              final pergunta = await _pedirTexto(
+                                context,
+                                '${i + 1}ª pergunta',
+                                'Escreva a pergunta',
+                              );
+                              if (pergunta == null) return;
+                              widget.preparacao.perguntas[i] = pergunta.trim();
+                              widget.aoSalvar();
+                              setState(() {});
+                            },
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: ShemaColors.dourado,
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: const TextStyle(
+                                      color: ShemaColors.tinta,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    widget.preparacao.perguntas[i].isEmpty
+                                        ? 'Toque para definir a ${i + 1}ª pergunta'
+                                        : widget.preparacao.perguntas[i],
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(Icons.edit_rounded),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Catálogo de cantos do Caminho por etapa: só nomes, para escolher.
+/// Letras e gravações ficam no livro/app oficial Ressuscitou.
+class _CatalogoCantosScreen extends StatefulWidget {
+  const _CatalogoCantosScreen();
+
+  @override
+  State<_CatalogoCantosScreen> createState() => _CatalogoCantosScreenState();
+}
+
+class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
+  String _etapa = '';
+  int _pagina = 0;
+  static const _porPagina = 7;
+
+  @override
+  Widget build(BuildContext context) {
+    final cantos = cantosDaEtapa(_etapa);
+    final paginas = math.max(1, (cantos.length / _porPagina).ceil());
+    final pagina = _pagina.clamp(0, paginas - 1);
+    final visiveis = cantos.skip(pagina * _porPagina).take(_porPagina).toList();
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelAzul,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            children: [
+              const Cabecalho(titulo: 'Cantos do Caminho'),
+              SizedBox(
+                height: 44,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: etapasCantos.length + 1,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    final etapa = i == 0 ? '' : etapasCantos[i - 1];
+                    return ChoiceChip(
+                      label: Text(etapa.isEmpty ? 'Todas' : etapa),
+                      selected: _etapa == etapa,
+                      selectedColor: ShemaColors.pastelAzul,
+                      side: const BorderSide(
+                        color: ShemaColors.douradoClaro,
+                        width: 2,
+                      ),
+                      labelStyle: const TextStyle(fontWeight: FontWeight.w900),
+                      onSelected: (_) => setState(() {
+                        _etapa = etapa;
+                        _pagina = 0;
+                      }),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: visiveis.isEmpty
+                    ? const _Vazio(
+                        icone: Icons.library_music_rounded,
+                        texto: 'Sem cantos',
+                      )
+                    : Column(
+                        children: [
+                          for (final canto in visiveis)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 7),
+                                child: ShemaCard(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 13,
+                                    vertical: 4,
+                                  ),
+                                  onTap: () =>
+                                      Navigator.of(context).pop(canto.nome),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.music_note_rounded,
+                                        color: ShemaColors.azul,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              canto.nome,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            Text(
+                                              canto.momento.isEmpty
+                                                  ? canto.etapa
+                                                  : '${canto.etapa} · ${canto.momento}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: ShemaColors.areia,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+              if (paginas > 1)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
+                      onPressed: pagina == 0
+                          ? null
+                          : () => setState(() => _pagina = pagina - 1),
+                    ),
+                    Text('${pagina + 1} de $paginas · ${cantos.length} cantos'),
+                    IconButton(
+                      icon: const Icon(Icons.chevron_right_rounded, size: 30),
+                      onPressed: pagina >= paginas - 1
+                          ? null
+                          : () => setState(() => _pagina = pagina + 1),
+                    ),
+                  ],
+                ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final navegador = Navigator.of(context);
+                  final nome = await _pedirTexto(
+                    context,
+                    'Nome do canto',
+                    'Escreva o nome certinho',
+                  );
+                  if (nome != null && nome.trim().isNotEmpty && mounted) {
+                    navegador.pop(nome.trim());
+                  }
+                },
+                icon: const Icon(Icons.edit_rounded),
+                label: const Text('Escrever outro canto'),
+                style: _estiloOutline(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

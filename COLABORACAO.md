@@ -151,3 +151,16 @@ desfazer sem saber. Detalhe fica nas mensagens acima e nos commits.
 | 2026-12-19 | Muse | Documentação inicial do repositório (README, DESIGN, COLABORACAO, ROADMAP, CREDITOS), sem tocar em código |
 
 | 2026-12-19 | Muse | 1.3.0 local: nome Shemá com acento e área Liturgia Diária | concluída local, sem push | Calendário calculado; referências só de base verificada; texto completo na CNBB; integração com mural/preparação |
+
+### 2026-12-19 — Muse (1.4.0 local, sem push)
+
+Correções do teste real do Cainã: home sem corte, capas com entrada
+direta e testes de toque; preparação teminha/temão com grupo, funções,
+cantos por etapa e sincronização na sala; catálogo de cantos só com
+nomes/etapas do Ressuscitou (cn.org.br); Bíblia Portuguesa Mundial
+embutida (`assets/biblia/bpm.json.gz`, domínio público, rascunho em
+revisão) e leituras do dia abertas nela; loja/moedas/coleção
+removidas; regra nova dele aplicada no app inteiro: **sem letrinha
+miúda**, créditos só na página Créditos. Sem imagem do Kiko/Caminho
+copiada. Prints em `~/workspace/shema-apk/prints-140/`. Não testado em
+aparelho real ainda.

@@ -116,11 +116,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         'partilha': partilha.toJson(),
       });
       widget.store.album = [partilha, ...widget.store.album];
-      widget.store.perfil.ganhar(
-        pontosGanhos: 10,
-        moedasGanhas: 5,
-        area: 'liturgia',
-      );
+      widget.store.perfil.ganhar(pontosGanhos: 10, area: 'liturgia');
       widget.store.atualizar();
     } else {
       widget.store.partilharNoMural(partilha);
@@ -135,47 +131,45 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
   }
 
   void _preparar(LiturgiaDia liturgia) {
-    final refs = liturgia.leituras
-        .map((l) => '${l.rotulo}: ${l.referencia}')
-        .join(' · ');
-    if (widget.sessao != null) {
-      widget.sessao!.agir({
-        'tipo': 'preparacao_nota',
-        'parte': 'Leituras',
-        'nota': '${liturgia.titulo} — $refs',
-      });
-      widget.sessao!.agir({
-        'tipo': 'preparacao_nota',
-        'parte': 'Salmo',
-        'nota': '${liturgia.salmo} — ${liturgia.refraoSalmo}',
-      });
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              PreparacaoScreen(store: widget.store, sessao: widget.sessao),
-        ),
-      );
-      return;
-    }
-    final preparacao = Preparacao(
+    final membros = widget.sessao != null
+        ? [
+            for (final jogador in widget.sessao!.engine.jogadores.values)
+              if (!jogador.bot && jogador.nome.isNotEmpty) jogador.nome,
+          ]
+        : [if (widget.store.perfil.nome.isNotEmpty) widget.store.perfil.nome];
+    final preparacao = Preparacao.teminha(
       id: novoId(),
       nome: 'Liturgia — ${liturgia.titulo}',
-      data: liturgia.dataFormatada,
+      tema: liturgia.titulo,
+      membros: membros,
     );
+    preparacao.data = liturgia.dataFormatada;
+    var leitura = 0;
     for (final parte in preparacao.partes) {
-      if (parte.nome == 'Leituras') {
-        parte.nota = refs;
-      } else if (parte.nome == 'Salmo') {
-        parte.nota = '${liturgia.salmo} — ${liturgia.refraoSalmo}';
-      } else if (parte.nome == 'Preces') {
-        parte.nota = liturgia.proposito;
+      if (parte.categoria == 'leitura' && leitura < liturgia.leituras.length) {
+        parte.referencia = liturgia.leituras[leitura].referencia;
+        leitura++;
+      }
+      if (parte.categoria == 'evangelho') {
+        final evangelho = liturgia.leituras
+            .where((l) => l.rotulo.contains('Evangelho'))
+            .firstOrNull;
+        if (evangelho != null) parte.referencia = evangelho.referencia;
       }
     }
-    widget.store.preparacoes = [preparacao, ...widget.store.preparacoes];
-    widget.store.atualizar();
+    if (widget.sessao != null) {
+      widget.sessao!.agir({
+        'tipo': 'preparacao_substituir',
+        'preparacao': preparacao.toJson(),
+      });
+    } else {
+      widget.store.preparacoes = [preparacao, ...widget.store.preparacoes];
+      widget.store.atualizar();
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PreparacaoScreen(store: widget.store),
+        builder: (_) =>
+            PreparacaoScreen(store: widget.store, sessao: widget.sessao),
       ),
     );
   }
@@ -298,53 +292,72 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     );
   }
 
+  Future<void> _lerReferencia(String titulo, String referencia) async {
+    final biblia = await Biblia.carregar();
+    final versiculos = biblia.resolver(referencia);
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            LeituraBibliaScreen(titulo: titulo, versiculos: versiculos),
+      ),
+    );
+  }
+
   Widget _paginaLeituras(LiturgiaDia l) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'Leituras do dia',
+          'Leituras',
           textAlign: TextAlign.center,
-          style: estiloTitulo(26, cor: ShemaColors.douradoClaro),
+          style: estiloTitulo(28, cor: ShemaColors.douradoClaro),
         ),
-        const SizedBox(height: 12),
-        ShemaCard(
-          cor: ShemaColors.pastelAzul,
-          child: Column(
-            children: [
-              for (final leitura in l.leituras)
-                _linha(
-                  leitura.rotulo,
-                  leitura.titulo.isEmpty
-                      ? leitura.referencia
-                      : '${leitura.referencia} — ${leitura.titulo}',
-                  leitura.rotulo.contains('Evangelho') ||
-                          leitura.rotulo.contains('Paixão')
-                      ? Icons.auto_stories_rounded
-                      : Icons.menu_book_rounded,
+        const SizedBox(height: 14),
+        for (final leitura in l.leituras) ...[
+          BotaoPrincipal(
+            texto: '${leitura.rotulo} · ${leitura.referencia}',
+            icone: Icons.menu_book_rounded,
+            altura: 58,
+            cor: ShemaColors.azul,
+            onPressed: () => _lerReferencia(
+              '${leitura.rotulo} · ${leitura.referencia}',
+              leitura.referencia,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        BotaoPrincipal(
+          texto: 'Salmo · ${l.salmo}',
+          icone: Icons.music_note_rounded,
+          altura: 58,
+          cor: ShemaColors.vinho,
+          onPressed: () => _lerReferencia('Salmo ${l.salmo}', 'Sl ${l.salmo}'),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const BibliaScreen()),
                 ),
-              _linha('Salmo responsorial', l.salmo, Icons.music_note_rounded),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l.referenciasCompletas
-              ? 'Referências conferidas na base do Shemá. O texto completo fica na fonte oficial.'
-              : 'Este dia ainda não está na base verificada do Shemá; confirme as referências na fonte oficial.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: ShemaColors.areia,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _abrirCnbb,
-          icon: const Icon(Icons.open_in_new_rounded),
-          label: const Text('Ler na Liturgia Diária da CNBB'),
-          style: _estiloOutline(),
+                icon: const Icon(Icons.auto_stories_rounded),
+                label: const Text('Bíblia'),
+                style: _estiloOutline(),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _abrirCnbb,
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: const Text('CNBB'),
+                style: _estiloOutline(),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -418,13 +431,6 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
           child: _linha('Propósito de hoje', l.proposito, Icons.flag_rounded),
         ),
         const SizedBox(height: 10),
-        const Text(
-          fonteLiturgia,
-          maxLines: 4,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12.5, color: ShemaColors.areia),
-        ),
       ],
     );
     final acoes = Column(

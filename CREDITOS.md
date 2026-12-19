@@ -77,3 +77,24 @@ Observações:
    confirmada e a data da conferência.
 3. Registrar a conferência também no [`COLABORACAO.md`](COLABORACAO.md),
    na mensagem da entrega.
+
+## 1.4.0 — Bíblia, cantos e imagens
+
+- **Bíblia:** Bíblia Portuguesa Mundial, eBible.org (`porbrbsl`),
+  domínio público, pacote USFM convertido por
+  `tool/converter_biblia.py` para `assets/biblia/bpm.json.gz`.
+  Cobertura de 73 livros católicos (Ester grego e Daniel grego).
+  Limite: rascunho ainda em revisão, sem aprovação eclesiástica
+  verificável; não é tradução oficial nem Lecionário/CNBB.
+- **Cantos do Caminho:** apenas nomes e etapas pesquisados no
+  Ressuscitou, portal do Caminho Neocatecumenal no Brasil
+  (cn.org.br). Cantos de autoria de Kiko Argüello, direitos
+  reservados: nenhuma letra, partitura, cifra ou gravação no app.
+  Cobertura parcial (páginas públicas conferidas), não repertório
+  completo oficial.
+- **Imagens:** nenhuma obra, ícone, pintura ou foto do Kiko Argüello
+  ou do Caminho é copiada. Ilustrações originais do Shemá, inspiradas
+  na linguagem iconográfica, em telas inteiras e datas específicas.
+- **Sons:** trilha e efeitos originais sintetizados
+  (`tool/gerar_sons.py`), canal de mídia. Som de moeda removido junto
+  com loja/moedas.

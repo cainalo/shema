@@ -308,6 +308,12 @@ class SalaEngine {
         );
         cantos = [canto, ...cantos];
         jogador.pontosEncontro += 15;
+      case 'preparacao_substituir':
+        if (acao['preparacao'] is Map) {
+          preparacao = Preparacao.fromJson(
+            (acao['preparacao'] as Map).cast<String, dynamic>(),
+          );
+        }
       case 'preparacao_assumir':
         final parte = _parte(acao['parte'] as String? ?? '');
         if (parte == null) return 'Parte desconhecida.';

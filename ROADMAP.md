@@ -153,3 +153,16 @@ de atualização com modal + tour a cada entrega:
   completo, reflexão/propósito originais e integração com mural e
   preparação. Evolução futura: ampliar a base verificada de
   referências sem embutir texto protegido sem licença.
+
+## 1.4.0 local — teste real (2026-12-19)
+
+- Home sem corte em tamanhos reais e deitado; capa entra direto, sem
+  guia; toque testado em todas as áreas.
+- Preparação teminha/temão completa, grupo e funções, cantos por
+  etapa, sala por QR.
+- Bíblia BPM embutida (73 livros, domínio público, rascunho em
+  revisão) e leituras do dia na Liturgia Diária.
+- Loja/moedas removidas; sem letrinha miúda no app inteiro.
+- Pendente: teste em aparelho real com a turma; ampliar base
+  verificada de referências litúrgicas; completar etapas paginadas do
+  catálogo de cantos só com fonte conferida.

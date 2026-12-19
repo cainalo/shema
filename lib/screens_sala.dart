@@ -91,10 +91,6 @@ class _CriarSalaScreenState extends State<CriarSalaScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Primeiro você decide. Depois a turma monta o roteiro junto.',
-                textAlign: TextAlign.center,
-              ),
               const SizedBox(height: 20),
               TextField(
                 controller: _nomeSala,
@@ -572,7 +568,7 @@ class SalaScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const Text(
-          'Tempo de celebrar e escutar.\nO Shemá espera em silêncio.',
+          'Recolhimento',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
@@ -612,10 +608,6 @@ class SalaScreen extends StatelessWidget {
         Icon(area.icone, size: 84, color: area.cor),
         const SizedBox(height: 14),
         Text(area.nome, style: estiloTitulo(34, cor: area.cor)),
-        Text(
-          area.subtitulo,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
         const Spacer(),
         BotaoPrincipal(
           texto: 'Entrar em ${area.nome}',
@@ -784,10 +776,11 @@ class _PodioEncontroState extends State<_PodioEncontro> {
     if (eu != null && !_creditado) {
       _creditado = true;
       final posicao = widget.placar.indexWhere((j) => j.id == eu.id);
-      final moedas = 30 + math.max<int>(0, 30 - posicao * 8);
+      final posicaoLocal = posicao;
+      // Sem moedas: só pontos leves de participação.
+      if (posicaoLocal < 0) return;
       widget.store.perfil.ganhar(
         pontosGanhos: eu.pontosEncontro,
-        moedasGanhas: moedas,
         area: 'encontro',
       );
       widget.store.atualizar();
@@ -851,10 +844,7 @@ class _PodioEncontroState extends State<_PodioEncontro> {
                 ),
               ),
             const Spacer(),
-            const Text(
-              'Moedas e pontos já entraram no seu perfil.',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
+            const Text('', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             BotaoPrincipal(
               texto: 'Voltar para a home',
@@ -907,10 +897,7 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 6),
-        Text(
-          'Escolha até 3. O app monta a fila com os mais votados. ($votaram de $total votaram)',
-          textAlign: TextAlign.center,
-        ),
+        Text('Escolha até 3 · $votaram de $total', textAlign: TextAlign.center),
         const SizedBox(height: 14),
         Expanded(
           child: Column(
@@ -958,7 +945,6 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
                                   nomesArea[areaId]!,
                                   style: estiloTitulo(18),
                                 ),
-                                Text(areaPorId(areaId).subtitulo),
                               ],
                             ),
                           ),
@@ -984,10 +970,7 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
             onPressed: () => widget.sessao.agir({'tipo': 'fechar_roteiro'}),
           )
         else
-          const Text(
-            'O anfitrião fecha a votação quando todos votarem.',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
+          const Text('', style: TextStyle(fontWeight: FontWeight.w700)),
       ],
     );
   }
@@ -1012,19 +995,17 @@ class QrSalaScreen extends StatelessWidget {
                   children: [
                     _PaginaQr(
                       tituloQr: '1. Instalar o Shemá',
-                      texto: 'Quem ainda não tem o app lê este QR e baixa direto do seu celular, sem internet.',
+                      texto: 'Instalar o Shemá',
                       dados: sessao.qrInstalar,
                     ),
                     _PaginaQr(
                       tituloQr: '2. Entrar na sala',
-                      texto:
-                          'Com o Shemá aberto: Entrar com QR e ler este código. Código da sala: ${sessao.engine.codigo}',
+                      texto: 'Código da sala: ${sessao.engine.codigo}',
                       dados: sessao.qrEntrada,
                     ),
                   ],
                 ),
               ),
-              const Text('Arraste para o lado para trocar o QR.'),
             ],
           ),
         ),
@@ -1149,10 +1130,6 @@ class _CompeticaoScreenState extends State<CompeticaoScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Primeiro você decide. Com a turma, crie uma sala na home.',
-                  textAlign: TextAlign.center,
-                ),
                 const Spacer(),
                 BotaoPrincipal(
                   texto: 'Jogar sozinho, com bots',
@@ -1240,7 +1217,7 @@ class CompeticaoSalaView extends StatelessWidget {
         if (engine.competicao.isEmpty) {
           return const _Vazio(
             icone: Icons.emoji_events_rounded,
-            texto: 'Nenhuma competição acontecendo.\nO anfitrião inicia pelo roteiro.',
+            texto: 'Nenhuma competição agora',
           );
         }
         return switch (engine.faseCompeticao) {
@@ -1329,7 +1306,7 @@ class CompeticaoSalaView extends StatelessWidget {
                 : () => sessao.agir({'tipo': 'abrir_votacao'}),
           )
         else
-          const Text('O anfitrião abre a votação quando todos enviarem.'),
+          const SizedBox.shrink(),
       ],
     );
   }
@@ -1341,11 +1318,6 @@ class CompeticaoSalaView extends StatelessWidget {
       children: [
         _cabecalhoTema(),
         const SizedBox(height: 8),
-        const Text(
-          'Sem saber quem é quem. Vote no que mais tocou você.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
         const SizedBox(height: 12),
         Expanded(
           child: _GradeEntradas(
@@ -1445,7 +1417,6 @@ class _ResultadoCompeticaoState extends State<_ResultadoCompeticao> {
       final venceu = widget.vencedora?.id == minha.id && votos > 0;
       widget.store.perfil.ganhar(
         pontosGanhos: votos * 30 + 20 + (venceu ? 50 : 0),
-        moedasGanhas: 10 + votos * 5 + (venceu ? 25 : 0),
         area: engine.competicao,
       );
       widget.store.atualizar();

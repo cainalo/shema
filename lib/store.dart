@@ -18,7 +18,7 @@ class ShemaStore extends ChangeNotifier {
   List<Canto> cantos = [];
   List<Preparacao> preparacoes = [];
   bool carregado = false;
-  int moedasDoDia = 0;
+  bool voltouHoje = false;
 
   static const _kPerfil = 'shema_perfil_v1';
   static const _kMural = 'shema_mural_v1';
@@ -41,7 +41,7 @@ class ShemaStore extends ChangeNotifier {
       prefs.getString(_kPreparacoes),
       Preparacao.fromJson,
     );
-    moedasDoDia = perfil.registrarDia(DateTime.now());
+    voltouHoje = perfil.registrarDia(DateTime.now());
     carregado = true;
     await salvar();
     notifyListeners();
@@ -137,7 +137,7 @@ class ShemaStore extends ChangeNotifier {
   void partilharNoMural(Partilha partilha, {bool guardarNoAlbum = true}) {
     mural = [partilha, ...mural];
     if (guardarNoAlbum) album = [partilha, ...album];
-    perfil.ganhar(pontosGanhos: 10, moedasGanhas: 5, area: 'mural');
+    perfil.ganhar(pontosGanhos: 10, area: 'mural');
     atualizar();
   }
 
@@ -149,34 +149,12 @@ class ShemaStore extends ChangeNotifier {
 
   void guardarCanto(Canto canto) {
     cantos = [canto, ...cantos];
-    perfil.ganhar(pontosGanhos: 15, moedasGanhas: 8, area: 'cantos');
+    perfil.ganhar(pontosGanhos: 15, area: 'cantos');
     atualizar();
   }
 
   void apagarCanto(String id) {
     cantos.removeWhere((c) => c.id == id);
-    atualizar();
-  }
-
-  bool comprar(ItemLoja item) {
-    if (perfil.colecao.contains(item.id) || perfil.moedas < item.preco) {
-      return false;
-    }
-    perfil.moedas -= item.preco;
-    perfil.colecao.add(item.id);
-    equipar(item);
-    atualizar();
-    return true;
-  }
-
-  void equipar(ItemLoja item) {
-    if (item.acessorio != null) {
-      perfil.estilo = perfil.estilo.copyWith(acessorio: item.acessorio);
-    }
-    if (item.moldura != null) {
-      perfil.estilo = perfil.estilo.copyWith(moldura: item.moldura);
-    }
-    if (item.titulo != null) perfil.titulo = item.titulo!;
     atualizar();
   }
 

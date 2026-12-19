@@ -37,7 +37,6 @@ void main() {
     final store = ShemaStore();
     await store.carregar();
     store.perfil.nome = 'Cainã';
-    store.perfil.moedas = 340;
     Future<void> shot(
       String nome,
       Widget tela, [

@@ -272,12 +272,14 @@ class BotaoPrincipal extends StatelessWidget {
     required this.onPressed,
     this.cor = ShemaColors.tijolo,
     this.icone,
+    this.altura = 62,
   });
 
   final String texto;
   final VoidCallback? onPressed;
   final Color cor;
   final IconData? icone;
+  final double altura;
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +288,7 @@ class BotaoPrincipal extends StatelessWidget {
     final frente = corTextoSobre(fundo);
     return SizedBox(
       width: double.infinity,
-      height: 62,
+      height: altura,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(18),
@@ -306,6 +308,7 @@ class BotaoPrincipal extends StatelessWidget {
                 ),
               ],
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -643,7 +646,7 @@ class Cabecalho extends StatelessWidget {
   }
 }
 
-/// Selo pequeno (moedas, raridade, BOT...). O texto se ajusta ao fundo.
+/// Selo pequeno (pontos, BOT...). O texto se ajusta ao fundo.
 class Selo extends StatelessWidget {
   const Selo({
     super.key,

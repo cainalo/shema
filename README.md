@@ -126,3 +126,14 @@ flutter build apk --release --target-platform android-arm64
 Regras de trabalho: só branch `main`, interface em pt-BR, conferência
 visual por prints em pé e deitado a cada versão, e colaboração pelo
 [`COLABORACAO.md`](COLABORACAO.md).
+
+## 1.4.0 local (sem push)
+
+Correções do teste real de 2026-12-19: home sem corte e entrada direta
+pelas capas; preparação **teminha/temão** completa com grupo, funções,
+cantos por etapa e partilha na sala por QR; catálogo de cantos do
+Caminho só com nomes/etapas; Bíblia Portuguesa Mundial (domínio
+público, 73 livros, rascunho em revisão) com leituras do dia abertas
+na Liturgia Diária; loja/moedas removidas; regra permanente **sem
+letrinha miúda** — créditos só na página Créditos. Detalhes e limites
+em [`DESIGN.md`](DESIGN.md) e [`CREDITOS.md`](CREDITOS.md).

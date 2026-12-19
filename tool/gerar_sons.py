@@ -274,17 +274,6 @@ def vitoria() -> Mixer:
     return mix
 
 
-def moeda() -> Mixer:
-    """Moeda: dois pings cristalinos subindo (Lá -> Ré agudo)."""
-    mix = Mixer(0.65)
-    mix.tone(0.0, 0.22, 81, amp=0.30, attack=0.003, decay=14.0,
-             harmonics=((1.0, 1.0), (3.0, 0.18)))
-    mix.tone(0.09, 0.55, 86, amp=0.32, attack=0.003, decay=6.0,
-             harmonics=((1.0, 1.0), (2.0, 0.22), (3.0, 0.10)))
-    mix.tone(0.09, 0.4, 98, amp=0.05, attack=0.003, decay=9.0,
-             harmonics=((1.0, 1.0),))
-    return mix
-
 
 def recolhimento() -> Mixer:
     """Recolhimento: um único sino suave em Ré, com cauda longa."""
@@ -301,7 +290,6 @@ def build_all() -> dict[str, tuple[Mixer, float]]:
         "confirmar": (confirmar(), 0.85),
         "votar": (votar(), 0.85),
         "vitoria": (vitoria(), 0.88),
-        "moeda": (moeda(), 0.85),
         "recolhimento": (recolhimento(), 0.82),
     }
 

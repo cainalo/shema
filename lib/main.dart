@@ -45,15 +45,6 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
       if (contexto == null) return;
       await checarAtualizacaoETour(contexto, widget.store);
       ShemaSom.instancia.trilhaHome();
-      if (widget.store.moedasDoDia > 0) {
-        _mensageiro.currentState?.showSnackBar(
-          SnackBar(
-            content: Text(
-              'Paz! +${widget.store.moedasDoDia} moedas por voltar hoje.',
-            ),
-          ),
-        );
-      }
     });
   }
 

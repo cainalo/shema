@@ -110,8 +110,8 @@ Future<void> checarAtualizacaoETour(
           ],
         ),
         content: Text(
-          'A versão ${atualizacao.versao.split('+').first} já saiu. '
-          'Baixe para continuar partilhando com a turma — instala por cima, sem perder nada.',
+          'Versão ${atualizacao.versao.split('+').first}',
+          style: estiloTitulo(20),
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -140,36 +140,16 @@ class _TourDialog extends StatefulWidget {
 class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
-    (
-      'Agora é Shemá, com acento',
-      'O nome foi corrigido em todo o app: Shemá, escuta. Repositório e instalação continuam os mesmos.',
-      Icons.record_voice_over_rounded,
-    ),
-    (
-      'Liturgia Diária',
-      'Tempo, cor, leituras, salmo, antífonas, reflexão e propósito de cada dia, com navegação entre dias.',
-      Icons.menu_book_rounded,
-    ),
-    (
-      'Sala por QR',
-      'Crie a sala do encontro, a turma entra pelo QR, monta o personagem e vota no roteiro.',
-      Icons.qr_code_2_rounded,
-    ),
-    (
-      'Festival e desafios',
-      'Compita cantando e fotografando, com votação da turma e autor anônimo até o resultado.',
-      Icons.emoji_events_rounded,
-    ),
-    (
-      'Respeito sempre',
-      'Consentimento para foto e vídeo, e modo recolhimento durante a celebração.',
-      Icons.favorite_rounded,
-    ),
+    ('Teminha e temão', Icons.celebration_rounded),
+    ('Cantos por etapa', Icons.library_music_rounded),
+    ('Bíblia e leituras do dia', Icons.menu_book_rounded),
+    ('Home sem corte', Icons.home_rounded),
+    ('Sem loja, sem moedas', Icons.favorite_rounded),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final (tituloPagina, texto, icone) = _paginas[_pagina];
+    final (tituloPagina, icone) = _paginas[_pagina];
     final ultima = _pagina == _paginas.length - 1;
     return AlertDialog(
       backgroundColor: ShemaColors.superficie,
@@ -194,8 +174,6 @@ class _TourDialogState extends State<_TourDialog> {
             style: estiloTitulo(22),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
-          Text(texto, textAlign: TextAlign.center),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

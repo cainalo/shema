@@ -47,7 +47,6 @@ void main() {
     final store = ShemaStore();
     await store.carregar();
     store.perfil.nome = 'Cainã';
-    store.perfil.moedas = 340;
     store.perfil.pontos = 620;
     store.perfil.estilo = const EstiloAvatar(
       personagem: 'salmista',
@@ -114,7 +113,7 @@ void main() {
     await printTela(tester, '05-preparacao', PreparacaoScreen(store: store));
     await printTela(tester, '06-cantos', CantosScreen(store: store));
     await printTela(tester, '07-ranking', RankingScreen(store: store));
-    await printTela(tester, '08-loja', LojaScreen(store: store));
+    await printTela(tester, '08-creditos', const CreditosScreen());
 
     final sessao = SalaSessao.soloSimulado(
       meuId: 'eu',

@@ -16,11 +16,15 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'avatar.dart';
+import 'avisos.dart';
 import 'biblia.dart';
+import 'biblia_marcacoes.dart';
 import 'cantos_caminho.dart';
 import 'liturgia.dart';
 import 'media.dart';
 import 'models.dart';
+import 'preparacao_data.dart';
+import 'screens_preparacao_data.dart';
 import 'room.dart';
 import 'sound.dart';
 import 'store.dart';
@@ -472,6 +476,22 @@ class HomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      // Deitado a contagem vira selo no cabeçalho:
+                      // card a mais cortaria a grade de áreas.
+                      if (proximoMarco(store.preparacoes) case final marco?
+                          when deitado)
+                        GestureDetector(
+                          onTap: () => abrirArea(
+                            context,
+                            store,
+                            areaPorId('preparacao'),
+                          ),
+                          child: Selo(
+                            texto: contagemCurta(marco.dataHora),
+                            cor: ShemaColors.pastelOliva,
+                            icone: Icons.event_rounded,
+                          ),
+                        ),
                       IconButton(
                         icon: Icon(
                           perfil.somLigado
@@ -600,6 +620,43 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // Próximo marco chegando: só título e toque.
+                  if (proximoMarco(store.preparacoes) case final marco?
+                      when !deitado) ...[
+                    const SizedBox(height: 10),
+                    ShemaCard(
+                      cor: ShemaColors.pastelOliva,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      onTap: () =>
+                          abrirArea(context, store, areaPorId('preparacao')),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.event_rounded,
+                            color: ShemaColors.douradoClaro,
+                            size: 28,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${contagemCurta(marco.dataHora)}'
+                              ' · ${marco.ehEncontro ? 'Encontro' : marco.preparacao.nome}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   Expanded(
                     child: LayoutBuilder(

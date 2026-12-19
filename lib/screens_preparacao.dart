@@ -22,6 +22,22 @@ class PreparacaoScreen extends StatefulWidget {
 class _PreparacaoScreenState extends State<PreparacaoScreen> {
   int _indice = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    // Quem recebeu a preparação pela sala também ganha o aviso no
+    // próprio aparelho ao abrir a Preparação.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.sessao != null) {
+        AvisosCelebracao.instancia.reagendarPreparacao(
+          widget.sessao!.engine.preparacao,
+        );
+      } else {
+        AvisosCelebracao.instancia.reagendarTodas(widget.store.preparacoes);
+      }
+    });
+  }
+
   Preparacao get _preparacao {
     if (widget.sessao != null) return widget.sessao!.engine.preparacao;
     if (widget.store.preparacoes.isEmpty) {
@@ -136,6 +152,65 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
       listenable: ouvir,
       builder: (context, _) {
         final preparacao = _preparacao;
+        final deitado = MediaQuery.sizeOf(context).height < 520;
+        // Cards da preparação; deitado vão em grade de duas colunas,
+        // para nada ficar cortado (temão tem seis cards).
+        final cards = <Widget>[
+          _CardPreparacao(
+            icone: Icons.groups_rounded,
+            titulo: 'Grupo e responsáveis',
+            detalhe: preparacao.membros.isEmpty
+                ? 'Cadastre quem faz parte do grupo'
+                : '${preparacao.membros.length} no grupo'
+                      '${preparacao.responsavelComunidade.isEmpty ? '' : ' · Evangelho: ${preparacao.responsavelComunidade}'}',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => _GrupoPreparacaoScreen(
+                  preparacao: preparacao,
+                  aoSalvar: _salvar,
+                ),
+              ),
+            ),
+          ),
+          for (final celebracao in preparacao.celebracoes)
+            _CardPreparacao(
+              icone: switch (celebracao.tipo) {
+                'catequeses' => Icons.school_rounded,
+                'questionario' => Icons.home_rounded,
+                _ => Icons.church_rounded,
+              },
+              titulo: celebracao.titulo,
+              detalhe:
+                  '${celebracao.prontas}/${celebracao.partes.length} partes prontas'
+                  '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => _CelebracaoScreen(
+                    store: widget.store,
+                    sessao: widget.sessao,
+                    preparacao: preparacao,
+                    celebracao: celebracao,
+                    aoSalvar: _salvar,
+                  ),
+                ),
+              ),
+            ),
+          if (preparacao.tipo == 'temao')
+            _CardPreparacao(
+              icone: Icons.help_rounded,
+              titulo: 'Perguntas do questionário',
+              detalhe:
+                  '${preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 perguntas definidas',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => _QuestionarioScreen(
+                    preparacao: preparacao,
+                    aoSalvar: _salvar,
+                  ),
+                ),
+              ),
+            ),
+        ];
         return Scaffold(
           body: FundoShema(
             corCeu: ShemaColors.pastelOliva,
@@ -151,98 +226,121 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                       onPressed: _novaPreparacao,
                     ),
                   ),
-                  Text(
-                    preparacao.nome,
-                    style: estiloTitulo(21),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    children: [
-                      Selo(
-                        texto: preparacao.rotuloTipo,
-                        icone: Icons.celebration_rounded,
-                      ),
-                      Selo(
-                        texto:
-                            '${preparacao.prontas}/${preparacao.partes.length} prontas',
-                        cor: ShemaColors.pastelOliva,
-                        icone: Icons.checklist_rounded,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: Column(
+                  if (!deitado) ...[
+                    Text(
+                      preparacao.nome,
+                      style: estiloTitulo(21),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  if (!deitado)
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
                       children: [
-                        Expanded(
-                          child: _CardPreparacao(
-                            icone: Icons.groups_rounded,
-                            titulo: 'Grupo e responsáveis',
-                            detalhe: preparacao.membros.isEmpty
-                                ? 'Cadastre quem faz parte do grupo'
-                                : '${preparacao.membros.length} no grupo'
-                                      '${preparacao.responsavelComunidade.isEmpty ? '' : ' · Evangelho: ${preparacao.responsavelComunidade}'}',
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => _GrupoPreparacaoScreen(
-                                  preparacao: preparacao,
-                                  aoSalvar: _salvar,
-                                ),
-                              ),
+                        Selo(
+                          texto: preparacao.rotuloTipo,
+                          icone: Icons.celebration_rounded,
+                        ),
+                        Selo(
+                          texto:
+                              '${preparacao.prontas}/${preparacao.partes.length} prontas',
+                          cor: ShemaColors.pastelOliva,
+                          icone: Icons.checklist_rounded,
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 10),
+                  Builder(
+                    builder: (context) {
+                      final marco = proximoMarco([preparacao]);
+                      return ShemaCard(
+                        cor: ShemaColors.pastelDourado,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DataCelebracaoScreen(
+                              preparacao: preparacao,
+                              aoSalvar: _salvar,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        for (final celebracao in preparacao.celebracoes) ...[
-                          Expanded(
-                            child: _CardPreparacao(
-                              icone: switch (celebracao.tipo) {
-                                'catequeses' => Icons.school_rounded,
-                                'questionario' => Icons.home_rounded,
-                                _ => Icons.church_rounded,
-                              },
-                              titulo: celebracao.titulo,
-                              detalhe:
-                                  '${celebracao.prontas}/${celebracao.partes.length} partes prontas',
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => _CelebracaoScreen(
-                                    store: widget.store,
-                                    sessao: widget.sessao,
-                                    preparacao: preparacao,
-                                    celebracao: celebracao,
-                                    aoSalvar: _salvar,
-                                  ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.event_rounded,
+                              color: ShemaColors.douradoClaro,
+                              size: 28,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                marco == null
+                                    ? 'Marcar datas'
+                                    : '${marco.ehEncontro ? 'Encontro' : 'Celebração'}'
+                                          ' · ${formatarDataHora(marco.dataHora)}'
+                                          ' · ${contagemCurta(marco.dataHora)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 16,
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                        if (preparacao.tipo == 'temao')
-                          Expanded(
-                            child: _CardPreparacao(
-                              icone: Icons.help_rounded,
-                              titulo: 'Perguntas do questionário',
-                              detalhe:
-                                  '${preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 perguntas definidas',
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => _QuestionarioScreen(
-                                    preparacao: preparacao,
-                                    aoSalvar: _salvar,
+                            Icon(
+                              marco != null &&
+                                      (marco.ehEncontro
+                                          ? preparacao.avisoEncontroLigado
+                                          : preparacao.avisoLigado)
+                                  ? Icons.notifications_active_rounded
+                                  : Icons.chevron_right_rounded,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: deitado
+                        ? Column(
+                            children: [
+                              for (
+                                var linha = 0;
+                                linha < (cards.length / 2).ceil();
+                                linha++
+                              ) ...[
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: cards[linha * 2]),
+                                      const SizedBox(width: 8),
+                                      if (linha * 2 + 1 < cards.length)
+                                        Expanded(child: cards[linha * 2 + 1])
+                                      else
+                                        const Spacer(),
+                                    ],
                                   ),
                                 ),
-                              ),
-                            ),
+                                const SizedBox(height: 8),
+                              ],
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              for (final card in cards) ...[
+                                Expanded(child: card),
+                                const SizedBox(height: 8),
+                              ],
+                            ],
                           ),
-                      ],
-                    ),
                   ),
                   if (widget.sessao == null &&
                       widget.store.preparacoes.length > 1)
@@ -791,6 +889,30 @@ class _ParteScreenState extends State<_ParteScreen> {
               ],
               const Spacer(),
               BotaoPrincipal(
+                texto: rotuloEscreverParte(parte),
+                icone: Icons.edit_note_rounded,
+                altura: 54,
+                cor: ShemaColors.dourado,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EditorTextoScreen(
+                      titulo: tituloTextoParte(parte),
+                      textoInicial: parte.texto,
+                      aoMudar: (texto) {
+                        parte.texto = texto;
+                        if (texto.trim().isNotEmpty &&
+                            parte.estado == 'a fazer') {
+                          parte.estado = 'ensaiando';
+                        }
+                        widget.aoSalvar();
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 9),
+              BotaoPrincipal(
                 texto: 'Quem faz',
                 icone: Icons.handshake_rounded,
                 altura: 54,
@@ -809,22 +931,53 @@ class _ParteScreenState extends State<_ParteScreen> {
                   onPressed: _escolherCanto,
                 ),
               if (_ehLeitura)
-                BotaoPrincipal(
-                  texto: 'Definir leitura',
-                  icone: Icons.menu_book_rounded,
-                  altura: 54,
-                  cor: ShemaColors.azul,
-                  onPressed: () async {
-                    final ref = await _pedirTexto(
-                      context,
-                      'Referência da leitura',
-                      'Ex.: Is 11,1-10',
-                    );
-                    if (ref == null) return;
-                    parte.referencia = ref.trim();
-                    widget.aoSalvar();
-                    setState(() {});
-                  },
+                Row(
+                  children: [
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Definir leitura',
+                        icone: Icons.menu_book_rounded,
+                        altura: 54,
+                        cor: ShemaColors.azul,
+                        onPressed: () async {
+                          final ref = await _pedirTexto(
+                            context,
+                            'Referência da leitura',
+                            'Ex.: Is 11,1-10',
+                          );
+                          if (ref == null) return;
+                          parte.referencia = ref.trim();
+                          widget.aoSalvar();
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                    if (parte.referencia.isNotEmpty) ...[
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: BotaoPrincipal(
+                          texto: 'Ler na Bíblia',
+                          icone: Icons.auto_stories_rounded,
+                          altura: 54,
+                          cor: ShemaColors.oliva,
+                          onPressed: () async {
+                            final biblia = await Biblia.carregar();
+                            if (!context.mounted) return;
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => LeituraBibliaScreen(
+                                  titulo: parte.referencia,
+                                  versiculos: biblia.resolver(
+                                    parte.referencia,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               if (widget.celebracao.tipo == 'questionario') ...[
                 const SizedBox(height: 9),
@@ -951,17 +1104,21 @@ class _QuestionarioScreenState extends State<_QuestionarioScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ShemaCard(
-                            onTap: () async {
-                              final pergunta = await _pedirTexto(
-                                context,
-                                '${i + 1}ª pergunta',
-                                'Escreva a pergunta',
-                              );
-                              if (pergunta == null) return;
-                              widget.preparacao.perguntas[i] = pergunta.trim();
-                              widget.aoSalvar();
-                              setState(() {});
-                            },
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => EditorTextoScreen(
+                                  titulo: '${i + 1}ª pergunta',
+                                  textoInicial: widget.preparacao.perguntas[i],
+                                  dica: 'Escreva a pergunta…',
+                                  aoMudar: (texto) {
+                                    widget.preparacao.perguntas[i] = texto
+                                        .trim();
+                                    widget.aoSalvar();
+                                    if (mounted) setState(() {});
+                                  },
+                                ),
+                              ),
+                            ),
                             child: Row(
                               children: [
                                 CircleAvatar(

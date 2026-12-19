@@ -1,8 +1,85 @@
 part of 'screens.dart';
 
 // ---------------------------------------------------------------------------
-// Bíblia e créditos. Sem letrinha explicativa: títulos e ações.
+// Bíblia com ferramentas: tocar num versículo abre marcar com cores,
+// sublinhar, favoritar, escrever nota, copiar e partilhar a citação.
+// Busca, marcações, favoritos, notas e histórico, tudo paginado e salvo
+// no aparelho. Sem letrinha explicativa: títulos e ações.
 // ---------------------------------------------------------------------------
+
+Color corDaMarcacao(CorMarcacao cor) => switch (cor) {
+  CorMarcacao.dourado => ShemaColors.dourado,
+  CorMarcacao.tijolo => ShemaColors.tijolo,
+  CorMarcacao.oliva => ShemaColors.oliva,
+  CorMarcacao.azul => ShemaColors.azul,
+  CorMarcacao.vinho => ShemaColors.vinho,
+};
+
+void _avisar(BuildContext context, String texto) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+}
+
+/// Linha de páginas: ‹ 2 de 7 ›.
+Widget _paginador({
+  required int pagina,
+  required int total,
+  required ValueChanged<int> aoMudar,
+}) {
+  if (total <= 1) return const SizedBox(height: 48);
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      IconButton(
+        icon: const Icon(Icons.chevron_left_rounded, size: 30),
+        tooltip: 'Página anterior',
+        onPressed: pagina == 0 ? null : () => aoMudar(pagina - 1),
+      ),
+      Text('${pagina + 1} de $total'),
+      IconButton(
+        icon: const Icon(Icons.chevron_right_rounded, size: 30),
+        tooltip: 'Página seguinte',
+        onPressed: pagina >= total - 1 ? null : () => aoMudar(pagina + 1),
+      ),
+    ],
+  );
+}
+
+void _abrirCapitulo(
+  BuildContext context,
+  LivroBiblia livro,
+  int capitulo, {
+  int? versiculo,
+  bool substituir = false,
+}) {
+  final rota = MaterialPageRoute<void>(
+    builder: (_) => LeituraBibliaScreen(
+      titulo: '${livro.nome} $capitulo',
+      versiculos: livro.versiculosDoCapitulo(capitulo),
+      livro: livro,
+      capitulo: capitulo,
+      versiculoInicial: versiculo,
+    ),
+  );
+  if (substituir) {
+    Navigator.of(context).pushReplacement(rota);
+  } else {
+    Navigator.of(context).push(rota);
+  }
+}
+
+/// Abre o capítulo do versículo, já na página dele. É assim que busca,
+/// marcações e histórico voltam ao texto.
+Future<void> _abrirVersiculo(BuildContext context, Versiculo versiculo) async {
+  final biblia = await Biblia.carregar();
+  final livro = biblia.porCodigo(versiculo.livroCodigo);
+  if (livro == null || !context.mounted) return;
+  _abrirCapitulo(
+    context,
+    livro,
+    versiculo.capitulo,
+    versiculo: versiculo.numero,
+  );
+}
 
 class BibliaScreen extends StatefulWidget {
   const BibliaScreen({super.key});
@@ -13,124 +90,184 @@ class BibliaScreen extends StatefulWidget {
 
 class _BibliaScreenState extends State<BibliaScreen> {
   int _pagina = 0;
-  static const _porPagina = 12;
+
+  @override
+  void initState() {
+    super.initState();
+    BibliaMarcacoes.instancia.carregar();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Biblia>(
-      future: Biblia.carregar(),
-      builder: (context, foto) {
-        return Scaffold(
-          body: FundoShema(
-            corCeu: ShemaColors.pastelAzul,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-              child: Column(
+    final marcacoes = BibliaMarcacoes.instancia;
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelAzul,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            children: [
+              const Cabecalho(titulo: 'Bíblia'),
+              ListenableBuilder(
+                listenable: marcacoes,
+                builder: (context, _) {
+                  final ultima = marcacoes.ultimaLeitura;
+                  if (ultima == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: BotaoPrincipal(
+                      texto: 'Continuar · ${ultima.titulo}',
+                      icone: Icons.play_arrow_rounded,
+                      altura: 56,
+                      cor: ShemaColors.dourado,
+                      onPressed: () => _abrirVersiculo(
+                        context,
+                        Versiculo(
+                          ultima.capitulo,
+                          ultima.versiculo,
+                          '',
+                          livroCodigo: ultima.livroCodigo,
+                          livroNome: ultima.livroNome,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              Row(
                 children: [
-                  const Cabecalho(titulo: 'Bíblia'),
                   Expanded(
-                    child: !foto.hasData
-                        ? const Center(child: CircularProgressIndicator())
-                        : Builder(
-                            builder: (context) {
-                              final livros = foto.data!.livros;
-                              final paginas = math.max(
-                                1,
-                                (livros.length / _porPagina).ceil(),
-                              );
-                              final pagina = _pagina.clamp(0, paginas - 1);
-                              final visiveis = livros
-                                  .skip(pagina * _porPagina)
-                                  .take(_porPagina)
-                                  .toList();
-                              return Column(
-                                children: [
-                                  Expanded(
-                                    child: GridView.count(
-                                      crossAxisCount: 2,
-                                      mainAxisSpacing: 8,
-                                      crossAxisSpacing: 8,
-                                      childAspectRatio: 2.6,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      children: [
-                                        for (final livro in visiveis)
-                                          ShemaCard(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 4,
-                                            ),
-                                            onTap: () => Navigator.of(context)
-                                                .push(
-                                                  MaterialPageRoute<void>(
-                                                    builder: (_) =>
-                                                        _CapitulosScreen(
-                                                          livro: livro,
-                                                        ),
-                                                  ),
-                                                ),
-                                            child: Row(
-                                              children: [
-                                                Selo(texto: livro.abrev),
-                                                const SizedBox(width: 9),
-                                                Expanded(
-                                                  child: Text(
-                                                    livro.nome,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w900,
-                                                      fontSize: 15,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.chevron_left_rounded,
-                                          size: 30,
-                                        ),
-                                        onPressed: pagina == 0
-                                            ? null
-                                            : () => setState(
-                                                () => _pagina = pagina - 1,
-                                              ),
-                                      ),
-                                      Text('${pagina + 1} de $paginas'),
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 30,
-                                        ),
-                                        onPressed: pagina >= paginas - 1
-                                            ? null
-                                            : () => setState(
-                                                () => _pagina = pagina + 1,
-                                              ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
+                    child: BotaoPrincipal(
+                      texto: 'Buscar',
+                      icone: Icons.search_rounded,
+                      altura: 52,
+                      cor: ShemaColors.azul,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _BuscaBibliaScreen(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: 'Marcações',
+                      icone: Icons.bookmark_rounded,
+                      altura: 52,
+                      cor: ShemaColors.vinho,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _MarcacoesScreen(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: 'Histórico',
+                      icone: Icons.history_rounded,
+                      altura: 52,
+                      cor: ShemaColors.oliva,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _HistoricoScreen(),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: FutureBuilder<Biblia>(
+                  future: Biblia.carregar(),
+                  builder: (context, foto) {
+                    if (!foto.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final livros = foto.data!.livros;
+                    return LayoutBuilder(
+                      builder: (context, limites) {
+                        final colunas = limites.maxWidth > 560 ? 4 : 2;
+                        final larguraCelula =
+                            (limites.maxWidth - (colunas - 1) * 8) / colunas;
+                        final alturaCelula = larguraCelula / 2.6;
+                        final linhas = math.max(
+                          1,
+                          ((limites.maxHeight - 48 + 8) / (alturaCelula + 8))
+                              .floor(),
+                        );
+                        final porPagina = colunas * linhas;
+                        final paginas = math.max(
+                          1,
+                          (livros.length / porPagina).ceil(),
+                        );
+                        final pagina = _pagina.clamp(0, paginas - 1);
+                        final visiveis = livros
+                            .skip(pagina * porPagina)
+                            .take(porPagina)
+                            .toList();
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: GridView.count(
+                                crossAxisCount: colunas,
+                                mainAxisSpacing: 8,
+                                crossAxisSpacing: 8,
+                                childAspectRatio: 2.6,
+                                physics: const NeverScrollableScrollPhysics(),
+                                children: [
+                                  for (final livro in visiveis)
+                                    ShemaCard(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
+                                      ),
+                                      onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              _CapitulosScreen(livro: livro),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Selo(texto: livro.abrev),
+                                          const SizedBox(width: 9),
+                                          Expanded(
+                                            child: Text(
+                                              livro.nome,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w900,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            _paginador(
+                              pagina: pagina,
+                              total: paginas,
+                              aoMudar: (p) => setState(() => _pagina = p),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -145,15 +282,17 @@ class _CapitulosScreen extends StatefulWidget {
 
 class _CapitulosScreenState extends State<_CapitulosScreen> {
   int _pagina = 0;
-  static const _porPagina = 30;
+
+  @override
+  void initState() {
+    super.initState();
+    BibliaMarcacoes.instancia.carregar();
+  }
 
   @override
   Widget build(BuildContext context) {
     final total = widget.livro.capitulos.length;
-    final paginas = math.max(1, (total / _porPagina).ceil());
-    final pagina = _pagina.clamp(0, paginas - 1);
-    final inicio = pagina * _porPagina;
-    final fim = math.min(total, inicio + _porPagina);
+    final marcacoes = BibliaMarcacoes.instancia;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
@@ -163,63 +302,79 @@ class _CapitulosScreenState extends State<_CapitulosScreen> {
             children: [
               Cabecalho(titulo: widget.livro.nome),
               Expanded(
-                child: GridView.count(
-                  crossAxisCount: 5,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    for (var c = inicio; c < fim; c++)
-                      ShemaCard(
-                        padding: EdgeInsets.zero,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => LeituraBibliaScreen(
-                              titulo: '${widget.livro.nome} ${c + 1}',
-                              versiculos: [
-                                for (
-                                  var v = 0;
-                                  v < widget.livro.capitulos[c].length;
-                                  v++
-                                )
-                                  if (widget.livro.capitulos[c][v]
-                                      .trim()
-                                      .isNotEmpty)
-                                    Versiculo(
+                child: ListenableBuilder(
+                  listenable: marcacoes,
+                  builder: (context, _) => LayoutBuilder(
+                    builder: (context, limites) {
+                      final colunas = limites.maxWidth > 560 ? 10 : 5;
+                      final celula =
+                          (limites.maxWidth - (colunas - 1) * 8) / colunas;
+                      final linhas = math.max(
+                        1,
+                        ((limites.maxHeight - 48 + 8) / (celula + 8)).floor(),
+                      );
+                      final porPagina = colunas * linhas;
+                      final paginas = math.max(1, (total / porPagina).ceil());
+                      final pagina = _pagina.clamp(0, paginas - 1);
+                      final inicio = pagina * porPagina;
+                      final fim = math.min(total, inicio + porPagina);
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: GridView.count(
+                              crossAxisCount: colunas,
+                              mainAxisSpacing: 8,
+                              crossAxisSpacing: 8,
+                              physics: const NeverScrollableScrollPhysics(),
+                              children: [
+                                for (var c = inicio; c < fim; c++)
+                                  ShemaCard(
+                                    padding: EdgeInsets.zero,
+                                    onTap: () => _abrirCapitulo(
+                                      context,
+                                      widget.livro,
                                       c + 1,
-                                      v + 1,
-                                      widget.livro.capitulos[c][v],
                                     ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          '${c + 1}',
+                                          style: estiloTitulo(19),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color:
+                                                marcacoes.capituloTemMarcacao(
+                                                  widget.livro.codigo,
+                                                  c + 1,
+                                                )
+                                                ? ShemaColors.dourado
+                                                : Colors.transparent,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                        ),
-                        child: Center(
-                          child: Text('${c + 1}', style: estiloTitulo(19)),
-                        ),
-                      ),
-                  ],
+                          _paginador(
+                            pagina: pagina,
+                            total: paginas,
+                            aoMudar: (p) => setState(() => _pagina = p),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
-              if (paginas > 1)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
-                      onPressed: pagina == 0
-                          ? null
-                          : () => setState(() => _pagina = pagina - 1),
-                    ),
-                    Text('${pagina + 1} de $paginas'),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded, size: 30),
-                      onPressed: pagina >= paginas - 1
-                          ? null
-                          : () => setState(() => _pagina = pagina + 1),
-                    ),
-                  ],
-                ),
             ],
           ),
         ),
@@ -228,44 +383,208 @@ class _CapitulosScreenState extends State<_CapitulosScreen> {
   }
 }
 
-/// Leitura paginada, sem rolagem vertical.
+/// Leitura paginada, sem rolagem vertical. Tocar num versículo seleciona
+/// e abre as ferramentas: cores, sublinhar, favorito, nota, copiar e
+/// partilhar a citação. Serve o capítulo, a Liturgia e a preparação.
 class LeituraBibliaScreen extends StatefulWidget {
   const LeituraBibliaScreen({
     super.key,
     required this.titulo,
     required this.versiculos,
+    this.livro,
+    this.capitulo,
+    this.versiculoInicial,
   });
   final String titulo;
   final List<Versiculo> versiculos;
+
+  /// Livro e capítulo, quando a leitura é um capítulo inteiro:
+  /// ligam anterior/seguinte capítulo.
+  final LivroBiblia? livro;
+  final int? capitulo;
+
+  /// Versículo onde abrir (busca, marcações, continuar).
+  final int? versiculoInicial;
 
   @override
   State<LeituraBibliaScreen> createState() => _LeituraBibliaScreenState();
 }
 
 class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
-  int _pagina = 0;
+  int? _pagina;
+  String? _selecionado;
+  String? _registrado;
 
-  List<List<Versiculo>> get _paginas {
+  BibliaMarcacoes get _marcacoes => BibliaMarcacoes.instancia;
+
+  @override
+  void initState() {
+    super.initState();
+    _marcacoes.carregar();
+  }
+
+  /// Paginação por linhas estimadas, para caber sem rolagem em pé e
+  /// deitado. A nota escrita entra na conta.
+  List<List<Versiculo>> _paginar(double largura, double altura) {
+    const fonte = 17.5;
+    const alturaLinha = fonte * 1.45;
+    final caracteresPorLinha = math.max(
+      14,
+      ((largura - 24) / (fonte * 0.54)).floor(),
+    );
+    final linhasPorPagina = math.max(3, (altura / alturaLinha).floor());
     final paginas = <List<Versiculo>>[];
     var atual = <Versiculo>[];
-    var caracteres = 0;
+    var linhas = 0;
     for (final versiculo in widget.versiculos) {
-      if (atual.isNotEmpty && caracteres + versiculo.texto.length > 900) {
+      var custo =
+          ((versiculo.texto.length + 4) / caracteresPorLinha).ceil() + 1;
+      final nota = _marcacoes.de(versiculo)?.nota.trim() ?? '';
+      if (nota.isNotEmpty) {
+        custo += math.min(3, (nota.length / caracteresPorLinha).ceil()) + 1;
+      }
+      if (atual.isNotEmpty && linhas + custo > linhasPorPagina) {
         paginas.add(atual);
         atual = [];
-        caracteres = 0;
+        linhas = 0;
       }
       atual.add(versiculo);
-      caracteres += versiculo.texto.length;
+      linhas += custo;
     }
     if (atual.isNotEmpty || paginas.isEmpty) paginas.add(atual);
     return paginas;
   }
 
+  int _paginaDoVersiculo(List<List<Versiculo>> paginas) {
+    final alvo = widget.versiculoInicial;
+    if (alvo == null) return 0;
+    for (var i = 0; i < paginas.length; i++) {
+      if (paginas[i].any((v) => v.numero == alvo)) return i;
+    }
+    return 0;
+  }
+
+  void _registrar(List<Versiculo> pagina) {
+    if (pagina.isEmpty) return;
+    final primeiro = pagina.first;
+    final marca = '${primeiro.chave}|${pagina.length}';
+    if (_registrado == marca) return;
+    _registrado = marca;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _marcacoes.registrarLeitura(primeiro);
+    });
+  }
+
+  Future<void> _tocarVersiculo(Versiculo versiculo) async {
+    setState(() => _selecionado = versiculo.chave);
+    await _mostrarAcoesVersiculo(context, versiculo);
+  }
+
+  Widget _blocoVersiculo(Versiculo versiculo) {
+    final marcacao = _marcacoes.de(versiculo);
+    final cor = marcacao?.cor;
+    final fundo = cor == null
+        ? Colors.transparent
+        : Color.lerp(corDaMarcacao(cor), ShemaColors.noite, 0.52)!;
+    final selecionado = _selecionado == versiculo.chave;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _tocarVersiculo(versiculo),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: fundo,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selecionado
+                    ? ShemaColors.douradoClaro
+                    : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RichText(
+                  text: TextSpan(
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      color: ShemaColors.marfim,
+                      fontSize: 17.5,
+                      height: 1.45,
+                      decoration: marcacao?.sublinhado == true
+                          ? TextDecoration.underline
+                          : null,
+                      decorationColor: ShemaColors.douradoClaro,
+                      decorationThickness: 2,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: '${versiculo.numero} ',
+                        style: const TextStyle(
+                          color: ShemaColors.douradoClaro,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                      TextSpan(text: versiculo.texto.trim()),
+                      if (marcacao?.favorito == true) ...[
+                        const TextSpan(text: ' '),
+                        const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 18,
+                            color: ShemaColors.dourado,
+                          ),
+                        ),
+                      ],
+                      if ((marcacao?.nota.trim() ?? '').isNotEmpty) ...[
+                        const TextSpan(text: ' '),
+                        const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Icon(
+                            Icons.edit_note_rounded,
+                            size: 19,
+                            color: ShemaColors.ceu,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if ((marcacao?.nota.trim() ?? '').isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5, left: 2),
+                    child: Text(
+                      marcacao!.nota.trim(),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.3,
+                        fontStyle: FontStyle.italic,
+                        color: ShemaColors.areia,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final paginas = _paginas;
-    final pagina = _pagina.clamp(0, paginas.length - 1);
+    final livro = widget.livro;
+    final capitulo = widget.capitulo;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
@@ -273,67 +592,1229 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
           child: Column(
             children: [
-              Cabecalho(titulo: widget.titulo),
-              Expanded(
-                child: paginas[pagina].isEmpty
-                    ? const _Vazio(
-                        icone: Icons.menu_book_rounded,
-                        texto: 'Sem texto',
-                      )
-                    : ShemaCard(
-                        child: RichText(
-                          text: TextSpan(
-                            style: const TextStyle(
-                              fontFamily: 'Roboto',
-                              color: ShemaColors.marfim,
-                              fontSize: 17.5,
-                              height: 1.45,
-                            ),
-                            children: [
-                              for (final versiculo in paginas[pagina]) ...[
-                                TextSpan(
-                                  text: '${versiculo.numero} ',
-                                  style: const TextStyle(
-                                    color: ShemaColors.douradoClaro,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                TextSpan(text: '${versiculo.texto} '),
-                              ],
-                            ],
-                          ),
+              Cabecalho(
+                titulo: widget.titulo,
+                acao: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.bookmark_rounded, size: 27),
+                      tooltip: 'Marcações',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _MarcacoesScreen(),
                         ),
                       ),
+                    ),
+                    if (livro != null && capitulo != null) ...[
+                      IconButton(
+                        icon: const Icon(Icons.chevron_left_rounded, size: 30),
+                        tooltip: 'Capítulo anterior',
+                        onPressed: capitulo <= 1
+                            ? null
+                            : () => _abrirCapitulo(
+                                context,
+                                livro,
+                                capitulo - 1,
+                                substituir: true,
+                              ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.chevron_right_rounded, size: 30),
+                        tooltip: 'Capítulo seguinte',
+                        onPressed: capitulo >= livro.capitulos.length
+                            ? null
+                            : () => _abrirCapitulo(
+                                context,
+                                livro,
+                                capitulo + 1,
+                                substituir: true,
+                              ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: _marcacoes,
+                  builder: (context, _) => LayoutBuilder(
+                    builder: (context, limites) {
+                      // Card com padding 14: desconta dos dois lados.
+                      final paginas = _paginar(
+                        limites.maxWidth - 28,
+                        limites.maxHeight - 28,
+                      );
+                      final pagina = (_pagina ?? _paginaDoVersiculo(paginas))
+                          .clamp(0, paginas.length - 1);
+                      _registrar(paginas[pagina]);
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: paginas[pagina].isEmpty
+                                ? const _Vazio(
+                                    icone: Icons.menu_book_rounded,
+                                    texto: 'Sem texto',
+                                  )
+                                : ShemaCard(
+                                    padding: const EdgeInsets.all(14),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.topCenter,
+                                      child: SizedBox(
+                                        width: limites.maxWidth - 28,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            for (final versiculo
+                                                in paginas[pagina])
+                                              _blocoVersiculo(versiculo),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: BotaoPrincipal(
+                                  texto: 'Anterior',
+                                  altura: 52,
+                                  cor: ShemaColors.azul,
+                                  onPressed: pagina == 0
+                                      ? null
+                                      : () => setState(() {
+                                          _pagina = pagina - 1;
+                                          _selecionado = null;
+                                        }),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: Text(
+                                  '${pagina + 1} de ${paginas.length}',
+                                ),
+                              ),
+                              Expanded(
+                                child: BotaoPrincipal(
+                                  texto: 'Próxima',
+                                  altura: 52,
+                                  cor: ShemaColors.dourado,
+                                  onPressed: pagina >= paginas.length - 1
+                                      ? null
+                                      : () => setState(() {
+                                          _pagina = pagina + 1;
+                                          _selecionado = null;
+                                        }),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Folha de ferramentas do versículo tocado.
+Future<void> _mostrarAcoesVersiculo(
+  BuildContext context,
+  Versiculo versiculo,
+) async {
+  final marcacoes = BibliaMarcacoes.instancia;
+  // Abre já; a folha atualiza quando as marcações acabarem de carregar.
+  marcacoes.carregar();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: ShemaColors.superficie,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      side: BorderSide(color: ShemaColors.dourado, width: 2.4),
+    ),
+    builder: (folha) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+        child: ListenableBuilder(
+          listenable: marcacoes,
+          builder: (context, _) {
+            final marcacao = marcacoes.de(versiculo);
+            final largura = MediaQuery.sizeOf(context).width - 36;
+            final colunas = largura > 560 ? 3 : 2;
+            final acoes = <Widget>[
+              _BotaoAcao(
+                texto: 'Sublinhar',
+                icone: Icons.format_underlined_rounded,
+                ativo: marcacao?.sublinhado == true,
+                onPressed: () => marcacoes.alternarSublinhado(versiculo),
+              ),
+              _BotaoAcao(
+                texto: 'Favoritar',
+                icone: marcacao?.favorito == true
+                    ? Icons.star_rounded
+                    : Icons.star_border_rounded,
+                ativo: marcacao?.favorito == true,
+                onPressed: () => marcacoes.alternarFavorito(versiculo),
+              ),
+              _BotaoAcao(
+                texto: (marcacao?.nota.trim() ?? '').isEmpty
+                    ? 'Escrever nota'
+                    : 'Editar nota',
+                icone: Icons.edit_note_rounded,
+                ativo: (marcacao?.nota.trim() ?? '').isNotEmpty,
+                onPressed: () {
+                  Navigator.of(folha).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _NotaScreen(versiculo: versiculo),
+                    ),
+                  );
+                },
+              ),
+              _BotaoAcao(
+                texto: 'Copiar citação',
+                icone: Icons.content_copy_rounded,
+                onPressed: () async {
+                  await copiarCitacao(versiculo.citacao);
+                  if (folha.mounted) Navigator.of(folha).pop();
+                  if (context.mounted) _avisar(context, 'Citação copiada');
+                },
+              ),
+              _BotaoAcao(
+                texto: 'Partilhar citação',
+                icone: Icons.share_rounded,
+                onPressed: () async {
+                  Navigator.of(folha).pop();
+                  final partilhou = await partilharCitacao(versiculo.citacao);
+                  if (!partilhou) {
+                    await copiarCitacao(versiculo.citacao);
+                    if (context.mounted) _avisar(context, 'Citação copiada');
+                  }
+                },
+              ),
+              _BotaoAcao(
+                texto: 'Limpar marcações',
+                icone: Icons.cleaning_services_rounded,
+                onPressed: marcacao == null
+                    ? null
+                    : () => marcacoes.remover(marcacao),
+              ),
+            ];
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: largura,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            versiculo.referencia,
+                            style: estiloTitulo(
+                              23,
+                              cor: ShemaColors.douradoClaro,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 28),
+                          tooltip: 'Fechar',
+                          onPressed: () => Navigator.of(folha).pop(),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      versiculo.texto.trim(),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 16, height: 1.35),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (final cor in CorMarcacao.values)
+                          _CirculoCor(
+                            cor: corDaMarcacao(cor),
+                            nome: cor.nome,
+                            escolhido: marcacao?.cor == cor,
+                            onTap: () => marcacoes.definirCor(
+                              versiculo,
+                              marcacao?.cor == cor ? null : cor,
+                            ),
+                          ),
+                        _CirculoCor(
+                          cor: ShemaColors.superficieAlta,
+                          nome: 'Sem cor',
+                          escolhido: marcacao?.cor == null,
+                          icone: Icons.block_rounded,
+                          onTap: () => marcacoes.definirCor(versiculo, null),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    for (var i = 0; i < acoes.length; i += colunas) ...[
+                      Row(
+                        children: [
+                          for (var j = i; j < i + colunas; j++) ...[
+                            if (j > i) const SizedBox(width: 10),
+                            Expanded(
+                              child: j < acoes.length
+                                  ? acoes[j]
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (i + colunas < acoes.length)
+                        const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+class _CirculoCor extends StatelessWidget {
+  const _CirculoCor({
+    required this.cor,
+    required this.nome,
+    required this.escolhido,
+    required this.onTap,
+    this.icone,
+  });
+
+  final Color cor;
+  final String nome;
+  final bool escolhido;
+  final VoidCallback onTap;
+  final IconData? icone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: nome,
+      child: Tooltip(
+        message: nome,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: cor,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: escolhido ? ShemaColors.douradoClaro : ShemaColors.tinta,
+                width: escolhido ? 3.4 : 2,
+              ),
+            ),
+            child: Icon(
+              icone ?? (escolhido ? Icons.check_rounded : null),
+              color: corTextoSobre(cor),
+              size: 24,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BotaoAcao extends StatelessWidget {
+  const _BotaoAcao({
+    required this.texto,
+    required this.icone,
+    required this.onPressed,
+    this.ativo = false,
+  });
+
+  final String texto;
+  final IconData icone;
+  final VoidCallback? onPressed;
+  final bool ativo;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 54,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icone, size: 22),
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(texto, maxLines: 1),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: ativo ? ShemaColors.pastelDourado : null,
+          side: BorderSide(
+            color: ativo ? ShemaColors.douradoClaro : ShemaColors.dourado,
+            width: ativo ? 2.8 : 2.2,
+          ),
+          foregroundColor: ShemaColors.marfim,
+          textStyle: const TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w900,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Escrever no versículo: nota guardada junto dele.
+class _NotaScreen extends StatefulWidget {
+  const _NotaScreen({required this.versiculo});
+  final Versiculo versiculo;
+
+  @override
+  State<_NotaScreen> createState() => _NotaScreenState();
+}
+
+class _NotaScreenState extends State<_NotaScreen> {
+  late final TextEditingController _controlador = TextEditingController(
+    text: BibliaMarcacoes.instancia.de(widget.versiculo)?.nota ?? '',
+  );
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  void _salvar(String nota) {
+    final mensageiro = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    BibliaMarcacoes.instancia.definirNota(widget.versiculo, nota);
+    mensageiro.showSnackBar(
+      SnackBar(
+        content: Text(nota.trim().isEmpty ? 'Nota apagada' : 'Nota salva'),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tinhaNota = _controlador.text.trim().isNotEmpty;
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelVinho,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Cabecalho(titulo: 'Nota · ${widget.versiculo.referencia}'),
+              ShemaCard(
+                cor: ShemaColors.pastelAzul,
+                padding: const EdgeInsets.all(14),
+                child: Text(
+                  widget.versiculo.texto.trim(),
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16.5, height: 1.4),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: TextField(
+                  controller: _controlador,
+                  autofocus: true,
+                  expands: true,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: const TextStyle(fontSize: 17, height: 1.4),
+                  decoration: _decoracaoCampo('Escreva sua nota'),
+                ),
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(
-                    child: BotaoPrincipal(
-                      texto: 'Anterior',
-                      altura: 52,
-                      cor: ShemaColors.azul,
-                      onPressed: pagina == 0
-                          ? null
-                          : () => setState(() => _pagina = pagina - 1),
+                  if (tinhaNota) ...[
+                    Expanded(
+                      child: SizedBox(
+                        height: 56,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _salvar(''),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text('Apagar nota'),
+                          style: _estiloOutline(),
+                        ),
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('${pagina + 1} de ${paginas.length}'),
-                  ),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: BotaoPrincipal(
-                      texto: 'Próxima',
-                      altura: 52,
+                      texto: 'Salvar nota',
+                      icone: Icons.check_rounded,
+                      altura: 56,
                       cor: ShemaColors.dourado,
-                      onPressed: pagina >= paginas.length - 1
-                          ? null
-                          : () => setState(() => _pagina = pagina + 1),
+                      onPressed: () => _salvar(_controlador.text),
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Busca por palavra ou referência ("amor", "Lucas 1,5", "Sl 23").
+class _BuscaBibliaScreen extends StatefulWidget {
+  const _BuscaBibliaScreen();
+
+  @override
+  State<_BuscaBibliaScreen> createState() => _BuscaBibliaScreenState();
+}
+
+class _BuscaBibliaScreenState extends State<_BuscaBibliaScreen> {
+  final _controlador = TextEditingController();
+  List<Versiculo>? _resultados;
+  int _total = 0;
+  bool _ehReferencia = false;
+  String _termo = '';
+  int _pagina = 0;
+  bool _buscando = false;
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  Future<void> _buscar() async {
+    final termo = _controlador.text.trim();
+    if (termo.isEmpty || _buscando) return;
+    setState(() => _buscando = true);
+    final biblia = await Biblia.carregar();
+    final referencia = termo.contains(RegExp(r'\d'))
+        ? biblia.resolver(termo)
+        : const <Versiculo>[];
+    if (!mounted) return;
+    setState(() {
+      _buscando = false;
+      _termo = termo;
+      _pagina = 0;
+      if (referencia.isNotEmpty) {
+        _ehReferencia = true;
+        _resultados = referencia;
+        _total = referencia.length;
+      } else {
+        _ehReferencia = false;
+        final busca = biblia.buscarTexto(termo);
+        _resultados = busca.versiculos;
+        _total = busca.total;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final resultados = _resultados;
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelAzul,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Cabecalho(titulo: 'Buscar na Bíblia'),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _controlador,
+                      autofocus: true,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _buscar(),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      decoration: _decoracaoCampo('Palavra ou referência'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 118,
+                    child: BotaoPrincipal(
+                      texto: 'Buscar',
+                      icone: Icons.search_rounded,
+                      altura: 56,
+                      cor: ShemaColors.dourado,
+                      onPressed: _buscando ? null : _buscar,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: resultados == null
+                    ? const _Vazio(
+                        icone: Icons.search_rounded,
+                        texto: 'O que você procura?',
+                      )
+                    : resultados.isEmpty
+                    ? const _Vazio(
+                        icone: Icons.search_off_rounded,
+                        texto: 'Nada encontrado',
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            _ehReferencia
+                                ? 'Referência · $_total '
+                                      '${_total == 1 ? 'versículo' : 'versículos'}'
+                                : '$_total '
+                                      '${_total == 1 ? 'resultado' : 'resultados'}'
+                                      '${_total > resultados.length ? ' · primeiros ${resultados.length}' : ''}',
+                            style: estiloTitulo(
+                              20,
+                              cor: ShemaColors.douradoClaro,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (_ehReferencia) ...[
+                            BotaoPrincipal(
+                              texto: 'Ler a referência',
+                              icone: Icons.menu_book_rounded,
+                              altura: 52,
+                              cor: ShemaColors.azul,
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => LeituraBibliaScreen(
+                                    titulo: _termo,
+                                    versiculos: resultados,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, limites) {
+                                const alturaCard = 92.0;
+                                final porPagina = math.max(
+                                  1,
+                                  ((limites.maxHeight - 48 + 8) /
+                                          (alturaCard + 8))
+                                      .floor(),
+                                );
+                                final paginas = math.max(
+                                  1,
+                                  (resultados.length / porPagina).ceil(),
+                                );
+                                final pagina = _pagina.clamp(0, paginas - 1);
+                                final visiveis = resultados
+                                    .skip(pagina * porPagina)
+                                    .take(porPagina)
+                                    .toList();
+                                return Column(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          for (final versiculo in visiveis)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 8,
+                                              ),
+                                              child: SizedBox(
+                                                height: alturaCard,
+                                                child: ShemaCard(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 14,
+                                                        vertical: 10,
+                                                      ),
+                                                  onTap: () => _abrirVersiculo(
+                                                    context,
+                                                    versiculo,
+                                                  ),
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      Text(
+                                                        versiculo.referencia,
+                                                        style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w900,
+                                                          fontSize: 15.5,
+                                                          color: ShemaColors
+                                                              .douradoClaro,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 3),
+                                                      Text(
+                                                        versiculo.texto.trim(),
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: const TextStyle(
+                                                          fontSize: 15,
+                                                          height: 1.3,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    _paginador(
+                                      pagina: pagina,
+                                      total: paginas,
+                                      aoMudar: (p) =>
+                                          setState(() => _pagina = p),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _FiltroMarcacoes { todas, favoritos, notas, marcadas }
+
+/// Marcações, favoritos e notas, paginados. Tocar volta ao versículo.
+class _MarcacoesScreen extends StatefulWidget {
+  const _MarcacoesScreen();
+
+  @override
+  State<_MarcacoesScreen> createState() => _MarcacoesScreenState();
+}
+
+class _MarcacoesScreenState extends State<_MarcacoesScreen> {
+  _FiltroMarcacoes _filtro = _FiltroMarcacoes.todas;
+  int _pagina = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    BibliaMarcacoes.instancia.carregar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final marcacoes = BibliaMarcacoes.instancia;
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelVinho,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Cabecalho(titulo: 'Marcações'),
+              Row(
+                children: [
+                  for (final (filtro, rotulo) in const [
+                    (_FiltroMarcacoes.todas, 'Todas'),
+                    (_FiltroMarcacoes.favoritos, 'Favoritos'),
+                    (_FiltroMarcacoes.notas, 'Notas'),
+                    (_FiltroMarcacoes.marcadas, 'Marcadas'),
+                  ]) ...[
+                    if (filtro != _FiltroMarcacoes.todas)
+                      const SizedBox(width: 8),
+                    Expanded(
+                      child: SizedBox(
+                        height: 46,
+                        child: OutlinedButton(
+                          onPressed: () => setState(() {
+                            _filtro = filtro;
+                            _pagina = 0;
+                          }),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: _filtro == filtro
+                                ? ShemaColors.dourado
+                                : ShemaColors.superficie,
+                            foregroundColor: _filtro == filtro
+                                ? ShemaColors.tinta
+                                : ShemaColors.marfim,
+                            side: const BorderSide(
+                              color: ShemaColors.dourado,
+                              width: 2.2,
+                            ),
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              rotulo,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: marcacoes,
+                  builder: (context, _) {
+                    final lista = switch (_filtro) {
+                      _FiltroMarcacoes.todas => marcacoes.todas,
+                      _FiltroMarcacoes.favoritos => marcacoes.favoritos,
+                      _FiltroMarcacoes.notas => marcacoes.comNota,
+                      _FiltroMarcacoes.marcadas => marcacoes.marcadas,
+                    };
+                    if (lista.isEmpty) {
+                      return _Vazio(
+                        icone: Icons.bookmark_border_rounded,
+                        texto: switch (_filtro) {
+                          _FiltroMarcacoes.favoritos => 'Sem favoritos',
+                          _FiltroMarcacoes.notas => 'Sem notas',
+                          _ => 'Sem marcações',
+                        },
+                      );
+                    }
+                    return LayoutBuilder(
+                      builder: (context, limites) {
+                        const alturaCard = 116.0;
+                        final porPagina = math.max(
+                          1,
+                          ((limites.maxHeight - 48 + 8) / (alturaCard + 8))
+                              .floor(),
+                        );
+                        final paginas = math.max(
+                          1,
+                          (lista.length / porPagina).ceil(),
+                        );
+                        final pagina = _pagina.clamp(0, paginas - 1);
+                        final visiveis = lista
+                            .skip(pagina * porPagina)
+                            .take(porPagina)
+                            .toList();
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  for (final marcacao in visiveis)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: SizedBox(
+                                        height: alturaCard,
+                                        child: ShemaCard(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            14,
+                                            10,
+                                            6,
+                                            10,
+                                          ),
+                                          onTap: () => _abrirVersiculo(
+                                            context,
+                                            marcacao.versiculo,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Row(
+                                                      children: [
+                                                        if (marcacao.cor !=
+                                                            null) ...[
+                                                          Container(
+                                                            width: 14,
+                                                            height: 14,
+                                                            decoration: BoxDecoration(
+                                                              color:
+                                                                  corDaMarcacao(
+                                                                    marcacao
+                                                                        .cor!,
+                                                                  ),
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                              border: Border.all(
+                                                                color: ShemaColors
+                                                                    .douradoClaro,
+                                                                width: 1.6,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 7,
+                                                          ),
+                                                        ],
+                                                        Flexible(
+                                                          child: Text(
+                                                            marcacao.referencia,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w900,
+                                                              fontSize: 15.5,
+                                                              color: ShemaColors
+                                                                  .douradoClaro,
+                                                              decoration:
+                                                                  marcacao
+                                                                      .sublinhado
+                                                                  ? TextDecoration
+                                                                        .underline
+                                                                  : null,
+                                                              decorationColor:
+                                                                  ShemaColors
+                                                                      .douradoClaro,
+                                                              decorationThickness:
+                                                                  2,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        if (marcacao.favorito)
+                                                          const Padding(
+                                                            padding:
+                                                                EdgeInsets.only(
+                                                                  left: 6,
+                                                                ),
+                                                            child: Icon(
+                                                              Icons
+                                                                  .star_rounded,
+                                                              size: 18,
+                                                              color: ShemaColors
+                                                                  .dourado,
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 3),
+                                                    Text(
+                                                      marcacao.texto.trim(),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 14.5,
+                                                        height: 1.28,
+                                                      ),
+                                                    ),
+                                                    if (marcacao.nota
+                                                        .trim()
+                                                        .isNotEmpty)
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets.only(
+                                                              top: 3,
+                                                            ),
+                                                        child: Text(
+                                                          marcacao.nota.trim(),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style:
+                                                              const TextStyle(
+                                                                fontSize: 14,
+                                                                fontStyle:
+                                                                    FontStyle
+                                                                        .italic,
+                                                                color:
+                                                                    ShemaColors
+                                                                        .areia,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                              IconButton(
+                                                icon: const Icon(
+                                                  Icons.delete_outline_rounded,
+                                                  size: 25,
+                                                ),
+                                                tooltip: 'Apagar marcação',
+                                                onPressed: () {
+                                                  marcacoes.remover(marcacao);
+                                                  _avisar(
+                                                    context,
+                                                    'Marcação apagada',
+                                                  );
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            _paginador(
+                              pagina: pagina,
+                              total: paginas,
+                              aoMudar: (p) => setState(() => _pagina = p),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Histórico de leitura: continuar de onde parou, capítulo a capítulo.
+class _HistoricoScreen extends StatefulWidget {
+  const _HistoricoScreen();
+
+  @override
+  State<_HistoricoScreen> createState() => _HistoricoScreenState();
+}
+
+class _HistoricoScreenState extends State<_HistoricoScreen> {
+  int _pagina = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    BibliaMarcacoes.instancia.carregar();
+  }
+
+  Future<void> _limpar() async {
+    final marcacoes = BibliaMarcacoes.instancia;
+    final limpar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Limpar o histórico?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Voltar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ShemaColors.dourado,
+              foregroundColor: ShemaColors.tinta,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Limpar'),
+          ),
+        ],
+      ),
+    );
+    if (limpar == true) await marcacoes.limparHistorico();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final marcacoes = BibliaMarcacoes.instancia;
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListenableBuilder(
+                listenable: marcacoes,
+                builder: (context, _) => Cabecalho(
+                  titulo: 'Histórico',
+                  acao: marcacoes.historico.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(
+                            Icons.delete_sweep_rounded,
+                            size: 28,
+                          ),
+                          tooltip: 'Limpar histórico',
+                          onPressed: _limpar,
+                        ),
+                ),
+              ),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: marcacoes,
+                  builder: (context, _) {
+                    final historico = marcacoes.historico;
+                    if (historico.isEmpty) {
+                      return const _Vazio(
+                        icone: Icons.history_rounded,
+                        texto: 'Sem leituras ainda',
+                      );
+                    }
+                    return LayoutBuilder(
+                      builder: (context, limites) {
+                        const alturaCard = 80.0;
+                        final porPagina = math.max(
+                          1,
+                          ((limites.maxHeight - 48 + 8) / (alturaCard + 8))
+                              .floor(),
+                        );
+                        final paginas = math.max(
+                          1,
+                          (historico.length / porPagina).ceil(),
+                        );
+                        final pagina = _pagina.clamp(0, paginas - 1);
+                        final visiveis = historico
+                            .skip(pagina * porPagina)
+                            .take(porPagina)
+                            .toList();
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  for (final registro in visiveis)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: SizedBox(
+                                        height: alturaCard,
+                                        child: ShemaCard(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            14,
+                                            10,
+                                            6,
+                                            10,
+                                          ),
+                                          onTap: () => _abrirVersiculo(
+                                            context,
+                                            Versiculo(
+                                              registro.capitulo,
+                                              registro.versiculo,
+                                              '',
+                                              livroCodigo: registro.livroCodigo,
+                                              livroNome: registro.livroNome,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.menu_book_rounded,
+                                                size: 30,
+                                                color: ShemaColors.douradoClaro,
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      registro.titulo,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: estiloTitulo(19),
+                                                    ),
+                                                    Text(
+                                                      'Versículo ${registro.versiculo}',
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                        color:
+                                                            ShemaColors.areia,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              IconButton(
+                                                icon: const Icon(
+                                                  Icons.close_rounded,
+                                                  size: 25,
+                                                ),
+                                                tooltip: 'Tirar do histórico',
+                                                onPressed: () => marcacoes
+                                                    .removerDoHistorico(
+                                                      registro,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            _paginador(
+                              pagina: pagina,
+                              total: paginas,
+                              aoMudar: (p) => setState(() => _pagina = p),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ],
           ),

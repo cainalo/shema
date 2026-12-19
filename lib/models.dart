@@ -255,6 +255,7 @@ class PartePreparacao {
     this.estiloResponsavel = '',
     this.estado = 'a fazer',
     this.nota = '',
+    this.texto = '',
     this.canto = '',
     this.referencia = '',
     this.audioCaminho,
@@ -267,6 +268,11 @@ class PartePreparacao {
   String estiloResponsavel;
   String estado;
   String nota;
+
+  /// A parte escrita por quem faz: monição, catequese, anotações da
+  /// leitura/canto. Campo novo; JSON antigo sem ele lê vazio, e a
+  /// [nota] curta continua existindo e sincronizando como antes.
+  String texto;
   String canto;
   String referencia;
   String? audioCaminho;
@@ -279,6 +285,7 @@ class PartePreparacao {
     'estiloResponsavel': estiloResponsavel,
     'estado': estado,
     'nota': nota,
+    'texto': texto,
     'canto': canto,
     'referencia': referencia,
     'audioCaminho': audioCaminho,
@@ -292,6 +299,7 @@ class PartePreparacao {
     estiloResponsavel: j['estiloResponsavel'] as String? ?? '',
     estado: j['estado'] as String? ?? 'a fazer',
     nota: j['nota'] as String? ?? '',
+    texto: j['texto'] as String? ?? '',
     canto: j['canto'] as String? ?? '',
     referencia: j['referencia'] as String? ?? '',
     audioCaminho: j['audioCaminho'] as String?,
@@ -305,17 +313,23 @@ class CelebracaoPreparacao {
     required this.titulo,
     this.tipo = 'celebracao',
     List<PartePreparacao>? partes,
+    this.dataHora,
   }) : partes = partes ?? [];
 
   String titulo;
   String tipo; // celebracao | catequeses | questionario
   final List<PartePreparacao> partes;
 
+  /// Quando esta celebração acontece (teminha: a única; temão: cada uma
+  /// das quatro tem a sua). Null = ainda sem data marcada.
+  DateTime? dataHora;
+
   int get prontas => partes.where((p) => p.estado == 'pronto').length;
 
   Map<String, dynamic> toJson({bool comMidia = true}) => {
     'titulo': titulo,
     'tipo': tipo,
+    'dataHora': dataHora?.toIso8601String(),
     'partes': [for (final p in partes) p.toJson(comMidia: comMidia)],
   };
 
@@ -323,6 +337,7 @@ class CelebracaoPreparacao {
       CelebracaoPreparacao(
         titulo: j['titulo'] as String? ?? 'Celebração',
         tipo: j['tipo'] as String? ?? 'celebracao',
+        dataHora: DateTime.tryParse(j['dataHora'] as String? ?? ''),
         partes: [
           for (final p in (j['partes'] as List? ?? []))
             PartePreparacao.fromJson((p as Map).cast<String, dynamic>()),
@@ -364,6 +379,54 @@ List<PartePreparacao> partesTemaoPrimeira(int leituras) => [
   _parte('Canto final', 'canto'),
 ];
 
+/// Entende o `data` antigo: ISO, "20/12/2026", "20/12/2026 19:30",
+/// "20/12 19h". Texto livre ("sábado que vem") devolve null.
+DateTime? interpretarDataPreparacao(String texto, {DateTime? agora}) {
+  final t = texto.trim();
+  if (t.isEmpty) return null;
+  final iso = DateTime.tryParse(t);
+  if (iso != null) return iso;
+  final m = RegExp(
+    r'^(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?'
+    r'(?:[ ,·-]+(?:às\s*)?(\d{1,2})(?:[:h](\d{2})?)?h?)?$',
+  ).firstMatch(t);
+  if (m == null) return null;
+  final dia = int.parse(m.group(1)!);
+  final mes = int.parse(m.group(2)!);
+  var ano = m.group(3) == null
+      ? (agora ?? DateTime.now()).year
+      : int.parse(m.group(3)!);
+  if (ano < 100) ano += 2000;
+  final hora = m.group(4) == null ? 19 : int.parse(m.group(4)!);
+  final minuto = m.group(5) == null ? 0 : int.parse(m.group(5)!);
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || hora > 23 || minuto > 59) {
+    return null;
+  }
+  final d = DateTime(ano, mes, dia, hora, minuto);
+  // DateTime transborda dia inválido (31/02 vira março): rejeita.
+  if (d.day != dia || d.month != mes) return null;
+  return d;
+}
+
+/// Quem faz o quê no encontro de preparação (levar a Bíblia, preparar
+/// o ambiente, avisar a comunidade…).
+class TarefaEncontro {
+  TarefaEncontro({required this.tarefa, this.responsavel = ''});
+
+  String tarefa;
+  String responsavel;
+
+  Map<String, dynamic> toJson() => {
+    'tarefa': tarefa,
+    'responsavel': responsavel,
+  };
+
+  static TarefaEncontro fromJson(Map<String, dynamic> j) => TarefaEncontro(
+    tarefa: j['tarefa'] as String? ?? '',
+    responsavel: j['responsavel'] as String? ?? '',
+  );
+}
+
 class Preparacao {
   Preparacao({
     required this.id,
@@ -371,6 +434,10 @@ class Preparacao {
     this.tipo = 'teminha', // teminha | temao | livre
     this.tema = '',
     this.data = '',
+    this.avisoLigado = true,
+    this.encontroDataHora,
+    this.avisoEncontroLigado = true,
+    List<TarefaEncontro>? encontroTarefas,
     List<String>? membros,
     this.responsavelComunidade = '',
     List<CelebracaoPreparacao>? celebracoes,
@@ -386,6 +453,7 @@ class Preparacao {
                partes: partesTeminha(),
              ),
            ],
+       encontroTarefas = encontroTarefas ?? [],
        perguntas = perguntas ?? ['', '', ''],
        gruposQuestionario = gruposQuestionario ?? {},
        criadaEm = criadaEm ?? DateTime.now();
@@ -462,7 +530,26 @@ class Preparacao {
   String nome;
   String tipo;
   String tema;
+
+  /// Campo antigo (texto). Continua gravado como ISO da primeira
+  /// celebração marcada, para versões antigas e sala QR entenderem;
+  /// a fonte da verdade hoje é [CelebracaoPreparacao.dataHora].
   String data;
+
+  /// Avisar no aparelho quando a celebração estiver chegando
+  /// (1 dia antes e 2h antes). Desliga por preparação.
+  bool avisoLigado;
+
+  /// Encontro de preparação em si: quando o grupo se reúne para
+  /// preparar, antes da celebração. Null = ainda sem data marcada.
+  DateTime? encontroDataHora;
+
+  /// Avisar quando o encontro de preparação estiver chegando
+  /// (1 dia antes e 2h antes), independente do aviso da celebração.
+  bool avisoEncontroLigado;
+
+  /// Quem do grupo faz o quê no encontro de preparação.
+  final List<TarefaEncontro> encontroTarefas;
   final List<String> membros;
   String responsavelComunidade;
   final List<CelebracaoPreparacao> celebracoes;
@@ -482,6 +569,20 @@ class Preparacao {
   int get prontas => partes.where((p) => p.estado == 'pronto').length;
   bool get tudoPronto => partes.isNotEmpty && prontas == partes.length;
 
+  /// Marca (ou limpa) a data de uma celebração, mantendo o campo
+  /// antigo [data] em sincronia com a primeira marcada.
+  void marcarData(int indiceCelebracao, DateTime? dataHora) {
+    if (indiceCelebracao < 0 || indiceCelebracao >= celebracoes.length) {
+      return;
+    }
+    celebracoes[indiceCelebracao].dataHora = dataHora;
+    final marcadas = [
+      for (final c in celebracoes)
+        if (c.dataHora != null) c.dataHora!,
+    ]..sort();
+    data = marcadas.isEmpty ? '' : marcadas.first.toIso8601String();
+  }
+
   String get rotuloTipo => switch (tipo) {
     'temao' => 'Temão · 4 celebrações',
     'teminha' => 'Teminha · 1 celebração',
@@ -493,7 +594,18 @@ class Preparacao {
     'nome': nome,
     'tipo': tipo,
     'tema': tema,
-    'data': data,
+    // ISO da primeira celebração marcada (ou o texto antigo, se nenhuma).
+    'data': () {
+      final marcadas = [
+        for (final c in celebracoes)
+          if (c.dataHora != null) c.dataHora!,
+      ]..sort();
+      return marcadas.isEmpty ? data : marcadas.first.toIso8601String();
+    }(),
+    'avisoLigado': avisoLigado,
+    'encontroDataHora': encontroDataHora?.toIso8601String(),
+    'avisoEncontroLigado': avisoEncontroLigado,
+    'encontroTarefas': [for (final t in encontroTarefas) t.toJson()],
     'membros': membros,
     'responsavelComunidade': responsavelComunidade,
     'celebracoes': [for (final c in celebracoes) c.toJson(comMidia: comMidia)],
@@ -519,12 +631,29 @@ class Preparacao {
               ],
             ),
           ];
+    final dataAntiga = j['data'] as String? ?? '';
+    // Migração: preparação antiga só tinha `data` em texto. Se der para
+    // entender como data e nenhuma celebração tem data, ela vira a data
+    // da primeira celebração (ISO ou dd/mm/aaaa [hora]).
+    if (celebracoes.isNotEmpty &&
+        celebracoes.every((c) => c.dataHora == null)) {
+      celebracoes.first.dataHora = interpretarDataPreparacao(dataAntiga);
+    }
     return Preparacao(
       id: j['id'] as String? ?? novoId(),
       nome: j['nome'] as String? ?? 'Preparação',
       tipo: j['tipo'] as String? ?? 'livre',
       tema: j['tema'] as String? ?? '',
-      data: j['data'] as String? ?? '',
+      data: dataAntiga,
+      avisoLigado: j['avisoLigado'] as bool? ?? true,
+      encontroDataHora: DateTime.tryParse(
+        j['encontroDataHora'] as String? ?? '',
+      ),
+      avisoEncontroLigado: j['avisoEncontroLigado'] as bool? ?? true,
+      encontroTarefas: [
+        for (final t in (j['encontroTarefas'] as List? ?? []))
+          TarefaEncontro.fromJson((t as Map).cast<String, dynamic>()),
+      ],
       membros: [for (final m in (j['membros'] as List? ?? [])) '$m'],
       responsavelComunidade: j['responsavelComunidade'] as String? ?? '',
       celebracoes: celebracoes,

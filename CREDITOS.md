@@ -32,6 +32,9 @@ licença típica de cada uma.
 | `web_socket_channel` | Comunicação em tempo real da sala por QR na Wi-Fi local (anfitrião como autoridade) | BSD 3-Clause | conferir |
 | `package_info_plus` | Versão do app instalada, para o modal de atualização e o tour | BSD 3-Clause | conferir |
 | `confetti` | Confete de pódio, prêmio e celebração de resultado | MIT | conferir |
+| `flutter_local_notifications` | Aviso local no aparelho quando a celebração estiver chegando (1 dia e 2h antes) | BSD 3-Clause | LICENSE do pacote conferido em 2026-12-19 |
+| `timezone` | Fusos para agendar os avisos locais | BSD 3-Clause | LICENSE do pacote conferido em 2026-12-19 |
+| `wakelock_plus` | Tela acesa na leitura da parte durante a celebração | BSD 3-Clause | LICENSE do pacote conferido em 2026-12-19 |
 
 Observações:
 

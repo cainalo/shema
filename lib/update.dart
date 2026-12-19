@@ -140,11 +140,11 @@ class _TourDialog extends StatefulWidget {
 class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
-    ('Teminha e temão', Icons.celebration_rounded),
-    ('Cantos por etapa', Icons.library_music_rounded),
-    ('Bíblia e leituras do dia', Icons.menu_book_rounded),
-    ('Home sem corte', Icons.home_rounded),
-    ('Sem loja, sem moedas', Icons.favorite_rounded),
+    ('Datas e avisos', Icons.event_rounded),
+    ('Escrever minha parte', Icons.edit_note_rounded),
+    ('Ler na celebração', Icons.auto_stories_rounded),
+    ('Marcar a Bíblia', Icons.bookmark_rounded),
+    ('Buscar e continuar', Icons.search_rounded),
   ];
 
   @override

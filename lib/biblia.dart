@@ -23,13 +23,69 @@ class LivroBiblia {
 
   /// capitulos[capítulo-1][versículo-1]
   final List<List<String>> capitulos;
+
+  /// Versículos de um capítulo (1-based), já com o livro preenchido,
+  /// para marcações e citações saberem de onde vieram.
+  List<Versiculo> versiculosDoCapitulo(int capitulo) {
+    if (capitulo < 1 || capitulo > capitulos.length) return const [];
+    return [
+      for (var v = 0; v < capitulos[capitulo - 1].length; v++)
+        if (capitulos[capitulo - 1][v].trim().isNotEmpty)
+          Versiculo(
+            capitulo,
+            v + 1,
+            capitulos[capitulo - 1][v].trim(),
+            livroCodigo: codigo,
+            livroNome: nome,
+            livroAbrev: abrev,
+          ),
+    ];
+  }
 }
 
 class Versiculo {
-  const Versiculo(this.capitulo, this.numero, this.texto);
+  const Versiculo(
+    this.capitulo,
+    this.numero,
+    this.texto, {
+    this.livroCodigo = '',
+    this.livroNome = '',
+    this.livroAbrev = '',
+  });
   final int capitulo;
   final int numero;
   final String texto;
+
+  /// Livro de origem. Vazio só em versículos montados à mão sem livro;
+  /// capítulo, liturgia, busca e marcações sempre preenchem.
+  final String livroCodigo;
+  final String livroNome;
+  final String livroAbrev;
+
+  /// Chave estável da marcação: a mesma onde o versículo aparecer
+  /// (capítulo, Liturgia, preparação, busca).
+  String get chave => '$livroCodigo|$capitulo|$numero';
+
+  bool get temLivro => livroCodigo.isNotEmpty;
+
+  /// "Lucas 1,5" (ou "1,5" sem livro).
+  String get referencia =>
+      livroNome.isEmpty ? '$capitulo,$numero' : '$livroNome $capitulo,$numero';
+
+  /// Citação pronta para copiar e partilhar.
+  String get citacao => '“${texto.trim()}” — $referencia';
+}
+
+/// Minúsculas sem acento, para busca e comparação de nomes de livro.
+String normalizarTexto(String texto) {
+  const comAcento = 'àáâãäåèéêëìíîïòóôõöùúûüçñýÿ';
+  const semAcento = 'aaaaaaeeeeiiiiooooouuuucnyy';
+  final buffer = StringBuffer();
+  for (final letra in texto.toLowerCase().split('')) {
+    final i = comAcento.indexOf(letra);
+    buffer.write(i >= 0 ? semAcento[i] : letra);
+  }
+  return buffer.toString();
 }
 
 class Biblia {
@@ -66,16 +122,96 @@ class Biblia {
     return null;
   }
 
+  LivroBiblia? porCodigo(String codigo) {
+    for (final livro in livros) {
+      if (livro.codigo == codigo) return livro;
+    }
+    return null;
+  }
+
+  /// Livro pelo nome completo ou abreviatura, sem acento nem caixa:
+  /// "Lucas", "lucas", "Lc", "1 Coríntios", "1Cor".
+  LivroBiblia? porNomeOuAbrev(String nome) {
+    final limpo = normalizarTexto(nome).replaceAll(RegExp(r'[\s.]'), '');
+    if (limpo.isEmpty) return null;
+    for (final livro in livros) {
+      if (normalizarTexto(livro.nome).replaceAll(' ', '') == limpo ||
+          normalizarTexto(livro.abrev) == limpo) {
+        return livro;
+      }
+    }
+    return null;
+  }
+
+  Versiculo? versiculo(String livroCodigo, int capitulo, int numero) {
+    final livro = porCodigo(livroCodigo);
+    if (livro == null || capitulo < 1 || capitulo > livro.capitulos.length) {
+      return null;
+    }
+    final versiculos = livro.capitulos[capitulo - 1];
+    if (numero < 1 || numero > versiculos.length) return null;
+    final texto = versiculos[numero - 1].trim();
+    if (texto.isEmpty) return null;
+    return Versiculo(
+      capitulo,
+      numero,
+      texto,
+      livroCodigo: livro.codigo,
+      livroNome: livro.nome,
+      livroAbrev: livro.abrev,
+    );
+  }
+
+  List<({Versiculo versiculo, String normalizado})>? _indiceBusca;
+
+  /// Busca por palavras no texto inteiro, sem acento nem caixa.
+  /// Devolve no máximo [limite] versículos e o total encontrado.
+  ({List<Versiculo> versiculos, int total}) buscarTexto(
+    String termo, {
+    int limite = 200,
+  }) {
+    final busca = normalizarTexto(termo).trim();
+    if (busca.length < 2) return (versiculos: const [], total: 0);
+    _indiceBusca ??= [
+      for (final livro in livros)
+        for (var c = 1; c <= livro.capitulos.length; c++)
+          for (final v in livro.versiculosDoCapitulo(c))
+            (versiculo: v, normalizado: normalizarTexto(v.texto)),
+    ];
+    final achados = <Versiculo>[];
+    var total = 0;
+    for (final item in _indiceBusca!) {
+      if (item.normalizado.contains(busca)) {
+        total++;
+        if (achados.length < limite) achados.add(item.versiculo);
+      }
+    }
+    return (versiculos: achados, total: total);
+  }
+
   /// Resolve uma referência litúrgica ("Jz 13,2-7.24-25a",
-  /// "Sl 70(71),3-4a.5-6ab", "Lc 1,5-25") nos versículos do texto.
+  /// "Sl 70(71),3-4a.5-6ab", "Lc 1,5-25") ou com o nome do livro
+  /// ("Lucas 1,5", "1 Coríntios 13") nos versículos do texto.
   /// Numeração de salmo entre parênteses é a da Vulgata; vale a primeira.
   List<Versiculo> resolver(String referencia) {
     final casamento = RegExp(r'^\s*([1-3]?\s?[A-Za-zÀ-ÿ]{1,4})\.?\s+(.+)$')
         .firstMatch(referencia.trim());
-    if (casamento == null) return const [];
-    final livro = porAbrev(casamento.group(1)!.replaceAll(' ', ''));
-    if (livro == null) return const [];
-    var resto = casamento.group(2)!;
+    LivroBiblia? livro;
+    String? restoBruto;
+    if (casamento != null) {
+      livro = porAbrev(casamento.group(1)!.replaceAll(' ', ''));
+      restoBruto = casamento.group(2);
+    }
+    if (livro == null) {
+      // Nome completo do livro: tudo antes do primeiro número solto.
+      final porNome = RegExp(r'^\s*(.+?)\s+(\d.*)$')
+          .firstMatch(referencia.trim());
+      if (porNome == null) return const [];
+      livro = porNomeOuAbrev(porNome.group(1)!);
+      restoBruto = porNome.group(2);
+      if (livro == null) return const [];
+    }
+    var resto = restoBruto!;
     // Salmo com numeração dupla: Sl 70(71),... usa o capítulo da BPM (71
     // na numeração hebraica quando a referência traz 70(71) a BPM segue
     // a hebraica, que é o número entre parênteses).
@@ -117,7 +253,16 @@ class Biblia {
       for (var v = inicio; v <= fim && v <= versiculos.length; v++) {
         final texto = versiculos[v - 1].trim();
         if (texto.isNotEmpty) {
-          resultado.add(Versiculo(capituloAtual, v, texto));
+          resultado.add(
+            Versiculo(
+              capituloAtual,
+              v,
+              texto,
+              livroCodigo: livro.codigo,
+              livroNome: livro.nome,
+              livroAbrev: livro.abrev,
+            ),
+          );
         }
       }
     }

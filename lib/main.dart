@@ -1,9 +1,12 @@
 /// Shemá — a vida do Caminho, partilhada.
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'avisos.dart';
 import 'screens.dart';
 import 'sound.dart';
 import 'store.dart';
@@ -20,6 +23,8 @@ Future<void> main() async {
   final store = ShemaStore();
   await store.carregar();
   ShemaSom.instancia.ligado = store.perfil.somLigado;
+  // Avisos das celebrações marcadas, reagendados a cada abertura.
+  unawaited(AvisosCelebracao.instancia.reagendarTodas(store.preparacoes));
   runApp(ShemaApp(store: store));
 }
 

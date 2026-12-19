@@ -1,0 +1,106 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shema-main-release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: shema-gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties') }}
+          restore-keys: |
+            shema-gradle-${{ runner.os }}-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Assinatura fixa: restaura a keystore de debug do cache para todas as
+      # releases terem a mesma assinatura e atualizarem por cima.
+      - name: Restore signing keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: shema-android-signing-v1
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Read app version
+        id: app_version
+        run: |
+          VERSION=$(sed -n "s/^version: //p" pubspec.yaml | tr -d "'\"")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: flutter test
+
+      - name: Analyze
+        run: flutter analyze
+
+      # Primeiro build: APK instalável para compartilhar offline pela sala.
+      - name: Build bootstrap APK
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Bundle APK for local Wi-Fi installation
+        run: |
+          mkdir -p assets/installer
+          cp build/app/outputs/flutter-apk/app-release.apk assets/installer/Shema.apk
+          test -s assets/installer/Shema.apk
+
+      # Recria o pacote incluindo o instalador offline.
+      - name: Build final APK with offline installer
+        run: |
+          flutter clean
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+
+      - name: Verify applicationId and embedded installer
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          "$AAPT" dump badging "$APK" | grep "package: name='br.com.cainalo.shema'"
+          "$APKSIGNER" verify --print-certs "$APK"
+          unzip -l "$APK" | grep -F "assets/flutter_assets/assets/installer/Shema.apk"
+          cp "$APK" Shema.apk
+          ls -lh Shema.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: shema-${{ github.run_number }}
+          name: Shema (build ${{ github.run_number }})
+          body: |
+            Shema-Version: ${{ steps.app_version.outputs.version }}
+
+            ## Shema
+            A vida do Caminho, partilhada: mural de fotos e vídeos, preparação,
+            cantos, festival de cantos, desafio de foto e sala por QR.
+          files: Shema.apk

@@ -33,11 +33,39 @@ android {
         }
     }
 
+    signingConfigs {
+        // Assinatura FIXA do Shemá (bug 2026-12-19): assinar com a
+        // keystore de debug padrão do AGP fez cada release sair com
+        // uma assinatura nova — o build final regenerava a keystore
+        // em vez de reusar a restaurada do cache, e instalar por
+        // cima dava conflito de pacote. Agora a release assina com
+        // este arquivo explícito, que o CI materializa a partir da
+        // keystore guardada (cache shema-android-signing-v1 ou
+        // segredo SHEMA_DEBUG_KEYSTORE_BASE64) e confere a
+        // impressão digital do certificado antes de publicar:
+        // se a assinatura mudar, o CI falha e nada é publicado.
+        create("shema") {
+            val keystore = file("signing/debug.keystore")
+            if (keystore.exists()) {
+                storeFile = keystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Com a keystore fixa presente (CI), assina com ela.
+            // Sem ela (build local de desenvolvimento), cai para a
+            // debug padrão só para o build não travar — esse APK
+            // local NÃO é release e o CI barra assinatura divergente.
+            signingConfig = if (file("signing/debug.keystore").exists()) {
+                signingConfigs.getByName("shema")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             // Primeira release: R8/shrink desligados. A compilação de release
             // falhava no CI (run 4) na etapa do APK; sem minificação o build
             // fica previsível com os plugins de câmera/áudio/vídeo. Religar

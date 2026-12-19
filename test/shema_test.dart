@@ -601,16 +601,16 @@ void main() {
         );
       }
       expect(capaDoTempo(DateTime(2026, 12, 19)), 'assets/capas/advento.webp');
-      expect(tempoLiturgico(DateTime(2026, 12, 19))?.nome, 'Advento');
-      expect(tempoLiturgico(DateTime(2026, 12, 25))?.nome, 'Natal do Senhor');
-      expect(capaDoTempo(DateTime(2026, 12, 25)), 'assets/capas/home.webp');
-      expect(tempoLiturgico(DateTime(2027, 1, 6))?.nome, 'Epifania');
+      expect(tempoLiturgico(DateTime(2026, 12, 19)).nome, 'Advento');
+      expect(tempoLiturgico(DateTime(2026, 12, 25)).nome, 'Natal do Senhor');
+      expect(capaDoTempo(DateTime(2026, 12, 25)), 'assets/capas/natal.webp');
+      expect(tempoLiturgico(DateTime(2027, 1, 3)).nome, 'Epifania do Senhor');
       // Páscoa de 2026: 5 de abril; Quaresma começa 18 de fevereiro.
-      expect(tempoLiturgico(DateTime(2026, 2, 18))?.nome, 'Quaresma');
-      expect(tempoLiturgico(DateTime(2026, 4, 5))?.nome, 'Tempo Pascal');
-      expect(tempoLiturgico(DateTime(2026, 5, 24))?.nome, 'Tempo Pascal');
-      expect(tempoLiturgico(DateTime(2026, 8, 15))?.nome, 'Assunção de Maria');
-      expect(tempoLiturgico(DateTime(2026, 6, 1)), isNull);
+      expect(tempoLiturgico(DateTime(2026, 2, 18)).nome, 'Quaresma');
+      expect(tempoLiturgico(DateTime(2026, 4, 5)).nome, 'Domingo da Páscoa da Ressurreição');
+      expect(tempoLiturgico(DateTime(2026, 5, 24)).nome, 'Domingo de Pentecostes');
+      expect(tempoLiturgico(DateTime(2026, 8, 16)).nome, 'Assunção de Maria');
+      expect(tempoLiturgico(DateTime(2026, 6, 1)).nome, 'Tempo Comum');
       expect(capaDoTempo(DateTime(2026, 6, 1)), 'assets/capas/home.webp');
     });
 
@@ -629,7 +629,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('SHEMÁ'), findsOneWidget);
-      expect(find.text('Advento'), findsOneWidget);
+      expect(find.text('Advento · Roxo'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
       await tester.tap(find.text('Entrar'));
       expect(entrou, isTrue);

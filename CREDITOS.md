@@ -101,3 +101,6 @@ Observações:
 - **Sons:** trilha e efeitos originais sintetizados
   (`tool/gerar_sons.py`), canal de mídia. Som de moeda removido junto
   com loja/moedas.
+- **Ilustrações das festas (1.6.0):** Natal, Páscoa, Quaresma e
+  Pentecostes são ilustrações originais geradas para o Shemá, sem
+  copiar obra, ícone ou foto de terceiros.

@@ -1,6 +1,8 @@
-/// Catálogo de cantos do Caminho: só nomes e etapa (metadados factuais),
-/// pesquisados no Ressuscitou (portal do Caminho no Brasil). Sem letras,
-/// partituras ou gravações. Créditos e fontes na página de créditos.
+/// Catálogo de cantos do Caminho: 242 cantos, só nomes e etapa (metadados
+/// factuais), com títulos exatos do Ressuscitou no portal do Caminho no
+/// Brasil (cn.org.br) e, no bloco litúrgico sem lista no portal, do índice
+/// público Brasília 2017. Sem letras, partituras ou gravações. Créditos e
+/// fontes na página de créditos. Conferência: cantos-conferencia.md.
 library;
 
 class CantoCaminho {
@@ -327,7 +329,6 @@ const catalogoCantosCaminho = <CantoCaminho>[
   CantoCaminho(nome: 'Como Lírio Entre Os Espinhos', etapa: 'Eleição'),
   CantoCaminho(nome: 'Roubaste o meu coração', etapa: 'Eleição'),
   CantoCaminho(nome: 'Formosa és, amiga minha', etapa: 'Eleição'),
-  CantoCaminho(nome: 'Como lírio entre espinhos', etapa: 'Eleição'),
   CantoCaminho(nome: 'Como escorre o mel', etapa: 'Eleição'),
   CantoCaminho(nome: 'A pomba voou', etapa: 'Eleição'),
   CantoCaminho(nome: 'À ceia do cordeiro', etapa: 'Eleição'),
@@ -376,7 +377,6 @@ const catalogoCantosCaminho = <CantoCaminho>[
   CantoCaminho(nome: 'Oração Eucarística IV', etapa: 'Liturgia'),
   CantoCaminho(nome: 'Orações Universais', etapa: 'Liturgia'),
   CantoCaminho(nome: 'Pai nosso', etapa: 'Liturgia'),
-  CantoCaminho(nome: 'Prefácio para Advento e Natal', etapa: 'Liturgia'),
   CantoCaminho(nome: 'Pregão Pascal', etapa: 'Liturgia'),
   CantoCaminho(nome: 'Santo 1982', etapa: 'Liturgia'),
   CantoCaminho(nome: 'Santo 1988', etapa: 'Liturgia'),

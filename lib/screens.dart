@@ -26,8 +26,10 @@ import 'models.dart';
 import 'preparacao_data.dart';
 import 'screens_preparacao_data.dart';
 import 'room.dart';
+import 'roteiro_arte.dart';
 import 'sound.dart';
 import 'store.dart';
+import 'tempo_liturgico.dart';
 import 'theme.dart';
 
 part 'screens_areas.dart';
@@ -183,6 +185,7 @@ class CapaArea extends StatelessWidget {
 }
 
 /// Tempo ou data litúrgica com ilustração própria em tela inteira.
+/// Compatibilidade: o conteúdo vem de [decoracaoDoDia].
 class TempoLiturgico {
   const TempoLiturgico({required this.nome, required this.imagem});
 
@@ -190,100 +193,70 @@ class TempoLiturgico {
   final String imagem;
 }
 
-/// Domingo de Páscoa pelo cômputo gregoriano, para Quaresma e Páscoa
-/// caírem nas datas certas sem tabela manual.
-DateTime _domingoDePascoa(int ano) {
-  final a = ano % 19;
-  final b = ano ~/ 100;
-  final c = ano % 100;
-  final d = b ~/ 4;
-  final e = b % 4;
-  final f = (b + 8) ~/ 25;
-  final g = (b - f + 1) ~/ 3;
-  final h = (19 * a + b - d - g + 15) % 30;
-  final i = c ~/ 4;
-  final k = c % 4;
-  final l = (32 + 2 * e + 2 * i - h - k) % 7;
-  final m = (a + 11 * h + 22 * l) ~/ 451;
-  final mes = (h + l - 7 * m + 114) ~/ 31;
-  final dia = ((h + l - 7 * m + 114) % 31) + 1;
-  return DateTime(ano, mes, dia);
+/// O tempo de hoje. Sempre há um: no Tempo Comum, verde de crescimento.
+TempoLiturgico tempoLiturgico([DateTime? agora]) {
+  final d = decoracaoDoDia(agora);
+  return TempoLiturgico(
+    nome:
+        d.liturgia.grau == 'Solenidade' ||
+            d.liturgia.grau == 'Festa' ||
+            d.liturgia.grau == 'Comemoração' ||
+            d.liturgia.titulo.contains('Natal do Senhor') ||
+            d.liturgia.titulo.contains('Páscoa') ||
+            d.liturgia.titulo.contains('Pentecostes') ||
+            d.liturgia.titulo.contains('Epifania')
+        ? d.liturgia.titulo
+        : d.nomeTempo,
+    imagem: d.imagem,
+  );
 }
 
-/// O tempo de hoje, ou null no tempo comum. As ilustrações são as serenas
-/// douradas já aprovadas, sempre em tela inteira.
-TempoLiturgico? tempoLiturgico([DateTime? agora]) {
-  final d = agora ?? DateTime.now();
-  final dia = DateTime(d.year, d.month, d.day);
-  bool entre(DateTime inicio, DateTime fim) =>
-      !dia.isBefore(inicio) && !dia.isAfter(fim);
+/// Ilustração da abertura e do tempo, em tela inteira.
+String capaDoTempo([DateTime? agora]) => decoracaoDoDia(agora).imagem;
 
-  // Festas de data fixa primeiro.
-  if (d.month == 12 && d.day == 25) {
-    return const TempoLiturgico(
-      nome: 'Natal do Senhor',
-      imagem: 'assets/capas/home.webp',
-    );
+void _abrirAcaoTempo(
+  BuildContext context,
+  ShemaStore? store,
+  DecoracaoTempo d,
+) {
+  if (store == null) {
+    Navigator.of(context).maybePop();
+    return;
   }
-  if (d.month == 1 && d.day == 6) {
-    return const TempoLiturgico(
-      nome: 'Epifania',
-      imagem: 'assets/capas/desafio.webp',
-    );
+  final areaId = switch (d.acao) {
+    AcaoTempo.foto => 'mural',
+    AcaoTempo.preparacao => 'preparacao',
+    AcaoTempo.canto => 'cantos',
+    AcaoTempo.intencao => 'liturgia',
+    AcaoTempo.silencio => null,
+  };
+  if (areaId == null) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => TelaSilencio(decoracao: d)));
+    return;
   }
-  if (d.month == 8 && d.day == 15) {
-    return const TempoLiturgico(
-      nome: 'Assunção de Maria',
-      imagem: 'assets/capas/mural.webp',
-    );
-  }
-  if (d.month == 11 && d.day == 1) {
-    return const TempoLiturgico(
-      nome: 'Todos os Santos',
-      imagem: 'assets/capas/festival.webp',
-    );
-  }
-
-  final pascoa = _domingoDePascoa(d.year);
-  if (entre(pascoa, pascoa.add(const Duration(days: 49)))) {
-    return const TempoLiturgico(
-      nome: 'Tempo Pascal',
-      imagem: 'assets/capas/home.webp',
-    );
-  }
-  if (entre(
-    pascoa.subtract(const Duration(days: 46)),
-    pascoa.subtract(const Duration(days: 1)),
-  )) {
-    return const TempoLiturgico(
-      nome: 'Quaresma',
-      imagem: 'assets/capas/preparacao.webp',
-    );
-  }
-  // Advento: das quatro semanas antes do Natal até a véspera.
-  if (entre(DateTime(d.year, 11, 27), DateTime(d.year, 12, 24))) {
-    return const TempoLiturgico(
-      nome: 'Advento',
-      imagem: 'assets/capas/advento.webp',
-    );
-  }
-  if (entre(DateTime(d.year, 12, 25), DateTime(d.year, 12, 31)) ||
-      entre(DateTime(d.year, 1, 1), DateTime(d.year, 1, 6))) {
-    return const TempoLiturgico(
-      nome: 'Tempo do Natal',
-      imagem: 'assets/capas/home.webp',
-    );
-  }
-  return null;
+  abrirArea(context, store, areaPorId(areaId));
 }
 
-/// Ilustração da abertura e do tempo: no tempo litúrgico, a dele;
-/// no tempo comum, a identidade do Shemá.
-String capaDoTempo([DateTime? agora]) =>
-    tempoLiturgico(agora)?.imagem ?? 'assets/capas/home.webp';
+String _rotuloAcao(AcaoTempo acao) => switch (acao) {
+  AcaoTempo.intencao => 'Partilhar intenção',
+  AcaoTempo.foto => 'Partilhar foto',
+  AcaoTempo.preparacao => 'Preparar',
+  AcaoTempo.canto => 'Cantos',
+  AcaoTempo.silencio => 'Silêncio',
+};
 
-/// Abertura do app em tela inteira: ilustração do tempo, símbolo, nome
-/// e toque para entrar. É onde a imagem serena mora, não no card.
+IconData _iconeAcao(AcaoTempo acao) => switch (acao) {
+  AcaoTempo.intencao => Icons.favorite_rounded,
+  AcaoTempo.foto => Icons.photo_camera_rounded,
+  AcaoTempo.preparacao => Icons.checklist_rounded,
+  AcaoTempo.canto => Icons.library_music_rounded,
+  AcaoTempo.silencio => Icons.nightlight_round,
+};
+
+/// Abertura do app em tela inteira: ilustração do tempo, cor do dia,
+/// título curto e frase. Ao entrar, já se sabe a cor do tempo.
 class AberturaShema extends StatelessWidget {
   const AberturaShema({super.key, required this.aoEntrar, this.agora});
 
@@ -294,34 +267,163 @@ class AberturaShema extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tempo = tempoLiturgico(agora);
+    final d = decoracaoDoDia(agora);
     final deitado = MediaQuery.sizeOf(context).height < 520;
-    return Scaffold(
-      body: GestureDetector(
-        onTap: () {
-          ShemaSom.instancia.tocar('abrir_area');
-          ShemaSom.instancia.vibrarLeve();
-          aoEntrar();
-        },
-        child: IlustracaoTelaInteira(
-          caminho: capaDoTempo(agora),
+    return TemaLiturgicoScope(
+      paleta: d.paleta,
+      child: Scaffold(
+        body: GestureDetector(
+          onTap: () {
+            ShemaSom.instancia.tocar('abrir_area');
+            ShemaSom.instancia.vibrarLeve();
+            aoEntrar();
+          },
+          child: IlustracaoTelaInteira(
+            caminho: d.imagem,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(24, 16, 24, deitado ? 14 : 30),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Selo(
+                      texto: '${d.nomeTempo} · ${d.nomeCor}',
+                      cor: d.paleta.acento,
+                      icone: Icons.palette_rounded,
+                    ),
+                  ),
+                  const Spacer(),
+                  SimboloShema(
+                    tamanho: deitado ? 72 : 104,
+                    corSol: d.paleta.acentoClaro,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'SHEMÁ',
+                    style: estiloTitulo(
+                      deitado ? 40 : 52,
+                      cor: d.paleta.acentoClaro,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    d.tituloCurto,
+                    textAlign: TextAlign.center,
+                    style: estiloTitulo(deitado ? 24 : 30),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    d.frase,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: ShemaColors.marfim,
+                      shadows: [
+                        Shadow(color: Color(0xB3000000), blurRadius: 6),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: deitado ? 12 : 22),
+                  Selo(
+                    texto: 'Entrar',
+                    cor: d.paleta.acento,
+                    icone: Icons.touch_app_rounded,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tela inteira do tempo/festa: ilustração, título, frase e uma ação.
+class TempoScreen extends StatelessWidget {
+  const TempoScreen({super.key, this.tempo, this.store, this.agora});
+
+  final TempoLiturgico? tempo;
+  final ShemaStore? store;
+  final DateTime? agora;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = decoracaoDoDia(agora);
+    final deitado = MediaQuery.sizeOf(context).height < 520;
+    return TemaLiturgicoScope(
+      paleta: d.paleta,
+      child: Scaffold(
+        body: IlustracaoTelaInteira(
+          caminho: d.imagem,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, deitado ? 16 : 34),
+            padding: EdgeInsets.fromLTRB(24, 8, 24, deitado ? 14 : 28),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                      color: d.paleta.acentoClaro,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    const Spacer(),
+                    Selo(
+                      texto: '${d.nomeTempo} · ${d.nomeCor}',
+                      cor: d.paleta.acento,
+                      icone: Icons.palette_rounded,
+                    ),
+                  ],
+                ),
                 const Spacer(),
-                const SimboloShema(tamanho: 110),
+                Text(
+                  d.ehFesta ? d.liturgia.titulo : d.tituloCurto,
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(
+                    deitado ? 32 : 42,
+                    cor: d.paleta.acentoClaro,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Text(
-                  'SHEMÁ',
-                  style: estiloTitulo(54, cor: ShemaColors.douradoClaro),
+                  d.frase,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: ShemaColors.marfim,
+                    shadows: [Shadow(color: Color(0xB3000000), blurRadius: 6)],
+                  ),
                 ),
-                if (tempo != null) ...[
+                if (d.temSanto && d.liturgia.santo != d.liturgia.titulo) ...[
                   const SizedBox(height: 14),
-                  Selo(texto: tempo.nome, icone: Icons.wb_sunny_rounded),
+                  Align(
+                    child: GestureDetector(
+                      onTap: store == null
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    SantoScreen(store: store!, decoracao: d),
+                              ),
+                            ),
+                      child: Selo(
+                        texto: d.liturgia.santo,
+                        cor: d.paleta.acento,
+                        icone: Icons.auto_awesome_rounded,
+                      ),
+                    ),
+                  ),
                 ],
-                SizedBox(height: deitado ? 14 : 26),
-                const Selo(texto: 'Entrar', icone: Icons.touch_app_rounded),
+                SizedBox(height: deitado ? 14 : 24),
+                BotaoPrincipal(
+                  texto: _rotuloAcao(d.acao),
+                  icone: _iconeAcao(d.acao),
+                  cor: d.paleta.acento,
+                  onPressed: () => _abrirAcaoTempo(context, store, d),
+                ),
               ],
             ),
           ),
@@ -331,21 +433,24 @@ class AberturaShema extends StatelessWidget {
   }
 }
 
-/// Tela inteira do tempo litúrgico, aberta pelo selo de texto da home.
-class TempoScreen extends StatelessWidget {
-  const TempoScreen({super.key, required this.tempo});
+/// Dia de santo: ilustração inteira, nome, frase e partilha.
+class SantoScreen extends StatelessWidget {
+  const SantoScreen({super.key, required this.store, required this.decoracao});
 
-  final TempoLiturgico tempo;
+  final ShemaStore store;
+  final DecoracaoTempo decoracao;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: GestureDetector(
-        onTap: () => Navigator.of(context).maybePop(),
-        child: IlustracaoTelaInteira(
-          caminho: tempo.imagem,
+    final d = decoracao;
+    final deitado = MediaQuery.sizeOf(context).height < 520;
+    return TemaLiturgicoScope(
+      paleta: d.paleta,
+      child: Scaffold(
+        body: IlustracaoTelaInteira(
+          caminho: d.imagem,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 34),
+            padding: EdgeInsets.fromLTRB(24, 8, 24, deitado ? 14 : 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -353,21 +458,103 @@ class TempoScreen extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: IconButton(
                     icon: const Icon(Icons.arrow_back_rounded, size: 30),
-                    color: ShemaColors.douradoClaro,
+                    color: d.paleta.acentoClaro,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ),
                 const Spacer(),
-                Text(
-                  tempo.nome,
-                  textAlign: TextAlign.center,
-                  style: estiloTitulo(42, cor: ShemaColors.douradoClaro),
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: deitado ? 40 : 56,
+                  color: d.paleta.acentoClaro,
                 ),
-                const SizedBox(height: 22),
-                const Align(
-                  child: Selo(texto: 'Voltar', icone: Icons.touch_app_rounded),
+                const SizedBox(height: 12),
+                Text(
+                  d.liturgia.santo,
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(
+                    deitado ? 30 : 40,
+                    cor: d.paleta.acentoClaro,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  fraseDoSanto(d.liturgia),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: ShemaColors.marfim,
+                    shadows: [Shadow(color: Color(0xB3000000), blurRadius: 6)],
+                  ),
+                ),
+                SizedBox(height: deitado ? 14 : 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Partilhar intenção',
+                        icone: Icons.favorite_rounded,
+                        cor: d.paleta.acento,
+                        onPressed: () =>
+                            abrirArea(context, store, areaPorId('liturgia')),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Partilhar foto',
+                        icone: Icons.photo_camera_rounded,
+                        cor: ShemaColors.azul,
+                        onPressed: () =>
+                            abrirArea(context, store, areaPorId('mural')),
+                      ),
+                    ),
+                  ],
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Silêncio do tempo: ilustração inteira e nada mais.
+class TelaSilencio extends StatelessWidget {
+  const TelaSilencio({super.key, required this.decoracao});
+
+  final DecoracaoTempo decoracao;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = decoracao;
+    return TemaLiturgicoScope(
+      paleta: d.paleta,
+      child: Scaffold(
+        body: GestureDetector(
+          onTap: () => Navigator.of(context).maybePop(),
+          child: IlustracaoTelaInteira(
+            caminho: d.imagem,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 30),
+              child: Column(
+                children: [
+                  const Spacer(),
+                  Text(
+                    d.tituloCurto,
+                    textAlign: TextAlign.center,
+                    style: estiloTitulo(36, cor: d.paleta.acentoClaro),
+                  ),
+                  const SizedBox(height: 24),
+                  Selo(
+                    texto: 'Voltar',
+                    cor: d.paleta.acento,
+                    icone: Icons.touch_app_rounded,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -430,8 +617,11 @@ Widget telaDaArea(ShemaStore store, AreaInfo area, {SalaSessao? sessao}) {
 // ---------------------------------------------------------------------------
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.store});
+  const HomeScreen({super.key, required this.store, this.agora});
   final ShemaStore store;
+
+  /// Só para teste e print; no app vale o relógio.
+  final DateTime? agora;
 
   @override
   Widget build(BuildContext context) {
@@ -440,314 +630,345 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final perfil = store.perfil;
         final deitado = MediaQuery.sizeOf(context).height < 520;
-        return Scaffold(
-          body: FundoShema(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => PerfilScreen(store: store),
-                          ),
-                        ),
-                        child: AvatarJogador(
-                          estilo: perfil.estilo,
-                          tamanho: 58,
-                          animado: true,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              perfil.nome.isEmpty
-                                  ? 'Paz, irmão!'
-                                  : 'Paz, ${perfil.nome}!',
-                              style: estiloTitulo(21),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Deitado a contagem vira selo no cabeçalho:
-                      // card a mais cortaria a grade de áreas.
-                      if (proximoMarco(store.preparacoes) case final marco?
-                          when deitado)
-                        GestureDetector(
-                          onTap: () => abrirArea(
-                            context,
-                            store,
-                            areaPorId('preparacao'),
-                          ),
-                          child: Selo(
-                            texto: contagemCurta(marco.dataHora),
-                            cor: ShemaColors.pastelOliva,
-                            icone: Icons.event_rounded,
-                          ),
-                        ),
-                      IconButton(
-                        icon: Icon(
-                          perfil.somLigado
-                              ? Icons.volume_up_rounded
-                              : Icons.volume_off_rounded,
-                        ),
-                        onPressed: () {
-                          perfil.somLigado = !perfil.somLigado;
-                          ShemaSom.instancia.ligado = perfil.somLigado;
-                          if (perfil.somLigado) {
-                            ShemaSom.instancia.trilhaHome();
-                          } else {
-                            ShemaSom.instancia.pararTrilha();
-                          }
-                          store.atualizar();
-                        },
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: deitado ? 2 : 8),
-                  if (!deitado)
-                    Column(
+        final decoracao = decoracaoDoDia(agora);
+        return TemaLiturgicoScope(
+          paleta: decoracao.paleta,
+          child: Scaffold(
+            body: FundoShema(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SimboloShema(tamanho: 50),
-                            const SizedBox(width: 14),
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'SHEMÁ',
-                                    style: estiloTitulo(
-                                      31,
-                                      cor: ShemaColors.douradoClaro,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PerfilScreen(store: store),
                             ),
-                          ],
+                          ),
+                          child: AvatarJogador(
+                            estilo: perfil.estilo,
+                            tamanho: 58,
+                            animado: true,
+                          ),
                         ),
-                        // Tempo litúrgico: selo de texto; a ilustração
-                        // abre em tela inteira ao tocar, nunca no card.
-                        if (tempoLiturgico() != null) ...[
-                          const SizedBox(height: 8),
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    TempoScreen(tempo: tempoLiturgico()!),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                perfil.nome.isEmpty
+                                    ? 'Paz, irmão!'
+                                    : 'Paz, ${perfil.nome}!',
+                                style: estiloTitulo(21),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
+                            ],
+                          ),
+                        ),
+                        // Deitado a contagem vira selo no cabeçalho:
+                        // card a mais cortaria a grade de áreas.
+                        if (proximoMarco(store.preparacoes) case final marco?
+                            when deitado)
+                          GestureDetector(
+                            onTap: () => abrirArea(
+                              context,
+                              store,
+                              areaPorId('preparacao'),
                             ),
                             child: Selo(
-                              texto: tempoLiturgico()!.nome,
-                              cor: ShemaColors.superficieAlta,
-                              icone: Icons.wb_sunny_rounded,
+                              texto: contagemCurta(marco.dataHora),
+                              cor: ShemaColors.pastelOliva,
+                              icone: Icons.event_rounded,
                             ),
                           ),
-                        ],
+                        IconButton(
+                          icon: Icon(
+                            perfil.somLigado
+                                ? Icons.volume_up_rounded
+                                : Icons.volume_off_rounded,
+                          ),
+                          onPressed: () {
+                            perfil.somLigado = !perfil.somLigado;
+                            ShemaSom.instancia.ligado = perfil.somLigado;
+                            if (perfil.somLigado) {
+                              ShemaSom.instancia.trilhaHome();
+                            } else {
+                              ShemaSom.instancia.pararTrilha();
+                            }
+                            store.atualizar();
+                          },
+                        ),
                       ],
                     ),
-                  SizedBox(height: deitado ? 6 : 14),
-                  ShemaCard(
-                    cor: ShemaColors.pastelDourado,
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      children: [
-                        if (!deitado) ...[
+                    SizedBox(height: deitado ? 2 : 8),
+                    if (!deitado)
+                      Column(
+                        children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const MedallhaoArea(
-                                icone: Icons.groups_rounded,
-                                cor: ShemaColors.dourado,
-                                tamanho: 42,
+                              SimboloShema(
+                                tamanho: 50,
+                                corSol: decoracao.paleta.acentoClaro,
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 14),
                               Flexible(
-                                child: Text(
-                                  'Encontro com a turma',
-                                  style: estiloTitulo(
-                                    20,
-                                    cor: ShemaColors.douradoClaro,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        Row(
-                          children: [
-                            Expanded(
-                              child: BotaoPrincipal(
-                                texto: 'Criar sala',
-                                altura: 56,
-                                icone: Icons.qr_code_2_rounded,
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        CriarSalaScreen(store: store),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: BotaoPrincipal(
-                                texto: 'Entrar com QR',
-                                altura: 56,
-                                icone: Icons.qr_code_scanner_rounded,
-                                cor: ShemaColors.azul,
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        EntrarSalaScreen(store: store),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Próximo marco chegando: só título e toque.
-                  if (proximoMarco(store.preparacoes) case final marco?
-                      when !deitado) ...[
-                    const SizedBox(height: 10),
-                    ShemaCard(
-                      cor: ShemaColors.pastelOliva,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      onTap: () =>
-                          abrirArea(context, store, areaPorId('preparacao')),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.event_rounded,
-                            color: ShemaColors.douradoClaro,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              '${contagemCurta(marco.dataHora)}'
-                              ' · ${marco.ehEncontro ? 'Encontro' : marco.preparacao.nome}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right_rounded),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, limites) {
-                        // Grade calculada pela altura real: 4 fileiras em pé
-                        // (Álbum inteiro embaixo), 3 deitado. Nada cortado,
-                        // sem rolagem, em qualquer aparelho.
-                        final fileiras = deitado
-                            ? <List<AreaInfo>>[
-                                areas.sublist(0, 3),
-                                areas.sublist(3, 6),
-                                areas.sublist(6),
-                              ]
-                            : <List<AreaInfo>>[
-                                areas.sublist(0, 2),
-                                areas.sublist(2, 4),
-                                areas.sublist(4, 6),
-                                areas.sublist(6),
-                              ];
-                        return Column(
-                          children: [
-                            for (var f = 0; f < fileiras.length; f++) ...[
-                              Expanded(
-                                child: Row(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    for (
-                                      var i = 0;
-                                      i < fileiras[f].length;
-                                      i++
-                                    ) ...[
-                                      Expanded(
-                                        child: _CardAreaHome(
-                                          area: fileiras[f][i],
-                                          compacto: deitado,
-                                          onTap: () => abrirArea(
-                                            context,
-                                            store,
-                                            fileiras[f][i],
-                                          ),
-                                        ),
+                                    Text(
+                                      'SHEMÁ',
+                                      style: estiloTitulo(
+                                        31,
+                                        cor: decoracao.paleta.acentoClaro,
                                       ),
-                                      if (i < fileiras[f].length - 1)
-                                        const SizedBox(width: 10),
-                                    ],
-                                    if (deitado && fileiras[f].length == 1)
-                                      const Spacer(flex: 2),
+                                    ),
                                   ],
                                 ),
                               ),
-                              if (f < fileiras.length - 1)
-                                const SizedBox(height: 8),
                             ],
+                          ),
+                          // Tempo e cor do dia: selo; a ilustração abre
+                          // em tela inteira ao tocar, nunca no card.
+                          const SizedBox(height: 8),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              GestureDetector(
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        TempoScreen(store: store, agora: agora),
+                                  ),
+                                ),
+                                child: Selo(
+                                  texto:
+                                      '${decoracao.nomeTempo} · ${decoracao.nomeCor}',
+                                  cor: decoracao.paleta.acento,
+                                  icone: Icons.palette_rounded,
+                                ),
+                              ),
+                              if (decoracao.temSanto &&
+                                  decoracao.liturgia.santo !=
+                                      decoracao.liturgia.titulo)
+                                GestureDetector(
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => SantoScreen(
+                                        store: store,
+                                        decoracao: decoracao,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Selo(
+                                    texto: decoracao.liturgia.santo,
+                                    cor: ShemaColors.superficieAlta,
+                                    icone: Icons.auto_awesome_rounded,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    SizedBox(height: deitado ? 6 : 14),
+                    ShemaCard(
+                      cor: ShemaColors.pastelDourado,
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        children: [
+                          if (!deitado) ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const MedallhaoArea(
+                                  icone: Icons.groups_rounded,
+                                  cor: ShemaColors.dourado,
+                                  tamanho: 42,
+                                ),
+                                const SizedBox(width: 12),
+                                Flexible(
+                                  child: Text(
+                                    'Encontro com a turma',
+                                    style: estiloTitulo(
+                                      20,
+                                      cor: ShemaColors.douradoClaro,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                           ],
-                        );
-                      },
+                          Row(
+                            children: [
+                              Expanded(
+                                child: BotaoPrincipal(
+                                  texto: 'Criar sala',
+                                  altura: 56,
+                                  icone: Icons.qr_code_2_rounded,
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          CriarSalaScreen(store: store),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: BotaoPrincipal(
+                                  texto: 'Entrar com QR',
+                                  altura: 56,
+                                  icone: Icons.qr_code_scanner_rounded,
+                                  cor: ShemaColors.azul,
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          EntrarSalaScreen(store: store),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _BotaoRodape(
-                        icone: Icons.leaderboard_rounded,
-                        rotulo: 'Ranking',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => RankingScreen(store: store),
-                          ),
+                    // Próximo marco chegando: só título e toque.
+                    if (proximoMarco(store.preparacoes) case final marco?
+                        when !deitado) ...[
+                      const SizedBox(height: 10),
+                      ShemaCard(
+                        cor: ShemaColors.pastelOliva,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
                         ),
-                      ),
-                      _BotaoRodape(
-                        icone: Icons.auto_stories_rounded,
-                        rotulo: 'Álbum',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => AlbumScreen(store: store),
-                          ),
-                        ),
-                      ),
-                      _BotaoRodape(
-                        icone: Icons.person_rounded,
-                        rotulo: 'Perfil',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => PerfilScreen(store: store),
-                          ),
+                        onTap: () =>
+                            abrirArea(context, store, areaPorId('preparacao')),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.event_rounded,
+                              color: ShemaColors.douradoClaro,
+                              size: 28,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${contagemCurta(marco.dataHora)}'
+                                ' · ${marco.ehEncontro ? 'Encontro' : marco.preparacao.nome}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
                         ),
                       ),
                     ],
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, limites) {
+                          // Grade calculada pela altura real: 4 fileiras em pé
+                          // (Álbum inteiro embaixo), 3 deitado. Nada cortado,
+                          // sem rolagem, em qualquer aparelho.
+                          final fileiras = deitado
+                              ? <List<AreaInfo>>[
+                                  areas.sublist(0, 3),
+                                  areas.sublist(3, 6),
+                                  areas.sublist(6),
+                                ]
+                              : <List<AreaInfo>>[
+                                  areas.sublist(0, 2),
+                                  areas.sublist(2, 4),
+                                  areas.sublist(4, 6),
+                                  areas.sublist(6),
+                                ];
+                          return Column(
+                            children: [
+                              for (var f = 0; f < fileiras.length; f++) ...[
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      for (
+                                        var i = 0;
+                                        i < fileiras[f].length;
+                                        i++
+                                      ) ...[
+                                        Expanded(
+                                          child: _CardAreaHome(
+                                            area: fileiras[f][i],
+                                            compacto: deitado,
+                                            onTap: () => abrirArea(
+                                              context,
+                                              store,
+                                              fileiras[f][i],
+                                            ),
+                                          ),
+                                        ),
+                                        if (i < fileiras[f].length - 1)
+                                          const SizedBox(width: 10),
+                                      ],
+                                      if (deitado && fileiras[f].length == 1)
+                                        const Spacer(flex: 2),
+                                    ],
+                                  ),
+                                ),
+                                if (f < fileiras.length - 1)
+                                  const SizedBox(height: 8),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _BotaoRodape(
+                          icone: Icons.leaderboard_rounded,
+                          rotulo: 'Ranking',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => RankingScreen(store: store),
+                            ),
+                          ),
+                        ),
+                        _BotaoRodape(
+                          icone: Icons.auto_stories_rounded,
+                          rotulo: 'Álbum',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AlbumScreen(store: store),
+                            ),
+                          ),
+                        ),
+                        _BotaoRodape(
+                          icone: Icons.person_rounded,
+                          rotulo: 'Perfil',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PerfilScreen(store: store),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -36,6 +36,7 @@ class LiturgiaDia {
     this.grau = '',
     this.antifonaEspecial = '',
     this.referenciasCompletas = false,
+    this.semana = 0,
   });
 
   final DateTime data;
@@ -57,6 +58,9 @@ class LiturgiaDia {
   final String proposito;
   final String imagem;
   final bool referenciasCompletas;
+
+  /// Semana dentro do tempo (0 fora de semana numerada).
+  final int semana;
 
   String get dataFormatada =>
       '${_diasSemana[data.weekday - 1]}, ${data.day} de '
@@ -741,7 +745,19 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
 
   final fixa = _fixas['${d.month}-${d.day}'];
   var santo = '';
-  var grau = '';
+  // Solenidades móveis (Assunção no domingo, Corpus Christi...) já
+  // assumiram o título acima: grau de solenidade para a decoração.
+  var grau =
+      const [
+        'Santíssima Trindade',
+        'Santíssimo Corpo e Sangue de Cristo (Corpus Christi)',
+        'Sagrado Coração de Jesus',
+        'São Pedro e São Paulo, apóstolos',
+        'Assunção de Maria',
+        'Nosso Senhor Jesus Cristo, Rei do Universo',
+      ].contains(titulo)
+      ? 'Solenidade'
+      : '';
   if (fixa != null) {
     santo = fixa.nome;
     grau = fixa.grau;
@@ -822,5 +838,6 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
     proposito: proposito,
     imagem: imagem,
     referenciasCompletas: refs != null,
+    semana: semana,
   );
 }

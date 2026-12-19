@@ -145,72 +145,47 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     }
   }
 
+  void _abrir(BuildContext context, Preparacao preparacao) {
+    if (preparacao.tipo == 'temao') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _TemaoScreen(
+            store: widget.store,
+            sessao: widget.sessao,
+            preparacao: preparacao,
+            aoSalvar: _salvar,
+          ),
+        ),
+      );
+    } else {
+      // Teminha é a preparação de uma celebração específica:
+      // abre direto nela, na ordem do que acontece.
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _CelebracaoScreen(
+            store: widget.store,
+            sessao: widget.sessao,
+            preparacao: preparacao,
+            celebracao: preparacao.celebracoes.first,
+            aoSalvar: _salvar,
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ouvir = widget.sessao ?? widget.store;
     return ListenableBuilder(
       listenable: ouvir,
       builder: (context, _) {
-        final preparacao = _preparacao;
-        final deitado = MediaQuery.sizeOf(context).height < 520;
-        // Cards da preparação; deitado vão em grade de duas colunas,
-        // para nada ficar cortado (temão tem seis cards).
-        final cards = <Widget>[
-          _CardPreparacao(
-            icone: Icons.groups_rounded,
-            titulo: 'Grupo e responsáveis',
-            detalhe: preparacao.membros.isEmpty
-                ? 'Cadastre quem faz parte do grupo'
-                : '${preparacao.membros.length} no grupo'
-                      '${preparacao.responsavelComunidade.isEmpty ? '' : ' · Evangelho: ${preparacao.responsavelComunidade}'}',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => _GrupoPreparacaoScreen(
-                  preparacao: preparacao,
-                  aoSalvar: _salvar,
-                ),
-              ),
-            ),
-          ),
-          for (final celebracao in preparacao.celebracoes)
-            _CardPreparacao(
-              icone: switch (celebracao.tipo) {
-                'catequeses' => Icons.school_rounded,
-                'questionario' => Icons.home_rounded,
-                _ => Icons.church_rounded,
-              },
-              titulo: celebracao.titulo,
-              detalhe:
-                  '${celebracao.prontas}/${celebracao.partes.length} partes prontas'
-                  '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => _CelebracaoScreen(
-                    store: widget.store,
-                    sessao: widget.sessao,
-                    preparacao: preparacao,
-                    celebracao: celebracao,
-                    aoSalvar: _salvar,
-                  ),
-                ),
-              ),
-            ),
-          if (preparacao.tipo == 'temao')
-            _CardPreparacao(
-              icone: Icons.help_rounded,
-              titulo: 'Perguntas do questionário',
-              detalhe:
-                  '${preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 perguntas definidas',
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => _QuestionarioScreen(
-                    preparacao: preparacao,
-                    aoSalvar: _salvar,
-                  ),
-                ),
-              ),
-            ),
-        ];
+        final lista = widget.sessao != null
+            ? [widget.sessao!.engine.preparacao]
+            : (widget.store.preparacoes.isEmpty
+                  ? [_preparacao]
+                  : widget.store.preparacoes);
+        final visiveis = lista.take(6).toList();
         return Scaffold(
           body: FundoShema(
             corCeu: ShemaColors.pastelOliva,
@@ -226,151 +201,141 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                       onPressed: _novaPreparacao,
                     ),
                   ),
-                  if (!deitado) ...[
-                    Text(
-                      preparacao.nome,
-                      style: estiloTitulo(21),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  if (!deitado)
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Selo(
-                          texto: preparacao.rotuloTipo,
-                          icone: Icons.celebration_rounded,
-                        ),
-                        Selo(
-                          texto:
-                              '${preparacao.prontas}/${preparacao.partes.length} prontas',
-                          cor: ShemaColors.pastelOliva,
-                          icone: Icons.checklist_rounded,
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 10),
-                  Builder(
-                    builder: (context) {
-                      final marco = proximoMarco([preparacao]);
-                      return ShemaCard(
-                        cor: ShemaColors.pastelDourado,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => DataCelebracaoScreen(
-                              preparacao: preparacao,
-                              aoSalvar: _salvar,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.event_rounded,
-                              color: ShemaColors.douradoClaro,
-                              size: 28,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                marco == null
-                                    ? 'Marcar datas'
-                                    : '${marco.ehEncontro ? 'Encontro' : 'Celebração'}'
-                                          ' · ${formatarDataHora(marco.dataHora)}'
-                                          ' · ${contagemCurta(marco.dataHora)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              marco != null &&
-                                      (marco.ehEncontro
-                                          ? preparacao.avisoEncontroLigado
-                                          : preparacao.avisoLigado)
-                                  ? Icons.notifications_active_rounded
-                                  : Icons.chevron_right_rounded,
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
                   const SizedBox(height: 10),
                   Expanded(
-                    child: deitado
-                        ? Column(
-                            children: [
-                              for (
-                                var linha = 0;
-                                linha < (cards.length / 2).ceil();
-                                linha++
-                              ) ...[
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: cards[linha * 2]),
-                                      const SizedBox(width: 8),
-                                      if (linha * 2 + 1 < cards.length)
-                                        Expanded(child: cards[linha * 2 + 1])
-                                      else
-                                        const Spacer(),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                              ],
-                            ],
-                          )
-                        : Column(
-                            children: [
-                              for (final card in cards) ...[
-                                Expanded(child: card),
-                                const SizedBox(height: 8),
-                              ],
-                            ],
-                          ),
-                  ),
-                  if (widget.sessao == null &&
-                      widget.store.preparacoes.length > 1)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Column(
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.chevron_left_rounded),
-                          onPressed: _indice == 0
-                              ? null
-                              : () => setState(() => _indice--),
-                        ),
-                        Text(
-                          '${_indice + 1} de ${widget.store.preparacoes.length} preparações',
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.chevron_right_rounded),
-                          onPressed:
-                              _indice >= widget.store.preparacoes.length - 1
-                              ? null
-                              : () => setState(() => _indice++),
-                        ),
+                        for (final preparacao in visiveis) ...[
+                          Expanded(
+                            child: _CardPreparacao(
+                              icone: preparacao.tipo == 'temao'
+                                  ? Icons.celebration_rounded
+                                  : Icons.church_rounded,
+                              titulo: preparacao.nome,
+                              detalhe:
+                                  '${preparacao.rotuloTipo} · '
+                                  '${preparacao.prontas}/${preparacao.partes.length} prontas',
+                              onTap: () => _abrir(context, preparacao),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                       ],
                     ),
+                  ),
+                  BotaoPrincipal(
+                    texto: 'Nova preparação',
+                    icone: Icons.add_rounded,
+                    cor: ShemaColors.oliva,
+                    onPressed: _novaPreparacao,
+                  ),
                 ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Página do temão: grupo, datas e as quatro celebrações em ordem.
+/// Cada celebração tem a sua página; as perguntas moram na 3ª.
+class _TemaoScreen extends StatelessWidget {
+  const _TemaoScreen({
+    required this.store,
+    required this.sessao,
+    required this.preparacao,
+    required this.aoSalvar,
+  });
+  final ShemaStore store;
+  final SalaSessao? sessao;
+  final Preparacao preparacao;
+  final VoidCallback aoSalvar;
+
+  @override
+  Widget build(BuildContext context) {
+    final marco = proximoMarco([preparacao]);
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: Column(
+            children: [
+              Cabecalho(titulo: preparacao.nome),
+              const SizedBox(height: 10),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: _CardPreparacao(
+                        icone: Icons.groups_rounded,
+                        titulo: 'Grupo',
+                        detalhe: '${preparacao.membros.length} no grupo',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => _GrupoPreparacaoScreen(
+                              preparacao: preparacao,
+                              aoSalvar: aoSalvar,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: _CardPreparacao(
+                        icone: Icons.event_rounded,
+                        titulo: 'Datas',
+                        detalhe: marco == null
+                            ? 'Marcar datas'
+                            : '${formatarDataHora(marco.dataHora)} · '
+                                  '${contagemCurta(marco.dataHora)}',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DataCelebracaoScreen(
+                              preparacao: preparacao,
+                              aoSalvar: aoSalvar,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    for (final celebracao in preparacao.celebracoes) ...[
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: _CardPreparacao(
+                          icone: switch (celebracao.tipo) {
+                            'catequeses' => Icons.school_rounded,
+                            'questionario' => Icons.home_rounded,
+                            _ => Icons.church_rounded,
+                          },
+                          titulo: celebracao.titulo,
+                          detalhe:
+                              '${celebracao.prontas}/${celebracao.partes.length} prontas'
+                              '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => _CelebracaoScreen(
+                                store: store,
+                                sessao: sessao,
+                                preparacao: preparacao,
+                                celebracao: celebracao,
+                                aoSalvar: aoSalvar,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -613,12 +578,63 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
           child: Column(
             children: [
-              Cabecalho(titulo: widget.celebracao.titulo),
+              Cabecalho(
+                titulo: widget.celebracao.titulo,
+                acao: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.groups_rounded, size: 28),
+                      tooltip: 'Grupo',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => _GrupoPreparacaoScreen(
+                            preparacao: widget.preparacao,
+                            aoSalvar: widget.aoSalvar,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.event_rounded, size: 28),
+                      tooltip: 'Datas',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DataCelebracaoScreen(
+                            preparacao: widget.preparacao,
+                            aoSalvar: widget.aoSalvar,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 8),
+              if (widget.celebracao.tipo == 'questionario') ...[
+                _CardPreparacao(
+                  icone: Icons.help_rounded,
+                  titulo: 'Perguntas do questionário',
+                  detalhe:
+                      '${widget.preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 definidas',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _QuestionarioScreen(
+                        preparacao: widget.preparacao,
+                        aoSalvar: () {
+                          widget.aoSalvar();
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               Expanded(
                 child: Column(
                   children: [
-                    for (final parte in visiveis)
+                    for (final (indiceParte, parte) in visiveis.indexed)
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 7),
@@ -647,12 +663,24 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                             ),
                             child: Row(
                               children: [
-                                Icon(
-                                  parte.estado == 'pronto'
-                                      ? Icons.check_circle_rounded
-                                      : Icons.circle_outlined,
-                                  color: ShemaColors.oliva,
-                                  size: 27,
+                                CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: parte.estado == 'pronto'
+                                      ? ShemaColors.oliva
+                                      : ShemaColors.superficieAlta,
+                                  child: parte.estado == 'pronto'
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          size: 17,
+                                          color: ShemaColors.tinta,
+                                        )
+                                      : Text(
+                                          '${pagina * _porPagina + indiceParte + 1}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 13,
+                                          ),
+                                        ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -701,6 +729,23 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   ],
                 ),
               ),
+              BotaoPrincipal(
+                texto: 'Arte do roteiro',
+                icone: Icons.qr_code_2_rounded,
+                altura: 54,
+                cor: ShemaColors.oliva,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ArteRoteiroScreen(
+                      roteiro: roteiroDaCelebracao(
+                        widget.preparacao,
+                        widget.celebracao,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
               if (paginas > 1)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -967,9 +1012,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                               MaterialPageRoute<void>(
                                 builder: (_) => LeituraBibliaScreen(
                                   titulo: parte.referencia,
-                                  versiculos: biblia.resolver(
-                                    parte.referencia,
-                                  ),
+                                  versiculos: biblia.resolver(parte.referencia),
                                 ),
                               ),
                             );

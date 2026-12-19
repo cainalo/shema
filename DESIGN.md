@@ -688,3 +688,37 @@ testar no celular antes de abrir o escopo inteiro. Ver
 - **Sem loja e sem moedas:** removidas loja, moedas, coleção e
   recompensa em moeda. Ficam personagem/avatar e ranking leve de
   participação por pontos.
+
+## 1.6.0 local — tempo litúrgico, atualização e arte do roteiro (2026-12-19)
+
+- **O app acompanha o tempo litúrgico:** cor do dia tinge selos, arco,
+  cards, botões e céu sobre a base escura/dourada — roxo no Advento e
+  na Quaresma (deserto), verde no Tempo Comum, branco/dourado no Natal,
+  Páscoa e festas, vermelho em mártires/Pentecostes/Paixão, rosa no
+  Gaudete/Laetare, preto/roxo nos Fiéis Defuntos, azul/dourado mariano.
+  Abertura e home mostram selo "Tempo · Cor" ao entrar.
+- **Festas decoradas:** Natal (presépio/estrela), Epifania, Quaresma
+  (deserto/cruz), Semana Santa, Páscoa (túmulo vazio, sem coelho),
+  Pentecostes (chamas), Assunção, Todos os Santos e solenidades com
+  ilustração original em tela inteira e frase curta do tempo.
+  Programação muda por semana/dia: antífonas do Ó, semanas do Advento,
+  Quaresma e Páscoa, faixas do Tempo Comum.
+- **Santo do dia:** tela especial com ilustração, nome, uma frase e
+  ações de partilhar intenção/foto. Sem biografia inventada.
+- **Atualização (regra do Cainã, igual à Turmora):** modal bonito e
+  dinâmico com prévia do que vai chegar (`Shema-Novidades:` na
+  release), app bloqueado até baixar, conteúdo do tempo/santo/frase em
+  tela inteira enquanto baixa, tour do que mudou depois de atualizar.
+  Poucos elementos por página, mais páginas, sem letrinha miúda.
+- **Preparação organizada:** lista de preparações; teminha abre direto
+  na celebração específica; temão tem página própria (Grupo, Datas e
+  as 4 celebrações em ordem); perguntas do questionário DENTRO da 3ª
+  celebração; partes numeradas na ordem certinha.
+- **Arte do roteiro:** cada celebração gera arte pronta na estética do
+  Shemá, roteiro numerado na ordem (tema, data/hora, monição ambiental
+  e quem faz, canto de entrada, cada leitura com monição/quem faz/quem
+  lê/qual leitura, canto de resposta e, no temão, monição do canto;
+  Evangelho quando houver; canto final). Catequeses e questionário
+  também. Botões grandes: **Baixar arte** (galeria), **Partilhar**
+  (WhatsApp etc.) e **Mostrar QR** — o QR carrega os dados do roteiro
+  compactados, sem servidor; quem escaneia no Shemá recebe a arte.

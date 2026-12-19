@@ -42,15 +42,9 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     _pagina = 0;
   });
 
-  Color _corLiturgica(String cor) {
-    if (cor.startsWith('Roxo')) return const Color(0xFF8E6CC8);
-    return switch (cor) {
-      'Branco' => ShemaColors.marfim,
-      'Vermelho' => ShemaColors.tijolo,
-      'Verde' => ShemaColors.oliva,
-      _ => ShemaColors.dourado,
-    };
-  }
+  Color _corLiturgica(String cor) =>
+      paletaLiturgica(cor: cor, tempo: _liturgia.tempo, titulo: _liturgia.titulo)
+          .acento;
 
   Future<void> _abrirCnbb() async {
     final ok = await launchUrl(
@@ -251,15 +245,43 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        Text(
+          decoracaoDoDia(l.data).frase,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: ShemaColors.marfim,
+          ),
+        ),
         if (l.santo.isNotEmpty) ...[
           SizedBox(height: deitado ? 8 : 14),
           ShemaCard(
             cor: ShemaColors.pastelDourado,
             padding: const EdgeInsets.all(12),
-            child: Text(
-              '${l.grau}: ${l.santo}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w900),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SantoScreen(
+                  store: widget.store,
+                  decoracao: decoracaoDoDia(l.data),
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.auto_awesome_rounded, size: 22),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l.santo,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
             ),
           ),
         ],
@@ -283,7 +305,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
-            child: Image.asset(l.imagem, fit: BoxFit.cover),
+            child: Image.asset(decoracaoDoDia(l.data).imagem, fit: BoxFit.cover),
           ),
         ),
         const SizedBox(width: 16),
@@ -516,9 +538,10 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       _paginaSalmo(l),
       _paginaReflexao(l, deitado),
     ];
-    return Scaffold(
+    return TemaLiturgicoScope(
+      paleta: decoracaoDoDia(_data).paleta,
+      child: Scaffold(
       body: FundoShema(
-        corCeu: ShemaColors.pastelAzul,
         child: Padding(
           padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 12 : 20),
           child: Column(
@@ -608,6 +631,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

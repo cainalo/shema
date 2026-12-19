@@ -10,6 +10,7 @@ import 'avisos.dart';
 import 'screens.dart';
 import 'sound.dart';
 import 'store.dart';
+import 'tempo_liturgico.dart';
 import 'theme.dart';
 import 'update.dart';
 
@@ -71,10 +72,15 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final decoracao = decoracaoDoDia();
     return MaterialApp(
       title: 'Shemá',
       debugShowCheckedModeBanner: false,
-      theme: shemaTheme(),
+      theme: shemaTheme(decoracao.paleta),
+      builder: (context, child) => TemaLiturgicoScope(
+        paleta: decoracao.paleta,
+        child: child ?? const SizedBox.shrink(),
+      ),
       scaffoldMessengerKey: _mensageiro,
       navigatorKey: _navegador,
       // Abertura em tela inteira com a ilustração do tempo; tocou, entrou.

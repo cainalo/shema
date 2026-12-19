@@ -166,3 +166,13 @@ de atualização com modal + tour a cada entrega:
 - Pendente: teste em aparelho real com a turma; ampliar base
   verificada de referências litúrgicas; completar etapas paginadas do
   catálogo de cantos só com fonte conferida.
+
+## 1.6.0 local — tempo litúrgico e arte do roteiro (2026-12-19)
+
+- Cor do tempo no app inteiro, festas decoradas, santo do dia,
+  programação por semana/dia.
+- Atualização com prévia, bloqueio, conteúdo enquanto baixa e tour.
+- Preparação reorganizada; arte do roteiro com baixar/partilhar/QR.
+- Pendente: teste em aparelho real (QR do roteiro, galeria, WhatsApp,
+  atualização); ampliar programação de solenidades e santos só com
+  fonte conferida.

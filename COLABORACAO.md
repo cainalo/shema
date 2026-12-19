@@ -164,3 +164,17 @@ removidas; regra nova dele aplicada no app inteiro: **sem letrinha
 miúda**, créditos só na página Créditos. Sem imagem do Kiko/Caminho
 copiada. Prints em `~/workspace/shema-apk/prints-140/`. Não testado em
 aparelho real ainda.
+
+### 2026-12-19 — Muse (1.6.0 local, sem push)
+
+Tempo litúrgico no visual e conteúdo (paletas por cor, festas
+decoradas, santo do dia, programação por semana), regra de
+atualização com prévia/bloqueio/conteúdo enquanto baixa/tour,
+preparação reorganizada (perguntas dentro da 3ª celebração) e arte do
+roteiro com Baixar/Partilhar/Mostrar QR (QR com dados, sem servidor).
+Novas ilustrações originais: `natal.webp`, `pascoa.webp`,
+`quaresma.webp`, `pentecostes.webp`. Prints olhados em
+`~/workspace/shema-apk/prints-tempo-liturgico/`. Release deve trazer
+`Shema-Version: 1.6.0+8` e `Shema-Novidades: A cor do tempo; Festas
+decoradas; Santo do dia; Arte do roteiro`. Não testado em aparelho
+real; download/partilha da arte e leitura do QR precisam de teste.

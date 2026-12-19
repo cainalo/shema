@@ -127,7 +127,7 @@ void main() {
     );
     await shot(
       'depois-tempo-advento',
-      TempoScreen(tempo: tempoLiturgico(DateTime(2026, 12, 19))!),
+      TempoScreen(tempo: tempoLiturgico(DateTime(2026, 12, 19))),
     );
     await shot('depois-editor', EditorPersonagemScreen(store: store));
     await shot('depois-mural', MuralScreen(store: store));

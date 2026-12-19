@@ -1,0 +1,2 @@
+# Keystore fixa materializada pelo CI; nunca versionar.
+*.keystore

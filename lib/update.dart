@@ -1,21 +1,42 @@
-/// Atualização obrigatória com modal bonito e tour depois de atualizar,
-/// como nos outros apps do Cainã. Fonte: releases do GitHub cainalo/shema.
+/// Atualização obrigatória do Shemá — regra do Cainã (2026-12-19),
+/// igual à Turmora: modal bonito e dinâmico avisando, com prévia do
+/// que vai chegar, bloqueado até baixar; enquanto baixa, conteúdo do
+/// tempo litúrgico para ir vendo; depois de atualizar, tour do que
+/// mudou e como usar. Poucos elementos por página, sem letrinha miúda.
+///
+/// Fonte: releases do GitHub cainalo/shema. A prévia vem da linha
+/// `Shema-Novidades: item; item; item` do corpo da release.
+///
+/// O APK baixa DENTRO do app (HTTP direto para o arquivo da release,
+/// com progresso) e o instalador do Android abre sobre o Shemá —
+/// nunca navegador nem página do GitHub (bug relatado em 2026-12-19:
+/// o botão usava `launchUrl` externo e jogava a pessoa para fora).
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'store.dart';
+import 'tempo_liturgico.dart';
 import 'theme.dart';
 
 class AtualizacaoInfo {
-  const AtualizacaoInfo({required this.versao, required this.urlDownload});
+  const AtualizacaoInfo({
+    required this.versao,
+    required this.urlDownload,
+    this.novidades = const [],
+  });
   final String versao;
   final String urlDownload;
+
+  /// Prévia do que chega nesta atualização, um item por página.
+  final List<String> novidades;
 }
 
 int compararVersoes(String a, String b) {
@@ -30,6 +51,96 @@ int compararVersoes(String a, String b) {
     if (va != vb) return va.compareTo(vb);
   }
   return 0;
+}
+
+/// Prévia a partir do corpo da release; sem linha própria, lista vazia
+/// e o modal mostra só a versão e o tempo litúrgico.
+List<String> novidadesDaRelease(String corpo) {
+  final linha = RegExp(r'Shema-Novidades:\s*(.+)').firstMatch(corpo)?.group(1);
+  if (linha == null) return const [];
+  return [
+    for (final item in linha.split(';'))
+      if (item.trim().isNotEmpty) item.trim(),
+  ].take(6).toList();
+}
+
+/// Progresso 0..1 do download; `null` quando o servidor não diz o
+/// tamanho total (a barra fica indeterminada, sem inventar número).
+double? progressoDownload(int recebido, int total) {
+  if (total <= 0) return null;
+  return (recebido / total).clamp(0.0, 1.0);
+}
+
+/// Tamanho legível em pt-BR: `70,3 MB`, `512 KB`.
+String formatarTamanho(int bytes) {
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
+  final mb = bytes / (1024 * 1024);
+  return '${mb.toStringAsFixed(1).replaceAll('.', ',')} MB';
+}
+
+/// APK é um ZIP: começa com `PK\x03\x04`. Barra página de erro HTML
+/// ou download truncado disfarçado de atualização.
+bool apkPareceValido(List<int> primeirosBytes, int tamanho) {
+  return tamanho > 1024 * 1024 &&
+      primeirosBytes.length >= 4 &&
+      primeirosBytes[0] == 0x50 && // P
+      primeirosBytes[1] == 0x4B && // K
+      primeirosBytes[2] == 0x03 &&
+      primeirosBytes[3] == 0x04;
+}
+
+/// Baixa o APK da release para [destino] dentro do app, avisando o
+/// progresso em bytes. Segue o redirecionamento do GitHub para o
+/// arquivo final sem sair do Shemá. Lança em erro de rede, HTTP
+/// diferente de 200, tamanho divergente ou arquivo que não é APK;
+/// nesse caso nada fica salvo como se fosse a atualização.
+Future<File> baixarApkAtualizacao(
+  String url,
+  File destino, {
+  void Function(int recebido, int total)? aoProgresso,
+}) async {
+  final parcial = File('${destino.path}.part');
+  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+  try {
+    final requisicao = await cliente.getUrl(Uri.parse(url));
+    requisicao.headers.set('User-Agent', 'Shema-Android');
+    // followRedirects é o padrão: github.com → arquivo da release.
+    final resposta = await requisicao.close();
+    if (resposta.statusCode != 200) {
+      await resposta.drain<void>();
+      throw HttpException('HTTP ${resposta.statusCode}', uri: Uri.parse(url));
+    }
+    final total = resposta.contentLength;
+    var recebido = 0;
+    final primeiros = <int>[];
+    final saida = parcial.openWrite();
+    try {
+      await for (final pedaco in resposta) {
+        if (primeiros.length < 4) primeiros.addAll(pedaco.take(4));
+        recebido += pedaco.length;
+        saida.add(pedaco);
+        aoProgresso?.call(recebido, total);
+      }
+    } finally {
+      await saida.close();
+    }
+    if (total > 0 && recebido != total) {
+      throw HttpException(
+        'download incompleto: $recebido de $total bytes',
+        uri: Uri.parse(url),
+      );
+    }
+    if (!apkPareceValido(primeiros, recebido)) {
+      throw const FormatException('arquivo baixado não é um APK');
+    }
+    if (await destino.exists()) await destino.delete();
+    return await parcial.rename(destino.path);
+  } catch (_) {
+    if (await parcial.exists()) await parcial.delete();
+    rethrow;
+  } finally {
+    cliente.close(force: true);
+  }
 }
 
 Future<AtualizacaoInfo?> verificarAtualizacao() async {
@@ -59,13 +170,17 @@ Future<AtualizacaoInfo?> verificarAtualizacao() async {
       }
     }
     if (url == null) return null;
-    return AtualizacaoInfo(versao: versao, urlDownload: url);
+    return AtualizacaoInfo(
+      versao: versao,
+      urlDownload: url,
+      novidades: novidadesDaRelease(texto),
+    );
   } catch (_) {
     return null;
   }
 }
 
-/// Mostra o modal bloqueante se houver atualização; tour se a versão mudou.
+/// Tour depois de atualizar; modal bloqueante se houver atualização.
 Future<void> checarAtualizacaoETour(
   BuildContext context,
   ShemaStore store,
@@ -90,43 +205,343 @@ Future<void> checarAtualizacaoETour(
   await showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (context) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        backgroundColor: ShemaColors.superficie,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
-        ),
-        title: Column(
-          children: [
-            const SimboloShema(tamanho: 110),
-            const SizedBox(height: 8),
-            Text(
-              'Tem Shemá novo!',
-              style: estiloTitulo(26),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        content: Text(
-          'Versão ${atualizacao.versao.split('+').first}',
-          style: estiloTitulo(20),
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          BotaoPrincipal(
-            texto: 'Baixar atualização',
-            icone: Icons.download_rounded,
-            onPressed: () => launchUrl(
-              Uri.parse(atualizacao.urlDownload),
-              mode: LaunchMode.externalApplication,
-            ),
+    builder: (context) => ModalAtualizacao(atualizacao: atualizacao),
+  );
+}
+
+/// Modal de atualização em páginas simples: prévia, baixar e, enquanto
+/// baixa, o tempo litúrgico em tela inteira para ir vendo.
+class ModalAtualizacao extends StatefulWidget {
+  const ModalAtualizacao({super.key, required this.atualizacao, this.agora});
+
+  final AtualizacaoInfo atualizacao;
+
+  /// Só para teste e print; no app vale o relógio.
+  final DateTime? agora;
+
+  @override
+  State<ModalAtualizacao> createState() => _ModalAtualizacaoState();
+}
+
+enum _EstadoDownload { parado, baixando, pronto, semPermissao, erro }
+
+class _ModalAtualizacaoState extends State<ModalAtualizacao> {
+  int _pagina = 0;
+  _EstadoDownload _estado = _EstadoDownload.parado;
+  int _recebido = 0;
+  int _total = 0;
+  String? _caminhoApk;
+  int _espera = 0;
+  Timer? _relogio;
+
+  bool get _baixando => _estado == _EstadoDownload.baixando;
+  bool get _comecou => _estado != _EstadoDownload.parado;
+
+  @override
+  void dispose() {
+    _relogio?.cancel();
+    super.dispose();
+  }
+
+  /// Baixa o APK aqui dentro e, ao terminar, abre o instalador do
+  /// Android sobre o Shemá. Nada de navegador/GitHub no caminho.
+  Future<void> _baixar() async {
+    if (_baixando) return;
+    setState(() {
+      _estado = _EstadoDownload.baixando;
+      _recebido = 0;
+      _total = 0;
+    });
+    _relogio?.cancel();
+    // Enquanto baixa, as páginas do tempo vão passando sozinhas.
+    _relogio = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (mounted) setState(() => _espera++);
+    });
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final pasta = Directory('${dir.path}/atualizacao');
+      await pasta.create(recursive: true);
+      final destino = File(
+        '${pasta.path}/Shema-${widget.atualizacao.versao}.apk',
+      );
+      var ultimoPercentual = -1;
+      final arquivo = await baixarApkAtualizacao(
+        widget.atualizacao.urlDownload,
+        destino,
+        aoProgresso: (recebido, total) {
+          final percentual = total > 0 ? (recebido * 100 ~/ total) : -1;
+          if (!mounted || percentual == ultimoPercentual) return;
+          ultimoPercentual = percentual;
+          setState(() {
+            _recebido = recebido;
+            _total = total;
+          });
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _caminhoApk = arquivo.path;
+        _estado = _EstadoDownload.pronto;
+      });
+      await _instalar();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _estado = _EstadoDownload.erro);
+    } finally {
+      _relogio?.cancel();
+    }
+  }
+
+  /// Abre o instalador do Android com o APK já baixado. Sem a
+  /// permissão de instalar pelo Shemá, o lado nativo abre a tela de
+  /// permissão do sistema e a pessoa toca de novo ao voltar — sem
+  /// baixar outra vez.
+  Future<void> _instalar() async {
+    final caminho = _caminhoApk;
+    if (caminho == null) return;
+    var abriu = false;
+    try {
+      abriu =
+          await const MethodChannel('br.com.cainalo.shema/partilha')
+              .invokeMethod<bool>('instalarApk', {'caminho': caminho}) ??
+          false;
+    } on PlatformException {
+      abriu = false;
+    } on MissingPluginException {
+      abriu = false;
+    }
+    if (!mounted) return;
+    setState(
+      () => _estado = abriu
+          ? _EstadoDownload.pronto
+          : _EstadoDownload.semPermissao,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = decoracaoDoDia(widget.agora);
+    final novidades = widget.atualizacao.novidades;
+    // Páginas: 0 abertura, 1..n prévia, última baixar/espera.
+    final total = novidades.length + 2;
+    final ultima = _pagina == total - 1;
+    final deitado = MediaQuery.sizeOf(context).height < 520;
+
+    Widget conteudo;
+    if (_comecou) {
+      conteudo = _esperaConteudo(d, deitado);
+    } else if (_pagina == 0) {
+      conteudo = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SimboloShema(
+            tamanho: deitado ? 76 : 110,
+            corSol: d.paleta.acentoClaro,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Tem Shemá novo!',
+            textAlign: TextAlign.center,
+            style: estiloTitulo(30, cor: d.paleta.acentoClaro),
+          ),
+          const SizedBox(height: 8),
+          Selo(
+            texto: 'Versão ${widget.atualizacao.versao.split('+').first}',
+            cor: d.paleta.acento,
           ),
         ],
+      );
+    } else if (!ultima) {
+      conteudo = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.auto_awesome_rounded,
+            size: 54,
+            color: d.paleta.acentoClaro,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            novidades[_pagina - 1],
+            textAlign: TextAlign.center,
+            style: estiloTitulo(26),
+          ),
+        ],
+      );
+    } else {
+      conteudo = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.download_rounded, size: 54, color: d.paleta.acentoClaro),
+          const SizedBox(height: 16),
+          Text(
+            'Baixar e instalar',
+            textAlign: TextAlign.center,
+            style: estiloTitulo(28),
+          ),
+        ],
+      );
+    }
+
+    return PopScope(
+      canPop: false,
+      child: TemaLiturgicoScope(
+        paleta: d.paleta,
+        child: Dialog(
+          insetPadding: const EdgeInsets.all(16),
+          backgroundColor: Colors.transparent,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: SizedBox(
+              height: deitado ? 340 : 560,
+              child: IlustracaoTelaInteira(
+                caminho: d.imagem,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Selo(
+                          texto: '${d.nomeTempo} · ${d.nomeCor}',
+                          cor: d.paleta.acento,
+                          icone: Icons.palette_rounded,
+                        ),
+                      ),
+                      Expanded(child: conteudo),
+                      if (!_comecou) ...[
+                        _pontos(total, d),
+                        const SizedBox(height: 14),
+                      ],
+                      BotaoPrincipal(
+                        texto: switch (_estado) {
+                          _EstadoDownload.baixando => 'Baixando…',
+                          _EstadoDownload.pronto => 'Instalar agora',
+                          _EstadoDownload.semPermissao => 'Permitir e instalar',
+                          _EstadoDownload.erro => 'Tentar de novo',
+                          _EstadoDownload.parado =>
+                            ultima ? 'Baixar atualização' : 'Próximo',
+                        },
+                        icone: switch (_estado) {
+                          _EstadoDownload.pronto ||
+                          _EstadoDownload.semPermissao =>
+                            Icons.system_update_rounded,
+                          _EstadoDownload.parado when !ultima =>
+                            Icons.arrow_forward_rounded,
+                          _ => Icons.download_rounded,
+                        },
+                        cor: d.paleta.acento,
+                        onPressed: switch (_estado) {
+                          // Bloqueado enquanto baixa: sem sair, sem
+                          // recomeçar por cima do download em curso.
+                          _EstadoDownload.baixando => null,
+                          _EstadoDownload.pronto ||
+                          _EstadoDownload.semPermissao => _instalar,
+                          _EstadoDownload.erro => _baixar,
+                          _EstadoDownload.parado =>
+                            ultima ? _baixar : () => setState(() => _pagina++),
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _pontos(int total, DecoracaoTempo d) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < total; i++)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: i == _pagina ? 22 : 9,
+            height: 9,
+            decoration: BoxDecoration(
+              color: i == _pagina
+                  ? d.paleta.acento
+                  : ShemaColors.marfim.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Espera do download: progresso real e, para ir vendo, tempo,
+  /// santo e frase, uma página de cada vez sobre a ilustração.
+  Widget _esperaConteudo(DecoracaoTempo d, bool deitado) {
+    final paginas = <(String, String)>[
+      (d.tituloCurto, d.frase),
+      if (d.temSanto) (d.liturgia.santo, fraseDoSanto(d.liturgia)),
+      (d.liturgia.titulo, d.liturgia.proposito),
+    ];
+    final (titulo, frase) = paginas[_espera % paginas.length];
+    final progresso = progressoDownload(_recebido, _total);
+    final cabecalho = switch (_estado) {
+      _EstadoDownload.baixando =>
+        progresso == null
+            ? 'Baixando… ${formatarTamanho(_recebido)}'
+            : 'Baixando… ${(progresso * 100).round()}% · '
+                  '${formatarTamanho(_recebido)} de '
+                  '${formatarTamanho(_total)}',
+      _EstadoDownload.pronto => 'Pronto para instalar',
+      _EstadoDownload.semPermissao => 'Permita instalar pelo Shemá',
+      _EstadoDownload.erro => 'Não deu para baixar',
+      _EstadoDownload.parado => '',
+    };
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (_baixando)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: progresso,
+              minHeight: 10,
+              backgroundColor: ShemaColors.marfim.withValues(alpha: 0.3),
+              color: d.paleta.acentoClaro,
+            ),
+          )
+        else
+          Icon(
+            _estado == _EstadoDownload.erro
+                ? Icons.cloud_off_rounded
+                : Icons.system_update_rounded,
+            size: 54,
+            color: d.paleta.acentoClaro,
+          ),
+        const SizedBox(height: 18),
+        Text(
+          cabecalho,
+          textAlign: TextAlign.center,
+          style: estiloTitulo(24, cor: d.paleta.acentoClaro),
+        ),
+        SizedBox(height: deitado ? 10 : 22),
+        Text(
+          titulo,
+          textAlign: TextAlign.center,
+          style: estiloTitulo(deitado ? 24 : 30),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          frase,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: ShemaColors.marfim,
+            shadows: [Shadow(color: Color(0xB3000000), blurRadius: 6)],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _TourDialog extends StatefulWidget {
@@ -140,77 +555,91 @@ class _TourDialog extends StatefulWidget {
 class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
+    ('A cor do tempo', Icons.palette_rounded),
+    ('Festas decoradas', Icons.celebration_rounded),
+    ('Santo do dia', Icons.auto_awesome_rounded),
     ('Datas e avisos', Icons.event_rounded),
     ('Escrever minha parte', Icons.edit_note_rounded),
-    ('Ler na celebração', Icons.auto_stories_rounded),
     ('Marcar a Bíblia', Icons.bookmark_rounded),
-    ('Buscar e continuar', Icons.search_rounded),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final d = decoracaoDoDia();
     final (tituloPagina, icone) = _paginas[_pagina];
     final ultima = _pagina == _paginas.length - 1;
-    return AlertDialog(
-      backgroundColor: ShemaColors.superficie,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
-      ),
-      title: Column(
-        children: [
-          const SimboloShema(tamanho: 90),
-          const SizedBox(height: 6),
-          Text('Versão ${widget.versao}', style: estiloTitulo(18)),
-        ],
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icone, size: 54, color: ShemaColors.tijolo),
-          const SizedBox(height: 10),
-          Text(
-            tituloPagina,
-            style: estiloTitulo(22),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < _paginas.length; i++)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _pagina ? 22 : 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: i == _pagina
-                        ? ShemaColors.tijolo
-                        : ShemaColors.areia,
-                    borderRadius: BorderRadius.circular(99),
-                    border: Border.all(
-                      color: ShemaColors.douradoClaro,
-                      width: 1.5,
-                    ),
+    return PopScope(
+      canPop: false,
+      child: TemaLiturgicoScope(
+        paleta: d.paleta,
+        child: Dialog(
+          insetPadding: const EdgeInsets.all(16),
+          backgroundColor: Colors.transparent,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: SizedBox(
+              height: 520,
+              child: IlustracaoTelaInteira(
+                caminho: d.imagem,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+                  child: Column(
+                    children: [
+                      Selo(
+                        texto: 'Versão ${widget.versao}',
+                        cor: d.paleta.acento,
+                      ),
+                      const Spacer(),
+                      Icon(icone, size: 62, color: d.paleta.acentoClaro),
+                      const SizedBox(height: 16),
+                      Text(
+                        tituloPagina,
+                        textAlign: TextAlign.center,
+                        style: estiloTitulo(30),
+                      ),
+                      const Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < _paginas.length; i++)
+                            Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: i == _pagina ? 22 : 9,
+                              height: 9,
+                              decoration: BoxDecoration(
+                                color: i == _pagina
+                                    ? d.paleta.acento
+                                    : ShemaColors.marfim.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      BotaoPrincipal(
+                        texto: ultima ? 'Começar' : 'Próximo',
+                        icone: ultima
+                            ? Icons.play_arrow_rounded
+                            : Icons.arrow_forward_rounded,
+                        cor: d.paleta.acento,
+                        onPressed: () {
+                          if (ultima) {
+                            Navigator.of(context).pop();
+                          } else {
+                            setState(() => _pagina++);
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-        ],
-      ),
-      actions: [
-        BotaoPrincipal(
-          texto: ultima ? 'Começar' : 'Próximo',
-          cor: ShemaColors.oliva,
-          onPressed: () {
-            if (ultima) {
-              Navigator.of(context).pop();
-            } else {
-              setState(() => _pagina++);
-            }
-          },
         ),
-      ],
+      ),
     );
   }
 }

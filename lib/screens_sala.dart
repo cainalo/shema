@@ -199,6 +199,17 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
                         for (final codigo in captura.barcodes) {
                           final texto = codigo.rawValue;
                           if (texto == null) continue;
+                          final roteiro = decodificarRoteiroQr(texto);
+                          if (roteiro != null) {
+                            setState(() => _lendo = false);
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    ArteRoteiroScreen(roteiro: roteiro),
+                              ),
+                            );
+                            return;
+                          }
                           final lido = SalaSessao.lerQrEntrada(texto);
                           if (lido != null) {
                             setState(() => _lendo = false);

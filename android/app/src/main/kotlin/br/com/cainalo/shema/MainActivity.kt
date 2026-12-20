@@ -1,11 +1,14 @@
 package br.com.cainalo.shema
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -65,30 +68,36 @@ class MainActivity : FlutterActivity() {
                         else -> resultado.notImplemented()
                     }
                 } catch (e: Exception) {
-                    resultado.success(false)
+                    // Nunca engolir em silêncio: foi assim que o botão
+                    // "Permitir e instalar" virou toque sem resposta.
+                    Log.e("Shema", "canal partilha: ${chamada.method}", e)
+                    if (chamada.method == "instalarApk") {
+                        resultado.success("erro")
+                    } else {
+                        resultado.success(false)
+                    }
                 }
             }
     }
 
     /**
      * Abre o instalador do Android com o APK da atualização já
-     * baixado dentro do Shemá. Sem a permissão de instalar por este
-     * app (Android 8+), abre a tela do sistema para conceder e
-     * devolve false: a pessoa volta e toca de novo, sem baixar
-     * outra vez. Nunca abre navegador nem página externa.
+     * baixado dentro do Shemá. Devolve o que aconteceu, para a tela
+     * nunca ficar muda: "instalador" (abriu), "permissao" (abriu a
+     * tela do sistema para conceder instalar pelo Shemá; ao voltar,
+     * o app tenta de novo sozinho) ou "erro". Nunca abre navegador
+     * nem página externa.
      */
-    private fun instalarApk(caminho: String): Boolean {
+    private fun instalarApk(caminho: String): String {
         val arquivo = File(caminho)
-        if (!arquivo.exists()) return false
+        if (!arquivo.exists()) {
+            Log.e("Shema", "instalarApk: arquivo sumiu: $caminho")
+            return "erro"
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !packageManager.canRequestPackageInstalls()
         ) {
-            val permissao = Intent(
-                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:$packageName")
-            )
-            startActivity(permissao)
-            return false
+            return if (abrirPermissaoInstalacao()) "permissao" else "erro"
         }
         val uri: Uri = FileProvider.getUriForFile(
             this,
@@ -98,9 +107,35 @@ class MainActivity : FlutterActivity() {
         val instalador = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // Alguns instaladores só leem a URI pelo ClipData.
+            clipData = ClipData.newUri(contentResolver, "Shema.apk", uri)
         }
         startActivity(instalador)
-        return true
+        return "instalador"
+    }
+
+    /** Tela do sistema "instalar apps desconhecidos" deste app. */
+    private fun abrirPermissaoInstalacao(): Boolean {
+        val tentativas = listOf(
+            Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:$packageName")
+            ),
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+        )
+        for (intencao in tentativas) {
+            try {
+                startActivity(intencao)
+                return true
+            } catch (e: ActivityNotFoundException) {
+                Log.w("Shema", "sem tela para ${intencao.action}", e)
+            }
+        }
+        return false
     }
 
     private fun salvarNaGaleria(bytes: ByteArray, nome: String): Boolean {

@@ -209,23 +209,66 @@ Future<void> checarAtualizacaoETour(
   );
 }
 
+/// Resultado de pedir ao Android para instalar o APK baixado.
+/// Permissão e erro são coisas diferentes: misturar os dois foi o
+/// que deixou o botão "Permitir e instalar" mudo no aparelho
+/// (2026-12-19) — a exceção do FileProvider caía no mesmo `false`
+/// da falta de permissão e a tela pedia permissão para sempre.
+enum ResultadoInstalar { instalador, permissao, erro }
+
+ResultadoInstalar resultadoInstalarDe(Object? resposta) {
+  return switch (resposta) {
+    'instalador' || true => ResultadoInstalar.instalador,
+    'permissao' => ResultadoInstalar.permissao,
+    _ => ResultadoInstalar.erro,
+  };
+}
+
+/// Assinatura do baixador do APK; a de verdade é
+/// [baixarApkAtualizacao], teste e print trocam por uma falsa.
+typedef BaixadorApk = Future<File> Function(
+  String url,
+  File destino, {
+  void Function(int recebido, int total)? aoProgresso,
+});
+
 /// Modal de atualização em páginas simples: prévia, baixar e, enquanto
 /// baixa, o tempo litúrgico em tela inteira para ir vendo.
 class ModalAtualizacao extends StatefulWidget {
-  const ModalAtualizacao({super.key, required this.atualizacao, this.agora});
+  const ModalAtualizacao({
+    super.key,
+    required this.atualizacao,
+    this.agora,
+    this.baixadorApk,
+    this.pastaApk,
+  });
 
   final AtualizacaoInfo atualizacao;
 
   /// Só para teste e print; no app vale o relógio.
   final DateTime? agora;
 
+  /// Só para teste e print; no app baixa de verdade.
+  final BaixadorApk? baixadorApk;
+
+  /// Só para teste e print; no app é a pasta de documentos.
+  final Directory? pastaApk;
+
   @override
   State<ModalAtualizacao> createState() => _ModalAtualizacaoState();
 }
 
-enum _EstadoDownload { parado, baixando, pronto, semPermissao, erro }
+enum _EstadoDownload {
+  parado,
+  baixando,
+  pronto,
+  semPermissao,
+  erro,
+  erroInstalar,
+}
 
-class _ModalAtualizacaoState extends State<ModalAtualizacao> {
+class _ModalAtualizacaoState extends State<ModalAtualizacao>
+    with WidgetsBindingObserver {
   int _pagina = 0;
   _EstadoDownload _estado = _EstadoDownload.parado;
   int _recebido = 0;
@@ -233,14 +276,32 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
   String? _caminhoApk;
   int _espera = 0;
   Timer? _relogio;
+  bool _instalando = false;
 
   bool get _baixando => _estado == _EstadoDownload.baixando;
   bool get _comecou => _estado != _EstadoDownload.parado;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _relogio?.cancel();
     super.dispose();
+  }
+
+  /// Voltou da tela de permissão do Android: tenta instalar na
+  /// hora, sem a pessoa precisar tocar de novo.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed &&
+        _estado == _EstadoDownload.semPermissao) {
+      _instalar();
+    }
   }
 
   /// Baixa o APK aqui dentro e, ao terminar, abre o instalador do
@@ -258,14 +319,17 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
       if (mounted) setState(() => _espera++);
     });
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final pasta = Directory('${dir.path}/atualizacao');
+      final pasta =
+          widget.pastaApk ??
+          Directory(
+            '${(await getApplicationDocumentsDirectory()).path}/atualizacao',
+          );
       await pasta.create(recursive: true);
       final destino = File(
         '${pasta.path}/Shema-${widget.atualizacao.versao}.apk',
       );
       var ultimoPercentual = -1;
-      final arquivo = await baixarApkAtualizacao(
+      final arquivo = await (widget.baixadorApk ?? baixarApkAtualizacao)(
         widget.atualizacao.urlDownload,
         destino,
         aoProgresso: (recebido, total) {
@@ -292,29 +356,35 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
     }
   }
 
-  /// Abre o instalador do Android com o APK já baixado. Sem a
-  /// permissão de instalar pelo Shemá, o lado nativo abre a tela de
-  /// permissão do sistema e a pessoa toca de novo ao voltar — sem
-  /// baixar outra vez.
+  /// Abre o instalador do Android com o APK já baixado, sem baixar
+  /// outra vez. Sem a permissão de instalar pelo Shemá, o lado
+  /// nativo abre a tela de permissão do sistema e, ao voltar, o
+  /// [didChangeAppLifecycleState] tenta de novo sozinho. Se algo
+  /// falhar, a tela diz que falhou — toque mudo nunca mais.
   Future<void> _instalar() async {
     final caminho = _caminhoApk;
-    if (caminho == null) return;
-    var abriu = false;
+    if (caminho == null || _instalando) return;
+    _instalando = true;
+    var resultado = ResultadoInstalar.erro;
     try {
-      abriu =
-          await const MethodChannel('br.com.cainalo.shema/partilha')
-              .invokeMethod<bool>('instalarApk', {'caminho': caminho}) ??
-          false;
+      final resposta = await const MethodChannel(
+        'br.com.cainalo.shema/partilha',
+      ).invokeMethod<Object?>('instalarApk', {'caminho': caminho});
+      resultado = resultadoInstalarDe(resposta);
     } on PlatformException {
-      abriu = false;
+      resultado = ResultadoInstalar.erro;
     } on MissingPluginException {
-      abriu = false;
+      resultado = ResultadoInstalar.erro;
+    } finally {
+      _instalando = false;
     }
     if (!mounted) return;
     setState(
-      () => _estado = abriu
-          ? _EstadoDownload.pronto
-          : _EstadoDownload.semPermissao,
+      () => _estado = switch (resultado) {
+        ResultadoInstalar.instalador => _EstadoDownload.pronto,
+        ResultadoInstalar.permissao => _EstadoDownload.semPermissao,
+        ResultadoInstalar.erro => _EstadoDownload.erroInstalar,
+      },
     );
   }
 
@@ -418,13 +488,16 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
                           _EstadoDownload.baixando => 'Baixando…',
                           _EstadoDownload.pronto => 'Instalar agora',
                           _EstadoDownload.semPermissao => 'Permitir e instalar',
+                          _EstadoDownload.erroInstalar =>
+                            'Tentar instalar de novo',
                           _EstadoDownload.erro => 'Tentar de novo',
                           _EstadoDownload.parado =>
                             ultima ? 'Baixar atualização' : 'Próximo',
                         },
                         icone: switch (_estado) {
                           _EstadoDownload.pronto ||
-                          _EstadoDownload.semPermissao =>
+                          _EstadoDownload.semPermissao ||
+                          _EstadoDownload.erroInstalar =>
                             Icons.system_update_rounded,
                           _EstadoDownload.parado when !ultima =>
                             Icons.arrow_forward_rounded,
@@ -436,7 +509,8 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
                           // recomeçar por cima do download em curso.
                           _EstadoDownload.baixando => null,
                           _EstadoDownload.pronto ||
-                          _EstadoDownload.semPermissao => _instalar,
+                          _EstadoDownload.semPermissao ||
+                          _EstadoDownload.erroInstalar => _instalar,
                           _EstadoDownload.erro => _baixar,
                           _EstadoDownload.parado =>
                             ultima ? _baixar : () => setState(() => _pagina++),
@@ -492,6 +566,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
                   '${formatarTamanho(_total)}',
       _EstadoDownload.pronto => 'Pronto para instalar',
       _EstadoDownload.semPermissao => 'Permita instalar pelo Shemá',
+      _EstadoDownload.erroInstalar => 'Não deu para abrir o instalador',
       _EstadoDownload.erro => 'Não deu para baixar',
       _EstadoDownload.parado => '',
     };
@@ -510,9 +585,11 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao> {
           )
         else
           Icon(
-            _estado == _EstadoDownload.erro
-                ? Icons.cloud_off_rounded
-                : Icons.system_update_rounded,
+            switch (_estado) {
+              _EstadoDownload.erro => Icons.cloud_off_rounded,
+              _EstadoDownload.erroInstalar => Icons.error_outline_rounded,
+              _ => Icons.system_update_rounded,
+            },
             size: 54,
             color: d.paleta.acentoClaro,
           ),
@@ -561,6 +638,7 @@ class _TourDialogState extends State<_TourDialog> {
     ('Datas e avisos', Icons.event_rounded),
     ('Escrever minha parte', Icons.edit_note_rounded),
     ('Marcar a Bíblia', Icons.bookmark_rounded),
+    ('Escanear a ficha do canto', Icons.document_scanner_rounded),
   ];
 
   @override

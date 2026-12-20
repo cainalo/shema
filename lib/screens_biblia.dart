@@ -1810,8 +1810,9 @@ class CreditosScreen extends StatelessWidget {
   }
 }
 
-/// Escolha da leitura na Bíblia: livro, capítulo, versículos, confirmar.
-/// Devolve referência e texto escolhidos.
+/// Escolha da leitura na Bíblia: livro, capítulo, versículos, com
+/// trechos de vários capítulos e livros na mesma leitura.
+/// Devolve referência e texto completos.
 class EscolhaLeitura {
   const EscolhaLeitura(this.referencia, this.texto);
   final String referencia;
@@ -1827,6 +1828,7 @@ class EscolherLeituraScreen extends StatefulWidget {
 
 class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
   int _pagina = 0;
+  final _selecao = SelecaoLeitura();
 
   @override
   Widget build(BuildContext context) {
@@ -1838,6 +1840,14 @@ class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
           child: Column(
             children: [
               const Cabecalho(titulo: 'Escolher leitura'),
+              if (!_selecao.vazia) ...[
+                Selo(
+                  texto: _selecao.referencia,
+                  cor: ShemaColors.dourado,
+                  icone: Icons.bookmark_rounded,
+                ),
+                const SizedBox(height: 10),
+              ],
               Expanded(
                 child: FutureBuilder<Biblia>(
                   future: Biblia.carregar(),
@@ -1876,11 +1886,18 @@ class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
                                             builder: (_) =>
                                                 _EscolherCapituloScreen(
                                                   livro: livro,
+                                                  selecao: _selecao,
                                                 ),
                                           ),
                                         );
-                                    if (escolha != null && context.mounted) {
+                                    if (!context.mounted) return;
+                                    if (escolha != null &&
+                                        escolha.referencia.isNotEmpty) {
                                       Navigator.of(context).pop(escolha);
+                                    } else {
+                                      // "Outro trecho": volta aos livros
+                                      // com o que já foi escolhido.
+                                      setState(() {});
                                     }
                                   },
                                   child: Row(
@@ -1923,8 +1940,9 @@ class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
 }
 
 class _EscolherCapituloScreen extends StatefulWidget {
-  const _EscolherCapituloScreen({required this.livro});
+  const _EscolherCapituloScreen({required this.livro, required this.selecao});
   final LivroBiblia livro;
+  final SelecaoLeitura selecao;
 
   @override
   State<_EscolherCapituloScreen> createState() =>
@@ -1967,6 +1985,7 @@ class _EscolherCapituloScreenState extends State<_EscolherCapituloScreen> {
                                   builder: (_) => _EscolherVersiculosScreen(
                                     livro: widget.livro,
                                     capitulo: c + 1,
+                                    selecao: widget.selecao,
                                   ),
                                 ),
                               );
@@ -1998,9 +2017,11 @@ class _EscolherVersiculosScreen extends StatefulWidget {
   const _EscolherVersiculosScreen({
     required this.livro,
     required this.capitulo,
+    required this.selecao,
   });
   final LivroBiblia livro;
   final int capitulo;
+  final SelecaoLeitura selecao;
 
   @override
   State<_EscolherVersiculosScreen> createState() =>
@@ -2009,28 +2030,60 @@ class _EscolherVersiculosScreen extends StatefulWidget {
 
 class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
   final _escolhidos = <int>{};
+  final _rolagem = ScrollController();
+  late int _capitulo = widget.capitulo;
 
+  @override
+  void dispose() {
+    _rolagem.dispose();
+    super.dispose();
+  }
+
+  TrechoLeitura get _trechoAtual {
+    final versiculos = widget.livro.versiculosDoCapitulo(_capitulo);
+    return TrechoLeitura(
+      livroAbrev: widget.livro.abrev,
+      capitulo: _capitulo,
+      textos: {
+        for (final v in versiculos)
+          if (_escolhidos.contains(v.numero)) v.numero: v.texto,
+      },
+    );
+  }
+
+  /// Referência de tudo, incluindo o capítulo aberto agora.
   String get _referencia {
-    final numeros = _escolhidos.toList()..sort();
-    if (numeros.isEmpty) return '';
-    final faixas = <String>[];
-    var inicio = numeros.first;
-    var anterior = numeros.first;
-    for (final n in numeros.skip(1)) {
-      if (n == anterior + 1) {
-        anterior = n;
-      } else {
-        faixas.add(inicio == anterior ? '$inicio' : '$inicio-$anterior');
-        inicio = anterior = n;
-      }
-    }
-    faixas.add(inicio == anterior ? '$inicio' : '$inicio-$anterior');
-    return '${widget.livro.abrev} ${widget.capitulo},${faixas.join('.')}';
+    final previa = SelecaoLeitura()
+      ..trechos.addAll([
+        for (final t in widget.selecao.trechos)
+          TrechoLeitura(
+            livroAbrev: t.livroAbrev,
+            capitulo: t.capitulo,
+            textos: Map.of(t.textos),
+          ),
+      ])
+      ..adicionar(_trechoAtual);
+    return previa.referencia;
+  }
+
+  bool get _temAlgo => _escolhidos.isNotEmpty || !widget.selecao.vazia;
+
+  void _guardarTrecho() {
+    widget.selecao.adicionar(_trechoAtual);
+    _escolhidos.clear();
+  }
+
+  void _mudarCapitulo(int capitulo) {
+    setState(() {
+      _guardarTrecho();
+      _capitulo = capitulo;
+    });
+    if (_rolagem.hasClients) _rolagem.jumpTo(0);
   }
 
   @override
   Widget build(BuildContext context) {
-    final versiculos = widget.livro.versiculosDoCapitulo(widget.capitulo);
+    final versiculos = widget.livro.versiculosDoCapitulo(_capitulo);
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
@@ -2038,11 +2091,20 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
           child: Column(
             children: [
-              Cabecalho(titulo: '${widget.livro.nome} ${widget.capitulo}'),
+              Cabecalho(titulo: '${widget.livro.nome} $_capitulo'),
+              if (!widget.selecao.vazia) ...[
+                Selo(
+                  texto: widget.selecao.referencia,
+                  cor: ShemaColors.dourado,
+                  icone: Icons.bookmark_rounded,
+                ),
+                const SizedBox(height: 10),
+              ],
               Expanded(
                 child: ShemaCard(
                   padding: const EdgeInsets.all(14),
                   child: ListView(
+                    controller: _rolagem,
                     children: [
                       for (final versiculo in versiculos)
                         Padding(
@@ -2050,6 +2112,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                           child: Material(
                             color: Colors.transparent,
                             child: InkWell(
+                              key: Key('versiculo-${versiculo.numero}'),
                               borderRadius: BorderRadius.circular(12),
                               onTap: () => setState(() {
                                 if (!_escolhidos.remove(versiculo.numero)) {
@@ -2106,25 +2169,73 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              BotaoPrincipal(
-                texto: _escolhidos.isEmpty
-                    ? 'Toque nos versículos'
-                    : 'Confirmar · $_referencia',
-                icone: Icons.check_rounded,
-                altura: 58,
-                cor: ShemaColors.dourado,
-                onPressed: _escolhidos.isEmpty
-                    ? null
-                    : () {
-                        final numeros = _escolhidos.toList()..sort();
-                        final texto = [
-                          for (final v in versiculos)
-                            if (numeros.contains(v.numero))
-                              '${v.numero} ${v.texto.trim()}',
-                        ].join('\n');
-                        Navigator.of(context)
-                            .pop(EscolhaLeitura(_referencia, texto));
-                      },
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _capitulo > 1
+                          ? () => _mudarCapitulo(_capitulo - 1)
+                          : null,
+                      icon: const Icon(Icons.chevron_left_rounded),
+                      label: const Text('Capítulo anterior'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _capitulo < widget.livro.capitulos.length
+                          ? () => _mudarCapitulo(_capitulo + 1)
+                          : null,
+                      icon: const Icon(Icons.chevron_right_rounded),
+                      label: const Text('Capítulo seguinte'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: 'Outro trecho',
+                      icone: Icons.add_rounded,
+                      altura: 54,
+                      cor: ShemaColors.azul,
+                      onPressed: _temAlgo
+                          ? () {
+                              _guardarTrecho();
+                              // Referência vazia = voltar aos livros
+                              // para escolher outro trecho.
+                              Navigator.of(context)
+                                  .pop(const EscolhaLeitura('', ''));
+                            }
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: BotaoPrincipal(
+                      texto: _temAlgo
+                          ? 'Confirmar · $_referencia'
+                          : 'Toque nos versículos',
+                      icone: Icons.check_rounded,
+                      altura: 54,
+                      cor: ShemaColors.dourado,
+                      onPressed: _temAlgo
+                          ? () {
+                              _guardarTrecho();
+                              Navigator.of(context).pop(
+                                EscolhaLeitura(
+                                  widget.selecao.referencia,
+                                  widget.selecao.texto,
+                                ),
+                              );
+                            }
+                          : null,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

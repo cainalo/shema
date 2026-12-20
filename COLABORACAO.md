@@ -205,3 +205,19 @@ ficam na parte e na arte; santo do dia com "História do santo" em
 páginas simples, base verificável de 64 fichas em `lib/santos_base.dart`
 (CNBB/Martirológio/Vatican News, incerteza explícita, fallback honesto).
 110 testes, analyze limpo. Prints em `~/workspace/shema-apk/prints-finais/`.
+
+### 2026-12-19 — Muse (1.7.0 local, sem push)
+
+Três pedidos do teste real dele: (1) botão "Permitir e instalar"
+mudo — causa: APK baixado em app_flutter fora das raízes do
+FileProvider, exceção engolida como "sem permissão"; corrigido com
+raiz ../app_flutter, resultado nativo instalador/permissao/erro,
+tela de erro própria e tentativa automática ao voltar da permissão.
+(2) Escanear a ficha física do canto: câmera/galeria, detecção dos
+cantos com ajuste manual, recorte em perspectiva, tratamento,
+transcrição ML Kit no aparelho, revisão e ficha+texto guardados só
+no celular, ligados ao canto. (3) Leitura com trechos de vários
+capítulos e livros: capítulo anterior/seguinte e "Outro trecho",
+referência completa (Is 11,1-3.5; 12,1-2; Lc 1,5-7) e resolvedor
+entendendo vários trechos. 122 testes, analyze limpo, prints em
+prints-atualizacao/ e prints-ficha/.

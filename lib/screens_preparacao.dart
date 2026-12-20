@@ -1384,11 +1384,30 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
   }
 }
 
-/// Canto do Caminho: nome exato, etapa e caminho oficial da letra.
-class _CantoCaminhoScreen extends StatelessWidget {
+/// Canto do Caminho: nome exato, etapa, caminho oficial da letra e
+/// a ficha física do Cainã escaneada, guardada só no celular dele.
+class _CantoCaminhoScreen extends StatefulWidget {
   const _CantoCaminhoScreen({required this.canto, this.escolher = false});
   final CantoCaminho canto;
   final bool escolher;
+
+  @override
+  State<_CantoCaminhoScreen> createState() => _CantoCaminhoScreenState();
+}
+
+class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
+  bool _temFicha = false;
+
+  CantoCaminho get canto => widget.canto;
+  bool get escolher => widget.escolher;
+
+  @override
+  void initState() {
+    super.initState();
+    carregarFicha(canto.nome).then((ficha) {
+      if (mounted) setState(() => _temFicha = ficha != null);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1421,6 +1440,22 @@ class _CantoCaminhoScreen extends StatelessWidget {
                 icone: Icons.music_note_rounded,
               ),
               const Spacer(),
+              BotaoPrincipal(
+                texto: _temFicha ? 'Minha ficha' : 'Escanear minha ficha',
+                icone: Icons.document_scanner_rounded,
+                altura: 56,
+                cor: ShemaColors.dourado,
+                onPressed: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => FichaCantoScreen(canto: canto),
+                    ),
+                  );
+                  final ficha = await carregarFicha(canto.nome);
+                  if (mounted) setState(() => _temFicha = ficha != null);
+                },
+              ),
+              const SizedBox(height: 9),
               BotaoPrincipal(
                 texto: 'Letra oficial',
                 icone: Icons.open_in_new_rounded,

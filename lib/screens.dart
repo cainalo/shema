@@ -20,6 +20,8 @@ import 'avisos.dart';
 import 'biblia.dart';
 import 'biblia_marcacoes.dart';
 import 'cantos_caminho.dart';
+import 'escolha_leitura.dart';
+import 'ficha_canto.dart';
 import 'liturgia.dart';
 import 'media.dart';
 import 'models.dart';

@@ -106,3 +106,8 @@ Observações:
   copiar obra, ícone ou foto de terceiros.
 - **Fonte da arte do roteiro:** Noto Serif Bold e Bold Italic
   (Google, SIL Open Font License 1.1), em `assets/fontes/`.
+- **Ficha do canto escaneada (1.7.0):** transcrição no aparelho com
+  Google ML Kit Text Recognition (plugin MIT; modelo latino do ML
+  Kit) e tratamento de imagem com a biblioteca `image` (MIT). A
+  ficha escaneada e a transcrição ficam só no celular da pessoa,
+  nunca no repositório.

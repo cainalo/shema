@@ -190,79 +190,90 @@ class Biblia {
   }
 
   /// Resolve uma referência litúrgica ("Jz 13,2-7.24-25a",
-  /// "Sl 70(71),3-4a.5-6ab", "Lc 1,5-25") ou com o nome do livro
-  /// ("Lucas 1,5", "1 Coríntios 13") nos versículos do texto.
-  /// Numeração de salmo entre parênteses é a da Vulgata; vale a primeira.
+  /// "Sl 70(71),3-4a.5-6ab", "Lc 1,5-25"), com o nome do livro
+  /// ("Lucas 1,5", "1 Coríntios 13") ou com vários trechos de
+  /// capítulos e livros ("Is 11,1-3.5; 12,1-2; Lc 1,5-7", como a
+  /// seleção da preparação monta) nos versículos do texto.
   List<Versiculo> resolver(String referencia) {
-    final casamento = RegExp(r'^\s*([1-3]?\s?[A-Za-zÀ-ÿ]{1,4})\.?\s+(.+)$')
-        .firstMatch(referencia.trim());
-    LivroBiblia? livro;
-    String? restoBruto;
-    if (casamento != null) {
-      livro = porAbrev(casamento.group(1)!.replaceAll(' ', ''));
-      restoBruto = casamento.group(2);
-    }
-    if (livro == null) {
-      // Nome completo do livro: tudo antes do primeiro número solto.
-      final porNome = RegExp(r'^\s*(.+?)\s+(\d.*)$')
-          .firstMatch(referencia.trim());
-      if (porNome == null) return const [];
-      livro = porNomeOuAbrev(porNome.group(1)!);
-      restoBruto = porNome.group(2);
-      if (livro == null) return const [];
-    }
-    var resto = restoBruto!;
-    // Salmo com numeração dupla: Sl 70(71),... usa o capítulo da BPM (71
-    // na numeração hebraica quando a referência traz 70(71) a BPM segue
-    // a hebraica, que é o número entre parênteses).
-    final salmoDuplo = RegExp(r'^(\d+)\((\d+)\)').firstMatch(resto);
-    if (livro.codigo == 'PSA' && salmoDuplo != null) {
-      resto = resto.replaceFirst(RegExp(r'^\d+\(\d+\)'), salmoDuplo.group(2)!);
-    }
     final resultado = <Versiculo>[];
-    int? capituloAtual;
-    for (final trecho in resto.split('.')) {
-      final limpo = trecho.trim();
-      if (limpo.isEmpty) continue;
-      // Capítulo novo: "13,2-7" ou só versículos "24-25a" no mesmo capítulo,
-      // ou capítulo inteiro "Sl 23".
-      final comCapitulo = RegExp(r'^(\d+)(?:,(\d+)[a-z]*(?:-(\d+)[a-z]*)?)?$')
-          .firstMatch(limpo);
-      final soVersiculos = RegExp(r'^(\d+)[a-z]*(?:-(\d+)[a-z]*)?$')
-          .firstMatch(limpo);
-      int inicio;
-      int fim;
-      if (comCapitulo != null && limpo.contains(',')) {
-        capituloAtual = int.parse(comCapitulo.group(1)!);
-        inicio = int.parse(comCapitulo.group(2)!);
-        fim = int.tryParse(comCapitulo.group(3) ?? '') ?? inicio;
-      } else if (comCapitulo != null && capituloAtual == null) {
-        capituloAtual = int.parse(comCapitulo.group(1)!);
-        inicio = 1;
-        fim = 999;
-      } else if (soVersiculos != null && capituloAtual != null) {
-        inicio = int.parse(soVersiculos.group(1)!);
-        fim = int.tryParse(soVersiculos.group(2) ?? '') ?? inicio;
-      } else {
-        continue;
+    LivroBiblia? livroAtual;
+    for (final segmentoBruto in referencia.split(';')) {
+      var segmento = segmentoBruto.trim();
+      if (segmento.isEmpty) continue;
+      // Trecho pode trazer o livro ("Lc 1,5-7") ou só o capítulo
+      // ("12,1-2", mesmo livro do trecho anterior).
+      final casamento = RegExp(r'^([1-3]?\s?[A-Za-zÀ-ÿ]{1,4})\.?\s+(\d.*)$')
+          .firstMatch(segmento);
+      if (casamento != null) {
+        final livro = porAbrev(casamento.group(1)!.replaceAll(' ', ''));
+        if (livro != null) {
+          livroAtual = livro;
+          segmento = casamento.group(2)!;
+        }
       }
-      if (capituloAtual < 1 || capituloAtual > livro.capitulos.length) {
-        continue;
+      if (livroAtual == null) {
+        // Nome completo do livro: tudo antes do primeiro número solto.
+        final porNome = RegExp(r'^(.+?)\s+(\d.*)$').firstMatch(segmento);
+        if (porNome == null) continue;
+        livroAtual = porNomeOuAbrev(porNome.group(1)!);
+        if (livroAtual == null) continue;
+        segmento = porNome.group(2)!;
       }
-      final versiculos = livro.capitulos[capituloAtual - 1];
-      for (var v = inicio; v <= fim && v <= versiculos.length; v++) {
-        final texto = versiculos[v - 1].trim();
-        if (texto.isNotEmpty) {
-          resultado.add(
-            Versiculo(
-              capituloAtual,
-              v,
-              texto,
-              livroCodigo: livro.codigo,
-              livroNome: livro.nome,
-              livroAbrev: livro.abrev,
-            ),
-          );
+      final livro = livroAtual;
+      var resto = segmento;
+      // Salmo com numeração dupla: Sl 70(71),... a BPM segue a
+      // numeração hebraica, o número entre parênteses.
+      final salmoDuplo = RegExp(r'^(\d+)\((\d+)\)').firstMatch(resto);
+      if (livro.codigo == 'PSA' && salmoDuplo != null) {
+        resto = resto.replaceFirst(
+          RegExp(r'^\d+\(\d+\)'),
+          salmoDuplo.group(2)!,
+        );
+      }
+      int? capituloAtual;
+      for (final trecho in resto.split('.')) {
+        final limpo = trecho.trim();
+        if (limpo.isEmpty) continue;
+        // Capítulo novo: "13,2-7" ou só versículos "24-25a" no mesmo
+        // capítulo, ou capítulo inteiro "Sl 23".
+        final comCapitulo = RegExp(r'^(\d+)(?:,(\d+)[a-z]*(?:-(\d+)[a-z]*)?)?$')
+            .firstMatch(limpo);
+        final soVersiculos = RegExp(r'^(\d+)[a-z]*(?:-(\d+)[a-z]*)?$')
+            .firstMatch(limpo);
+        int inicio;
+        int fim;
+        if (comCapitulo != null && limpo.contains(',')) {
+          capituloAtual = int.parse(comCapitulo.group(1)!);
+          inicio = int.parse(comCapitulo.group(2)!);
+          fim = int.tryParse(comCapitulo.group(3) ?? '') ?? inicio;
+        } else if (comCapitulo != null && capituloAtual == null) {
+          capituloAtual = int.parse(comCapitulo.group(1)!);
+          inicio = 1;
+          fim = 999;
+        } else if (soVersiculos != null && capituloAtual != null) {
+          inicio = int.parse(soVersiculos.group(1)!);
+          fim = int.tryParse(soVersiculos.group(2) ?? '') ?? inicio;
+        } else {
+          continue;
+        }
+        if (capituloAtual < 1 || capituloAtual > livro.capitulos.length) {
+          continue;
+        }
+        final versiculos = livro.capitulos[capituloAtual - 1];
+        for (var v = inicio; v <= fim && v <= versiculos.length; v++) {
+          final texto = versiculos[v - 1].trim();
+          if (texto.isNotEmpty) {
+            resultado.add(
+              Versiculo(
+                capituloAtual,
+                v,
+                texto,
+                livroCodigo: livro.codigo,
+                livroNome: livro.nome,
+                livroAbrev: livro.abrev,
+              ),
+            );
+          }
         }
       }
     }

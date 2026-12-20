@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <files-path name="documentos" path="." />
+    <!-- getApplicationDocumentsDirectory() no Android é a pasta
+         app_flutter, irmã de files/ — sem esta raiz o FileProvider
+         lança "Failed to find configured root" e nem o instalador da
+         atualização nem a partilha da arte abrem. -->
+    <files-path name="flutter" path="../app_flutter/" />
     <cache-path name="cache" path="." />
 </paths>

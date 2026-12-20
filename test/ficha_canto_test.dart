@@ -108,11 +108,27 @@ void main() {
     await tester.pump();
     expect(find.text('Escaneia a tua ficha'), findsOneWidget);
 
+    // Espera a tela seguinte aparecer (o CI é mais lento que o local;
+    // espera fixa já fez este teste falhar lá).
+    Future<void> espera(String texto, {bool contendo = false}) async {
+      for (var i = 0; i < 75; i++) {
+        final achou = contendo
+            ? find.textContaining(texto).evaluate().isNotEmpty
+            : find.text(texto).evaluate().isNotEmpty;
+        if (achou) return;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
     await tester.runAsync(() async {
       await tester.tap(find.text('Fotografar'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
-    await tester.pump(); await tester.pump(const Duration(milliseconds: 700)); await tester.pump();
+    await espera('Ajusta os cantos');
     expect(find.text('Ajusta os cantos'), findsOneWidget);
     expect(find.text('Recortar assim'), findsOneWidget);
 
@@ -120,23 +136,20 @@ void main() {
       await tester.tap(find.text('Recortar assim'));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
-    await tester.pump(); await tester.pump(const Duration(milliseconds: 700)); await tester.pump();
+    await espera('Confere o texto');
     expect(find.text('Confere o texto'), findsOneWidget);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 400)),
-    );
-    await tester.pump();
+    await espera('CANTO DE TESTE\nlinha dois');
     expect(find.textContaining('CANTO DE TESTE'), findsOneWidget);
 
     await tester.runAsync(() async {
       await tester.tap(find.text('Salvar minha ficha'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
-    await tester.pump(); await tester.pump(const Duration(milliseconds: 700)); await tester.pump();
+    await espera('Ler o texto');
     expect(find.text('Ler o texto'), findsOneWidget);
 
     await tester.tap(find.text('Ler o texto'));
-    await tester.pump(); await tester.pump(const Duration(milliseconds: 700)); await tester.pump();
+    await espera('linha dois', contendo: true);
     expect(find.textContaining('linha dois'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

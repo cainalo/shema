@@ -112,4 +112,44 @@ void main() {
     expect(find.text('App Ressuscitou'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('excluir preparação pede confirmação e apaga só aquela', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ShemaStore();
+    await store.carregar();
+    store.preparacoes = [
+      Preparacao.teminha(id: 'a', nome: 'Teminha — Vida', tema: 'Vida'),
+      Preparacao.temao(id: 'b', nome: 'Temão — Pão', tema: 'Pão'),
+    ];
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
+    await tester.pump();
+    expect(find.byTooltip('Excluir preparação'), findsNWidgets(2));
+
+    // Voltar não apaga nada.
+    await tester.tap(find.byTooltip('Excluir preparação').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('Excluir esta preparação?'), findsOneWidget);
+    await tester.tap(find.text('Voltar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(store.preparacoes.map((p) => p.id), ['a', 'b']);
+
+    // Excluir apaga só aquela; a outra fica.
+    await tester.tap(find.byTooltip('Excluir preparação').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.tap(find.text('Excluir'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(store.preparacoes.map((p) => p.id), ['b']);
+    expect(find.text('Teminha — Vida'), findsNothing);
+    expect(find.text('Temão — Pão'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

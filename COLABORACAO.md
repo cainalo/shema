@@ -221,3 +221,22 @@ capítulos e livros: capítulo anterior/seguinte e "Outro trecho",
 referência completa (Is 11,1-3.5; 12,1-2; Lc 1,5-7) e resolvedor
 entendendo vários trechos. 122 testes, analyze limpo, prints em
 prints-atualizacao/ e prints-ficha/.
+
+### 2026-12-19 — Muse (1.7.1 local, sem push)
+
+Pedido do Cainã: o Shemá não abre o app de câmera do celular para
+escanear a ficha — ele próprio roda a câmera. Nova
+`lib/camera_ficha.dart` com o plugin oficial `camera`: prévia ao
+vivo em tela cheia, moldura guia da ficha, detecção das bordas em
+tempo real no fluxo de imagens (luminância reduzida, ~3×/s, moldura
+verde quando acha a ficha), toque para focar, lanterna, captura
+dentro do app e cantos ao vivo levados ao ajuste/recorte, que segue
+para tratamento, transcrição ML Kit e revisão como antes. Sem
+permissão ou sem câmera, tela própria com Permitir/Tentar de novo e
+Usar a galeria; galeria continua opção secundária na tela da ficha.
+Nada testado em aparelho real: prévia, permissão, detecção ao vivo
+e captura aguardam o teste dele.
+Na mesma versão, pedido dele de excluir preparações: lixeira em cada
+card da lista (só fora da sala), confirmação clara com o nome,
+apaga só aquela preparação e os dados locais dela, cancela os
+avisos dela e avisa na tela.

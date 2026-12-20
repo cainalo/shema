@@ -1,6 +1,7 @@
 /// Ficha física do canto, escaneada pelo próprio Cainã.
 ///
-/// A ficha dele, fotografada ou vinda da galeria, é recortada no
+/// A ficha dele, fotografada na câmera do próprio Shemá
+/// (`camera_ficha.dart`) ou vinda da galeria, é recortada no
 /// formato exato da ficha (detecção das bordas com ajuste manual dos
 /// cantos), tratada para leitura e transcrita por OCR no aparelho
 /// (ML Kit, sem servidor). Imagem e transcrição ficam SÓ no celular,
@@ -18,6 +19,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'camera_ficha.dart';
 import 'cantos_caminho.dart';
 import 'theme.dart';
 
@@ -418,9 +420,11 @@ Future<String> transcreverFicha(String caminhoImagem) async {
 typedef SeletorFotoFicha = Future<Uint8List?> Function(bool camera);
 typedef TranscritorFicha = Future<String> Function(String caminho);
 
+/// Galeria, opção secundária. Fotografar é na câmera do próprio
+/// Shemá — nunca no app de câmera do celular.
 Future<Uint8List?> _escolherFoto(bool camera) async {
   final escolhida = await ImagePicker().pickImage(
-    source: camera ? ImageSource.camera : ImageSource.gallery,
+    source: ImageSource.gallery,
     maxWidth: 2400,
     imageQuality: 92,
   );
@@ -471,13 +475,34 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
     if (_ocupado) return;
     setState(() => _ocupado = true);
     try {
-      final bytes = await (widget.seletorFoto ?? _escolherFoto)(camera);
+      Uint8List? bytes;
+      CantosFicha? cantosAoVivo;
+      if (camera && widget.seletorFoto == null) {
+        // Câmera do próprio Shemá: prévia, moldura e captura dentro
+        // do app, sem abrir o app de câmera do celular.
+        final resultado = await Navigator.of(context)
+            .push<ResultadoCameraFicha>(
+              MaterialPageRoute<ResultadoCameraFicha>(
+                builder: (_) => const CameraFichaScreen(),
+              ),
+            );
+        if (!mounted) return;
+        if (resultado?.usarGaleria ?? false) {
+          bytes = await _escolherFoto(false);
+        } else {
+          bytes = resultado?.bytesFoto;
+          cantosAoVivo = resultado?.cantos;
+        }
+      } else {
+        bytes = await (widget.seletorFoto ?? _escolherFoto)(camera);
+      }
       if (bytes == null || !mounted) return;
       final guardada = await Navigator.of(context).push<FichaGuardada>(
         MaterialPageRoute<FichaGuardada>(
           builder: (_) => _RecorteFichaScreen(
             canto: widget.canto,
-            bytesFoto: bytes,
+            bytesFoto: bytes!,
+            cantosIniciais: cantosAoVivo,
             base: widget.base,
             transcritor: widget.transcritor,
           ),
@@ -601,11 +626,15 @@ class _RecorteFichaScreen extends StatefulWidget {
   const _RecorteFichaScreen({
     required this.canto,
     required this.bytesFoto,
+    this.cantosIniciais,
     this.base,
     this.transcritor,
   });
   final CantoCaminho canto;
   final Uint8List bytesFoto;
+
+  /// Cantos vistos ao vivo na câmera do Shemá, quando houver.
+  final CantosFicha? cantosIniciais;
   final Directory? base;
   final TranscritorFicha? transcritor;
 
@@ -621,7 +650,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
   @override
   void initState() {
     super.initState();
-    _cantos = detectarCantosBytes(widget.bytesFoto);
+    _cantos = widget.cantosIniciais ?? detectarCantosBytes(widget.bytesFoto);
     final foto = img.decodeImage(widget.bytesFoto);
     if (foto != null) {
       final orientada = img.bakeOrientation(foto);

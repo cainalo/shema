@@ -153,6 +153,12 @@ class ShemaStore extends ChangeNotifier {
     atualizar();
   }
 
+  /// Exclui só aquela preparação e os dados locais dela.
+  void apagarPreparacao(String id) {
+    preparacoes.removeWhere((p) => p.id == id);
+    atualizar();
+  }
+
   void apagarCanto(String id) {
     cantos.removeWhere((c) => c.id == id);
     atualizar();

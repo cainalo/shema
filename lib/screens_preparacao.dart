@@ -125,6 +125,36 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     }
   }
 
+  Future<void> _excluir(Preparacao preparacao) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir esta preparação?'),
+        content: Text(
+          '"${preparacao.nome}" e tudo o que foi preparado nela '
+          'serão apagados deste celular. Não dá para desfazer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Voltar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true || !mounted) return;
+    widget.store.apagarPreparacao(preparacao.id);
+    AvisosCelebracao.instancia.cancelarPreparacao(preparacao.id);
+    setState(() {});
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('"${preparacao.nome}" excluída.')));
+  }
+
   void _abrir(BuildContext context, Preparacao preparacao) {
     if (preparacao.tipo == 'temao') {
       Navigator.of(context).push(
@@ -199,6 +229,9 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                                         '${preparacao.rotuloTipo} · '
                                         '${preparacao.prontas}/${preparacao.partes.length} prontas',
                                     onTap: () => _abrir(context, preparacao),
+                                    aoExcluir: widget.sessao == null
+                                        ? () => _excluir(preparacao)
+                                        : null,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -329,11 +362,15 @@ class _CardPreparacao extends StatelessWidget {
     required this.titulo,
     required this.detalhe,
     required this.onTap,
+    this.aoExcluir,
   });
   final IconData icone;
   final String titulo;
   final String detalhe;
   final VoidCallback onTap;
+
+  /// Só na lista de preparações: botão de excluir aquela preparação.
+  final VoidCallback? aoExcluir;
 
   @override
   Widget build(BuildContext context) {
@@ -371,7 +408,14 @@ class _CardPreparacao extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded),
+          if (aoExcluir != null)
+            IconButton(
+              icon: const Icon(Icons.delete_outline_rounded),
+              tooltip: 'Excluir preparação',
+              onPressed: aoExcluir,
+            )
+          else
+            const Icon(Icons.chevron_right_rounded),
         ],
       ),
     );

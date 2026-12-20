@@ -26,7 +26,8 @@ licença típica de cada uma.
 | `mobile_scanner` | Ler QR code pela câmera para entrar na sala | MIT | conferir |
 | `shared_preferences` | Salvar no aparelho perfil, moedas, coleção, favoritos e preferências | BSD 3-Clause | conferir |
 | `path_provider` | Pastas do aparelho para álbum, gravações e arquivos do app | BSD 3-Clause | conferir |
-| `image_picker` | Escolher foto/vídeo da galeria e capturar pela câmera (Mural, Desafios, Álbum) | BSD 3-Clause | conferir |
+| `image_picker` | Escolher foto/vídeo da galeria (Mural, Desafios, Álbum, ficha do canto) | BSD 3-Clause | conferir |
+| `camera` | Câmera do próprio Shemá para escanear a ficha do canto: prévia ao vivo, moldura, detecção de bordas e captura dentro do app | BSD 3-Clause | conferir |
 | `record` | Gravar áudio: minha versão de canto, ensaio da preparação, festival | MIT | conferir |
 | `video_player` | Tocar vídeos curtos do Mural, dos Desafios e do Álbum | BSD 3-Clause | conferir |
 | `web_socket_channel` | Comunicação em tempo real da sala por QR na Wi-Fi local (anfitrião como autoridade) | BSD 3-Clause | conferir |
@@ -39,7 +40,7 @@ licença típica de cada uma.
 Observações:
 
 - Pacotes oficiais da equipe Flutter/Dart (`shared_preferences`,
-  `path_provider`, `image_picker`, `video_player`,
+  `path_provider`, `image_picker`, `camera`, `video_player`,
   `web_socket_channel` e o próprio Flutter) costumam ser BSD 3-Clause;
   pacotes da comunidade (`audioplayers`, `mobile_scanner`, `record`,
   `confetti`) costumam ser MIT; `qr_flutter` e `package_info_plus`

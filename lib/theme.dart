@@ -300,7 +300,7 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: paleta.acentoClaro,
-        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w800),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -331,8 +331,9 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: paleta.borda, width: 2.4),
       ),
-      titleTextStyle: estiloTitulo(24),
+      titleTextStyle: estiloTitulo(24).copyWith(fontFamily: 'Roboto'),
       contentTextStyle: const TextStyle(
+        fontFamily: 'Roboto',
         color: ShemaColors.marfim,
         fontSize: 16,
         height: 1.35,
@@ -341,6 +342,7 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ShemaColors.superficieAlta,
       contentTextStyle: const TextStyle(
+        fontFamily: 'Roboto',
         color: ShemaColors.marfim,
         fontWeight: FontWeight.w700,
       ),

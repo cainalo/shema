@@ -166,6 +166,22 @@ class AvisosCelebracao {
     }
   }
 
+  /// Apaga os avisos de uma preparação excluída, sem deixar órfão.
+  Future<void> cancelarPreparacao(String preparacaoId) async {
+    if (!_suportado) return;
+    await inicializar();
+    if (!_inicializado) return;
+    try {
+      for (var c = 0; c < 9; c++) {
+        for (var m = 0; m < 2; m++) {
+          await _plugin.cancel(id: idAviso(preparacaoId, c, m));
+        }
+      }
+    } catch (_) {
+      // Sem plugin ou sem permissão: nada a cancelar.
+    }
+  }
+
   Future<void> reagendarTodas(List<Preparacao> preparacoes) async {
     for (final p in preparacoes) {
       await reagendarPreparacao(p);

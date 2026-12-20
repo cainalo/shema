@@ -264,4 +264,77 @@ void main() {
     expect(find.text('Aproxime da coluna esquerda'), findsOneWidget);
     expect(find.text('Terminar aqui'), findsOneWidget);
   });
+
+  test(
+    'sem confiança do OCR e título garatujado, sessão ainda clareia',
+    () async {
+      // Aparelho real: ML Kit pode não informar confiança e o
+      // título saiu colado, sem espaço. A sessão usa confiança
+      // neutra, a concordância decide, e o nome do canto (do
+      // catálogo) corrige o título garatujado.
+      LinhaFichaOcr semConf(String texto, double x, double y) =>
+          LinhaFichaOcr(texto, caixa: Rect.fromLTWH(x, y, 0.34, 0.03));
+      final sessao = SessaoEscaneamentoFicha(
+        tituloFallback: 'Canto de exemplo',
+        lerCaptura: (etapa, bytes, cantos) async {
+          if (etapa == EtapaGuiada.fichaInteira) {
+            return LeituraCapturaFicha(
+              divisoria: 0.46,
+              fimCabecalho: 0.12,
+              nitidez: 0.7,
+              brilho: 0.6,
+              linhas: [
+                semConf('CANTODE EXEMPLO', 0.30, 0.03),
+                semConf('Mateus 1, 18ss', 0.38, 0.08),
+                semConf('23', 0.90, 0.03),
+                for (var i = 0; i < 8; i++)
+                  semConf(
+                    'Verso esquerdo numero $i da ficha',
+                    0.05,
+                    0.16 + i * 0.09,
+                  ),
+                for (var i = 0; i < 8; i++)
+                  semConf(
+                    'Verso direito numero $i da ficha',
+                    0.52,
+                    0.16 + i * 0.09,
+                  ),
+              ],
+              elementos: const [],
+            );
+          }
+          final base = leituraRegiao(etapa);
+          return LeituraCapturaFicha(
+            nitidez: 0.7,
+            brilho: 0.6,
+            linhas: [
+              for (final l in base.linhas)
+                LinhaFichaOcr(
+                  etapa == EtapaGuiada.cabecalho && l.texto.contains('CANTO')
+                      ? 'CANTODE EXEMPLO'
+                      : l.texto,
+                  caixa: l.caixa,
+                ),
+            ],
+            elementos: const [],
+          );
+        },
+      );
+      final bytes = Uint8List(0);
+      expect(
+        (await sessao.conferir(EtapaGuiada.fichaInteira, bytes, null)).repetir,
+        isFalse,
+      );
+      for (final etapa in EtapaGuiada.values.skip(1)) {
+        final decisao = await sessao.conferir(etapa, bytes, null);
+        expect(
+          decisao.repetir,
+          isFalse,
+          reason: '${etapa.rotulo}: ${decisao.mensagem}',
+        );
+      }
+      expect(sessao.montarDigital().titulo, 'CANTO DE EXEMPLO');
+      expect(sessao.diagnostico, isNotEmpty);
+    },
+  );
 }

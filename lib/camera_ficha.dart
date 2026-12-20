@@ -168,7 +168,7 @@ class QualidadeQuadro {
 /// ruim derruba parte da sequência, perder a ficha zera. É função
 /// de estado pura: testável com quadros sintéticos, sem câmera.
 class AnalisadorEscaneamento {
-  AnalisadorEscaneamento({this.quadrosNecessarios = 6});
+  AnalisadorEscaneamento({this.quadrosNecessarios = 5});
 
   final int quadrosNecessarios;
   CantosFicha? _suavizados;
@@ -237,8 +237,13 @@ class AnalisadorEscaneamento {
     );
 
     // O que impede a captura, em ordem de conserto pela pessoa.
+    // Limiares calibrados na foto real da ficha dele (papel com
+    // sombra forte de um lado, quadro reduzido a ~180px de
+    // largura): a nitidez da ficha focada e enchendo a moldura
+    // mede ~0,40 — o limiar antigo de 0,40 deixava a captura
+    // automática oscilando no fio, sem nunca acumular sequência.
     String? problema;
-    if (area < 0.30) {
+    if (area < 0.26) {
       problema = 'Chega mais perto';
     } else if (cortada || area > 0.97) {
       problema = 'Enquadra a ficha inteira';
@@ -247,17 +252,19 @@ class AnalisadorEscaneamento {
       problema = 'Mais luz na ficha';
     } else if (medidas.brilho > 246) {
       problema = 'Luz demais na ficha';
-    } else if (anteriores != null && movimento > 0.010) {
+    } else if (anteriores != null && movimento > 0.016) {
       problema = 'Segura firme';
-    } else if (medidas.nitidez < 0.40) {
+    } else if (medidas.nitidez < 0.28) {
       problema = 'Segura firme para focar';
     }
 
     if (problema == null && anteriores != null) {
       _sequencia++;
     } else if (problema != null) {
-      // Um quadro ruim não apaga tudo, mas custa caro.
-      _sequencia = math.max(0, _sequencia - 2);
+      // Um quadro ruim custa um passo, não dois: com amostragem
+      // de ~5 quadros/s e mão humana, -2 fazia a sequência
+      // andar para trás mais rápido do que para a frente.
+      _sequencia = math.max(0, _sequencia - 1);
     }
     final pronto = _sequencia >= quadrosNecessarios;
     final progresso = pronto
@@ -469,13 +476,46 @@ typedef ConferirEtapaGuiada = Future<DecisaoEtapa> Function(
   Rect? recorte,
 });
 
+/// Limiar de Otsu do histograma: separa papel de tinta na luz
+/// que houver, sem limiar fixo de luminância.
+int _limiarOtsu(List<int> histograma, int total) {
+  if (total == 0) return 127;
+  var somaTotal = 0.0;
+  for (var i = 0; i < 256; i++) {
+    somaTotal += i * histograma[i];
+  }
+  var somaFundo = 0.0;
+  var pesoFundo = 0;
+  var melhorVariancia = -1.0;
+  var melhor = 127;
+  for (var i = 0; i < 256; i++) {
+    pesoFundo += histograma[i];
+    if (pesoFundo == 0) continue;
+    final pesoFrente = total - pesoFundo;
+    if (pesoFrente == 0) break;
+    somaFundo += i * histograma[i];
+    final mediaFundo = somaFundo / pesoFundo;
+    final mediaFrente = (somaTotal - somaFundo) / pesoFrente;
+    final variancia =
+        pesoFundo *
+        pesoFrente *
+        (mediaFundo - mediaFrente) *
+        (mediaFundo - mediaFrente);
+    if (variancia > melhorVariancia) {
+      melhorVariancia = variancia;
+      melhor = i;
+    }
+  }
+  return melhor;
+}
+
 /// Qualidade ao vivo de uma região aproximada (cabeçalho ou
 /// coluna enchendo a moldura). Aqui os cantos da ficha saem do
 /// quadro de propósito, então quem manda é papel enchendo a
 /// moldura, tinta presente, nitidez, brilho e estabilidade por
 /// diferença entre quadros. Função de estado pura, testável.
 class AnalisadorRegiao {
-  AnalisadorRegiao({this.quadrosNecessarios = 5});
+  AnalisadorRegiao({this.quadrosNecessarios = 4});
 
   final int quadrosNecessarios;
   Uint8List? _anterior;
@@ -517,10 +557,43 @@ class AnalisadorRegiao {
     final y1 = (fracao.bottom * alturaPe).ceil().clamp(y0 + 1, alturaPe - 1);
 
     var soma = 0.0;
-    var papel = 0;
-    var tinta = 0;
     var somaGradiente2 = 0.0;
     var conta = 0;
+    final histograma = List<int>.filled(256, 0);
+    for (var y = y0; y < y1; y++) {
+      final linha = y * larguraPe;
+      for (var x = x0; x < x1; x++) {
+        final v = emPe[linha + x];
+        soma += v;
+        histograma[v]++;
+        final gx = v - emPe[linha + x - 1];
+        final gy = v - emPe[linha - larguraPe + x];
+        somaGradiente2 += gx * gx + gy * gy;
+        conta++;
+      }
+    }
+    // Papel e tinta RELATIVOS à luz da moldura (Otsu), não
+    // limiar fixo: na foto real dele a metade da ficha na
+    // sombra tem papel mediano ~129 — com "papel é > 150" a
+    // coluna da sombra nunca enchia a moldura e a captura
+    // automática nunca disparava ali, pedindo aproximar para
+    // sempre. O Otsu separa papel de tinta em qualquer luz com
+    // contraste; sem contraste, quem acusa é o contraste baixo.
+    final limiar = _limiarOtsu(histograma, conta);
+    int percentil(double fracao) {
+      var acumulado = 0;
+      for (var i = 0; i < 256; i++) {
+        acumulado += histograma[i];
+        if (acumulado >= conta * fracao) return i;
+      }
+      return 255;
+    }
+
+    // Percentis extremos: o título ocupa pouca tinta na
+    // moldura e um p92-p08 mediria só papel contra papel.
+    final contraste = conta == 0 ? 0 : percentil(0.99) - percentil(0.01);
+    var papel = 0;
+    var tinta = 0;
     // Projeções de tinta dentro da moldura: é nelas que a
     // identidade da região aparece (calha entre colunas,
     // faixas de verso embaixo do título).
@@ -530,17 +603,13 @@ class AnalisadorRegiao {
       final linha = y * larguraPe;
       for (var x = x0; x < x1; x++) {
         final v = emPe[linha + x];
-        soma += v;
-        if (v > 150) papel++;
-        if (v < 110) {
+        if (v > limiar) {
+          papel++;
+        } else {
           tinta++;
           tintaPorColuna[x - x0]++;
           tintaPorLinha[y - y0]++;
         }
-        final gx = v - emPe[linha + x - 1];
-        final gy = v - emPe[linha - larguraPe + x];
-        somaGradiente2 += gx * gx + gy * gy;
-        conta++;
       }
     }
     final brilho = conta == 0 ? 0.0 : soma / conta;
@@ -570,11 +639,17 @@ class AnalisadorRegiao {
       tinta,
     );
     String? problema;
-    if (fracaoPapel < 0.45) {
+    if (contraste < 36) {
+      // Sem contraste não há papel nem tinta separáveis: ou é
+      // escuro demais, ou a moldura está fora da ficha.
+      problema = brilho < 110 ? 'Mais luz aqui' : 'Enquadra o texto da região';
+    } else if (fracaoPapel < 0.45 || fracaoTinta > 0.38) {
+      // Fundo escuro (tecido, mesa) dominando a moldura: a
+      // região não encheu o quadro ainda.
       problema = etapa.instrucao;
     } else if (fracaoTinta < 0.004) {
       problema = 'Enquadra o texto da região';
-    } else if (brilho < 78) {
+    } else if (brilho < 62) {
       problema = 'Mais luz aqui';
     } else if (brilho > 248) {
       problema = 'Luz demais aqui';
@@ -583,16 +658,16 @@ class AnalisadorRegiao {
       // em papel/tinta/nitidez): orienta antes de capturar,
       // senão a outra coluna contamina a leitura.
       problema = identidade;
-    } else if (anterior != null && movimento > 0.035) {
+    } else if (anterior != null && movimento > 0.05) {
       problema = 'Passa devagar';
-    } else if (nitidez < 0.35) {
+    } else if (nitidez < 0.25) {
       problema = 'Segura firme para focar';
     }
 
     if (problema == null && anterior != null) {
       _sequencia++;
     } else if (problema != null) {
-      _sequencia = math.max(0, _sequencia - 2);
+      _sequencia = math.max(0, _sequencia - 1);
     }
     final pronto = _sequencia >= quadrosNecessarios;
     return QualidadeQuadro(
@@ -807,6 +882,15 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   Rect? _ultimaPrevia;
   bool _conferindo = false;
   String? _recadoEtapa;
+  // O recado da conferência (por que repassar) fica visível
+  // por alguns segundos num selo próprio: antes ele era a
+  // mensagem de estado e o próximo quadro ao vivo o apagava
+  // em ~200ms, antes de dar para ler.
+  DateTime? _recadoAte;
+  Timer? _timerRecado;
+  int _tentativasEtapa = 0;
+  DateTime _inicioEtapa = DateTime.now();
+  bool _dicaManualMostrada = false;
   Map<EtapaGuiada, double> _clarezas = const {};
   FichaDigital? _parcial;
 
@@ -887,6 +971,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     );
     _timerFoco?.cancel();
     _timerTeste?.cancel();
+    _timerRecado?.cancel();
     _controlador?.dispose();
     super.dispose();
   }
@@ -929,8 +1014,11 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
         return;
       }
       _controlador = controlador;
+      _inicioEtapa = DateTime.now();
       setState(() => _estado = _EstadoCamera.pronta);
       await controlador.startImageStream(_analisarQuadro);
+      // Depois do primeiro desenho a tela/prévia são conhecidas.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focarMoldura());
     } on CameraException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -948,13 +1036,19 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   /// a luminância reduzida e dispara a captura automática quando a
   /// ficha fica estável e nítida — sem ele apertar nada.
   void _analisarQuadro(CameraImage quadro) {
-    if (_analisando || _capturando) return;
+    if (_analisando || _capturando || _conferindo) return;
     final agora = DateTime.now();
     if (agora.difference(_ultimaAnalise).inMilliseconds < 190) return;
     _ultimaAnalise = agora;
     _analisando = true;
     try {
-      final reduzido = _quadroReduzido(quadro);
+      // RGB só na ficha inteira (máscara de saturação); nas
+      // regiões o analisador usa só luminância e converter cor
+      // a cada quadro era trabalho jogado fora na thread da tela.
+      final reduzido = _quadroReduzido(
+        quadro,
+        comCor: _etapa == EtapaGuiada.fichaInteira,
+      );
       if (reduzido == null) return;
       _aplicarQualidade(
         _analisarAoVivo(
@@ -984,7 +1078,35 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   }
 
   void _aplicarQualidade(QualidadeQuadro qualidade) {
-    if (!mounted || _capturando) return;
+    if (!mounted || _capturando || _conferindo) return;
+    // Reconstruir a tela inteira (vidro com desfoque sobre a
+    // prévia) a cada quadro analisado pesava na prévia; só
+    // reconstrói quando muda algo visível.
+    final anterior = _qualidade;
+    final cantosMudaram = () {
+      final a = anterior.cantos;
+      final b = qualidade.cantos;
+      if (a == null || b == null) return a != b;
+      for (var i = 0; i < 4; i++) {
+        if ((a[i] - b[i]).distance > 0.004) return true;
+      }
+      return false;
+    }();
+    final dicaVenceu =
+        !_dicaManualMostrada &&
+        DateTime.now().difference(_inicioEtapa).inSeconds >= 18;
+    if (dicaVenceu) _dicaManualMostrada = true;
+    final visivelMudou =
+        dicaVenceu ||
+        qualidade.mensagem != anterior.mensagem ||
+        qualidade.estado != anterior.estado ||
+        qualidade.pronto != anterior.pronto ||
+        (qualidade.progresso - anterior.progresso).abs() >= 0.04 ||
+        cantosMudaram;
+    if (!visivelMudou && !qualidade.pronto) {
+      _qualidade = qualidade;
+      return;
+    }
     setState(() {
       _qualidade = qualidade;
       _cantosAoVivo = qualidade.cantos ?? _cantosAoVivo;
@@ -1008,14 +1130,17 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   /// detecção cai para o Otsu — a foto capturada sempre passa
   /// pela máscara completa, então o pior caso ao vivo é a
   /// moldura guiar pior, nunca o recorte final errar por isso.
-  (Uint8List, Uint8List?, int, int)? _quadroReduzido(CameraImage quadro) {
+  (Uint8List, Uint8List?, int, int)? _quadroReduzido(
+    CameraImage quadro, {
+    bool comCor = true,
+  }) {
     if (quadro.planes.isEmpty) return null;
     final plano = quadro.planes.first;
     final passo = math.max(1, math.max(quadro.width, quadro.height) ~/ 320);
     final largura = quadro.width ~/ passo;
     final altura = quadro.height ~/ passo;
     final luminancia = Uint8List(largura * altura);
-    Uint8List? rgb = Uint8List(largura * altura * 3);
+    Uint8List? rgb = comCor ? Uint8List(largura * altura * 3) : null;
     final bytes = plano.bytes;
     final bytesPorPixel = plano.bytesPerPixel ?? 1;
     final planoU = quadro.planes.length >= 3 ? quadro.planes[1] : null;
@@ -1033,9 +1158,11 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
           final g = bytes[indice + 1];
           final r = bytes[indice + 2];
           luminancia[destino] = (0.114 * b + 0.587 * g + 0.299 * r).round();
-          rgb![destino * 3] = r;
-          rgb[destino * 3 + 1] = g;
-          rgb[destino * 3 + 2] = b;
+          if (rgb != null) {
+            rgb[destino * 3] = r;
+            rgb[destino * 3 + 1] = g;
+            rgb[destino * 3 + 2] = b;
+          }
         } else {
           final yValor = bytes[indice];
           luminancia[destino] = yValor;
@@ -1062,7 +1189,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
               );
               rgb[destino * 3 + 2] = (yy + 2.018 * u).round().clamp(0, 255);
             }
-          } else {
+          } else if (comCor) {
             rgb = null;
           }
         }
@@ -1093,19 +1220,23 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       } else {
         final controlador = _controlador;
         if (controlador == null || !controlador.value.isInitialized) return;
-        // Trava foco e exposição no ponto aprovado, se o aparelho
-        // deixar, para o quadro capturado ser o quadro medido.
+        // Captura com o fluxo rodando: parar e reiniciar o
+        // stream a cada etapa congelava a prévia, atrasava a
+        // volta do reconhecimento e, em alguns aparelhos, a
+        // retomada falhava e o escaneamento morria na etapa.
+        // Os quadros durante captura/conferência são ignorados
+        // no analisador. Se o aparelho recusar fotografar com
+        // o fluxo ativo, cai para o caminho antigo uma vez.
         try {
-          await controlador.setFocusMode(FocusMode.locked);
-          await controlador.setExposureMode(ExposureMode.locked);
+          final foto = await controlador.takePicture();
+          bytes = await foto.readAsBytes();
         } catch (_) {
-          // Sem trava neste aparelho: captura assim mesmo.
+          if (controlador.value.isStreamingImages) {
+            await controlador.stopImageStream();
+          }
+          final foto = await controlador.takePicture();
+          bytes = await foto.readAsBytes();
         }
-        if (controlador.value.isStreamingImages) {
-          await controlador.stopImageStream();
-        }
-        final foto = await controlador.takePicture();
-        bytes = await foto.readAsBytes();
       }
       if (!mounted || bytes == null) return;
       if (!_guiado) {
@@ -1161,6 +1292,18 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       _clarezas = decisao.clarezas;
       _parcial = decisao.parcial ?? _parcial;
       _recadoEtapa = decisao.mensagem;
+      _recadoAte = DateTime.now().add(const Duration(seconds: 7));
+      if (repetir) {
+        _tentativasEtapa++;
+      } else {
+        _tentativasEtapa = 0;
+        _inicioEtapa = DateTime.now();
+        _dicaManualMostrada = false;
+      }
+    });
+    _timerRecado?.cancel();
+    _timerRecado = Timer(const Duration(seconds: 7), () {
+      if (mounted) setState(() => _recadoAte = null);
     });
     if (repetir) {
       await _retomarFluxo();
@@ -1219,17 +1362,41 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       });
     }
     final controlador = _controlador;
-    if (controlador != null &&
-        controlador.value.isInitialized &&
-        !controlador.value.isStreamingImages) {
-      try {
-        await controlador.setFocusMode(FocusMode.auto);
-        await controlador.setExposureMode(ExposureMode.auto);
-      } catch (_) {
-        // Segue sem destravar.
+    if (controlador != null && controlador.value.isInitialized) {
+      if (!controlador.value.isStreamingImages) {
+        unawaited(controlador.startImageStream(_analisarQuadro));
       }
-      unawaited(controlador.startImageStream(_analisarQuadro));
+      _focarMoldura();
     }
+  }
+
+  /// Foco e exposição no centro da moldura da etapa: sem isso o
+  /// autofoco podia pousar no fundo (tecido, mesa) e a região
+  /// ficava desfocada pedindo "segura firme para focar".
+  void _focarMoldura() {
+    final controlador = _controlador;
+    final tela = _ultimaTela;
+    final previa = _ultimaPrevia;
+    if (controlador == null || tela == null || previa == null) return;
+    final fracao = _etapa == EtapaGuiada.fichaInteira
+        ? const Rect.fromLTWH(0.06, 0.14, 0.88, 0.72)
+        : _etapa.molduraFracao;
+    final centroTela = Offset(
+      (fracao.left + fracao.width / 2) * tela.width,
+      (fracao.top + fracao.height / 2) * tela.height,
+    );
+    final ponto = Offset(
+      ((centroTela.dx - previa.left) / previa.width).clamp(0.0, 1.0),
+      ((centroTela.dy - previa.top) / previa.height).clamp(0.0, 1.0),
+    );
+    unawaited(() async {
+      try {
+        await controlador.setFocusPoint(ponto);
+        await controlador.setExposurePoint(ponto);
+      } catch (_) {
+        // Foco fixo neste aparelho: segue sem.
+      }
+    }());
   }
 
   Future<void> _alternarLanterna() async {
@@ -1253,10 +1420,19 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     });
     final controlador = _controlador;
     if (controlador == null) return;
-    final ponto = Offset(
-      (toque.dx / tela.width).clamp(0.0, 1.0),
-      (toque.dy / tela.height).clamp(0.0, 1.0),
-    );
+    // Ponto de foco é fração da PRÉVIA (que transborda a tela
+    // no cover), não da tela: mapear pela tela deslocava o
+    // foco do lugar tocado.
+    final previa = _ultimaPrevia;
+    final ponto = previa == null
+        ? Offset(
+            (toque.dx / tela.width).clamp(0.0, 1.0),
+            (toque.dy / tela.height).clamp(0.0, 1.0),
+          )
+        : Offset(
+            ((toque.dx - previa.left) / previa.width).clamp(0.0, 1.0),
+            ((toque.dy - previa.top) / previa.height).clamp(0.0, 1.0),
+          );
     try {
       await controlador.setFocusPoint(ponto);
       await controlador.setExposurePoint(ponto);
@@ -1507,6 +1683,69 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   ],
                 ),
               ),
+            // Recado da última conferência, visível por alguns
+            // segundos: é ele que diz onde falta clareza.
+            if (_recadoEtapa != null &&
+                _qualidade.mensagem != _recadoEtapa &&
+                (_recadoAte == null || DateTime.now().isBefore(_recadoAte!)) &&
+                !_conferindo)
+              Positioned(
+                left: 14 + MediaQuery.paddingOf(context).left,
+                right: 14 + MediaQuery.paddingOf(context).right,
+                bottom:
+                    MediaQuery.paddingOf(context).bottom +
+                    (tela.height < 520 ? 150 : 238),
+                child: Center(
+                  child: Vidro(
+                    cor: Color.lerp(
+                      ShemaColors.noite,
+                      ShemaColors.douradoClaro,
+                      0.34,
+                    )!,
+                    raio: BorderRadius.circular(999),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
+                    alphaTopo: 0.88,
+                    alphaBase: 0.76,
+                    child: Text(
+                      _recadoEtapa!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: ShemaColors.marfim,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            // Demorou para capturar sozinho: aponta a reserva
+            // manual em vez de deixar ele preso segurando firme.
+            if (!_modoTeste &&
+                !_capturando &&
+                !_conferindo &&
+                DateTime.now().difference(_inicioEtapa).inSeconds >= 18)
+              Positioned(
+                left: 14 + MediaQuery.paddingOf(context).left,
+                right: 14 + MediaQuery.paddingOf(context).right,
+                bottom:
+                    MediaQuery.paddingOf(context).bottom +
+                    (tela.height < 520 ? 112 : 200),
+                child: const Center(
+                  child: Text(
+                    'Toque no botão redondo para capturar agora',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: ShemaColors.marfim,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                    ),
+                  ),
+                ),
+              ),
             if (_guiado && _etapaAtual > 0 && !_conferindo)
               Positioned(
                 left: 14 + MediaQuery.paddingOf(context).left,
@@ -1526,8 +1765,10 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                     alphaBase: 0.44,
                     onTap: () => Navigator.of(context)
                         .pop(const ResultadoCameraFicha(guiadoConcluido: true)),
-                    child: const Text(
-                      'Terminar aqui',
+                    child: Text(
+                      _tentativasEtapa >= 2
+                          ? 'Terminar com o que já li'
+                          : 'Terminar aqui',
                       style: TextStyle(
                         color: ShemaColors.marfim,
                         fontWeight: FontWeight.w700,

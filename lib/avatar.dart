@@ -180,7 +180,9 @@ class AvatarJogador extends StatelessWidget {
       child: CustomPaint(painter: _AvatarPainter(estilo)),
     );
     if (!animado) return desenho;
-    return _AvatarAnimado(child: desenho);
+    // Camada própria: o balanço contínuo não repinta o vidro nem o
+    // fundo ao redor a cada quadro, só move a camada do desenho.
+    return RepaintBoundary(child: _AvatarAnimado(child: desenho));
   }
 }
 

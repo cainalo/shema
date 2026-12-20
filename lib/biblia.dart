@@ -4,9 +4,11 @@
 /// formas gregas. Créditos completos na página de créditos.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 class LivroBiblia {
@@ -88,30 +90,56 @@ String normalizarTexto(String texto) {
   return buffer.toString();
 }
 
+/// Interpreta o arquivo da Bíblia. Função de topo para rodar em
+/// outro isolate via [compute], sem travar a interface.
+List<LivroBiblia> _interpretarBiblia(Uint8List bytes) {
+  final texto = utf8.decode(gzip.decode(bytes));
+  final dados = (jsonDecode(texto) as Map).cast<String, dynamic>();
+  return [
+    for (final l in (dados['livros'] as List))
+      LivroBiblia(
+        codigo: (l as Map)['codigo'] as String,
+        nome: l['nome'] as String,
+        abrev: l['abrev'] as String,
+        capitulos: [
+          for (final c in (l['capitulos'] as List))
+            [for (final v in (c as List)) '$v'],
+        ],
+      ),
+  ];
+}
+
 class Biblia {
   Biblia(this.livros);
   final List<LivroBiblia> livros;
 
   static Biblia? _cache;
 
-  static Future<Biblia> carregar() async {
-    if (_cache != null) return _cache!;
-    final bytes = await rootBundle.load('assets/biblia/bpm.json.gz');
-    final texto = utf8.decode(gzip.decode(bytes.buffer.asUint8List()));
-    final dados = (jsonDecode(texto) as Map).cast<String, dynamic>();
-    _cache = Biblia([
-      for (final l in (dados['livros'] as List))
-        LivroBiblia(
-          codigo: (l as Map)['codigo'] as String,
-          nome: l['nome'] as String,
-          abrev: l['abrev'] as String,
-          capitulos: [
-            for (final c in (l['capitulos'] as List))
-              [for (final v in (c as List)) '$v'],
-          ],
-        ),
-    ]);
-    return _cache!;
+  static Future<Biblia>? _carregando;
+
+  static Future<Biblia> carregar() {
+    if (_cache != null) return Future.value(_cache);
+    // Chamadas simultâneas (adiantar na abertura + página da Bíblia)
+    // dividem a mesma leitura em vez de interpretar duas vezes.
+    // Na zona raiz para a leitura adiantada não ficar presa à zona
+    // de quem chamou primeiro (em teste, a zona falsa do relógio).
+    return _carregando ??= Zone.root
+        .run(() async {
+          final bytes = await rootBundle.load('assets/biblia/bpm.json.gz');
+          // Descompressão + interpretação fora da thread da interface:
+          // são megabytes de texto e travavam um quadro inteiro quando
+          // aconteciam no meio do gesto para a página da Bíblia.
+          final livros = await compute(
+            _interpretarBiblia,
+            bytes.buffer.asUint8List(),
+          );
+          return _cache = Biblia(livros);
+        })
+        .catchError((Object erro) {
+          // Falhou: limpar para a próxima tentativa poder reler.
+          _carregando = null;
+          throw erro;
+        });
   }
 
   LivroBiblia? porAbrev(String abrev) {

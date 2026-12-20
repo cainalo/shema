@@ -596,4 +596,31 @@ void main() {
     expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  test('identidade: coluna na sombra aprova (papel relativo à luz)', () {
+    // Papel mediano ~129 na metade sombreada da ficha real:
+    // com limiar fixo "papel > 150" a coluna nunca enchia a
+    // moldura e a captura automática nunca disparava.
+    const largura = 360;
+    const altura = 640;
+    final quadro = Uint8List(largura * altura)
+      ..fillRange(0, largura * altura, 132);
+    for (final faixa in linhasColuna(0.17, 0.83)) {
+      final x0 = (faixa.left * largura).round();
+      final x1 = (faixa.right * largura).round();
+      final y0 = (faixa.top * altura).round();
+      final y1 = (faixa.bottom * altura).round();
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          if (x % 9 < 6) quadro[y * largura + x] = 42;
+        }
+      }
+    }
+    final qualidade = alimentar(
+      AnalisadorRegiao(),
+      quadro,
+      EtapaGuiada.colunaDireita,
+    );
+    expect(qualidade.pronto, isTrue, reason: qualidade.mensagem);
+  });
 }

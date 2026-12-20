@@ -154,6 +154,8 @@ Widget _voltarVidro(BuildContext context, Color cor) {
   return Vidro(
     raio: BorderRadius.circular(999),
     elevacao: .7,
+    // Flutua sobre a ilustração: aqui o desfoque se vê.
+    desfoque: 10,
     child: IconButton(
       icon: const Icon(Icons.arrow_back, size: 30),
       color: cor,
@@ -650,7 +652,66 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _controlador = PageController();
-  int _pagina = 0;
+
+  /// Página atual só para acender o ícone da barra inferior. Como
+  /// notificador separado, trocar de página reconstrói só a barra —
+  /// não a casca inteira no meio do gesto.
+  final _pagina = ValueNotifier<int>(0);
+
+  /// Páginas principais criadas uma vez só. Reusar a mesma instância
+  /// faz o Flutter pular a reconstrução da página inteira quando a
+  /// casca reconstrói (troca de página, aviso da store): antes, cada
+  /// `setState` da casca reconstruía todas as páginas vivas (milhares
+  /// de elementos) no meio da animação. Cada página ouve a store por
+  /// conta própria onde precisa (Preparação) ou é conteúdo fixo
+  /// (Liturgia do dia, catálogo de Cantos, Bíblia); paleta e insets
+  /// continuam chegando pelos widgets herdados.
+  late List<Widget> _paginas = _criarPaginas();
+
+  List<Widget> _criarPaginas() => [
+    LiturgiaScreen(store: widget.store, data: widget.agora),
+    PreparacaoScreen(store: widget.store),
+    CantosScreen(store: widget.store),
+    const BibliaScreen(),
+  ];
+
+  /// Quantas páginas vizinhas ficam pré-construídas (em larguras de
+  /// tela). Começa em 1 — a vizinha já nasce pronta e o primeiro
+  /// gesto não constrói página no meio da animação — e cresce até
+  /// cobrir as quatro durante o repouso, uma por vez, para nenhuma
+  /// troca de página pagar construção+layout+pintura da página nova
+  /// (era o travamento relatado: picos de 120–300ms no harness).
+  double _cachePaginas = 1;
+  int _quadrosRepouso = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // A Bíblia (1,4 MB comprimidos) é lida e interpretada uma vez;
+    // adiantar aqui tira esse custo da primeira entrada na página.
+    unawaited(Biblia.carregar().then((_) {}, onError: (_) {}));
+    WidgetsBinding.instance.addPostFrameCallback(_expandirCache);
+  }
+
+  void _expandirCache(Duration _) {
+    if (!mounted || _cachePaginas >= 3) return;
+    // O avatar animado mantém os quadros fluindo; contar quadros em
+    // vez de usar Timer evita relógio pendurado e espaça a
+    // construção de cada página vizinha por ~0,7s de repouso.
+    if (++_quadrosRepouso >= 45) {
+      _quadrosRepouso = 0;
+      setState(() => _cachePaginas += 1);
+    }
+    WidgetsBinding.instance.addPostFrameCallback(_expandirCache);
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen old) {
+    super.didUpdateWidget(old);
+    if (old.store != widget.store || old.agora != widget.agora) {
+      _paginas = _criarPaginas();
+    }
+  }
 
   static const _itens = <(String, IconePrincipal, Color)>[
     ('Liturgia', IconePrincipal.liturgia, ShemaColors.ceu),
@@ -662,6 +723,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _controlador.dispose();
+    _pagina.dispose();
     super.dispose();
   }
 
@@ -691,6 +753,8 @@ class _HomeScreenState extends State<HomeScreen> {
       raio: BorderRadius.circular(999),
       padding: const EdgeInsets.all(5),
       elevacao: .8,
+      // Flutua sobre as páginas que deslizam por trás: desfoque real.
+      desfoque: 10,
       child: child,
     );
     if (onTap == null) return caixa;
@@ -789,13 +853,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   data: MediaQuery.of(context).copyWith(padding: respiro),
                   child: PageView(
                     controller: _controlador,
-                    onPageChanged: (p) => setState(() => _pagina = p),
-                    children: [
-                      LiturgiaScreen(store: store, data: widget.agora),
-                      PreparacaoScreen(store: store),
-                      CantosScreen(store: store),
-                      const BibliaScreen(),
-                    ],
+                    onPageChanged: (p) => _pagina.value = p,
+                    // Vizinhas pré-construídas: o gesto só desliza
+                    // camadas prontas, sem construir página no meio.
+                    allowImplicitScrolling: true,
+                    scrollCacheExtent: ScrollCacheExtent.viewport(
+                      _cachePaginas,
+                    ),
+                    children: _paginas,
                   ),
                 ),
                 // Topo: cada elemento flutuante por si só, sem barra.
@@ -939,19 +1004,24 @@ class _HomeScreenState extends State<HomeScreen> {
                           vertical: 4,
                         ),
                         elevacao: 1.1,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < _itens.length; i++)
-                              Expanded(
-                                child: _ItemMenuPrincipal(
-                                  rotulo: _itens[i].$1,
-                                  icone: _itens[i].$2,
-                                  cor: _itens[i].$3,
-                                  selecionado: _pagina == i,
-                                  onTap: () => _irPara(i),
+                        // Barra flutua sobre as páginas: desfoque real.
+                        desfoque: 10,
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _pagina,
+                          builder: (context, pagina, _) => Row(
+                            children: [
+                              for (var i = 0; i < _itens.length; i++)
+                                Expanded(
+                                  child: _ItemMenuPrincipal(
+                                    rotulo: _itens[i].$1,
+                                    icone: _itens[i].$2,
+                                    cor: _itens[i].$3,
+                                    selecionado: pagina == i,
+                                    onTap: () => _irPara(i),
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

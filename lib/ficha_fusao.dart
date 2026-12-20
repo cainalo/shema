@@ -496,17 +496,27 @@ class ResultadoFusaoRegiao {
 }
 
 /// Confiança fundida: parte da confiança da forma escolhida,
-/// sobe com concordância unânime e cai quando só uma minoria
-/// das leituras viu a linha. Uma leitura só devolve a própria
-/// confiança, sem bônus inventado.
-double _confiancaFundida(double base, int suporte, int total) {
+/// sobe quando outra leitura confirma a mesma forma e cai um
+/// pouco quando a linha só apareceu numa minoria das capturas.
+///
+/// A fórmula antiga multiplicava pela fração de apoio sobre o
+/// TOTAL de leituras: com confiança neutra (ML Kit sem
+/// confiança informada) e 80% das linhas idênticas entre a
+/// ficha inteira e a aproximação, a região nunca clareava —
+/// cada repasse aumentava o denominador e afastava a clareza,
+/// mesmo lendo melhor. Quem decide é a concordância de forma
+/// entre quem viu a linha, não a punição por repassar.
+double _confiancaFundida(double base, int apoio, int suporte, int total) {
   final b = _clamp01(base);
   if (total <= 1) return b;
-  final concordancia = suporte / total;
-  final confirmacao = (suporte - 1) / (total - 1);
+  final concordanciaForma = suporte == 0 ? 0.0 : apoio / suporte;
+  // Duas leituras na mesma forma já confirmam; três saturam.
+  final confirmacao = apoio >= 2 ? math.min(1.0, (apoio - 1) / 2) : 0.0;
+  final presenca = suporte / total;
   return _clamp01(
-    b * (0.72 + 0.28 * concordancia) +
-        (1 - b) * 0.55 * confirmacao * concordancia,
+    b * (0.82 + 0.18 * concordanciaForma) +
+        (1 - b) * 0.55 * confirmacao * concordanciaForma -
+        (1 - presenca) * 0.08,
   );
 }
 
@@ -623,10 +633,22 @@ ResultadoFusaoRegiao fundirLeiturasRegiao(
     final melhorConfianca = agrupamento.votos
         .map((v) => v.linha.confiancaEfetiva)
         .fold(0.0, math.max);
-    // Ruído de uma leitura só não vira verso: com 2+ leituras,
-    // linha vista uma vez só entra com confiança altíssima
-    // (verso que a ficha inteira perdeu e o close-up leu bem).
-    if (total >= 2 && suporte == 1 && melhorConfianca < 0.85) continue;
+    // Ruído de uma leitura só não vira verso — mas verso que a
+    // ficha inteira perdeu e a aproximação leu é exatamente o
+    // que a aproximação existe para achar. Descartar toda
+    // linha única (a regra antiga, confiança < 0,85) apagava
+    // justamente as linhas novas do close-up e derrubava a
+    // cobertura. Só fragmento, linha suspeita ou confiança
+    // sabidamente baixa ficam de fora; o resto entra com a
+    // confiança fundida menor que a falta de confirmação pede.
+    if (total >= 2 && suporte == 1) {
+      final textoUnico = agrupamento.votos.first.linha.texto;
+      if (melhorConfianca < 0.45 ||
+          !_linhaUtil(textoUnico) ||
+          _motivoLinhaSuspeita(textoUnico) != null) {
+        continue;
+      }
+    }
 
     // Votação por forma normalizada; dentro da forma, a grafia
     // original mais confiável e bem acentuada.
@@ -657,7 +679,10 @@ ResultadoFusaoRegiao fundirLeiturasRegiao(
       });
     final escolhida = grafias.first.linha;
     final apoioForma = vencedora.value.map((v) => v.leitura).toSet().length;
-    final concordancia = apoioForma / total;
+    // Concordância de forma entre as leituras que VIRAM a
+    // linha: repassar a região não pode derrubar a concordância
+    // das linhas já confirmadas só por aumentar o total.
+    final concordancia = suporte == 0 ? 0.0 : apoioForma / suporte;
     final base =
         vencedora.value.fold(
           0.0,
@@ -689,7 +714,7 @@ ResultadoFusaoRegiao fundirLeiturasRegiao(
     linhas.add(
       LinhaConsensual(
         texto: escolhida.texto.trim(),
-        confiancaFundida: _confiancaFundida(base, apoioForma, total),
+        confiancaFundida: _confiancaFundida(base, apoioForma, suporte, total),
         concordancia: concordancia,
         leiturasSuporte: suporte,
         totalLeituras: total,
@@ -771,7 +796,9 @@ List<AcordeConsensual> _fundirAcordes(
     final melhorConfianca = votos
         .map((v) => v.$2.confiancaEfetiva)
         .fold(0.0, math.max);
-    if (total >= 2 && suporte == 1 && melhorConfianca < 0.85) continue;
+    // Nota que só a aproximação viu é o ganho da aproximação:
+    // só sai com confiança sabidamente baixa.
+    if (total >= 2 && suporte == 1 && melhorConfianca < 0.45) continue;
     final base =
         votos.fold(0.0, (s, v) => s + v.$2.confiancaEfetiva) / votos.length;
     final posicoes = [
@@ -785,7 +812,7 @@ List<AcordeConsensual> _fundirAcordes(
     acordes.add(
       AcordeConsensual(
         texto: canonico,
-        confiancaFundida: _confiancaFundida(base, suporte, total),
+        confiancaFundida: _confiancaFundida(base, suporte, suporte, total),
         concordancia: suporte / total,
         leiturasSuporte: suporte,
         totalLeituras: total,
@@ -867,10 +894,10 @@ class ClarezaRegiao {
 
   final RegiaoFicha regiao;
 
-  /// 0..1. Clara só a partir de 0,82 e com todos os requisitos
+  /// 0..1. Clara só a partir de 0,80 e com todos os requisitos
   /// de [avaliarClarezaDaFusao] (concordância, confiança,
   /// cobertura, 2+ leituras e aproximação); fora disso a
-  /// pontuação é segurada abaixo de 0,82 para o número nunca
+  /// pontuação é segurada abaixo de 0,80 para o número nunca
   /// dizer "clara" quando o estado diz "quase".
   final double pontuacao;
   final EstadoClareza estado;
@@ -1066,17 +1093,27 @@ ClarezaRegiao avaliarClarezaDaFusao(
       );
     }
   }
-  // Excesso de linhas é contaminação, não cobertura: muito mais
-  // linha fundida que o esperado da região segura a pontuação.
-  // Cabeçalho com mais de 4 linhas cai direto no teto forte.
-  if (totalLinhas > esperadas * 1.8 ||
-      (regiao == RegiaoFicha.cabecalho && totalLinhas > 4)) {
+  // Excesso de linhas ÚTEIS é contaminação, não cobertura.
+  // Contar toda linha fundida punia o cabeçalho legítimo
+  // (título + referência + página + título vermelho agrupado
+  // = 4 linhas para 2 esperadas: teto de 0,50 e o título
+  // NUNCA clareava no aparelho) e a coluna com marcadores
+  // S./A. em linha própria. Fragmento tem teto próprio abaixo.
+  final limiteExcessoForte = regiao == RegiaoFicha.cabecalho
+      ? math.max(esperadas * 2.0, 5.0)
+      : esperadas * 1.85;
+  final limiteExcesso = regiao == RegiaoFicha.cabecalho
+      ? math.max(esperadas * 1.5, 4.0)
+      : esperadas * 1.5;
+  if (linhasUteis > limiteExcessoForte) {
     aplicarTeto(
       0.50,
       'Apareceu texto demais: aproxime mais',
       AcaoEscaneamento.aproximar,
     );
-  } else if (totalLinhas > esperadas * 1.4) {
+  } else if (regiao == RegiaoFicha.cabecalho
+      ? linhasUteis > limiteExcesso
+      : linhasUteis >= limiteExcesso) {
     aplicarTeto(
       0.68,
       'Apareceu texto demais: aproxime mais',
@@ -1086,10 +1123,15 @@ ClarezaRegiao avaliarClarezaDaFusao(
   // Fragmentos (<= 2 letras ou só pontuação/símbolos) e linhas
   // suspeitas em proporção alta são OCR tropeçando, não ficha.
   if (totalLinhas > 0) {
-    // Referência curta não é fragmento nem linha suspeita.
+    // Referência curta e número da página não são fragmento
+    // nem linha suspeita: são cabeçalho legítimo.
+    bool pagina(String texto) => RegExp(r'^\d{1,3}$').hasMatch(texto.trim());
     final fragmentos = fusao.linhas
         .where(
-          (l) => _quantidadeLetras(l.texto) <= 2 && !_pareceReferencia(l.texto),
+          (l) =>
+              _quantidadeLetras(l.texto) <= 2 &&
+              !_pareceReferencia(l.texto) &&
+              !pagina(l.texto),
         )
         .length;
     if (fragmentos / totalLinhas > 0.25) {
@@ -1103,7 +1145,8 @@ ClarezaRegiao avaliarClarezaDaFusao(
         .where(
           (l) =>
               _motivoLinhaSuspeita(l.texto) != null &&
-              !_pareceReferencia(l.texto),
+              !_pareceReferencia(l.texto) &&
+              !pagina(l.texto),
         )
         .length;
     if (suspeitas / totalLinhas > 0.20) {
@@ -1115,11 +1158,17 @@ ClarezaRegiao avaliarClarezaDaFusao(
     }
   }
 
+  // Concordância entre capturas independentes (ficha inteira x
+  // aproximação) é a evidência mais forte de leitura certa e
+  // pesa como tal; nitidez/brilho são condições da captura,
+  // não da leitura, e pesam menos — com os pesos antigos, uma
+  // região com 80% das linhas idênticas entre as duas capturas
+  // ficava abaixo do limiar de clara para sempre.
   var pontuacao = _clamp01(
-    0.34 * confianca +
-        0.28 * concordancia +
-        0.18 * nitidez +
-        0.14 * cobertura +
+    0.36 * confianca +
+        0.30 * concordancia +
+        0.12 * nitidez +
+        0.16 * cobertura +
         0.06 * pontuacaoBrilho,
   );
   // Tetos por componente: média ponderada sozinha deixaria
@@ -1141,16 +1190,16 @@ ClarezaRegiao avaliarClarezaDaFusao(
   final semAproximacao =
       regiao != RegiaoFicha.fichaInteira && !leituras.any((l) => l.aproximacao);
   final clara =
-      pontuacao >= 0.82 &&
-      concordancia >= 0.65 &&
-      confianca >= 0.72 &&
+      pontuacao >= 0.80 &&
+      concordancia >= 0.60 &&
+      confianca >= 0.62 &&
       cobertura >= 0.65 &&
       fusao.totalLeituras >= 2 &&
       !semAproximacao;
   if (!clara) {
     // O número acompanha o estado: nada de pontuação de
     // "clara" com estado "quase" para a tela pintar verde.
-    pontuacao = math.min(pontuacao, 0.81);
+    pontuacao = math.min(pontuacao, 0.79);
   }
   final estado = clara
       ? EstadoClareza.clara

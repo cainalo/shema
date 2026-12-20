@@ -91,6 +91,10 @@ class BibliaScreen extends StatefulWidget {
 class _BibliaScreenState extends State<BibliaScreen> {
   int _pagina = 0;
 
+  /// Criado uma vez: recriar o futuro a cada reconstrução fazia o
+  /// FutureBuilder voltar a esperar (e reconstruir a grade) à toa.
+  late final Future<Biblia> _biblia = Biblia.carregar();
+
   @override
   void initState() {
     super.initState();
@@ -182,7 +186,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
               const SizedBox(height: 12),
               Expanded(
                 child: FutureBuilder<Biblia>(
-                  future: Biblia.carregar(),
+                  future: _biblia,
                   builder: (context, foto) {
                     if (!foto.hasData) {
                       return const Center(child: CircularProgressIndicator());
@@ -1892,6 +1896,7 @@ class EscolherLeituraScreen extends StatefulWidget {
 class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
   int _pagina = 0;
   final _selecao = SelecaoLeitura();
+  late final Future<Biblia> _biblia = Biblia.carregar();
 
   @override
   Widget build(BuildContext context) {
@@ -1913,7 +1918,7 @@ class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
               ],
               Expanded(
                 child: FutureBuilder<Biblia>(
-                  future: Biblia.carregar(),
+                  future: _biblia,
                   builder: (context, foto) {
                     if (!foto.hasData) {
                       return const Center(child: CircularProgressIndicator());

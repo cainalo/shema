@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'avisos.dart';
+import 'biblia.dart';
 import 'screens.dart';
 import 'sound.dart';
 import 'store.dart';
@@ -46,6 +47,10 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Enquanto a abertura está na tela, adiantar a leitura da Bíblia
+    // (1,4 MB comprimidos): a página dela abre pronta, sem pagar
+    // descompressão e interpretação no meio do gesto lateral.
+    unawaited(Biblia.carregar().then((_) {}, onError: (_) {}));
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final contexto = _navegador.currentContext;
       if (contexto == null) return;

@@ -1761,12 +1761,24 @@ img.Image isolarVermelhoImagem(img.Image imagem) {
 /// ordem de leitura depender do ML Kit. Cada região é ampliada
 /// até 2× com teto de memória. Devolve (PNGs sem vermelho, PNGs
 /// só vermelho, regiões achatadas [l,t,w,h,...] em frações,
-/// tamanhos achatados [w,h,...] de cada PNG, divisória).
-(List<Uint8List>, List<Uint8List>, List<double>, List<int>, double?)
+/// tamanhos achatados [w,h,...] de cada PNG, divisória,
+/// nitidez, brilho) — nitidez/brilho medidos na imagem tratada
+/// para a clareza usar a condição real da captura.
+(
+  List<Uint8List>,
+  List<Uint8List>,
+  List<double>,
+  List<int>,
+  double?,
+  double,
+  double,
+)
 _prepararAnaliseFicha((Uint8List, bool) entrada) {
   final (bytes, regiaoUnica) = entrada;
   final imagem = img.decodeImage(bytes);
-  if (imagem == null) return (const [], const [], const [], const [], null);
+  if (imagem == null) {
+    return (const [], const [], const [], const [], null, 0, 0);
+  }
   final semVermelho = removerAcordesImagem(
     imagem,
     limiarVermelhidade: 16,
@@ -1820,10 +1832,47 @@ _prepararAnaliseFicha((Uint8List, bool) entrada) {
   for (var r = 0; r < regioes.length; r++) {
     final (left, top, width, height) = regioes[r];
     fracoes.addAll([left, top, width, height]);
-    final decodificado = img.decodeImage(pngsSem[r])!;
-    tamanhos.addAll([decodificado.width, decodificado.height]);
+    // Tamanho do PNG ampliado sem decodificar o PNG de volta:
+    // mesma conta de ampliarParaOcr sobre o recorte.
+    final recorteLargura = math.min(
+      imagem.width - (left * imagem.width).round(),
+      math.max(1, (width * imagem.width).round()),
+    );
+    final recorteAltura = math.min(
+      imagem.height - (top * imagem.height).round(),
+      math.max(1, (height * imagem.height).round()),
+    );
+    final maiorLado = math.max(recorteLargura, recorteAltura);
+    final escala = math.min(2.0, 2400 / maiorLado);
+    if (escala <= 1.05) {
+      tamanhos.addAll([recorteLargura, recorteAltura]);
+    } else {
+      tamanhos.addAll([
+        (recorteLargura * escala).round(),
+        (recorteAltura * escala).round(),
+      ]);
+    }
   }
-  return (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria);
+  // Nitidez (RMS do gradiente) e brilho da imagem tratada,
+  // amostrados de 2 em 2px: condição real da captura para a
+  // clareza, sem custo perceptível no isolate.
+  var somaLuz = 0.0;
+  var somaGradiente2 = 0.0;
+  var amostras = 0;
+  for (var y = 2; y < imagem.height; y += 2) {
+    for (var x = 2; x < imagem.width; x += 2) {
+      final v = _lum(imagem.getPixel(x, y));
+      somaLuz += v;
+      final gx = v - _lum(imagem.getPixel(x - 2, y));
+      final gy = v - _lum(imagem.getPixel(x, y - 2));
+      somaGradiente2 += gx * gx + gy * gy;
+      amostras++;
+    }
+  }
+  final rms = amostras == 0 ? 0.0 : math.sqrt(somaGradiente2 / (2 * amostras));
+  final nitidez = ((rms - 4) / 30).clamp(0.0, 1.0);
+  final brilho = amostras == 0 ? 0.0 : somaLuz / amostras / 255;
+  return (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria, nitidez, brilho);
 }
 
 /// OCR de um conjunto de regiões: linhas (para a transcrição) e
@@ -1859,7 +1908,7 @@ Future<(List<LinhaFichaOcr>, List<ElementoVisualFicha>)> _ocrRegioes(
       '${Directory.systemTemp.path}/shema_ocr_${rotulo}_$r.png',
     );
     try {
-      temporario.writeAsBytesSync(pngs[r], flush: true);
+      await temporario.writeAsBytes(pngs[r], flush: true);
       final resultado = await reconhecedor.processImage(
         InputImage.fromFilePath(temporario.path),
       );
@@ -1898,7 +1947,7 @@ Future<(List<LinhaFichaOcr>, List<ElementoVisualFicha>)> _ocrRegioes(
         }
       }
     } finally {
-      if (temporario.existsSync()) temporario.deleteSync();
+      if (await temporario.exists()) await temporario.delete();
     }
   }
   return (linhas, elementos);
@@ -1924,10 +1973,8 @@ Future<ResultadoAnaliseFicha> analisarFichaDigitalBytes(
   Uint8List imagemTratada, {
   String tituloFallback = '',
 }) async {
-  final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria) = await compute(
-    _prepararAnaliseFicha,
-    (imagemTratada, false),
-  );
+  final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria, _, _) =
+      await compute(_prepararAnaliseFicha, (imagemTratada, false));
   final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
   try {
     if (pngsSem.isEmpty) {
@@ -1991,11 +2038,19 @@ class LeituraCapturaFicha {
     required this.elementos,
     this.divisoria,
     this.fimCabecalho,
+    this.nitidez,
+    this.brilho,
   });
   final List<LinhaFichaOcr> linhas;
   final List<ElementoVisualFicha> elementos;
   final double? divisoria;
   final double? fimCabecalho;
+
+  /// Nitidez e brilho medidos na imagem tratada (0..1): é o que
+  /// alimenta a clareza com a condição real da captura, em vez
+  /// do neutro fixo que segurava a pontuação para baixo.
+  final double? nitidez;
+  final double? brilho;
 }
 
 /// Lê uma imagem já tratada nas duas versões: sem vermelho
@@ -2008,10 +2063,8 @@ Future<LeituraCapturaFicha> lerCapturaFicha(
   Uint8List imagemTratada, {
   bool regiaoUnica = false,
 }) async {
-  final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria) = await compute(
-    _prepararAnaliseFicha,
-    (imagemTratada, regiaoUnica),
-  );
+  final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria, nitidez, brilho) =
+      await compute(_prepararAnaliseFicha, (imagemTratada, regiaoUnica));
   if (pngsSem.isEmpty) throw const FormatException('imagem ilegível');
   final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
   try {
@@ -2036,11 +2089,22 @@ Future<LeituraCapturaFicha> lerCapturaFicha(
       elementos: [...pretos, ...vermelhos],
       divisoria: divisoria,
       fimCabecalho: fracoes.length >= 12 ? fracoes[3] : null,
+      nitidez: nitidez,
+      brilho: brilho,
     );
   } finally {
     await reconhecedor.close();
   }
 }
+
+/// Confiança quando o ML Kit não informa: neutra. Tratar
+/// ausência como confiança baixa (0,55) fazia a clareza exigir
+/// concordância quase perfeita entre a ficha inteira e a
+/// aproximação — a região nunca clareava e o app pedia
+/// repassar para sempre. Quem decide, sem confiança do OCR, é
+/// a concordância entre capturas, a cobertura e os tetos de
+/// contaminação.
+const _confiancaNeutra = 0.70;
 
 RegiaoFicha _regiaoDaEtapa(EtapaGuiada etapa) => switch (etapa) {
   EtapaGuiada.fichaInteira => RegiaoFicha.fichaInteira,
@@ -2055,6 +2119,46 @@ EtapaGuiada _etapaDaRegiao(RegiaoFicha regiao) => switch (regiao) {
   RegiaoFicha.colunaEsquerda => EtapaGuiada.colunaEsquerda,
   RegiaoFicha.colunaDireita => EtapaGuiada.colunaDireita,
 };
+
+/// Recorta a moldura da foto da aproximação, reconstrói e
+/// devolve o JPEG tratado — fora da thread da tela. Rodar isto
+/// na thread principal congelava a prévia por segundos a cada
+/// etapa (decodificar, reconstruir pixel a pixel e codificar
+/// uma imagem de ~1 MP em Dart puro).
+Uint8List _tratarAproximacaoIsolate((Uint8List, List<double>?) entrada) {
+  final (bytesFoto, recorte) = entrada;
+  final foto = img.decodeImage(bytesFoto);
+  if (foto == null) throw const FormatException('imagem ilegível');
+  var orientada = img.bakeOrientation(foto);
+  if (recorte != null) {
+    const margem = 0.015;
+    final esquerda = ((recorte[0] - margem) * orientada.width).round().clamp(
+      0,
+      orientada.width - 1,
+    );
+    final topo = ((recorte[1] - margem) * orientada.height).round().clamp(
+      0,
+      orientada.height - 1,
+    );
+    final largura = ((recorte[2] + margem * 2) * orientada.width).round().clamp(
+      1,
+      orientada.width - esquerda,
+    );
+    final altura = ((recorte[3] + margem * 2) * orientada.height).round().clamp(
+      1,
+      orientada.height - topo,
+    );
+    orientada = img.copyCrop(
+      orientada,
+      x: esquerda,
+      y: topo,
+      width: largura,
+      height: altura,
+    );
+  }
+  final tratada = reconstruirFicha(orientada);
+  return Uint8List.fromList(img.encodeJpg(tratada, quality: 92));
+}
 
 /// Sessão do escaneamento guiado: ele aproxima a câmera e passa
 /// coluna por coluna; a sessão coleta cada captura, funde as
@@ -2093,6 +2197,20 @@ class SessaoEscaneamentoFicha {
   final Map<RegiaoFicha, int> _esperadas = {};
 
   List<LeituraRegiao> get leituras => List.unmodifiable(_leituras);
+
+  /// Registro interno de diagnóstico da sessão: etapa, linhas
+  /// lidas, decisão e componentes da clareza — sem nenhum
+  /// texto da ficha. É o que permite entender, no próximo
+  /// relato do aparelho, se o problema foi captura, validação
+  /// ou clareza, em vez de chutar limiares.
+  final List<String> _diagnostico = [];
+  List<String> get diagnostico => List.unmodifiable(_diagnostico);
+
+  void _registrarDiagnostico(String linha) {
+    _diagnostico.add(linha);
+    if (kDebugMode) debugPrint('[escaneamento] $linha');
+  }
+
   Map<RegiaoFicha, ClarezaRegiao> get clarezas =>
       avaliarClarezas(_leituras, linhasEsperadas: _esperadas);
   ConferenciaFicha get conferencia => conferirDeLeituras(_leituras);
@@ -2164,7 +2282,7 @@ class SessaoEscaneamentoFicha {
         linhas.add(
           LinhaLeitura(
             linha.texto,
-            confianca: linha.confianca ?? 0.55,
+            confianca: linha.confianca ?? _confiancaNeutra,
             caixa: _caixa(linha.caixa),
           ),
         );
@@ -2185,7 +2303,7 @@ class SessaoEscaneamentoFicha {
           acordes.add(
             AcordeLeitura(
               normalizarAcorde(elemento.texto),
-              confianca: elemento.confianca ?? 0.55,
+              confianca: elemento.confianca ?? _confiancaNeutra,
               caixa: _caixa(elemento.caixa),
             ),
           );
@@ -2216,7 +2334,7 @@ class SessaoEscaneamentoFicha {
             LinhaLeitura(
               ordenado.map((e) => e.texto.trim()).join(' '),
               confianca: ordenado
-                  .map((e) => e.confianca ?? 0.55)
+                  .map((e) => e.confianca ?? _confiancaNeutra)
                   .reduce(math.max),
               caixa: _caixa(uniao),
               vermelho: true,
@@ -2249,6 +2367,8 @@ class SessaoEscaneamentoFicha {
           linhas: linhas,
           acordes: acordes,
           aproximacao: etapa != EtapaGuiada.fichaInteira,
+          nitidez: leitura.nitidez,
+          brilho: leitura.brilho,
           timestamp: agora,
         ),
       );
@@ -2292,7 +2412,12 @@ class SessaoEscaneamentoFicha {
 
     if (regiao == RegiaoFicha.cabecalho) {
       const recado = 'Aproxime só do título, sem os versos';
-      if (conteudo.length > 4) return recado;
+      // Título (às vezes em 2 linhas) + referência + número da
+      // página é cabeçalho legítimo; página não é verso.
+      final semPagina = conteudo
+          .where((l) => !RegExp(r'^\d{1,3}$').hasMatch(l.texto.trim()))
+          .length;
+      if (semPagina > 4) return recado;
       if (leitura.linhas.any((l) => _comecaComMarcador(l.texto))) {
         return recado;
       }
@@ -2377,7 +2502,7 @@ class SessaoEscaneamentoFicha {
     ];
     if (tops.length >= 4) {
       final alcance = bases.reduce(math.max) - tops.reduce(math.min);
-      if (alcance < 0.32) {
+      if (alcance < 0.28) {
         return 'Enquadra a ${regiao.rotulo} inteira, de cima a baixo';
       }
     }
@@ -2424,6 +2549,8 @@ class SessaoEscaneamentoFicha {
             fracao.top + caixa.bottom * fracao.height,
           );
     return LeituraCapturaFicha(
+      nitidez: leitura.nitidez,
+      brilho: leitura.brilho,
       linhas: [
         for (final l in leitura.linhas)
           LinhaFichaOcr(
@@ -2474,7 +2601,18 @@ class SessaoEscaneamentoFicha {
               semelhancaTextos(linha.texto, tituloFallback) >= 0.6)
             linha,
       ]..sort((a, b) => b.confiancaFundida.compareTo(a.confiancaFundida));
-      if (candidatos.isNotEmpty) titulo = candidatos.first.texto.trim();
+      if (candidatos.isNotEmpty) {
+        final lido = candidatos.first.texto.trim();
+        // O nome do canto é conhecido do catálogo: título lido
+        // PARECIDO com ele é o mesmo título com garatuja do OCR
+        // (no aparelho saiu colado, sem espaço) e a grafia
+        // certa do catálogo entra no lugar. Título bem
+        // diferente fica como lido — ficha de outro canto ele
+        // percebe na revisão, em vez de o app disfarçar.
+        titulo = semelhancaTextos(lido, tituloFallback) >= 0.70
+            ? tituloFallback.toUpperCase()
+            : lido;
+      }
       for (final linha in cabecalho.linhas) {
         if (referencia == null && _pareceReferencia(linha.texto)) {
           referencia = linha.texto.trim();
@@ -2620,20 +2758,30 @@ class SessaoEscaneamentoFicha {
     CantosFicha? cantos, {
     Rect? recorte,
   }) async {
-    DecisaoEtapa rejeitar(String mensagem) => DecisaoEtapa(
-      repetir: true,
-      mensagem: mensagem,
-      clarezas: clarezasPorEtapa,
-      parcial: _leituras.isEmpty ? null : montarDigital(),
-    );
+    final cronometro = Stopwatch()..start();
+    DecisaoEtapa rejeitar(String mensagem) {
+      _registrarDiagnostico(
+        '${etapa.name}: rejeitada em ${cronometro.elapsedMilliseconds}ms '
+        '— $mensagem',
+      );
+      return DecisaoEtapa(
+        repetir: true,
+        mensagem: mensagem,
+        clarezas: clarezasPorEtapa,
+        parcial: _leituras.isEmpty ? null : montarDigital(),
+      );
+    }
+
     try {
       final LeituraCapturaFicha leitura;
       if (lerCaptura != null) {
         leitura = await lerCaptura!(etapa, bytesFoto, cantos);
       } else if (etapa == EtapaGuiada.fichaInteira) {
+        final CantosFicha cantosEfetivos =
+            cantos ?? await compute(detectarCantosBytes, bytesFoto);
         final processada = await processarFichaCompletaEmIsolate(
           bytesFoto,
-          cantos ?? detectarCantosBytes(bytesFoto),
+          cantosEfetivos,
         );
         imagemInteiraTratada = processada.imagem;
         leitura = await lerCapturaFicha(processada.imagem);
@@ -2644,39 +2792,23 @@ class SessaoEscaneamentoFicha {
         );
       } else {
         // Aproximação: recorta a moldura da foto, reconstrói o
-        // recorte e lê como região única, caixas locais.
-        final foto = img.decodeImage(bytesFoto);
-        if (foto == null) throw const FormatException('imagem ilegível');
-        var orientada = img.bakeOrientation(foto);
-        if (recorte != null) {
-          final margem = 0.015;
-          final esquerda = ((recorte.left - margem) * orientada.width)
-              .round()
-              .clamp(0, orientada.width - 1);
-          final topo = ((recorte.top - margem) * orientada.height)
-              .round()
-              .clamp(0, orientada.height - 1);
-          final largura = ((recorte.width + margem * 2) * orientada.width)
-              .round()
-              .clamp(1, orientada.width - esquerda);
-          final altura = ((recorte.height + margem * 2) * orientada.height)
-              .round()
-              .clamp(1, orientada.height - topo);
-          orientada = img.copyCrop(
-            orientada,
-            x: esquerda,
-            y: topo,
-            width: largura,
-            height: altura,
-          );
-        }
-        final tratada = reconstruirFicha(orientada);
-        leitura = await lerCapturaFicha(
-          Uint8List.fromList(img.encodeJpg(tratada, quality: 92)),
-          regiaoUnica: true,
-        );
+        // recorte (em isolate, para a prévia não congelar) e lê
+        // como região única, caixas locais.
+        final tratada = await compute(_tratarAproximacaoIsolate, (
+          bytesFoto,
+          recorte == null
+              ? null
+              : [recorte.left, recorte.top, recorte.width, recorte.height],
+        ));
+        leitura = await lerCapturaFicha(tratada, regiaoUnica: true);
       }
 
+      _registrarDiagnostico(
+        '${etapa.name}: ${leitura.linhas.length} linhas, '
+        '${leitura.elementos.length} elementos, '
+        'nitidez ${leitura.nitidez?.toStringAsFixed(2)}, '
+        'brilho ${leitura.brilho?.toStringAsFixed(2)}',
+      );
       if (etapa == EtapaGuiada.fichaInteira) {
         final problema = _validarFichaInteira(leitura);
         if (problema != null) return rejeitar(problema);
@@ -2696,6 +2828,15 @@ class SessaoEscaneamentoFicha {
       return rejeitar('Não li essa parte. ${etapa.instrucao}');
     }
     final clareza = clarezas[_regiaoDaEtapa(etapa)]!;
+    _registrarDiagnostico(
+      '${etapa.name}: clareza ${clareza.pontuacao.toStringAsFixed(2)} '
+      '(${clareza.estado.name}) conf '
+      '${clareza.confiancaOcr.toStringAsFixed(2)} conc '
+      '${clareza.concordancia.toStringAsFixed(2)} cobertura '
+      '${clareza.cobertura.toStringAsFixed(2)} uteis '
+      '${clareza.linhasUteis} leituras ${clareza.totalLeituras} '
+      'em ${cronometro.elapsedMilliseconds}ms — ${clareza.motivo}',
+    );
     final repetir = clareza.estado != EstadoClareza.clara;
     return DecisaoEtapa(
       repetir: repetir,

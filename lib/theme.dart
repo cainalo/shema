@@ -434,9 +434,20 @@ BoxDecoration decoracaoVidro({
   );
 }
 
-/// Peça de vidro flutuante: desfoca a caverna atrás, tinge com a cor
-/// e flutua sobre sombra macia. É a superfície de cards, barras e
-/// elementos do topo — sem borda em nenhum deles.
+/// Peça de vidro flutuante: tinge com a cor translúcida e flutua
+/// sobre sombra macia. É a superfície de cards, barras e elementos
+/// do topo — sem borda em nenhum deles.
+///
+/// Desempenho (relato do Cainã no aparelho, 2026-12-20: troca de
+/// página travando): o desfoque de fundo ([BackdropFilter]) é a
+/// operação mais cara do app — cada peça refaz o blur da caverna a
+/// cada frame do gesto, e uma página tinha de 9 a 29 peças com
+/// sigma 14 (área desfocada de até 1,3 tela). Por isso o padrão é
+/// **sem desfoque**: o gradiente translúcido + sombra já dão a
+/// sensação de vidro sobre a caverna escura, onde o blur quase não
+/// se via. O desfoque real fica só onde o conteúdo passa por trás
+/// da peça — elementos flutuantes do topo, barra inferior e
+/// cabeçalho — passando [desfoque] explicitamente nesses lugares.
 class Vidro extends StatelessWidget {
   const Vidro({
     super.key,
@@ -445,7 +456,7 @@ class Vidro extends StatelessWidget {
     this.raio = const BorderRadius.all(Radius.circular(24)),
     this.padding = EdgeInsets.zero,
     this.onTap,
-    this.desfoque = 14,
+    this.desfoque = 0,
     this.alphaTopo,
     this.alphaBase,
     this.elevacao = 1,
@@ -499,7 +510,7 @@ class Vidro extends StatelessWidget {
 }
 
 /// Superfície da casa: vidro flutuante tingido pela cor da área e
-/// pela cor do tempo, sem borda. A caverna aparece desfocada por
+/// pela cor do tempo, sem borda. A caverna aparece translúcida por
 /// trás e a sombra macia descola o card do fundo.
 class ShemaCard extends StatelessWidget {
   const ShemaCard({
@@ -842,28 +853,36 @@ class _FundoPainter extends CustomPainter {
     );
 
     // Estratos curtos acompanhando a parede, sem virar listra.
-    final estrato = Paint()
-      ..color = contorno.withValues(alpha: contorno.a * .55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..strokeCap = StrokeCap.round;
+    // Um caminho só com todos os segmentos: mesmo desenho, uma
+    // chamada de pintura em vez de dezoito.
+    final estratos = Path();
     for (var i = 0; i < 18; i++) {
       final esquerda = i.isEven;
       final y = size.height * (.16 + .72 * _ruido(i, sal + 5));
       final alcance = menor * (.018 + .045 * _ruido(i, sal + 6));
       final x0 = esquerda ? margemX * .25 : size.width - margemX * .25;
       final x1 = esquerda ? x0 + alcance : x0 - alcance;
-      canvas.drawLine(
-        Offset(x0, y),
-        Offset(x1, y + (_ruido(i, sal + 7) - .5) * 9),
-        estrato,
-      );
+      estratos
+        ..moveTo(x0, y)
+        ..lineTo(x1, y + (_ruido(i, sal + 7) - .5) * 9);
     }
+    canvas.drawPath(
+      estratos,
+      Paint()
+        ..color = contorno.withValues(alpha: contorno.a * .55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   void _estalactites(Canvas canvas, Size size, Color pedra, Color pedraClara) {
     final deitado = size.width > size.height;
     final quantidade = deitado ? 17 : 13;
+    // Todas as formas num caminho e todos os fios de luz noutro:
+    // mesmo desenho, duas chamadas em vez de duas por estalactite.
+    final formas = Path();
+    final fios = Path();
     for (var i = 0; i < quantidade; i++) {
       final t = (i + .18 + _ruido(i, 41) * .64) / quantidade;
       final cx = size.width * t;
@@ -877,7 +896,7 @@ class _FundoPainter extends CustomPainter {
           (.65 + _ruido(i, 42) * .8);
       final largura = 9 + _ruido(i, 43) * 22;
       final ponta = Offset(cx + (_ruido(i, 44) - .5) * 8, comprimento);
-      final forma = Path()
+      formas
         ..moveTo(cx - largura / 2, -2)
         ..quadraticBezierTo(
           cx - largura * .18,
@@ -892,19 +911,22 @@ class _FundoPainter extends CustomPainter {
           -2,
         )
         ..close();
-      canvas.drawPath(
-        forma,
-        Paint()..color = Color.lerp(pedra, ShemaColors.noite, .28)!,
-      );
-      canvas.drawLine(
-        Offset(cx - largura * .14, 2),
-        Offset(ponta.dx, ponta.dy - 3),
-        Paint()
-          ..color = pedraClara.withValues(alpha: .34)
-          ..strokeWidth = 1.2
-          ..strokeCap = StrokeCap.round,
-      );
+      fios
+        ..moveTo(cx - largura * .14, 2)
+        ..lineTo(ponta.dx, ponta.dy - 3);
     }
+    canvas.drawPath(
+      formas,
+      Paint()..color = Color.lerp(pedra, ShemaColors.noite, .28)!,
+    );
+    canvas.drawPath(
+      fios,
+      Paint()
+        ..color = pedraClara.withValues(alpha: .34)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   void _chao(Canvas canvas, Size size, Color pedraFunda, Color pedraClara) {
@@ -962,6 +984,9 @@ class _FundoPainter extends CustomPainter {
 
   void _graoMineral(Canvas canvas, Size size, Color pedraClara) {
     // Grão fino e pontos minerais, mais densos perto das paredes.
+    // Um único Paint reaproveitado (a cor muda por grão) em vez de
+    // alocar um objeto por círculo.
+    final grao = Paint();
     for (var i = 0; i < 340; i++) {
       final x = _ruido(i, 81) * size.width;
       final y = _ruido(i, 82) * size.height;
@@ -970,21 +995,24 @@ class _FundoPainter extends CustomPainter {
         math.min(y, size.height - y) / size.height,
       );
       final alpha = .025 + math.max(0, .16 - distanciaParede) * .65;
-      canvas.drawCircle(
-        Offset(x, y),
-        .55 + _ruido(i, 83) * 1.25,
-        Paint()..color = pedraClara.withValues(alpha: alpha),
-      );
+      grao.color = pedraClara.withValues(alpha: alpha);
+      canvas.drawCircle(Offset(x, y), .55 + _ruido(i, 83) * 1.25, grao);
     }
-    final brilho = Paint()..color = paleta.acentoClaro.withValues(alpha: .20);
+    // Brilhos minerais: todos na mesma cor, um caminho só.
+    final brilhos = Path();
     for (var i = 0; i < 42; i++) {
       final esquerda = i.isEven;
       final x = esquerda
           ? _ruido(i, 91) * size.width * .16
           : size.width * (.84 + _ruido(i, 91) * .16);
       final y = _ruido(i, 92) * size.height;
-      canvas.drawCircle(Offset(x, y), .8 + _ruido(i, 93) * 1.5, brilho);
+      final raio = .8 + _ruido(i, 93) * 1.5;
+      brilhos.addOval(Rect.fromCircle(center: Offset(x, y), radius: raio));
     }
+    canvas.drawPath(
+      brilhos,
+      Paint()..color = paleta.acentoClaro.withValues(alpha: .20),
+    );
   }
 
   void _fissuras(Canvas canvas, Size size, Color pedraClara) {
@@ -1209,6 +1237,8 @@ class Cabecalho extends StatelessWidget {
       child: Vidro(
         cor: Color.lerp(ShemaColors.superficie, paleta.acento, .16)!,
         raio: BorderRadius.circular(999),
+        // Cabeçalho flutua sobre o conteúdo: aqui o desfoque se vê.
+        desfoque: 10,
         padding: EdgeInsets.symmetric(horizontal: 8, vertical: baixa ? 2 : 6),
         child: Row(
           children: [

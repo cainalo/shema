@@ -999,4 +999,111 @@ void main() {
       expect(conferencia.estruturalmenteOk, isTrue);
     });
   });
+
+  group('clareza com leitura realista do aparelho', () {
+    // ML Kit sem confiança informada vira neutra (0,70) na
+    // sessão; a ficha inteira e a aproximação divergem numa
+    // minoria das linhas. Isso TEM de clarear: antes exigia
+    // concordância quase perfeita e pedia repassar para sempre.
+    test('confiança neutra e 80% de concordância clareia', () {
+      const versos = [
+        'Rio calmo atravessa a planície verde',
+        'Pedra firme sustenta a ponte antiga',
+        'Vento leve balança as folhas do quintal',
+        'Barco pequeno cruza o lago tranquilo',
+        'Trilha estreita sobe a colina alta',
+        'Fonte clara corre entre as pedras',
+        'Campo aberto recebe a chuva mansa',
+        'Estrada longa corta o vale seco',
+        'Torre alta vigia a praça central',
+        'Janela aberta mostra o jardim florido',
+      ];
+      final aproximacao = [...versos];
+      aproximacao[3] = 'Barco pequeno cruza o lago tranqüilo';
+      aproximacao[7] = 'Estrada longa corta o vale secco';
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.colunaEsquerda, [
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          versos,
+          confianca: 0.70,
+          nitidez: 0.7,
+          yInicio: 0.16,
+          yPasso: 0.08,
+        ),
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          aproximacao,
+          confianca: 0.70,
+          nitidez: 0.7,
+          yInicio: 0.16,
+          yPasso: 0.08,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 10);
+      expect(resultado.estado, EstadoClareza.clara, reason: resultado.motivo);
+    });
+
+    test('cabeçalho legítimo com página e título duplicado clareia', () {
+      // Título + referência + título vermelho agrupado + página:
+      // 4 linhas fundidas para 2 esperadas. A regra antiga de
+      // excesso contava todas e o título nunca clareava.
+      const cabecalho = [
+        'CANTO SINTÉTICO',
+        'Mateus 1, 18ss',
+        'CANTO SINTETICO',
+        '23',
+      ];
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.cabecalho, [
+        leitura(
+          RegiaoFicha.cabecalho,
+          cabecalho,
+          confianca: 0.70,
+          nitidez: 0.7,
+          yInicio: 0.04,
+          yPasso: 0.035,
+        ),
+        leitura(
+          RegiaoFicha.cabecalho,
+          cabecalho,
+          confianca: 0.70,
+          nitidez: 0.7,
+          yInicio: 0.04,
+          yPasso: 0.035,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 2);
+      expect(resultado.estado, EstadoClareza.clara, reason: resultado.motivo);
+    });
+
+    test('linha e nota só da aproximação não são descartadas', () {
+      final fusao = fundirLeiturasRegiao(RegiaoFicha.colunaDireita, [
+        leitura(RegiaoFicha.colunaDireita, [
+          'Verso um da coluna direita',
+          'Verso dois da coluna direita',
+        ], confianca: 0.70),
+        leitura(
+          RegiaoFicha.colunaDireita,
+          [
+            'Verso um da coluna direita',
+            'Verso dois da coluna direita',
+            'Verso três que só o perto leu',
+          ],
+          confianca: 0.70,
+          acordes: [
+            AcordeLeitura(
+              'Mi-',
+              confianca: 0.70,
+              caixa: CaixaNormalizada.deCentro(centroX: 0.7, centroY: 0.4),
+            ),
+          ],
+          aproximacao: true,
+        ),
+      ]);
+      expect(
+        fusao.linhas.map((l) => l.texto),
+        contains('Verso três que só o perto leu'),
+      );
+      expect(fusao.acordes.map((a) => a.texto), contains('Mi-'));
+    });
+  });
 }

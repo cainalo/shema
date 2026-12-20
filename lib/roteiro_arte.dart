@@ -310,7 +310,7 @@ class ArteRoteiro extends StatelessWidget {
                           child: Selo(
                             texto: '${d.nomeTempo} · ${d.nomeCor}',
                             cor: d.paleta.acento,
-                            icone: Icons.palette_rounded,
+                            icone: Icons.circle_rounded,
                           ),
                         ),
                       ],
@@ -360,7 +360,7 @@ class ArteRoteiro extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: d.paleta.acento.withValues(alpha: 0.92),
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(3),
                           ),
                           child: Text(
                             formatarDataHora(roteiro.dataHora!),
@@ -697,7 +697,7 @@ class _QrRoteiroScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: d.paleta.borda, width: 3),
                     ),
                     child: QrImageView(

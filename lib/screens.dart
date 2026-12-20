@@ -67,7 +67,7 @@ class AreaInfo {
 const areas = <AreaInfo>[
   AreaInfo(
     id: 'liturgia',
-    nome: 'LITURGIA',
+    nome: 'Liturgia',
     cor: ShemaColors.ceu,
     pastel: ShemaColors.pastelAzul,
     icone: Icons.menu_book_rounded,
@@ -75,42 +75,42 @@ const areas = <AreaInfo>[
   ),
   AreaInfo(
     id: 'mural',
-    nome: 'MURAL',
+    nome: 'Mural',
     cor: ShemaColors.tijolo,
     pastel: ShemaColors.pastelTijolo,
     icone: Icons.photo_library_rounded,
   ),
   AreaInfo(
     id: 'preparacao',
-    nome: 'PREPARAÇÃO',
+    nome: 'Preparação',
     cor: ShemaColors.oliva,
     pastel: ShemaColors.pastelOliva,
     icone: Icons.checklist_rounded,
   ),
   AreaInfo(
     id: 'cantos',
-    nome: 'CANTOS',
+    nome: 'Cantos',
     cor: ShemaColors.azul,
     pastel: ShemaColors.pastelAzul,
     icone: Icons.library_music_rounded,
   ),
   AreaInfo(
     id: 'festival',
-    nome: 'FESTIVAL',
+    nome: 'Festival',
     cor: ShemaColors.vinho,
     pastel: ShemaColors.pastelVinho,
     icone: Icons.emoji_events_rounded,
   ),
   AreaInfo(
     id: 'desafio',
-    nome: 'DESAFIO',
+    nome: 'Desafio',
     cor: ShemaColors.terracota,
     pastel: ShemaColors.pastelTerracota,
     icone: Icons.camera_alt_rounded,
   ),
   AreaInfo(
     id: 'album',
-    nome: 'ÁLBUM',
+    nome: 'Álbum',
     cor: ShemaColors.dourado,
     pastel: ShemaColors.pastelDourado,
     icone: Icons.auto_stories_rounded,
@@ -292,7 +292,7 @@ class AberturaShema extends StatelessWidget {
                     child: Selo(
                       texto: '${d.nomeTempo} · ${d.nomeCor}',
                       cor: d.paleta.acento,
-                      icone: Icons.palette_rounded,
+                      icone: Icons.circle_rounded,
                     ),
                   ),
                   const Spacer(),
@@ -376,7 +376,7 @@ class TempoScreen extends StatelessWidget {
                     Selo(
                       texto: '${d.nomeTempo} · ${d.nomeCor}',
                       cor: d.paleta.acento,
-                      icone: Icons.palette_rounded,
+                      icone: Icons.circle_rounded,
                     ),
                   ],
                 ),
@@ -415,7 +415,7 @@ class TempoScreen extends StatelessWidget {
                       child: Selo(
                         texto: d.liturgia.santo,
                         cor: d.paleta.acento,
-                        icone: Icons.auto_awesome_rounded,
+                        icone: Icons.wb_sunny_rounded,
                       ),
                     ),
                   ),
@@ -467,7 +467,7 @@ class SantoScreen extends StatelessWidget {
                 ),
                 const Spacer(),
                 Icon(
-                  Icons.auto_awesome_rounded,
+                  Icons.wb_sunny_rounded,
                   size: deitado ? 40 : 56,
                   color: d.paleta.acentoClaro,
                 ),
@@ -475,10 +475,7 @@ class SantoScreen extends StatelessWidget {
                 Text(
                   d.liturgia.santo,
                   textAlign: TextAlign.center,
-                  style: estiloTitulo(
-                    deitado ? 30 : 40,
-                    cor: d.paleta.acentoClaro,
-                  ),
+                  style: estiloTitulo(deitado ? 30 : 40),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -722,9 +719,9 @@ class HomeScreen extends StatelessWidget {
                     SizedBox(height: deitado ? 2 : 8),
                     if (!deitado)
                       Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SimboloShema(
                                 tamanho: 50,
@@ -751,7 +748,6 @@ class HomeScreen extends StatelessWidget {
                           // em tela inteira ao tocar, nunca no card.
                           const SizedBox(height: 8),
                           Wrap(
-                            alignment: WrapAlignment.center,
                             spacing: 8,
                             runSpacing: 6,
                             children: [
@@ -766,7 +762,7 @@ class HomeScreen extends StatelessWidget {
                                   texto:
                                       '${decoracao.nomeTempo} · ${decoracao.nomeCor}',
                                   cor: decoracao.paleta.acento,
-                                  icone: Icons.palette_rounded,
+                                  icone: Icons.circle_rounded,
                                 ),
                               ),
                               if (decoracao.temSanto &&
@@ -784,7 +780,7 @@ class HomeScreen extends StatelessWidget {
                                   child: Selo(
                                     texto: decoracao.liturgia.santo,
                                     cor: ShemaColors.superficieAlta,
-                                    icone: Icons.auto_awesome_rounded,
+                                    icone: Icons.wb_sunny_rounded,
                                   ),
                                 ),
                             ],
@@ -799,7 +795,6 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           if (!deitado) ...[
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const MedallhaoArea(
                                   icone: Icons.groups_rounded,
@@ -926,7 +921,11 @@ class HomeScreen extends StatelessWidget {
                           return Column(
                             children: [
                               for (var f = 0; f < fileiras.length; f++) ...[
+                                // Hierarquia, não grade uniforme: a
+                                // primeira fileira (Liturgia e Mural)
+                                // respira mais que as outras.
                                 Expanded(
+                                  flex: f == 0 ? 3 : 2,
                                   child: Row(
                                     children: [
                                       for (
@@ -1045,10 +1044,7 @@ class _CardAreaHome extends StatelessWidget {
                     child: Text(
                       area.nome,
                       maxLines: 1,
-                      style: estiloTitulo(
-                        compacto ? 14 : 16,
-                        cor: ShemaColors.douradoClaro,
-                      ),
+                      style: estiloTitulo(compacto ? 15 : 18),
                     ),
                   ),
                 ],

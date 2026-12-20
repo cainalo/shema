@@ -479,10 +479,10 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                 RichText(
                   text: TextSpan(
                     style: TextStyle(
-                      fontFamily: 'Roboto',
+                      fontFamily: 'ShemaSerif',
                       color: ShemaColors.marfim,
                       fontSize: 18,
-                      height: 1.5,
+                      height: 1.55,
                       decoration: marcacao?.sublinhado == true
                           ? TextDecoration.underline
                           : null,

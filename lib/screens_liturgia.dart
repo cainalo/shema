@@ -65,7 +65,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: ShemaColors.superficie,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(8),
           side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
         ),
         title: Text('Intenção do dia', style: estiloTitulo(22)),
@@ -238,7 +238,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
           runSpacing: 8,
           children: [
             Selo(texto: l.tempo, icone: Icons.wb_sunny_rounded),
-            Selo(texto: 'Cor ${l.cor}', cor: cor, icone: Icons.palette_rounded),
+            Selo(texto: 'Cor ${l.cor}', cor: cor, icone: Icons.circle_rounded),
             Selo(
               texto: 'Ano ${l.cicloDominical} · semana ${l.cicloSemanal}',
               icone: Icons.calendar_month_rounded,
@@ -271,7 +271,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.auto_awesome_rounded, size: 22),
+                const Icon(Icons.wb_sunny_rounded, size: 22),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -304,7 +304,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       children: [
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(8),
             child: Image.asset(decoracaoDoDia(l.data).imagem, fit: BoxFit.cover),
           ),
         ),

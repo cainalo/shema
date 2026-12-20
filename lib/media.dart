@@ -368,7 +368,7 @@ class _BotaoAudioState extends State<BotaoAudio> {
                 LinearProgressIndicator(
                   value: progresso,
                   minHeight: 8,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(3),
                   backgroundColor: ShemaColors.noite,
                   color: ShemaColors.dourado,
                 ),

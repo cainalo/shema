@@ -240,3 +240,18 @@ Na mesma versão, pedido dele de excluir preparações: lixeira em cada
 card da lista (só fora da sala), confirmação clara com o nome,
 apaga só aquela preparação e os dados locais dela, cancela os
 avisos dela e avisa na tela.
+
+### 2026-12-20 — Muse (1.8.0 local, sem push)
+
+Revisão visual pedida pelo Cainã: diminuir a cara de app feito por
+IA, com pesquisa na internet. Tells encontrados e removidos: degradê
+de fundo com estrelinhas e colinas, tudo arredondado igual e pílula,
+título em Roboto pesada com sombra, selo pílula centrado, nomes de
+área em caixa alta, ícones genéricos de brilho e paleta, cantos
+gigantes em modais. Identidade nova, linguagem de missal e ficha:
+fundo chapado tingido pela cor do tempo com grão fino de papel, arco
+fino único e linha do horizonte, título serifado ShemaSerif sem
+sombra, card quase reto com lombada na cor do tempo e filete
+interno, botão reto com sombra dura curta e resposta ao toque, selo
+retangular, cabeçalho com filete do missal, home alinhada à esquerda.
+Funções intactas. Prints antes/depois em prints-identidade/.

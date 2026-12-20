@@ -400,11 +400,11 @@ void main() {
       expect(find.text('SHEMÁ'), findsOneWidget);
       expect(find.text('Criar sala'), findsOneWidget);
       expect(find.text('Entrar com QR'), findsOneWidget);
-      expect(find.text('LITURGIA'), findsOneWidget);
-      expect(find.text('MURAL'), findsOneWidget);
-      expect(find.text('FESTIVAL'), findsOneWidget);
+      expect(find.text('Liturgia'), findsOneWidget);
+      expect(find.text('Mural'), findsOneWidget);
+      expect(find.text('Festival'), findsOneWidget);
       expect(find.text('Ranking'), findsOneWidget);
-      expect(find.text('ÁLBUM'), findsOneWidget);
+      expect(find.text('Álbum'), findsWidgets);
       expect(find.text('Loja'), findsNothing);
       expect(find.text('a vida do Caminho, partilhada'), findsNothing);
       expect(find.text('fotos e vídeos partilhados'), findsNothing);
@@ -436,7 +436,7 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
-      expect(find.text('MURAL'), findsOneWidget);
+      expect(find.text('Mural'), findsOneWidget);
       await tester.tap(find.text('Entrar'));
       await tester.pumpAndSettle();
       expect(find.text('Partilhar foto ou vídeo'), findsOneWidget);

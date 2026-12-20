@@ -193,7 +193,7 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
               if (_lendo) ...[
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(8),
                     child: MobileScanner(
                       onDetect: (captura) {
                         for (final codigo in captura.barcodes) {

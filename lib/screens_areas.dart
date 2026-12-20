@@ -387,7 +387,7 @@ Future<bool> _confirmar(
     builder: (context) => AlertDialog(
       backgroundColor: ShemaColors.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(8),
         side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
       ),
       title: Text(titulo, style: estiloTitulo(22)),
@@ -729,7 +729,7 @@ Future<String?> _pedirTexto(
     builder: (context) => AlertDialog(
       backgroundColor: ShemaColors.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(8),
         side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
       ),
       title: Text(tituloDialogo, style: estiloTitulo(22)),

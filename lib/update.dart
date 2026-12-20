@@ -426,7 +426,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.auto_awesome_rounded,
+            Icons.wb_sunny_rounded,
             size: 54,
             color: d.paleta.acentoClaro,
           ),
@@ -461,7 +461,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
           insetPadding: const EdgeInsets.all(16),
           backgroundColor: Colors.transparent,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(8),
             child: SizedBox(
               height: deitado ? 340 : 560,
               child: IlustracaoTelaInteira(
@@ -475,7 +475,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
                         child: Selo(
                           texto: '${d.nomeTempo} · ${d.nomeCor}',
                           cor: d.paleta.acento,
-                          icone: Icons.palette_rounded,
+                          icone: Icons.circle_rounded,
                         ),
                       ),
                       Expanded(child: conteudo),
@@ -540,7 +540,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
               color: i == _pagina
                   ? d.paleta.acento
                   : ShemaColors.marfim.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(99),
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
       ],
@@ -575,7 +575,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
       children: [
         if (_baixando)
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               value: progresso,
               minHeight: 10,
@@ -632,9 +632,10 @@ class _TourDialog extends StatefulWidget {
 class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
-    ('A cor do tempo', Icons.palette_rounded),
-    ('Festas decoradas', Icons.celebration_rounded),
-    ('Santo do dia', Icons.auto_awesome_rounded),
+    ('Visual do missal', Icons.menu_book_rounded),
+    ('A cor do tempo', Icons.circle_rounded),
+    ('Festas decoradas', Icons.church_rounded),
+    ('Santo do dia', Icons.wb_sunny_rounded),
     ('Datas e avisos', Icons.event_rounded),
     ('Escrever minha parte', Icons.edit_note_rounded),
     ('Marcar a Bíblia', Icons.bookmark_rounded),
@@ -654,7 +655,7 @@ class _TourDialogState extends State<_TourDialog> {
           insetPadding: const EdgeInsets.all(16),
           backgroundColor: Colors.transparent,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(8),
             child: SizedBox(
               height: 520,
               child: IlustracaoTelaInteira(
@@ -690,7 +691,7 @@ class _TourDialogState extends State<_TourDialog> {
                                     : ShemaColors.marfim.withValues(
                                         alpha: 0.45,
                                       ),
-                                borderRadius: BorderRadius.circular(99),
+                                borderRadius: BorderRadius.circular(3),
                               ),
                             ),
                         ],

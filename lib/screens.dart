@@ -26,6 +26,7 @@ import 'models.dart';
 import 'preparacao_data.dart';
 import 'screens_preparacao_data.dart';
 import 'room.dart';
+import 'santos_base.dart';
 import 'roteiro_arte.dart';
 import 'sound.dart';
 import 'store.dart';
@@ -489,13 +490,25 @@ class SantoScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: deitado ? 14 : 24),
+                BotaoPrincipal(
+                  texto: 'História do santo',
+                  icone: Icons.auto_stories_rounded,
+                  altura: 58,
+                  cor: d.paleta.acento,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => HistoriaSantoScreen(decoracao: d),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Partilhar intenção',
                         icone: Icons.favorite_rounded,
-                        cor: d.paleta.acento,
+                        cor: ShemaColors.azul,
                         onPressed: () =>
                             abrirArea(context, store, areaPorId('liturgia')),
                       ),
@@ -505,7 +518,7 @@ class SantoScreen extends StatelessWidget {
                       child: BotaoPrincipal(
                         texto: 'Partilhar foto',
                         icone: Icons.photo_camera_rounded,
-                        cor: ShemaColors.azul,
+                        cor: ShemaColors.oliva,
                         onPressed: () =>
                             abrirArea(context, store, areaPorId('mural')),
                       ),
@@ -877,6 +890,18 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                    const SizedBox(height: 8),
+                    BotaoPrincipal(
+                      texto: 'Bíblia completa',
+                      icone: Icons.auto_stories_rounded,
+                      altura: deitado ? 36 : 46,
+                      cor: ShemaColors.azul,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BibliaScreen(),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     Expanded(
                       child: LayoutBuilder(
@@ -910,7 +935,9 @@ class HomeScreen extends StatelessWidget {
                                         Expanded(
                                           child: _CardAreaHome(
                                             area: fileiras[f][i],
-                                            compacto: deitado,
+                                            compacto:
+                                                deitado ||
+                                                limites.maxHeight < 400,
                                             onTap: () => abrirArea(
                                               context,
                                               store,
@@ -1003,23 +1030,27 @@ class _CardAreaHome extends StatelessWidget {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    area.nome,
-                    maxLines: 1,
-                    style: estiloTitulo(
-                      compacto ? 14 : 16,
-                      cor: ShemaColors.douradoClaro,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      area.nome,
+                      maxLines: 1,
+                      style: estiloTitulo(
+                        compacto ? 14 : 16,
+                        cor: ShemaColors.douradoClaro,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -1511,6 +1542,142 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                 },
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// História do santo em páginas simples, sem rolagem: fatos verificáveis
+/// da base, frase, padroeiro e o que não se sabe com certeza.
+class HistoriaSantoScreen extends StatefulWidget {
+  const HistoriaSantoScreen({super.key, required this.decoracao});
+  final DecoracaoTempo decoracao;
+
+  @override
+  State<HistoriaSantoScreen> createState() => _HistoriaSantoScreenState();
+}
+
+class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
+  int _pagina = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.decoracao;
+    final info = santoInfoPorNome(d.liturgia.santo);
+    final paginas = <(String, List<String>)>[];
+    if (info == null) {
+      paginas.add((
+        'O que se sabe',
+        [
+          'Hoje a Igreja celebra ${d.liturgia.santo}.',
+          'A história completa ainda não entrou na base do Shemá.',
+        ],
+      ));
+    } else {
+      for (var i = 0; i < info.fatos.length; i += 2) {
+        paginas.add((
+          i == 0 ? 'Quem foi' : 'História',
+          info.fatos.skip(i).take(2).toList(),
+        ));
+      }
+      final extras = <String>[
+        if (info.frase.isNotEmpty) info.frase,
+        if (info.padroeiro.isNotEmpty) 'Padroeiro: ${info.padroeiro}',
+        if (info.incerteza.isNotEmpty) info.incerteza,
+      ];
+      if (extras.isNotEmpty) paginas.add(('Para guardar', extras));
+    }
+    final pagina = _pagina.clamp(0, paginas.length - 1);
+    final (tituloPagina, textos) = paginas[pagina];
+    return TemaLiturgicoScope(
+      paleta: d.paleta,
+      child: Scaffold(
+        body: IlustracaoTelaInteira(
+          caminho: d.imagem,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                      color: d.paleta.acentoClaro,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    Expanded(
+                      child: Text(
+                        d.liturgia.santo,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: estiloTitulo(24, cor: d.paleta.acentoClaro),
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  tituloPagina,
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(30, cor: d.paleta.acentoClaro),
+                ),
+                const SizedBox(height: 16),
+                ShemaCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final texto in textos)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            texto,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              height: 1.45,
+                              fontWeight: FontWeight.w600,
+                              color: ShemaColors.marfim,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Anterior',
+                        altura: 54,
+                        cor: ShemaColors.azul,
+                        onPressed: pagina == 0
+                            ? null
+                            : () => setState(() => _pagina = pagina - 1),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('${pagina + 1} de ${paginas.length}'),
+                    ),
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Próxima',
+                        altura: 54,
+                        cor: d.paleta.acento,
+                        onPressed: pagina >= paginas.length - 1
+                            ? null
+                            : () => setState(() => _pagina = pagina + 1),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

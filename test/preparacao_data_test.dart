@@ -112,8 +112,12 @@ void main() {
       expect(rotuloEscreverParte(parte('catequese')), 'Escrever a catequese');
       expect(
         rotuloEscreverParte(parte('monicao', 'já escrevi')),
-        'Minha parte escrita',
+        'Minha monição',
       );
+      expect(rotuloEscreverParte(parte('leitura')), 'Minhas anotações');
+      expect(rotuloEscreverParte(parte('evangelho')), 'Minhas anotações');
+      expect(rotuloEscreverParte(parte('canto')), 'Minhas anotações');
+      expect(tituloTextoParte(parte('leitura')), 'Minhas anotações');
       expect(tituloTextoParte(parte('questionario')), 'Meu grupo');
     });
   });

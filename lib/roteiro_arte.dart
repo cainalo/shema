@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import 'cantos_caminho.dart';
 import 'models.dart';
 import 'preparacao_data.dart';
 import 'tempo_liturgico.dart';
@@ -22,16 +23,35 @@ import 'theme.dart';
 
 /// Uma linha do roteiro: título da parte e quem faz / o que é.
 class LinhaRoteiro {
-  const LinhaRoteiro(this.titulo, [this.detalhe = '']);
+  const LinhaRoteiro(
+    this.titulo, [
+    this.detalhe = '',
+    this.categoria = '',
+    this.corCanto = '',
+    this.texto = '',
+  ]);
   final String titulo;
   final String detalhe;
+  final String categoria;
+  final String corCanto;
+
+  /// Texto dos versículos escolhidos, quando é leitura.
+  final String texto;
 
   Map<String, dynamic> toJson() => {
     't': titulo,
     if (detalhe.isNotEmpty) 'd': detalhe,
+    if (categoria.isNotEmpty) 'c': categoria,
+    if (corCanto.isNotEmpty) 'cor': corCanto,
+    if (texto.isNotEmpty) 'txt': texto,
   };
-  static LinhaRoteiro fromJson(Map<String, dynamic> j) =>
-      LinhaRoteiro(j['t'] as String? ?? '', j['d'] as String? ?? '');
+  static LinhaRoteiro fromJson(Map<String, dynamic> j) => LinhaRoteiro(
+    j['t'] as String? ?? '',
+    j['d'] as String? ?? '',
+    j['c'] as String? ?? '',
+    j['cor'] as String? ?? '',
+    j['txt'] as String? ?? '',
+  );
 }
 
 class RoteiroCelebracao {
@@ -116,7 +136,7 @@ RoteiroCelebracao roteiroDaCelebracao(
     }
   } else if (celebracao.tipo == 'catequeses') {
     for (final parte in celebracao.partes) {
-      linhas.add(LinhaRoteiro(parte.nome, _quem(parte)));
+      linhas.add(LinhaRoteiro(parte.nome, _quem(parte), parte.categoria));
     }
   } else {
     for (final parte in celebracao.partes) {
@@ -135,7 +155,15 @@ RoteiroCelebracao roteiroDaCelebracao(
         ].join(' · '),
         _ => _quem(parte),
       };
-      linhas.add(LinhaRoteiro(parte.nome, detalhe));
+      linhas.add(
+        LinhaRoteiro(
+          parte.categoria == 'evangelho' ? 'Evangelho' : parte.nome,
+          detalhe,
+          parte.categoria,
+          cantoDoCatalogo(parte.canto)?.cor ?? '',
+          parte.textoLeitura,
+        ),
+      );
     }
   }
   return RoteiroCelebracao(
@@ -200,167 +228,304 @@ Future<bool> salvarImagemArte(Uint8List png, String nome) async {
   }
 }
 
-/// A arte em si: ilustração do tempo no topo, roteiro numerado na
-/// ordem, assinatura SHEMÁ. Feita para virar imagem.
+/// A arte em si: tela inteira vertical, ilustração do tempo ao fundo,
+/// título em tipografia própria e cada parte no seu card, sem corte
+/// nem sobreposição. Feita para virar imagem e ler no WhatsApp.
 class ArteRoteiro extends StatelessWidget {
   const ArteRoteiro({super.key, required this.roteiro, this.agora});
 
   final RoteiroCelebracao roteiro;
   final DateTime? agora;
 
+  IconData _icone(String categoria) => switch (categoria) {
+    'monicao' || 'monicao-canto' => Icons.campaign_rounded,
+    'canto' || 'canto-resposta' => Icons.music_note_rounded,
+    'leitura' => Icons.menu_book_rounded,
+    'evangelho' => Icons.auto_stories_rounded,
+    'catequese' => Icons.school_rounded,
+    'questionario' => Icons.home_rounded,
+    _ => Icons.brightness_7_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final d = decoracaoDoDia(roteiro.dataHora ?? agora);
     final linhas = roteiro.linhas;
-    // Fonte encolhe conforme a quantidade de linhas, sem cortar.
-    final fonte = linhas.length <= 10
-        ? 17.0
-        : linhas.length <= 14
-        ? 15.0
-        : 13.0;
+    final muitas = linhas.length > 14;
+    final comTexto = linhas.where((l) => l.texto.isNotEmpty).length;
+    final fonteTitulo = muitas ? 14.0 : 15.5;
+    final fonteDetalhe = muitas ? 13.0 : 14.0;
     return TemaLiturgicoScope(
       paleta: d.paleta,
-      child: Container(
-        color: ShemaColors.noite,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: linhas.length > 14 ? 150 : 190,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    d.imagem,
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.25),
-                    errorBuilder: (_, _, _) =>
-                        const ColoredBox(color: ShemaColors.noite),
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(
+          width: 450,
+          height: 300 + linhas.length * 82 + comTexto * 44,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                d.imagem,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.35),
+                errorBuilder: (_, _, _) =>
+                    const ColoredBox(color: ShemaColors.noite),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ShemaColors.noite.withValues(alpha: 0.55),
+                      ShemaColors.noite.withValues(alpha: 0.88),
+                      ShemaColors.noite.withValues(alpha: 0.97),
+                    ],
+                    stops: const [0, 0.38, 1],
                   ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x660D0F16), Color(0xF20D0F16)],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
                       children: [
-                        Selo(
-                          texto: '${d.nomeTempo} · ${d.nomeCor}',
-                          cor: d.paleta.acento,
-                          icone: Icons.palette_rounded,
+                        SimboloShema(tamanho: 34, corSol: d.paleta.acentoClaro),
+                        const SizedBox(width: 8),
+                        Text(
+                          'SHEMÁ',
+                          style: TextStyle(
+                            fontFamily: 'ShemaSerif',
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 4,
+                            color: d.paleta.acentoClaro,
+                          ),
                         ),
                         const Spacer(),
-                        Text(
-                          roteiro.titulo,
-                          maxLines: 2,
-                          style: estiloTitulo(30, cor: d.paleta.acentoClaro),
+                        Flexible(
+                          child: Selo(
+                            texto: '${d.nomeTempo} · ${d.nomeCor}',
+                            cor: d.paleta.acento,
+                            icone: Icons.palette_rounded,
+                          ),
                         ),
-                        if (roteiro.tema.isNotEmpty)
-                          Text(
-                            roteiro.tema,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: ShemaColors.marfim,
-                            ),
-                          ),
-                        if (roteiro.dataHora != null)
-                          Text(
-                            formatarDataHora(roteiro.dataHora!),
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: d.paleta.acentoClaro,
-                            ),
-                          ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 14, 22, 10),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < linhas.length; i++)
-                      Expanded(
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 13,
-                              backgroundColor: d.paleta.acento,
-                              child: Text(
-                                '${i + 1}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900,
-                                  color: corTextoSobre(d.paleta.acento),
-                                ),
-                              ),
+                    const SizedBox(height: 14),
+                    Text(
+                      roteiro.titulo,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: TextStyle(
+                        fontFamily: 'ShemaSerif',
+                        fontSize: muitas ? 25 : 28,
+                        fontWeight: FontWeight.w900,
+                        height: 1.08,
+                        color: ShemaColors.marfim,
+                        shadows: const [
+                          Shadow(
+                            color: Color(0xCC000000),
+                            offset: Offset(2, 2),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (roteiro.tema.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        roteiro.tema,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontFamily: 'ShemaSerif',
+                          fontStyle: FontStyle.italic,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: d.paleta.acentoClaro,
+                        ),
+                      ),
+                    ],
+                    if (roteiro.dataHora != null) ...[
+                      const SizedBox(height: 8),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: d.paleta.acento.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            formatarDataHora(roteiro.dataHora!),
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: corTextoSobre(d.paleta.acento),
                             ),
-                            const SizedBox(width: 10),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < linhas.length; i++) ...[
                             Expanded(
-                              child: RichText(
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                text: TextSpan(
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: fonte,
-                                    color: ShemaColors.marfim,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: linhas[i].titulo,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                      ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: linhas[i].corCanto.isEmpty
+                                      ? ShemaColors.noite.withValues(
+                                          alpha: 0.72,
+                                        )
+                                      : Color(corFundoCanto(linhas[i].corCanto))
+                                            .withValues(alpha: 0.94),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: d.paleta.borda.withValues(
+                                      alpha: 0.85,
                                     ),
-                                    if (linhas[i].detalhe.isNotEmpty)
-                                      TextSpan(
-                                        text: ' — ${linhas[i].detalhe}',
-                                        style: TextStyle(
+                                    width: 1.8,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x66000000),
+                                      offset: Offset(3, 3),
+                                      blurRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        color: d.paleta.acento,
+                                        borderRadius:
+                                            const BorderRadius.vertical(
+                                              top: Radius.circular(17),
+                                              bottom: Radius.circular(9),
+                                            ),
+                                        border: Border.all(
                                           color: d.paleta.acentoClaro,
-                                          fontWeight: FontWeight.w700,
+                                          width: 1.6,
                                         ),
                                       ),
+                                      child: Center(
+                                        child: Text(
+                                          '${i + 1}',
+                                          style: TextStyle(
+                                            fontFamily: 'ShemaSerif',
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w900,
+                                            color: corTextoSobre(
+                                              d.paleta.acento,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 11),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            linhas[i].titulo,
+                                            maxLines: 2,
+                                            style: TextStyle(
+                                              fontFamily: 'Roboto',
+                                              fontSize: fonteTitulo,
+                                              fontWeight: FontWeight.w800,
+                                              height: 1.1,
+                                              color: linhas[i].corCanto.isEmpty
+                                                  ? ShemaColors.marfim
+                                                  : ShemaColors.tinta,
+                                            ),
+                                          ),
+                                          if (linhas[i].detalhe.isNotEmpty)
+                                            Text(
+                                              linhas[i].detalhe,
+                                              maxLines: 2,
+                                              style: TextStyle(
+                                                fontFamily: 'ShemaSerif',
+                                                fontStyle: FontStyle.italic,
+                                                fontSize: fonteDetalhe,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.1,
+                                                color:
+                                                    linhas[i].corCanto.isEmpty
+                                                    ? d.paleta.acentoClaro
+                                                    : ShemaColors.tinta
+                                                          .withValues(
+                                                            alpha: 0.75,
+                                                          ),
+                                              ),
+                                            ),
+                                          if (linhas[i].texto.isNotEmpty)
+                                            Text(
+                                              linhas[i].texto.replaceAll(
+                                                '\n',
+                                                ' ',
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontFamily: 'ShemaSerif',
+                                                fontStyle: FontStyle.italic,
+                                                fontSize: 12,
+                                                height: 1.25,
+                                                color:
+                                                    linhas[i].corCanto.isEmpty
+                                                    ? ShemaColors.marfim
+                                                          .withValues(
+                                                            alpha: 0.85,
+                                                          )
+                                                    : ShemaColors.tinta
+                                                          .withValues(
+                                                            alpha: 0.8,
+                                                          ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      _icone(linhas[i].categoria),
+                                      size: 20,
+                                      color: d.paleta.acentoClaro,
+                                    ),
                                   ],
                                 ),
                               ),
                             ),
+                            if (i < linhas.length - 1)
+                              SizedBox(height: muitas ? 5 : 7),
                           ],
-                        ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SimboloShema(tamanho: 44, corSol: d.paleta.acentoClaro),
-                  const SizedBox(width: 10),
-                  Text(
-                    'SHEMÁ',
-                    style: estiloTitulo(20, cor: d.paleta.acentoClaro),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -450,50 +615,47 @@ class _ArteRoteiroScreenState extends State<ArteRoteiroScreen> {
                 const Cabecalho(titulo: 'Arte do roteiro'),
                 const SizedBox(height: 8),
                 Expanded(
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: widget.roteiro.linhas.length > 14 ? 0.60 : 4 / 5,
-                      child: RepaintBoundary(
-                        key: _chaveArte,
-                        child: ArteRoteiro(
-                          roteiro: widget.roteiro,
-                          agora: widget.agora,
-                        ),
-                      ),
+                  child: RepaintBoundary(
+                    key: _chaveArte,
+                    child: ArteRoteiro(
+                      roteiro: widget.roteiro,
+                      agora: widget.agora,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: BotaoPrincipal(
-                        texto: 'Baixar arte',
+                        texto: 'Baixar',
                         icone: Icons.download_rounded,
-                        altura: 58,
+                        altura: 56,
                         cor: d.paleta.acento,
                         onPressed: _ocupado ? null : _baixar,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Partilhar',
                         icone: Icons.share_rounded,
-                        altura: 58,
+                        altura: 56,
                         cor: ShemaColors.oliva,
                         onPressed: _ocupado ? null : _partilhar,
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'QR',
+                        icone: Icons.qr_code_2_rounded,
+                        altura: 56,
+                        cor: ShemaColors.azul,
+                        onPressed: _mostrarQr,
+                      ),
+                    ),
                   ],
-                ),
-                const SizedBox(height: 10),
-                BotaoPrincipal(
-                  texto: 'Mostrar QR',
-                  icone: Icons.qr_code_2_rounded,
-                  altura: 58,
-                  cor: ShemaColors.azul,
-                  onPressed: _mostrarQr,
                 ),
               ],
             ),

@@ -258,6 +258,7 @@ class PartePreparacao {
     this.texto = '',
     this.canto = '',
     this.referencia = '',
+    this.textoLeitura = '',
     this.audioCaminho,
     this.audioBase64,
   });
@@ -275,6 +276,9 @@ class PartePreparacao {
   String texto;
   String canto;
   String referencia;
+
+  /// Texto dos versículos escolhidos no menu da Bíblia.
+  String textoLeitura;
   String? audioCaminho;
   String? audioBase64;
 
@@ -288,6 +292,7 @@ class PartePreparacao {
     'texto': texto,
     'canto': canto,
     'referencia': referencia,
+    'textoLeitura': textoLeitura,
     'audioCaminho': audioCaminho,
     if (comMidia) 'audioBase64': audioBase64,
   };
@@ -302,6 +307,7 @@ class PartePreparacao {
     texto: j['texto'] as String? ?? '',
     canto: j['canto'] as String? ?? '',
     referencia: j['referencia'] as String? ?? '',
+    textoLeitura: j['textoLeitura'] as String? ?? '',
     audioCaminho: j['audioCaminho'] as String?,
     audioBase64: j['audioBase64'] as String?,
   );
@@ -766,3 +772,28 @@ String novoId() =>
     (DateTime.now().millisecond * 7919 % 9973).toRadixString(36);
 
 String codificarJson(Object? valor) => jsonEncode(valor);
+
+/// A preparação de exemplo que versões antigas criavam sozinhas,
+/// ainda intocada. Quem cria as preparações é a pessoa.
+bool ehPreparacaoSemeada(Preparacao p) =>
+    p.nome == 'Teminha de sábado' &&
+    p.tipo == 'teminha' &&
+    p.tema.isEmpty &&
+    p.data.isEmpty &&
+    p.responsavelComunidade.isEmpty &&
+    p.encontroDataHora == null &&
+    p.encontroTarefas.isEmpty &&
+    p.perguntas.every((q) => q.trim().isEmpty) &&
+    p.celebracoes.every(
+      (c) =>
+          c.dataHora == null &&
+          c.partes.every(
+            (parte) =>
+                parte.estado == 'a fazer' &&
+                parte.responsavel.isEmpty &&
+                parte.canto.isEmpty &&
+                parte.referencia.isEmpty &&
+                parte.texto.trim().isEmpty &&
+                parte.nota.trim().isEmpty,
+          ),
+    );

@@ -99,12 +99,12 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Baixar arte'), findsOneWidget);
+      expect(find.text('Baixar'), findsOneWidget);
       expect(find.text('Partilhar'), findsOneWidget);
-      expect(find.text('Mostrar QR'), findsOneWidget);
+      expect(find.text('QR'), findsOneWidget);
       expect(find.byType(ArteRoteiro), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Mostrar QR'));
+      await tester.tap(find.text('QR'));
       await tester.pumpAndSettle();
       expect(find.text('QR do roteiro'), findsOneWidget);
       expect(tester.takeException(), isNull);

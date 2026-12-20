@@ -178,3 +178,30 @@ Novas ilustrações originais: `natal.webp`, `pascoa.webp`,
 `Shema-Version: 1.6.0+8` e `Shema-Novidades: A cor do tempo; Festas
 decoradas; Santo do dia; Arte do roteiro`. Não testado em aparelho
 real; download/partilha da arte e leitura do QR precisam de teste.
+
+### 2026-12-19 — Muse (1.6.1 local, sem push)
+
+Correções do teste real do Cainã: lista de preparações começa vazia
+(sem teminha semeado; o intocado de versões antigas sai na carga),
+sem marcação "sem responsável", sem gravar áudio dentro das funções,
+"Minhas anotações" nas leituras/partes (monição continua monição) e
+canto clicável com nome exato, etapa e caminho oficial da letra.
+Letras completas NÃO embutidas: Ressuscitou é direitos reservados,
+uso interno das comunidades, sem licença livre verificável; botão
+abre a página oficial por etapa e o app oficial Ressuscitou.
+Prints olhados em `~/workspace/shema-apk/prints-correcoes/`.
+
+Continuação 1.6.1: arte do roteiro refeita em tela inteira (ilustração
+do tempo, serifada Noto Serif OFL em `assets/fontes/`, cards numerados,
+altura pela quantidade de partes); cor de cada canto no catálogo,
+preparação e arte (Branco Pré-catecumenato, Azul Catecumenato, Verde
+Eleição, Amarelo Liturgia — cor por etapa/cartão; os 32 litúrgicos do
+índice Brasília 2017 seguem a classificação adotada, sem confirmação
+canto a canto); botão grande "Bíblia completa" na home; leitura da
+Bíblia com rolagem, cada capítulo numa página, marcações/notas/busca/
+histórico mantidos; na preparação, "Escolher leitura" abre menu da
+Bíblia (livro, capítulo, versículos, confirmar) e referência + texto
+ficam na parte e na arte; santo do dia com "História do santo" em
+páginas simples, base verificável de 64 fichas em `lib/santos_base.dart`
+(CNBB/Martirológio/Vatican News, incerteza explícita, fallback honesto).
+110 testes, analyze limpo. Prints em `~/workspace/shema-apk/prints-finais/`.

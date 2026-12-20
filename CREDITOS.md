@@ -104,3 +104,5 @@ Observações:
 - **Ilustrações das festas (1.6.0):** Natal, Páscoa, Quaresma e
   Pentecostes são ilustrações originais geradas para o Shemá, sem
   copiar obra, ícone ou foto de terceiros.
+- **Fonte da arte do roteiro:** Noto Serif Bold e Bold Italic
+  (Google, SIL Open Font License 1.1), em `assets/fontes/`.

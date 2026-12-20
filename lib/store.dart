@@ -40,7 +40,7 @@ class ShemaStore extends ChangeNotifier {
     preparacoes = _lerLista(
       prefs.getString(_kPreparacoes),
       Preparacao.fromJson,
-    );
+    ).where((p) => !ehPreparacaoSemeada(p)).toList();
     voltouHoje = perfil.registrarDia(DateTime.now());
     carregado = true;
     await salvar();

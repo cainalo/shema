@@ -444,7 +444,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
                                         child: deitado
                                             ? Text(
                                                 tarefa.responsavel.isEmpty
-                                                    ? '${tarefa.tarefa} · sem responsável'
+                                                    ? tarefa.tarefa
                                                     : '${tarefa.tarefa} · ${tarefa.responsavel}',
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -470,26 +470,27 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
                                                       fontSize: 16,
                                                     ),
                                                   ),
-                                                  Text(
-                                                    tarefa.responsavel.isEmpty
-                                                        ? 'sem responsável'
-                                                        : tarefa.responsavel,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                      fontSize: 15,
-                                                      color:
-                                                          tarefa
-                                                              .responsavel
-                                                              .isEmpty
-                                                          ? ShemaColors.areia
-                                                          : ShemaColors
-                                                                .douradoClaro,
+                                                  if (tarefa
+                                                      .responsavel
+                                                      .isNotEmpty)
+                                                    Text(
+                                                      tarefa.responsavel,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                        fontSize: 15,
+                                                        color:
+                                                            tarefa
+                                                                .responsavel
+                                                                .isEmpty
+                                                            ? ShemaColors.areia
+                                                            : ShemaColors
+                                                                  .douradoClaro,
+                                                      ),
                                                     ),
-                                                  ),
                                                 ],
                                               ),
                                       ),

@@ -197,27 +197,21 @@ int idAviso(String preparacaoId, int indiceCelebracao, int indiceMomento) {
 /// Título do botão de escrever, conforme a parte.
 String rotuloEscreverParte(PartePreparacao parte) {
   final escrita = parte.texto.trim().isNotEmpty;
-  final base = switch (parte.categoria) {
-    'monicao' || 'monicao-canto' => 'a monição',
-    'catequese' => 'a catequese',
-    'leitura' => 'a leitura',
-    'evangelho' => 'o Evangelho',
-    'canto' || 'canto-resposta' => 'o canto',
-    'questionario' => 'o grupo',
-    _ => 'minha parte',
+  return switch (parte.categoria) {
+    'monicao' ||
+    'monicao-canto' => escrita ? 'Minha monição' : 'Escrever a monição',
+    'catequese' => escrita ? 'Minha catequese' : 'Escrever a catequese',
+    'questionario' => 'Meu grupo',
+    _ => 'Minhas anotações',
   };
-  return escrita ? 'Minha parte escrita' : 'Escrever $base';
 }
 
 /// Título da tela de escrita/leitura da parte.
 String tituloTextoParte(PartePreparacao parte) => switch (parte.categoria) {
   'monicao' || 'monicao-canto' => 'Minha monição',
   'catequese' => 'Minha catequese',
-  'leitura' => 'Minha leitura',
-  'evangelho' => 'Evangelho',
-  'canto' || 'canto-resposta' => 'Meu canto',
   'questionario' => 'Meu grupo',
-  _ => 'Minha parte',
+  _ => 'Minhas anotações',
 };
 
 int contarPalavras(String texto) =>

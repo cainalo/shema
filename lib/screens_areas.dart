@@ -890,6 +890,19 @@ class _CantosScreenState extends State<CantosScreen> {
                     ),
                   const SizedBox(height: 8),
                   BotaoPrincipal(
+                    texto: 'Cantos do Caminho',
+                    icone: Icons.library_music_rounded,
+                    altura: 52,
+                    cor: ShemaColors.oliva,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            const _CatalogoCantosScreen(escolher: false),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  BotaoPrincipal(
                     texto: 'Gravar minha versão',
                     icone: Icons.mic_rounded,
                     cor: ShemaColors.azul,

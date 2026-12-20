@@ -358,7 +358,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
           child: CircularProgressIndicator(color: ShemaColors.douradoClaro),
         ),
         _EstadoCamera.semPermissao => _telaAviso(
-          icone: Icons.no_photography_rounded,
+          icone: Icons.no_photography,
           titulo: 'Permite a câmera',
           botao: 'Permitir',
           onPressed: () {
@@ -367,7 +367,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
           },
         ),
         _EstadoCamera.erro => _telaAviso(
-          icone: Icons.camera_alt_rounded,
+          icone: Icons.camera_alt,
           titulo: 'Câmera indisponível',
           botao: 'Tentar de novo',
           onPressed: () {
@@ -408,7 +408,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
             ),
             BotaoPrincipal(
               texto: botao,
-              icone: Icons.photo_camera_rounded,
+              icone: Icons.photo_camera,
               altura: 58,
               cor: ShemaColors.dourado,
               onPressed: onPressed,
@@ -416,7 +416,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
             const SizedBox(height: 9),
             BotaoPrincipal(
               texto: 'Usar a galeria',
-              icone: Icons.photo_library_rounded,
+              icone: Icons.photo_library,
               altura: 58,
               cor: ShemaColors.azul,
               onPressed: () =>
@@ -487,7 +487,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   child: Row(
                     children: [
                       _botaoRedondo(
-                        icone: Icons.arrow_back_rounded,
+                        icone: Icons.arrow_back,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       Expanded(
@@ -499,8 +499,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                       ),
                       _botaoRedondo(
                         icone: _lanterna
-                            ? Icons.flashlight_on_rounded
-                            : Icons.flashlight_off_rounded,
+                            ? Icons.flashlight_on
+                            : Icons.flashlight_off,
                         onPressed: _modoTeste ? null : _alternarLanterna,
                       ),
                     ],

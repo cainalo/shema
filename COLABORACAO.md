@@ -255,3 +255,20 @@ sombra, card quase reto com lombada na cor do tempo e filete
 interno, botão reto com sombra dura curta e resposta ao toque, selo
 retangular, cabeçalho com filete do missal, home alinhada à esquerda.
 Funções intactas. Prints antes/depois em prints-identidade/.
+
+### 2026-12-20 — Muse (1.9.0 local, sem push)
+
+Segunda passada visual: Cainã disse que a 1.8.0 ainda tinha cara de
+IA, citando a lombada lateral do card. Fora lombada, filete interno,
+sombra dura, arco decorativo, motivo no fundo, grade de caixas
+coloridas, selo pílula e ícone Material arredondado. Home vira índice
+editorial: linhas com filete, nome serifado grande e ícone vetorial
+próprio de cada área (lib/icones_areas.dart). Direção dele: cores
+mais vibrantes sobre a base escura, cor do tempo bem presente no
+nome, no botão e no ícone, sem gradiente genérico. Ilustrações
+tratadas em duotone profundo (assets/capas, script em
+prints-identidade2/tratar-capas.py) para combinarem com a noite.
+Na mesma versão, pedido dele: mural, festival, ranking, desafio e
+álbum fora da navegação por enquanto (areasVisiveis: Liturgia,
+Preparação, Cantos; roteiro da sala idem). Código preservado para
+voltarem. Prints antes/depois em prints-identidade2/.

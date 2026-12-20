@@ -14,9 +14,11 @@
 /// genérica de app feito por IA — nada de degradê de fundo, brilho,
 /// estrelinhas, tudo pílula e arredondado igual, título em fonte padrão
 /// pesada com sombra. A linguagem passa a ser a do missal e da ficha:
-/// cor chapada com grão fino, arco fino único, título serifado
-/// (ShemaSerif), card quase reto com lombada na cor do tempo e filete
-/// interno, botão reto com sombra dura curta e resposta ao toque.
+/// cor chapada com grão fino, título serifado (ShemaSerif) e índice
+/// editorial de filetes. Segunda passada (pedido do Cainã): fora a
+/// lombada lateral colorida, o filete interno, a sombra dura e a grade
+/// de caixas coloridas — cor viva entra no campo, no ícone e no botão,
+/// nunca como faixa decorativa na borda.
 library;
 
 import 'dart:math' as math;
@@ -36,14 +38,14 @@ class ShemaColors {
   /// Superfície um degrau acima (selecionado, diálogo, snackbar).
   static const superficieAlta = Color(0xFF2C2639);
 
-  static const dourado = Color(0xFFE8B84B);
+  static const dourado = Color(0xFFFFB81F);
   static const douradoClaro = Color(0xFFF6D47C);
-  static const tijolo = Color(0xFFDE6A4E);
-  static const azul = Color(0xFF6FA3D8);
-  static const oliva = Color(0xFFA8C686);
-  static const vinho = Color(0xFFD07A8C);
-  static const terracota = Color(0xFFE59A63);
-  static const ceu = Color(0xFF8FB8DD);
+  static const tijolo = Color(0xFFFF5A36);
+  static const azul = Color(0xFF2E9BFF);
+  static const oliva = Color(0xFF57D977);
+  static const vinho = Color(0xFFFF4D7E);
+  static const terracota = Color(0xFFFF8A2A);
+  static const ceu = Color(0xFF38B6FF);
 
   /// Texto principal sobre o escuro.
   static const marfim = Color(0xFFFFF3DC);
@@ -63,7 +65,6 @@ class ShemaColors {
   static const pastelVinho = Color(0xFF3E2230);
   static const pastelTerracota = Color(0xFF3E2A1D);
 }
-
 
 /// Motivo gráfico vetorial que decora o fundo conforme o tempo.
 /// Decoração cristã, nunca mascote de festa comercial.
@@ -113,8 +114,8 @@ class PaletaLiturgica {
 
   static const roxa = PaletaLiturgica(
     nomeCor: 'Roxo',
-    acento: Color(0xFF9B7ED9),
-    acentoClaro: Color(0xFFC9B3F2),
+    acento: Color(0xFFA06BFF),
+    acentoClaro: Color(0xFFC4A6FF),
     ceu: Color(0xFF2E2148),
     colina: Color(0xFF241536),
     motivo: MotivoLiturgico.velas,
@@ -122,8 +123,8 @@ class PaletaLiturgica {
 
   static const roxaDeserto = PaletaLiturgica(
     nomeCor: 'Roxo',
-    acento: Color(0xFF9B7ED9),
-    acentoClaro: Color(0xFFC9B3F2),
+    acento: Color(0xFFA06BFF),
+    acentoClaro: Color(0xFFC4A6FF),
     ceu: Color(0xFF33203F),
     colina: Color(0xFF3A2418),
     motivo: MotivoLiturgico.deserto,
@@ -131,8 +132,8 @@ class PaletaLiturgica {
 
   static const rosa = PaletaLiturgica(
     nomeCor: 'Rosa',
-    acento: Color(0xFFE8A0BF),
-    acentoClaro: Color(0xFFF6C9DA),
+    acento: Color(0xFFFF7BAC),
+    acentoClaro: Color(0xFFFFB3CC),
     ceu: Color(0xFF40263A),
     colina: Color(0xFF331A2E),
     motivo: MotivoLiturgico.velas,
@@ -140,8 +141,8 @@ class PaletaLiturgica {
 
   static const verde = PaletaLiturgica(
     nomeCor: 'Verde',
-    acento: Color(0xFF8FCB7A),
-    acentoClaro: Color(0xFFBFE3AC),
+    acento: Color(0xFF3ECF6E),
+    acentoClaro: Color(0xFF8FE8AC),
     ceu: Color(0xFF1E3826),
     colina: Color(0xFF14281C),
     motivo: MotivoLiturgico.oliveira,
@@ -167,8 +168,8 @@ class PaletaLiturgica {
 
   static const vermelha = PaletaLiturgica(
     nomeCor: 'Vermelho',
-    acento: Color(0xFFE86A5A),
-    acentoClaro: Color(0xFFF2A196),
+    acento: Color(0xFFFF4D3D),
+    acentoClaro: Color(0xFFFF9A8A),
     ceu: Color(0xFF46201E),
     colina: Color(0xFF331416),
     motivo: MotivoLiturgico.chamas,
@@ -176,8 +177,8 @@ class PaletaLiturgica {
 
   static const vermelhaCruz = PaletaLiturgica(
     nomeCor: 'Vermelho',
-    acento: Color(0xFFE86A5A),
-    acentoClaro: Color(0xFFF2A196),
+    acento: Color(0xFFFF4D3D),
+    acentoClaro: Color(0xFFFF9A8A),
     ceu: Color(0xFF3A1B22),
     colina: Color(0xFF26101A),
     motivo: MotivoLiturgico.cruz,
@@ -194,8 +195,8 @@ class PaletaLiturgica {
 
   static const mariana = PaletaLiturgica(
     nomeCor: 'Branco',
-    acento: Color(0xFF9FC2E8),
-    acentoClaro: Color(0xFFCFE3F7),
+    acento: Color(0xFF4DA3FF),
+    acentoClaro: Color(0xFF9CC8FF),
     ceu: Color(0xFF22354F),
     colina: Color(0xFF18263C),
     motivo: MotivoLiturgico.mariano,
@@ -250,8 +251,7 @@ PaletaLiturgica paletaLiturgica({
     'Verde' => PaletaLiturgica.verde,
     'Vermelho' => PaletaLiturgica.vermelha,
     'Preto' => PaletaLiturgica.preta,
-    'Branco' when tempo == 'Tempo do Natal' =>
-      PaletaLiturgica.brancaEstrela,
+    'Branco' when tempo == 'Tempo do Natal' => PaletaLiturgica.brancaEstrela,
     'Branco' => PaletaLiturgica.branca,
     _ => PaletaLiturgica.dourada,
   };
@@ -308,7 +308,10 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: paleta.acentoClaro,
-        textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontWeight: FontWeight.w800,
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -317,26 +320,23 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
       hintStyle: const TextStyle(color: ShemaColors.areia),
       labelStyle: const TextStyle(color: ShemaColors.areia),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(3),
         borderSide: BorderSide(color: paleta.borda, width: 1.6),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(3),
         borderSide: BorderSide(color: paleta.borda, width: 1.6),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: BorderSide(
-          color: paleta.acentoClaro,
-          width: 2.2,
-        ),
+        borderRadius: BorderRadius.circular(3),
+        borderSide: BorderSide(color: paleta.acentoClaro, width: 2.2),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: ShemaColors.superficie,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         side: BorderSide(color: paleta.borda, width: 1.8),
       ),
       titleTextStyle: estiloTitulo(24),
@@ -355,14 +355,12 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
         fontWeight: FontWeight.w700,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(3),
         side: BorderSide(color: paleta.borda, width: 1.4),
       ),
       behavior: SnackBarBehavior.floating,
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: paleta.acento,
-    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: paleta.acento),
   );
 }
 
@@ -382,15 +380,15 @@ TextStyle estiloTitulo(double tamanho, {Color cor = ShemaColors.marfim}) =>
 /// Rótulo curto de seção: caixa alta espaçada com filete, como cabeçalho
 /// de página de missal. Usar pouco — nunca sobre todo título.
 TextStyle estiloRotulo({Color cor = ShemaColors.areia}) => TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 2.2,
-      color: cor,
-    );
+  fontSize: 12,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 2.2,
+  color: cor,
+);
 
-/// Card da casa, linguagem de ficha e missal: quase reto, lombada na
-/// cor do tempo à esquerda, filete interno fino e sombra dura curta.
-/// Nada de canto gigante igual em tudo nem brilho.
+/// Superfície da casa: campo chapado tingido, canto quase reto e
+/// filete neutro de 1px. Sem lombada, sem moldura interna, sem sombra:
+/// quem separa é o espaço e o filete, como página impressa.
 class ShemaCard extends StatelessWidget {
   const ShemaCard({
     super.key,
@@ -410,62 +408,24 @@ class ShemaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = TemaLiturgicoScope.de(context);
-    final raio = BorderRadius.circular(6);
+    final raio = BorderRadius.circular(3);
+    final fundo = Color.lerp(cor, paleta.ceu, 0.10)!;
     final card = Container(
       decoration: BoxDecoration(
-        color: Color.lerp(cor, paleta.ceu, 0.14)!,
+        color: fundo,
         borderRadius: raio,
-        border: Border.all(color: paleta.borda.withValues(alpha: 0.85), width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: Color(0xFF000000), offset: Offset(3, 3), blurRadius: 0),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: raio,
-        child: Stack(
-          children: [
-            // Lombada: faixa da cor do tempo, borda da ficha.
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 5,
-              child: ColoredBox(
-                color: paleta.acento.withValues(alpha: 0.9),
-              ),
-            ),
-            LayoutBuilder(
-              builder: (context, limites) {
-                final conteudo = Padding(
-                  padding: padding.copyWith(left: padding.left + 8),
-                  child: child,
-                );
-                // Card esticado pela grade: conteúdo ocupa a altura
-                // toda e centra. Card de rolagem: altura do conteúdo.
-                return limites.hasBoundedHeight
-                    ? SizedBox(height: limites.maxHeight, child: conteudo)
-                    : conteudo;
-              },
-            ),
-            // Filete interno, o segundo traço da moldura do missal.
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(9, 4, 4, 4),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: paleta.borda.withValues(alpha: 0.28),
-                        width: 1,
-                      ),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        border: Border.all(
+          color: ShemaColors.marfim.withValues(alpha: 0.14),
+          width: 1,
         ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, limites) {
+          final conteudo = Padding(padding: padding, child: child);
+          return limites.hasBoundedHeight
+              ? SizedBox(height: limites.maxHeight, child: conteudo)
+              : conteudo;
+        },
       ),
     );
     final girado = rotacao == 0
@@ -479,8 +439,8 @@ class ShemaCard extends StatelessWidget {
   }
 }
 
-/// Medalhão de área em arco de ícone: a forma é a assinatura, então o
-/// símbolo fica sozinho, sem halo nem sombra decorando.
+/// Ícone de área sobre campo de cor viva, canto reto: a cor é o
+/// reconhecimento, o desenho é próprio (ver icones_areas.dart).
 class MedallhaoArea extends StatelessWidget {
   const MedallhaoArea({
     super.key,
@@ -495,22 +455,14 @@ class MedallhaoArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fundo = Color.lerp(cor, ShemaColors.noite, 0.5)!;
     return Container(
       width: tamanho,
-      height: tamanho * 1.14,
+      height: tamanho,
       decoration: BoxDecoration(
-        color: fundo,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tamanho * 0.5),
-          bottom: Radius.circular(4),
-        ),
-        border: Border.all(
-          color: TemaLiturgicoScope.de(context).borda,
-          width: 1.6,
-        ),
+        color: cor,
+        borderRadius: BorderRadius.circular(3),
       ),
-      child: Icon(icone, size: tamanho * 0.44, color: corTextoSobre(fundo)),
+      child: Icon(icone, size: tamanho * 0.5, color: corTextoSobre(cor)),
     );
   }
 }
@@ -545,9 +497,9 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
   @override
   Widget build(BuildContext context) {
     final ativo = widget.onPressed != null;
-    final fundo = Color.lerp(widget.cor, ShemaColors.noite, 0.22)!;
+    final fundo = widget.cor;
     final frente = corTextoSobre(fundo);
-    final raio = BorderRadius.circular(6);
+    final raio = BorderRadius.circular(3);
     return SizedBox(
       width: double.infinity,
       height: widget.altura,
@@ -560,7 +512,9 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
           borderRadius: raio,
           child: InkWell(
             onTap: widget.onPressed,
-            onTapDown: ativo ? (_) => setState(() => _pressionado = true) : null,
+            onTapDown: ativo
+                ? (_) => setState(() => _pressionado = true)
+                : null,
             onTapUp: ativo ? (_) => setState(() => _pressionado = false) : null,
             onTapCancel: ativo
                 ? () => setState(() => _pressionado = false)
@@ -570,19 +524,6 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
               decoration: BoxDecoration(
                 color: ativo ? fundo : fundo.withValues(alpha: 0.45),
                 borderRadius: raio,
-                border: Border.all(
-                  color: TemaLiturgicoScope.de(context).borda,
-                  width: 1.8,
-                ),
-                boxShadow: _pressionado
-                    ? const []
-                    : const [
-                        BoxShadow(
-                          color: Color(0xFF000000),
-                          offset: Offset(3, 3),
-                          blurRadius: 0,
-                        ),
-                      ],
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
@@ -762,10 +703,9 @@ class _FundoPainter extends CustomPainter {
     // a textura é o grão fino do papel, como página de missal.
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = Color.lerp(corCeu, ShemaColors.noite, 0.62)!,
+      Paint()..color = Color.lerp(corCeu, ShemaColors.noite, 0.48)!,
     );
-    final grao = Paint()
-      ..color = ShemaColors.marfim.withValues(alpha: 0.045);
+    final grao = Paint()..color = ShemaColors.marfim.withValues(alpha: 0.045);
     final rnd = math.Random(11);
     for (var i = 0; i < 260; i++) {
       canvas.drawRect(
@@ -777,200 +717,6 @@ class _FundoPainter extends CustomPainter {
         ),
         grao,
       );
-    }
-
-    // Arco fino único, moldura de ícone atrás do conteúdo.
-    final arco = Paint()
-      ..color = paleta.acento.withValues(alpha: 0.26)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    const recuo = 16.0;
-    final caminho = Path()
-      ..moveTo(recuo, size.height)
-      ..lineTo(recuo, size.height * 0.30)
-      ..arcToPoint(
-        Offset(size.width - recuo, size.height * 0.30),
-        radius: Radius.circular(size.width / 2 - recuo),
-      )
-      ..lineTo(size.width - recuo, size.height);
-    canvas.drawPath(caminho, arco);
-
-    // Linha do horizonte: um filete reto embaixo, sem colinas.
-    canvas.drawLine(
-      Offset(0, size.height * 0.965),
-      Offset(size.width, size.height * 0.965),
-      Paint()
-        ..color = paleta.borda.withValues(alpha: 0.4)
-        ..strokeWidth = 1.2,
-    );
-    canvas.saveLayer(
-      Offset.zero & size,
-      Paint()..color = const Color(0x8CFFFFFF),
-    );
-    _motivo(canvas, size);
-    canvas.restore();
-  }
-
-  /// Decoração vetorial discreta do tempo, atrás do conteúdo.
-  void _motivo(Canvas canvas, Size size) {
-    final acento = Paint()
-      ..color = paleta.acento.withValues(alpha: 0.55)
-      ..strokeCap = StrokeCap.round;
-    final claro = Paint()
-      ..color = paleta.acentoClaro.withValues(alpha: 0.8)
-      ..strokeCap = StrokeCap.round;
-    final w = size.width;
-    final h = size.height;
-    switch (paleta.motivo) {
-      case MotivoLiturgico.velas:
-        for (var i = 0; i < 2; i++) {
-          final x = w * (i == 0 ? 0.055 : 0.945);
-          final topo = h * 0.945;
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromLTWH(x - 4, topo, 8, h * 0.04),
-              const Radius.circular(4),
-            ),
-            Paint()..color = ShemaColors.marfim.withValues(alpha: 0.55),
-          );
-          final chama = Path()
-            ..moveTo(x, topo - 18)
-            ..quadraticBezierTo(x + 8, topo - 6, x, topo - 2)
-            ..quadraticBezierTo(x - 8, topo - 6, x, topo - 18);
-          canvas.drawPath(chama, claro);
-        }
-      case MotivoLiturgico.estrela:
-        final c = Offset(w * 0.5, h * 0.13);
-        for (var i = 0; i < 8; i++) {
-          final ang = i * math.pi / 4;
-          final r = i.isEven ? 34.0 : 18.0;
-          canvas.drawLine(
-            c + Offset(math.cos(ang), math.sin(ang)) * 8,
-            c + Offset(math.cos(ang), math.sin(ang)) * r,
-            claro..strokeWidth = 3,
-          );
-        }
-        canvas.drawCircle(c, 7, claro);
-        canvas.drawLine(
-          Offset(w * 0.5, h * 0.13 + 38),
-          Offset(w * 0.5, h * 0.30),
-          acento..strokeWidth = 2,
-        );
-      case MotivoLiturgico.deserto:
-        for (var i = 0; i < 3; i++) {
-          final y = h * (0.90 + i * 0.03);
-          final duna = Path()
-            ..moveTo(0, y)
-            ..quadraticBezierTo(w * 0.35, y - 26 - i * 6, w, y - 8)
-            ..lineTo(w, h)
-            ..lineTo(0, h)
-            ..close();
-          canvas.drawPath(
-            duna,
-            Paint()
-              ..color = Color.lerp(
-                paleta.colina,
-                const Color(0xFF8A5A33),
-                0.25 + i * 0.15,
-              )!.withValues(alpha: 0.75),
-          );
-        }
-        final cx = w * 0.82;
-        final cy = h * 0.80;
-        canvas.drawLine(
-          Offset(cx, cy - 42),
-          Offset(cx, cy + 22),
-          acento..strokeWidth = 5,
-        );
-        canvas.drawLine(
-          Offset(cx - 20, cy - 22),
-          Offset(cx + 20, cy - 22),
-          acento..strokeWidth = 5,
-        );
-      case MotivoLiturgico.cruz:
-        final cx = w * 0.5;
-        final cy = h * 0.16;
-        canvas.drawLine(
-          Offset(cx, cy - 44),
-          Offset(cx, cy + 44),
-          acento..strokeWidth = 7,
-        );
-        canvas.drawLine(
-          Offset(cx - 30, cy - 18),
-          Offset(cx + 30, cy - 18),
-          acento..strokeWidth = 7,
-        );
-      case MotivoLiturgico.solNascente:
-        final c = Offset(w * 0.5, h * 0.96);
-        for (var i = 0; i <= 8; i++) {
-          final ang = math.pi + i * math.pi / 8;
-          canvas.drawLine(
-            c + Offset(math.cos(ang), math.sin(ang)) * 52,
-            c + Offset(math.cos(ang), math.sin(ang)) * 86,
-            claro..strokeWidth = 4,
-          );
-        }
-        canvas.drawCircle(c, 46, claro);
-      case MotivoLiturgico.chamas:
-        for (var i = 0; i < 7; i++) {
-          final x = w * (0.12 + i * 0.13);
-          final y = h * (0.10 + (i.isEven ? 0.025 : 0));
-          final chama = Path()
-            ..moveTo(x, y - 22)
-            ..quadraticBezierTo(x + 13, y - 4, x, y + 10)
-            ..quadraticBezierTo(x - 13, y - 4, x, y - 22);
-          canvas.drawPath(chama, i.isEven ? claro : acento);
-        }
-      case MotivoLiturgico.oliveira:
-        for (final lado in [-1.0, 1.0]) {
-          final base = Offset(w * 0.5 + lado * w * 0.34, h * 0.98);
-          final topo = Offset(w * 0.5 + lado * w * 0.42, h * 0.78);
-          canvas.drawLine(base, topo, acento..strokeWidth = 3);
-          for (var i = 0; i < 6; i++) {
-            final t = i / 5;
-            final p = Offset.lerp(base, topo, t)!;
-            canvas.drawOval(
-              Rect.fromCenter(
-                center: p + Offset(lado * 12, -4),
-                width: 26,
-                height: 11,
-              ),
-              Paint()..color = paleta.acento.withValues(alpha: 0.5),
-            );
-          }
-        }
-      case MotivoLiturgico.halos:
-        for (var i = 0; i < 5; i++) {
-          final c = Offset(w * (0.14 + i * 0.18), h * (0.10 + (i % 2) * 0.035));
-          canvas.drawCircle(
-            c,
-            17,
-            Paint()
-              ..color = paleta.acentoClaro.withValues(alpha: 0.75)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 3,
-          );
-        }
-      case MotivoLiturgico.mariano:
-        final c = Offset(w * 0.5, h * 0.14);
-        canvas.drawCircle(
-          c,
-          34,
-          Paint()
-            ..color = paleta.acentoClaro.withValues(alpha: 0.8)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3,
-        );
-        for (var i = 0; i < 12; i++) {
-          final ang = i * math.pi / 6;
-          canvas.drawCircle(
-            c + Offset(math.cos(ang), math.sin(ang)) * 48,
-            3.5,
-            claro,
-          );
-        }
-      case MotivoLiturgico.nenhum:
-        break;
     }
   }
 
@@ -997,13 +743,39 @@ class IlustracaoTelaInteira extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          caminho,
-          fit: BoxFit.cover,
-          alignment: const Alignment(0, -0.3),
-          errorBuilder: (_, _, _) => const ColoredBox(
-            color: ShemaColors.noite,
-            child: Center(child: SimboloShema(tamanho: 180)),
+        // Tratamento da casa: contraste e cor viva sobre a noite,
+        // para a pintura não lavar nem brigar com o tema escuro.
+        ColorFiltered(
+          colorFilter: const ColorFilter.matrix([
+            1.18,
+            0,
+            0,
+            0,
+            -18,
+            0,
+            1.14,
+            0,
+            0,
+            -14,
+            0,
+            0,
+            1.10,
+            0,
+            -8,
+            0,
+            0,
+            0,
+            1,
+            0,
+          ]),
+          child: Image.asset(
+            caminho,
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, -0.3),
+            errorBuilder: (_, _, _) => const ColoredBox(
+              color: ShemaColors.noite,
+              child: Center(child: SimboloShema(tamanho: 180)),
+            ),
           ),
         ),
         // Véu da noite: escurece as pontas, deixa o símbolo respirar.
@@ -1048,7 +820,7 @@ class Cabecalho extends StatelessWidget {
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, size: 28),
+                icon: const Icon(Icons.arrow_back, size: 26),
                 color: paleta.acentoClaro,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
@@ -1064,17 +836,10 @@ class Cabecalho extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-          child: Stack(
-            children: [
-              Container(
-                height: 1.2,
-                color: paleta.borda.withValues(alpha: 0.45),
-              ),
-              Container(height: 2.6, width: 44, color: paleta.acento),
-            ],
-          ),
+        Container(
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+          height: 1,
+          color: ShemaColors.marfim.withValues(alpha: 0.18),
         ),
       ],
     );
@@ -1101,8 +866,7 @@ class Selo extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: cor,
-        borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: TemaLiturgicoScope.de(context).acentoClaro, width: 1.2),
+        borderRadius: BorderRadius.circular(2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -261,7 +261,7 @@ void main() {
       expect(marcacao.favorito, isTrue);
       await tester.tap(find.byTooltip('Fechar'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.star), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

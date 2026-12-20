@@ -73,7 +73,7 @@ class _MuralScreenState extends State<MuralScreen> {
                   Expanded(
                     child: filtradas.isEmpty
                         ? _Vazio(
-                            icone: Icons.photo_library_rounded,
+                            icone: Icons.photo_library,
                             texto: 'Nada por aqui ainda',
                           )
                         : GridView.count(
@@ -104,20 +104,14 @@ class _MuralScreenState extends State<MuralScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconButton(
-                          icon: const Icon(
-                            Icons.chevron_left_rounded,
-                            size: 32,
-                          ),
+                          icon: const Icon(Icons.chevron_left, size: 32),
                           onPressed: pagina == 0
                               ? null
                               : () => setState(() => _pagina = pagina - 1),
                         ),
                         Text('${pagina + 1} de $paginas'),
                         IconButton(
-                          icon: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 32,
-                          ),
+                          icon: const Icon(Icons.chevron_right, size: 32),
                           onPressed: pagina >= paginas - 1
                               ? null
                               : () => setState(() => _pagina = pagina + 1),
@@ -127,7 +121,7 @@ class _MuralScreenState extends State<MuralScreen> {
                   const SizedBox(height: 8),
                   BotaoPrincipal(
                     texto: 'Partilhar foto ou vídeo',
-                    icone: Icons.add_a_photo_rounded,
+                    icone: Icons.add_a_photo,
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => PartilharScreen(
@@ -214,11 +208,7 @@ class _CardPartilha extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
-                Icons.favorite_rounded,
-                size: 16,
-                color: ShemaColors.tijolo,
-              ),
+              const Icon(Icons.favorite, size: 16, color: ShemaColors.tijolo),
               Text(' ${partilha.reacoes.length}'),
             ],
           ),
@@ -261,7 +251,7 @@ class PartilhaDetalheScreen extends StatelessWidget {
                 titulo: partilha.categoria,
                 acao: minha
                     ? IconButton(
-                        icon: const Icon(Icons.delete_rounded),
+                        icon: const Icon(Icons.delete),
                         tooltip: 'Apagar',
                         onPressed: () async {
                           final confirmar = await _confirmar(
@@ -318,7 +308,7 @@ class PartilhaDetalheScreen extends StatelessWidget {
                         width: 2.5,
                       ),
                     ),
-                    icon: const Icon(Icons.favorite_rounded),
+                    icon: const Icon(Icons.favorite),
                     onPressed: () {
                       ShemaSom.instancia.tocar('confirmar');
                       if (sessao != null) {
@@ -337,7 +327,7 @@ class PartilhaDetalheScreen extends StatelessWidget {
               const SizedBox(height: 12),
               BotaoPrincipal(
                 texto: 'Guardar no meu álbum',
-                icone: Icons.bookmark_add_rounded,
+                icone: Icons.bookmark_add,
                 cor: ShemaColors.dourado,
                 onPressed: () async {
                   var caminho = partilha.caminho;
@@ -504,7 +494,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
               if (_midia == null) ...[
                 const Spacer(),
                 const Icon(
-                  Icons.add_a_photo_rounded,
+                  Icons.add_a_photo,
                   size: 72,
                   color: ShemaColors.tijolo,
                 ),
@@ -514,7 +504,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Tirar foto',
-                        icone: Icons.photo_camera_rounded,
+                        icone: Icons.photo_camera,
                         onPressed: () => _escolher(tirarFoto),
                       ),
                     ),
@@ -522,7 +512,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Filmar',
-                        icone: Icons.videocam_rounded,
+                        icone: Icons.videocam,
                         cor: ShemaColors.vinho,
                         onPressed: () => _escolher(filmarVideo),
                       ),
@@ -535,7 +525,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _escolher(escolherFoto),
-                        icon: const Icon(Icons.photo_library_rounded),
+                        icon: const Icon(Icons.photo_library),
                         label: const Text('Foto da galeria'),
                         style: _estiloOutline(),
                       ),
@@ -544,7 +534,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _escolher(escolherVideo),
-                        icon: const Icon(Icons.video_library_rounded),
+                        icon: const Icon(Icons.video_library),
                         label: const Text('Vídeo da galeria'),
                         style: _estiloOutline(),
                       ),
@@ -627,7 +617,7 @@ class _PartilharScreenState extends State<PartilharScreen> {
                       flex: 2,
                       child: BotaoPrincipal(
                         texto: _enviando ? 'Enviando…' : 'Partilhar',
-                        icone: Icons.send_rounded,
+                        icone: Icons.send,
                         cor: ShemaColors.oliva,
                         onPressed: _enviando ? null : _enviar,
                       ),
@@ -655,11 +645,11 @@ InputDecoration _decoracaoCampo(String dica) => InputDecoration(
   filled: true,
   fillColor: ShemaColors.superficie,
   border: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(4),
     borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.2),
   ),
   enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(4),
     borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.2),
   ),
 );
@@ -684,7 +674,7 @@ class AlbumScreen extends StatelessWidget {
                   Expanded(
                     child: store.album.isEmpty
                         ? const _Vazio(
-                            icone: Icons.auto_stories_rounded,
+                            icone: Icons.auto_stories,
                             texto: 'Álbum vazio',
                           )
                         : GridView.count(
@@ -845,7 +835,7 @@ class _CantosScreenState extends State<CantosScreen> {
                   Expanded(
                     child: filtrados.isEmpty
                         ? const _Vazio(
-                            icone: Icons.library_music_rounded,
+                            icone: Icons.library_music,
                             texto:
                                 'Nenhum canto aqui ainda.\nGrave a sua versão!',
                           )
@@ -868,20 +858,14 @@ class _CantosScreenState extends State<CantosScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconButton(
-                          icon: const Icon(
-                            Icons.chevron_left_rounded,
-                            size: 32,
-                          ),
+                          icon: const Icon(Icons.chevron_left, size: 32),
                           onPressed: pagina == 0
                               ? null
                               : () => setState(() => _pagina = pagina - 1),
                         ),
                         Text('${pagina + 1} de $paginas'),
                         IconButton(
-                          icon: const Icon(
-                            Icons.chevron_right_rounded,
-                            size: 32,
-                          ),
+                          icon: const Icon(Icons.chevron_right, size: 32),
                           onPressed: pagina >= paginas - 1
                               ? null
                               : () => setState(() => _pagina = pagina + 1),
@@ -891,7 +875,7 @@ class _CantosScreenState extends State<CantosScreen> {
                   const SizedBox(height: 8),
                   BotaoPrincipal(
                     texto: 'Cantos do Caminho',
-                    icone: Icons.library_music_rounded,
+                    icone: Icons.library_music,
                     altura: 52,
                     cor: ShemaColors.oliva,
                     onPressed: () => Navigator.of(context).push(
@@ -904,7 +888,7 @@ class _CantosScreenState extends State<CantosScreen> {
                   const SizedBox(height: 8),
                   BotaoPrincipal(
                     texto: 'Gravar minha versão',
-                    icone: Icons.mic_rounded,
+                    icone: Icons.mic,
                     cor: ShemaColors.azul,
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -970,9 +954,7 @@ class _CardCanto extends StatelessWidget {
               ),
               IconButton(
                 icon: Icon(
-                  favorito
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
+                  favorito ? Icons.favorite : Icons.favorite_border,
                   color: ShemaColors.tijolo,
                 ),
                 onPressed: () {

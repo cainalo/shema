@@ -116,13 +116,13 @@ class _CriarSalaScreenState extends State<CriarSalaScreen> {
               const Spacer(),
               BotaoPrincipal(
                 texto: _criando ? 'Abrindo…' : 'Com a turma pelo QR',
-                icone: Icons.qr_code_2_rounded,
+                icone: Icons.qr_code_2,
                 onPressed: _criando ? null : () => _criar(solo: false),
               ),
               const SizedBox(height: 12),
               BotaoPrincipal(
                 texto: 'Sozinho, com bots',
-                icone: Icons.smart_toy_rounded,
+                icone: Icons.smart_toy,
                 cor: ShemaColors.azul,
                 onPressed: _criando ? null : () => _criar(solo: true),
               ),
@@ -235,11 +235,7 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
                 ),
               ] else ...[
                 const Spacer(),
-                const Icon(
-                  Icons.qr_code_2_rounded,
-                  size: 72,
-                  color: ShemaColors.azul,
-                ),
+                const Icon(Icons.qr_code_2, size: 72, color: ShemaColors.azul),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _enderecoManual,
@@ -274,7 +270,7 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
                 const Spacer(),
                 BotaoPrincipal(
                   texto: _entrando ? 'Entrando…' : 'Entrar na sala',
-                  icone: Icons.login_rounded,
+                  icone: Icons.login,
                   cor: ShemaColors.azul,
                   onPressed: _entrando
                       ? null
@@ -324,7 +320,7 @@ class SalaScreen extends StatelessWidget {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                    icon: const Icon(Icons.arrow_back, size: 30),
                     onPressed: () async {
                       final sair = await _confirmar(
                         context,
@@ -350,7 +346,7 @@ class SalaScreen extends StatelessWidget {
                   ),
                   if (sessao.souAnfitriao && !sessao.solo)
                     IconButton(
-                      icon: const Icon(Icons.qr_code_2_rounded, size: 30),
+                      icon: const Icon(Icons.qr_code_2, size: 30),
                       tooltip: 'QR da sala',
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -365,7 +361,7 @@ class SalaScreen extends StatelessWidget {
                   cor: ShemaColors.pastelTijolo,
                   child: Row(
                     children: [
-                      const Icon(Icons.wifi_off_rounded),
+                      const Icon(Icons.wifi_off),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text(
@@ -487,7 +483,7 @@ class SalaScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: BotaoPrincipal(
               texto: 'Mostrar QR para a turma entrar',
-              icone: Icons.qr_code_2_rounded,
+              icone: Icons.qr_code_2,
               cor: ShemaColors.azul,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -512,7 +508,7 @@ class SalaScreen extends StatelessWidget {
                     'estilo': store.perfil.estilo.codificar(),
                   });
                 },
-                icon: const Icon(Icons.face_rounded),
+                icon: const Icon(Icons.face),
                 label: const Text('Personagem'),
                 style: _estiloOutline(),
               ),
@@ -533,7 +529,7 @@ class SalaScreen extends StatelessWidget {
           const SizedBox(height: 12),
           BotaoPrincipal(
             texto: 'Votar no roteiro do encontro',
-            icone: Icons.how_to_vote_rounded,
+            icone: Icons.how_to_vote,
             onPressed: () => sessao.agir({'tipo': 'abrir_roteiro'}),
           ),
           const SizedBox(height: 12),
@@ -557,7 +553,7 @@ class SalaScreen extends StatelessWidget {
           'valor': !sessao.engine.recolhimento,
         });
       },
-      icon: const Icon(Icons.self_improvement_rounded),
+      icon: const Icon(Icons.self_improvement),
       label: Text(
         sessao.engine.recolhimento
             ? 'Sair do recolhimento'
@@ -586,7 +582,7 @@ class SalaScreen extends StatelessWidget {
         const Spacer(),
         BotaoPrincipal(
           texto: 'Ver a preparação',
-          icone: Icons.checklist_rounded,
+          icone: Icons.checklist,
           cor: ShemaColors.oliva,
           onPressed: () => abrirArea(
             context,
@@ -629,7 +625,7 @@ class SalaScreen extends StatelessWidget {
           const SizedBox(height: 12),
           BotaoPrincipal(
             texto: 'Voltar ao ambiente',
-            icone: Icons.home_rounded,
+            icone: Icons.home,
             cor: ShemaColors.oliva,
             onPressed: () => sessao.agir({'tipo': 'voltar_ambiente'}),
           ),
@@ -685,7 +681,7 @@ class SalaScreen extends StatelessWidget {
           if (engine.fila.isNotEmpty)
             BotaoPrincipal(
               texto: 'Começar ${nomesArea[engine.fila.first]}',
-              icone: Icons.play_arrow_rounded,
+              icone: Icons.play_arrow,
               onPressed: () => _iniciarAtividade(context, engine.fila.first),
             ),
           const SizedBox(height: 12),
@@ -859,7 +855,7 @@ class _PodioEncontroState extends State<_PodioEncontro> {
             const SizedBox(height: 12),
             BotaoPrincipal(
               texto: 'Voltar para a home',
-              icone: Icons.home_rounded,
+              icone: Icons.home,
               cor: ShemaColors.oliva,
               onPressed: () {
                 widget.sessao.dispose();
@@ -961,7 +957,7 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
                           ),
                           if (_escolhas.contains(areaId))
                             const Icon(
-                              Icons.check_circle_rounded,
+                              Icons.check_circle,
                               color: ShemaColors.oliva,
                               size: 30,
                             ),
@@ -976,7 +972,7 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
         if (widget.sessao.souAnfitriao)
           BotaoPrincipal(
             texto: 'Fechar votação e montar a fila',
-            icone: Icons.playlist_play_rounded,
+            icone: Icons.playlist_play,
             cor: ShemaColors.oliva,
             onPressed: () => widget.sessao.agir({'tipo': 'fechar_roteiro'}),
           )
@@ -1144,7 +1140,7 @@ class _CompeticaoScreenState extends State<CompeticaoScreen> {
                 const Spacer(),
                 BotaoPrincipal(
                   texto: 'Jogar sozinho, com bots',
-                  icone: Icons.smart_toy_rounded,
+                  icone: Icons.smart_toy,
                   cor: area.cor,
                   onPressed: () async {
                     final meuId = await _meuIdSala(widget.store);
@@ -1190,7 +1186,7 @@ class _CompeticaoScreenState extends State<CompeticaoScreen> {
                       builder: (_) => CriarSalaScreen(store: widget.store),
                     ),
                   ),
-                  icon: const Icon(Icons.qr_code_2_rounded),
+                  icon: const Icon(Icons.qr_code_2),
                   label: const Text('Criar sala com a turma'),
                   style: _estiloOutline(),
                 ),
@@ -1227,7 +1223,7 @@ class CompeticaoSalaView extends StatelessWidget {
         final engine = sessao.engine;
         if (engine.competicao.isEmpty) {
           return const _Vazio(
-            icone: Icons.emoji_events_rounded,
+            icone: Icons.emoji_events,
             texto: 'Nenhuma competição agora',
           );
         }
@@ -1276,7 +1272,7 @@ class CompeticaoSalaView extends StatelessWidget {
         Expanded(
           child: jaEnviei
               ? const _Vazio(
-                  icone: Icons.check_circle_rounded,
+                  icone: Icons.check_circle,
                   texto: 'Enviado e travado.\nEsperando a turma…',
                 )
               : engine.competicao == 'festival'
@@ -1310,7 +1306,7 @@ class CompeticaoSalaView extends StatelessWidget {
         if (sessao.souAnfitriao)
           BotaoPrincipal(
             texto: 'Abrir a votação',
-            icone: Icons.how_to_vote_rounded,
+            icone: Icons.how_to_vote,
             cor: ShemaColors.oliva,
             onPressed: engine.entradas.length < 2
                 ? null
@@ -1349,7 +1345,7 @@ class CompeticaoSalaView extends StatelessWidget {
         if (sessao.souAnfitriao)
           BotaoPrincipal(
             texto: 'Fechar votação e revelar',
-            icone: Icons.emoji_events_rounded,
+            icone: Icons.emoji_events,
             cor: ShemaColors.oliva,
             onPressed: () {
               sessao.agir({'tipo': 'fechar_votacao'});
@@ -1502,7 +1498,7 @@ class _ResultadoCompeticaoState extends State<_ResultadoCompeticao> {
                               ),
                               if (i == 0)
                                 const Icon(
-                                  Icons.emoji_events_rounded,
+                                  Icons.emoji_events,
                                   color: ShemaColors.dourado,
                                   size: 34,
                                 ),
@@ -1518,7 +1514,7 @@ class _ResultadoCompeticaoState extends State<_ResultadoCompeticao> {
             if (widget.sessao.souAnfitriao)
               BotaoPrincipal(
                 texto: 'Voltar ao ambiente',
-                icone: Icons.home_rounded,
+                icone: Icons.home,
                 cor: ShemaColors.oliva,
                 onPressed: () =>
                     widget.sessao.agir({'tipo': 'voltar_ambiente'}),
@@ -1589,7 +1585,7 @@ class _GradeEntradas extends StatelessWidget {
                       const Selo(texto: 'seu', cor: ShemaColors.pastelAzul),
                     if (selecionada == entradas[i].id)
                       const Icon(
-                        Icons.check_circle_rounded,
+                        Icons.check_circle,
                         color: ShemaColors.oliva,
                         size: 28,
                       ),
@@ -1637,15 +1633,11 @@ class _EnviarFotoDesafioState extends State<_EnviarFotoDesafio> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.camera_alt_rounded,
-            size: 76,
-            color: ShemaColors.terracota,
-          ),
+          const Icon(Icons.camera_alt, size: 76, color: ShemaColors.terracota),
           const SizedBox(height: 14),
           BotaoPrincipal(
             texto: 'Tirar a foto do tema',
-            icone: Icons.photo_camera_rounded,
+            icone: Icons.photo_camera,
             cor: ShemaColors.terracota,
             onPressed: () async {
               final foto = await tirarFoto();
@@ -1658,7 +1650,7 @@ class _EnviarFotoDesafioState extends State<_EnviarFotoDesafio> {
               final foto = await escolherFoto();
               if (foto != null && mounted) setState(() => _foto = foto);
             },
-            icon: const Icon(Icons.photo_library_rounded),
+            icon: const Icon(Icons.photo_library),
             label: const Text('Escolher da galeria'),
             style: _estiloOutline(),
           ),
@@ -1698,7 +1690,7 @@ class _EnviarFotoDesafioState extends State<_EnviarFotoDesafio> {
               flex: 2,
               child: BotaoPrincipal(
                 texto: 'Enviar foto',
-                icone: Icons.send_rounded,
+                icone: Icons.send,
                 cor: ShemaColors.oliva,
                 onPressed: !_consentimento
                     ? null

@@ -42,9 +42,11 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     _pagina = 0;
   });
 
-  Color _corLiturgica(String cor) =>
-      paletaLiturgica(cor: cor, tempo: _liturgia.tempo, titulo: _liturgia.titulo)
-          .acento;
+  Color _corLiturgica(String cor) => paletaLiturgica(
+    cor: cor,
+    tempo: _liturgia.tempo,
+    titulo: _liturgia.titulo,
+  ).acento;
 
   Future<void> _abrirCnbb() async {
     final ok = await launchUrl(
@@ -211,7 +213,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       children: [
         Align(
           child: MedallhaoArea(
-            icone: Icons.menu_book_rounded,
+            icone: Icons.menu_book,
             cor: cor,
             tamanho: deitado ? 48 : 64,
           ),
@@ -237,11 +239,11 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            Selo(texto: l.tempo, icone: Icons.wb_sunny_rounded),
-            Selo(texto: 'Cor ${l.cor}', cor: cor, icone: Icons.circle_rounded),
+            Selo(texto: l.tempo, icone: Icons.wb_sunny),
+            Selo(texto: 'Cor ${l.cor}', cor: cor, icone: Icons.circle),
             Selo(
               texto: 'Ano ${l.cicloDominical} · semana ${l.cicloSemanal}',
-              icone: Icons.calendar_month_rounded,
+              icone: Icons.calendar_month,
             ),
           ],
         ),
@@ -271,7 +273,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.wb_sunny_rounded, size: 22),
+                const Icon(Icons.wb_sunny, size: 22),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -280,7 +282,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w900),
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded),
+                const Icon(Icons.chevron_right),
               ],
             ),
           ),
@@ -305,7 +307,10 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.asset(decoracaoDoDia(l.data).imagem, fit: BoxFit.cover),
+            child: Image.asset(
+              decoracaoDoDia(l.data).imagem,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         const SizedBox(width: 16),
@@ -340,7 +345,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         for (final leitura in l.leituras) ...[
           BotaoPrincipal(
             texto: '${leitura.rotulo} · ${leitura.referencia}',
-            icone: Icons.menu_book_rounded,
+            icone: Icons.menu_book,
             altura: 58,
             cor: ShemaColors.azul,
             onPressed: () => _lerReferencia(
@@ -352,7 +357,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         ],
         BotaoPrincipal(
           texto: 'Salmo · ${l.salmo}',
-          icone: Icons.music_note_rounded,
+          icone: Icons.music_note,
           altura: 58,
           cor: ShemaColors.vinho,
           onPressed: () => _lerReferencia('Salmo ${l.salmo}', 'Sl ${l.salmo}'),
@@ -365,7 +370,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const BibliaScreen()),
                 ),
-                icon: const Icon(Icons.auto_stories_rounded),
+                icon: const Icon(Icons.auto_stories),
                 label: const Text('Bíblia'),
                 style: _estiloOutline(),
               ),
@@ -374,7 +379,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _abrirCnbb,
-                icon: const Icon(Icons.open_in_new_rounded),
+                icon: const Icon(Icons.open_in_new),
                 label: const Text('CNBB'),
                 style: _estiloOutline(),
               ),
@@ -400,9 +405,9 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
           cor: ShemaColors.pastelVinho,
           child: Column(
             children: [
-              _linha('Salmo', l.salmo, Icons.music_note_rounded),
-              _linha('Refrão', l.refraoSalmo, Icons.repeat_rounded),
-              _linha('Aclamação', l.aclamacao, Icons.campaign_rounded),
+              _linha('Salmo', l.salmo, Icons.music_note),
+              _linha('Refrão', l.refraoSalmo, Icons.repeat),
+              _linha('Aclamação', l.aclamacao, Icons.campaign),
             ],
           ),
         ),
@@ -411,14 +416,10 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
           cor: ShemaColors.pastelDourado,
           child: Column(
             children: [
-              _linha('Antífona', l.antifonaEntrada, Icons.meeting_room_rounded),
-              _linha('Antífona', l.antifonaComunhao, Icons.favorite_rounded),
+              _linha('Antífona', l.antifonaEntrada, Icons.meeting_room),
+              _linha('Antífona', l.antifonaComunhao, Icons.favorite),
               if (l.antifonaEspecial.isNotEmpty)
-                _linha(
-                  'Antífona do Ó',
-                  l.antifonaEspecial,
-                  Icons.nightlight_round,
-                ),
+                _linha('Antífona do Ó', l.antifonaEspecial, Icons.nightlight),
             ],
           ),
         ),
@@ -450,7 +451,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         const SizedBox(height: 12),
         ShemaCard(
           cor: ShemaColors.pastelDourado,
-          child: _linha('Propósito de hoje', l.proposito, Icons.flag_rounded),
+          child: _linha('Propósito de hoje', l.proposito, Icons.flag),
         ),
         const SizedBox(height: 10),
       ],
@@ -460,14 +461,14 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       children: [
         BotaoPrincipal(
           texto: 'Partilhar intenção',
-          icone: Icons.favorite_rounded,
+          icone: Icons.favorite,
           cor: ShemaColors.tijolo,
           onPressed: () => _partilharIntencao(l),
         ),
         const SizedBox(height: 10),
         BotaoPrincipal(
           texto: 'Foto do dia no mural',
-          icone: Icons.add_a_photo_rounded,
+          icone: Icons.add_a_photo,
           cor: ShemaColors.azul,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -483,7 +484,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         const SizedBox(height: 10),
         BotaoPrincipal(
           texto: 'Preparar a celebração',
-          icone: Icons.checklist_rounded,
+          icone: Icons.checklist,
           cor: ShemaColors.oliva,
           onPressed: () => _preparar(l),
         ),
@@ -541,97 +542,97 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     return TemaLiturgicoScope(
       paleta: decoracaoDoDia(_data).paleta,
       child: Scaffold(
-      body: FundoShema(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 12 : 20),
-          child: Column(
-            children: [
-              Cabecalho(
-                titulo: 'Liturgia Diária',
-                acao: IconButton(
-                  icon: const Icon(Icons.today_rounded, size: 28),
-                  tooltip: 'Voltar a hoje',
-                  onPressed: _ehHoje
-                      ? null
-                      : () => setState(() {
-                          final hoje = DateTime.now();
-                          _data = DateTime(hoje.year, hoje.month, hoje.day);
-                          _pagina = 0;
-                        }),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chevron_left_rounded, size: 32),
-                    tooltip: 'Dia anterior',
-                    onPressed: () => _mudarDia(-1),
-                  ),
-                  Flexible(
-                    child: Text(
-                      _ehHoje ? 'Hoje' : l.dataFormatada,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: ShemaColors.douradoClaro,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right_rounded, size: 32),
-                    tooltip: 'Dia seguinte',
-                    onPressed: () => _mudarDia(1),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
-                  child: SizedBox(
-                    width: deitado ? 760 : 354,
-                    height: deitado ? 360 : 760,
-                    child: paginas[_pagina],
+        body: FundoShema(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 12 : 20),
+            child: Column(
+              children: [
+                Cabecalho(
+                  titulo: 'Liturgia Diária',
+                  acao: IconButton(
+                    icon: const Icon(Icons.today, size: 28),
+                    tooltip: 'Voltar a hoje',
+                    onPressed: _ehHoje
+                        ? null
+                        : () => setState(() {
+                            final hoje = DateTime.now();
+                            _data = DateTime(hoje.year, hoje.month, hoje.day);
+                            _pagina = 0;
+                          }),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _pagina == 0
-                          ? null
-                          : () => setState(() => _pagina--),
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      label: const Text('Anterior'),
-                      style: _estiloOutline(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.chevron_left, size: 32),
+                      tooltip: 'Dia anterior',
+                      onPressed: () => _mudarDia(-1),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text('${_pagina + 1} de ${paginas.length}'),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: BotaoPrincipal(
-                      texto: _pagina == paginas.length - 1
-                          ? 'Recomeçar'
-                          : 'Próxima',
-                      icone: Icons.arrow_forward_rounded,
-                      onPressed: () => setState(
-                        () => _pagina = _pagina == paginas.length - 1
-                            ? 0
-                            : _pagina + 1,
+                    Flexible(
+                      child: Text(
+                        _ehHoje ? 'Hoje' : l.dataFormatada,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: ShemaColors.douradoClaro,
+                        ),
                       ),
                     ),
+                    IconButton(
+                      icon: const Icon(Icons.chevron_right, size: 32),
+                      tooltip: 'Dia seguinte',
+                      onPressed: () => _mudarDia(1),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: deitado ? 760 : 354,
+                      height: deitado ? 360 : 760,
+                      child: paginas[_pagina],
+                    ),
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _pagina == 0
+                            ? null
+                            : () => setState(() => _pagina--),
+                        icon: const Icon(Icons.arrow_back),
+                        label: const Text('Anterior'),
+                        style: _estiloOutline(),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text('${_pagina + 1} de ${paginas.length}'),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: _pagina == paginas.length - 1
+                            ? 'Recomeçar'
+                            : 'Próxima',
+                        icone: Icons.arrow_forward,
+                        onPressed: () => setState(
+                          () => _pagina = _pagina == paginas.length - 1
+                              ? 0
+                              : _pagina + 1,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

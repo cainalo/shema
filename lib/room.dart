@@ -13,13 +13,14 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'models.dart';
 
 const portaSala = 8741;
-const areasRoteiro = ['festival', 'desafio', 'preparacao', 'mural', 'cantos'];
+const areasRoteiro = ['preparacao', 'cantos', 'liturgia'];
 const nomesArea = {
   'festival': 'Festival de cantos',
   'desafio': 'Desafio de foto',
   'preparacao': 'Preparação',
   'mural': 'Mural da sala',
   'cantos': 'Cantos',
+  'liturgia': 'Liturgia',
 };
 
 const temasDesafio = [
@@ -212,7 +213,7 @@ class SalaEngine {
           return 'Em recolhimento, só preparação e avisos.';
         }
         final area = acao['area'] as String? ?? '';
-        if (!areasRoteiro.contains(area)) return 'Atividade desconhecida.';
+        if (!nomesArea.containsKey(area)) return 'Atividade desconhecida.';
         atividadeAtual = area;
         fila.remove(area);
         fase = 'atividade';

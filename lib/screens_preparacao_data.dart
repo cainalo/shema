@@ -64,7 +64,7 @@ class _DataCelebracaoScreenState extends State<DataCelebracaoScreen> {
               const SizedBox(height: 8),
               Expanded(
                 child: _cardMarco(
-                  icone: Icons.groups_rounded,
+                  icone: Icons.groups,
                   titulo: 'Encontro de preparação',
                   linha: encontro == null
                       ? 'Marcar data'
@@ -92,7 +92,7 @@ class _DataCelebracaoScreenState extends State<DataCelebracaoScreen> {
               const SizedBox(height: 10),
               Expanded(
                 child: _cardMarco(
-                  icone: Icons.church_rounded,
+                  icone: Icons.church,
                   titulo: preparacao.celebracoes.length == 1
                       ? 'Celebração'
                       : 'Celebrações',
@@ -171,17 +171,13 @@ class _DataCelebracaoScreenState extends State<DataCelebracaoScreen> {
                   Selo(
                     texto: selo,
                     cor: ShemaColors.superficieAlta,
-                    icone: Icons.handshake_rounded,
+                    icone: Icons.handshake,
                   ),
                 ],
               ],
             ),
           ),
-          Icon(
-            avisoLigado
-                ? Icons.notifications_active_rounded
-                : Icons.chevron_right_rounded,
-          ),
+          Icon(avisoLigado ? Icons.notifications_active : Icons.chevron_right),
         ],
       ),
     );
@@ -255,12 +251,12 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
           children: [
             for (final membro in preparacao.membros)
               ListTile(
-                leading: const Icon(Icons.person_rounded),
+                leading: const Icon(Icons.person),
                 title: Text(membro),
                 onTap: () => Navigator.of(context).pop(membro),
               ),
             ListTile(
-              leading: const Icon(Icons.edit_rounded),
+              leading: const Icon(Icons.edit),
               title: const Text('Escrever outro nome'),
               onTap: () => Navigator.of(context).pop('__outro__'),
             ),
@@ -295,11 +291,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
       onTap: _marcarData,
       child: Row(
         children: [
-          const Icon(
-            Icons.event_rounded,
-            color: ShemaColors.douradoClaro,
-            size: 28,
-          ),
+          const Icon(Icons.event, color: ShemaColors.douradoClaro, size: 28),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -314,7 +306,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
           ),
           if (encontro != null)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(Icons.close),
               tooltip: 'Tirar a data',
               onPressed: () async {
                 preparacao.encontroDataHora = null;
@@ -326,7 +318,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
               },
             )
           else
-            const Icon(Icons.chevron_right_rounded),
+            const Icon(Icons.chevron_right),
         ],
       ),
     );
@@ -335,7 +327,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
       child: Row(
         children: [
           const Icon(
-            Icons.notifications_active_rounded,
+            Icons.notifications_active,
             color: ShemaColors.douradoClaro,
             size: 28,
           ),
@@ -374,7 +366,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                    icon: const Icon(Icons.arrow_back, size: 30),
                     color: ShemaColors.douradoClaro,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -436,7 +428,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
                                   child: Row(
                                     children: [
                                       const Icon(
-                                        Icons.handshake_rounded,
+                                        Icons.handshake,
                                         color: ShemaColors.oliva,
                                       ),
                                       const SizedBox(width: 10),
@@ -495,10 +487,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
                                               ),
                                       ),
                                       IconButton(
-                                        icon: const Icon(
-                                          Icons.close_rounded,
-                                          size: 20,
-                                        ),
+                                        icon: const Icon(Icons.close, size: 20),
                                         tooltip: 'Tirar a tarefa',
                                         onPressed: () async {
                                           preparacao.encontroTarefas.remove(
@@ -522,14 +511,14 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
                 children: [
                   if (paginas > 1) ...[
                     IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
+                      icon: const Icon(Icons.chevron_left, size: 30),
                       onPressed: pagina == 0
                           ? null
                           : () => setState(() => _pagina = pagina - 1),
                     ),
                     Text('${pagina + 1} de $paginas'),
                     IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded, size: 30),
+                      icon: const Icon(Icons.chevron_right, size: 30),
                       onPressed: pagina >= paginas - 1
                           ? null
                           : () => setState(() => _pagina = pagina + 1),
@@ -539,7 +528,7 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Nova tarefa',
-                      icone: Icons.add_rounded,
+                      icone: Icons.add,
                       altura: 54,
                       cor: ShemaColors.oliva,
                       onPressed: _novaTarefa,
@@ -685,7 +674,7 @@ class _CelebracoesDataScreenState extends State<_CelebracoesDataScreen> {
                 child: Row(
                   children: [
                     const Icon(
-                      Icons.notifications_active_rounded,
+                      Icons.notifications_active,
                       color: ShemaColors.douradoClaro,
                       size: 28,
                     ),
@@ -739,7 +728,7 @@ class _CelebracoesDataScreenState extends State<_CelebracoesDataScreen> {
         onTap: () => _marcar(indice),
         child: Row(
           children: [
-            const Icon(Icons.event_rounded, color: ShemaColors.douradoClaro),
+            const Icon(Icons.event, color: ShemaColors.douradoClaro),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -767,12 +756,12 @@ class _CelebracoesDataScreenState extends State<_CelebracoesDataScreen> {
             ),
             if (dataHora != null)
               IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(Icons.close),
                 tooltip: 'Tirar a data',
                 onPressed: () => _limpar(indice),
               )
             else
-              const Icon(Icons.chevron_right_rounded),
+              const Icon(Icons.chevron_right),
           ],
         ),
       );
@@ -783,7 +772,7 @@ class _CelebracoesDataScreenState extends State<_CelebracoesDataScreen> {
       child: Row(
         children: [
           MedallhaoArea(
-            icone: Icons.event_rounded,
+            icone: Icons.event,
             cor: ShemaColors.oliva,
             tamanho: 40,
           ),
@@ -822,12 +811,12 @@ class _CelebracoesDataScreenState extends State<_CelebracoesDataScreen> {
           ),
           if (dataHora != null)
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(Icons.close),
               tooltip: 'Tirar a data',
               onPressed: () => _limpar(indice),
             )
           else
-            const Icon(Icons.chevron_right_rounded),
+            const Icon(Icons.chevron_right),
         ],
       ),
     );
@@ -884,7 +873,7 @@ class _EscolherDiaScreenState extends State<_EscolherDiaScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.chevron_left_rounded, size: 32),
+                    icon: const Icon(Icons.chevron_left, size: 32),
                     tooltip: 'Mês anterior',
                     onPressed: () => setState(
                       () => _mes = DateTime(_mes.year, _mes.month - 1),
@@ -898,7 +887,7 @@ class _EscolherDiaScreenState extends State<_EscolherDiaScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.chevron_right_rounded, size: 32),
+                    icon: const Icon(Icons.chevron_right, size: 32),
                     tooltip: 'Mês seguinte',
                     onPressed: () => setState(
                       () => _mes = DateTime(_mes.year, _mes.month + 1),
@@ -970,13 +959,13 @@ class _EscolherDiaScreenState extends State<_EscolherDiaScreen> {
         color: escolhido
             ? ShemaColors.dourado
             : ShemaColors.superficie.withValues(alpha: passado ? 0.35 : 1),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           onTap: passado ? null : () => Navigator.of(context).pop(data),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: ehHoje
                     ? ShemaColors.douradoClaro
@@ -1078,7 +1067,7 @@ class _EscolherHoraScreenState extends State<_EscolherHoraScreen> {
               const SizedBox(height: 14),
               BotaoPrincipal(
                 texto: 'Confirmar',
-                icone: Icons.check_rounded,
+                icone: Icons.check,
                 cor: ShemaColors.oliva,
                 onPressed: () =>
                     Navigator.of(context).pop((hora: _hora, minuto: _minuto)),
@@ -1096,13 +1085,13 @@ class _EscolherHoraScreenState extends State<_EscolherHoraScreen> {
       padding: const EdgeInsets.all(3),
       child: Material(
         color: escolhida ? ShemaColors.dourado : ShemaColors.superficie,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           onTap: () => setState(() => _hora = hora),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: ShemaColors.dourado.withValues(alpha: 0.55),
                 width: 1.4,
@@ -1196,7 +1185,7 @@ class _EditorTextoScreenState extends State<EditorTextoScreen> {
                   Selo(
                     texto: palavras == 1 ? '1 palavra' : '$palavras palavras',
                     cor: ShemaColors.superficieAlta,
-                    icone: Icons.edit_note_rounded,
+                    icone: Icons.edit_note,
                   ),
                   const SizedBox(width: 8),
                   Selo(
@@ -1204,7 +1193,7 @@ class _EditorTextoScreenState extends State<EditorTextoScreen> {
                     cor: _salvo
                         ? ShemaColors.pastelOliva
                         : ShemaColors.pastelDourado,
-                    icone: Icons.check_rounded,
+                    icone: Icons.check,
                   ),
                 ],
               ),
@@ -1229,7 +1218,7 @@ class _EditorTextoScreenState extends State<EditorTextoScreen> {
               const SizedBox(height: 12),
               BotaoPrincipal(
                 texto: 'Ler na celebração',
-                icone: Icons.menu_book_rounded,
+                icone: Icons.menu_book,
                 cor: ShemaColors.dourado,
                 onPressed: _controlador.text.trim().isEmpty
                     ? null
@@ -1300,7 +1289,7 @@ class _LeituraParteScreenState extends State<LeituraParteScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, size: 30),
+                    icon: const Icon(Icons.arrow_back, size: 30),
                     color: ShemaColors.douradoClaro,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -1316,7 +1305,7 @@ class _LeituraParteScreenState extends State<LeituraParteScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.text_decrease_rounded, size: 28),
+                        icon: const Icon(Icons.text_decrease, size: 28),
                         tooltip: 'Letra menor',
                         onPressed: _fonte <= 22
                             ? null
@@ -1326,7 +1315,7 @@ class _LeituraParteScreenState extends State<LeituraParteScreen> {
                               }),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.text_increase_rounded, size: 28),
+                        icon: const Icon(Icons.text_increase, size: 28),
                         tooltip: 'Letra maior',
                         onPressed: _fonte >= 42
                             ? null
@@ -1386,7 +1375,7 @@ class _LeituraParteScreenState extends State<LeituraParteScreen> {
                             Expanded(
                               child: BotaoPrincipal(
                                 texto: 'Anterior',
-                                icone: Icons.chevron_left_rounded,
+                                icone: Icons.chevron_left,
                                 altura: 54,
                                 cor: ShemaColors.azul,
                                 onPressed: pagina == 0
@@ -1410,7 +1399,7 @@ class _LeituraParteScreenState extends State<LeituraParteScreen> {
                             Expanded(
                               child: BotaoPrincipal(
                                 texto: 'Próxima',
-                                icone: Icons.chevron_right_rounded,
+                                icone: Icons.chevron_right,
                                 altura: 54,
                                 cor: ShemaColors.dourado,
                                 onPressed: pagina >= paginas.length - 1

@@ -78,14 +78,14 @@ class MidiaView extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: ShemaColors.pastelAzul,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: ShemaColors.dourado, width: 2),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(
-              Icons.menu_book_rounded,
+              Icons.menu_book,
               size: 42,
               color: ShemaColors.douradoClaro,
             ),
@@ -114,10 +114,10 @@ class MidiaView extends StatelessWidget {
       } else if (base64 != null) {
         imagem = Image.memory(base64Decode(base64!), fit: BoxFit.cover);
       } else {
-        imagem = const _SemMidia(icone: Icons.photo_rounded);
+        imagem = const _SemMidia(icone: Icons.photo);
       }
       return ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         child: SizedBox(height: altura, width: double.infinity, child: imagem),
       );
     }
@@ -126,7 +126,7 @@ class MidiaView extends StatelessWidget {
         return SizedBox(
           height: altura,
           child: const _SemMidia(
-            icone: Icons.videocam_rounded,
+            icone: Icons.videocam,
             texto: 'Vídeo guardado no aparelho de quem partilhou',
           ),
         );
@@ -194,7 +194,7 @@ class _VideoViewState extends State<_VideoView> {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(4),
       child: SizedBox(
         height: widget.altura,
         width: double.infinity,
@@ -212,7 +212,7 @@ class _VideoViewState extends State<_VideoView> {
               )
             else
               const _SemMidia(
-                icone: Icons.videocam_rounded,
+                icone: Icons.videocam,
                 texto: 'Carregando vídeo…',
               ),
             Center(
@@ -226,11 +226,7 @@ class _VideoViewState extends State<_VideoView> {
                     width: 2.4,
                   ),
                 ),
-                icon: Icon(
-                  _c.value.isPlaying
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                ),
+                icon: Icon(_c.value.isPlaying ? Icons.pause : Icons.play_arrow),
                 onPressed: !_pronto
                     ? null
                     : () => setState(() {
@@ -347,9 +343,7 @@ class _BotaoAudioState extends State<BotaoAudio> {
               foregroundColor: ShemaColors.marfim,
               side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
             ),
-            icon: Icon(
-              _tocando ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            ),
+            icon: Icon(_tocando ? Icons.pause : Icons.play_arrow),
             onPressed: _alternar,
           ),
           const SizedBox(width: 12),
@@ -469,19 +463,15 @@ class _GravadorAudioState extends State<GravadorAudio> {
             ),
           ),
         if (_gravando) ...[
-          const Icon(Icons.mic_rounded, size: 64, color: ShemaColors.tijolo),
+          const Icon(Icons.mic, size: 64, color: ShemaColors.tijolo),
           Text(
             'Gravando… $_segundos de ${widget.maxSegundos}s',
             style: estiloTitulo(20),
           ),
           const SizedBox(height: 16),
-          BotaoPrincipal(
-            texto: 'Parar',
-            icone: Icons.stop_rounded,
-            onPressed: _parar,
-          ),
+          BotaoPrincipal(texto: 'Parar', icone: Icons.stop, onPressed: _parar),
         ] else if (_caminho == null) ...[
-          const Icon(Icons.mic_rounded, size: 64, color: ShemaColors.azul),
+          const Icon(Icons.mic, size: 64, color: ShemaColors.azul),
           const SizedBox(height: 8),
           Text(
             'Toque e cante. Até ${widget.maxSegundos} segundos.',
@@ -490,7 +480,7 @@ class _GravadorAudioState extends State<GravadorAudio> {
           const SizedBox(height: 16),
           BotaoPrincipal(
             texto: 'Gravar',
-            icone: Icons.mic_rounded,
+            icone: Icons.mic,
             cor: ShemaColors.azul,
             onPressed: _comecar,
           ),
@@ -502,7 +492,7 @@ class _GravadorAudioState extends State<GravadorAudio> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _comecar,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(Icons.refresh),
                   label: const Text('Regravar'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
@@ -519,7 +509,7 @@ class _GravadorAudioState extends State<GravadorAudio> {
                 flex: 2,
                 child: BotaoPrincipal(
                   texto: widget.textoEnviar,
-                  icone: Icons.send_rounded,
+                  icone: Icons.send,
                   cor: ShemaColors.oliva,
                   onPressed: () => widget.onEnviar(_caminho!, _segundos),
                 ),

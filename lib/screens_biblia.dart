@@ -30,13 +30,13 @@ Widget _paginador({
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       IconButton(
-        icon: const Icon(Icons.chevron_left_rounded, size: 30),
+        icon: const Icon(Icons.chevron_left, size: 30),
         tooltip: 'Página anterior',
         onPressed: pagina == 0 ? null : () => aoMudar(pagina - 1),
       ),
       Text('${pagina + 1} de $total'),
       IconButton(
-        icon: const Icon(Icons.chevron_right_rounded, size: 30),
+        icon: const Icon(Icons.chevron_right, size: 30),
         tooltip: 'Página seguinte',
         onPressed: pagina >= total - 1 ? null : () => aoMudar(pagina + 1),
       ),
@@ -117,7 +117,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: BotaoPrincipal(
                       texto: 'Continuar · ${ultima.titulo}',
-                      icone: Icons.play_arrow_rounded,
+                      icone: Icons.play_arrow,
                       altura: 56,
                       cor: ShemaColors.dourado,
                       onPressed: () => _abrirVersiculo(
@@ -139,7 +139,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Buscar',
-                      icone: Icons.search_rounded,
+                      icone: Icons.search,
                       altura: 52,
                       cor: ShemaColors.azul,
                       onPressed: () => Navigator.of(context).push(
@@ -153,7 +153,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Marcações',
-                      icone: Icons.bookmark_rounded,
+                      icone: Icons.bookmark,
                       altura: 52,
                       cor: ShemaColors.vinho,
                       onPressed: () => Navigator.of(context).push(
@@ -167,7 +167,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Histórico',
-                      icone: Icons.history_rounded,
+                      icone: Icons.history,
                       altura: 52,
                       cor: ShemaColors.oliva,
                       onPressed: () => Navigator.of(context).push(
@@ -505,7 +505,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                         const WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: Icon(
-                            Icons.star_rounded,
+                            Icons.star,
                             size: 18,
                             color: ShemaColors.dourado,
                           ),
@@ -516,7 +516,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                         const WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: Icon(
-                            Icons.edit_note_rounded,
+                            Icons.edit_note,
                             size: 19,
                             color: ShemaColors.ceu,
                           ),
@@ -560,7 +560,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
               Cabecalho(
                 titulo: widget.titulo,
                 acao: IconButton(
-                  icon: const Icon(Icons.bookmark_rounded, size: 27),
+                  icon: const Icon(Icons.bookmark, size: 27),
                   tooltip: 'Marcações',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -573,10 +573,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                 child: ListenableBuilder(
                   listenable: _marcacoes,
                   builder: (context, _) => widget.versiculos.isEmpty
-                      ? const _Vazio(
-                          icone: Icons.menu_book_rounded,
-                          texto: 'Sem texto',
-                        )
+                      ? const _Vazio(icone: Icons.menu_book, texto: 'Sem texto')
                       : ShemaCard(
                           padding: const EdgeInsets.all(14),
                           child: ListView(
@@ -663,15 +660,15 @@ Future<void> _mostrarAcoesVersiculo(
             final acoes = <Widget>[
               _BotaoAcao(
                 texto: 'Sublinhar',
-                icone: Icons.format_underlined_rounded,
+                icone: Icons.format_underlined,
                 ativo: marcacao?.sublinhado == true,
                 onPressed: () => marcacoes.alternarSublinhado(versiculo),
               ),
               _BotaoAcao(
                 texto: 'Favoritar',
                 icone: marcacao?.favorito == true
-                    ? Icons.star_rounded
-                    : Icons.star_border_rounded,
+                    ? Icons.star
+                    : Icons.star_border,
                 ativo: marcacao?.favorito == true,
                 onPressed: () => marcacoes.alternarFavorito(versiculo),
               ),
@@ -679,7 +676,7 @@ Future<void> _mostrarAcoesVersiculo(
                 texto: (marcacao?.nota.trim() ?? '').isEmpty
                     ? 'Escrever nota'
                     : 'Editar nota',
-                icone: Icons.edit_note_rounded,
+                icone: Icons.edit_note,
                 ativo: (marcacao?.nota.trim() ?? '').isNotEmpty,
                 onPressed: () {
                   Navigator.of(folha).pop();
@@ -692,7 +689,7 @@ Future<void> _mostrarAcoesVersiculo(
               ),
               _BotaoAcao(
                 texto: 'Copiar citação',
-                icone: Icons.content_copy_rounded,
+                icone: Icons.content_copy,
                 onPressed: () async {
                   await copiarCitacao(versiculo.citacao);
                   if (folha.mounted) Navigator.of(folha).pop();
@@ -701,7 +698,7 @@ Future<void> _mostrarAcoesVersiculo(
               ),
               _BotaoAcao(
                 texto: 'Partilhar citação',
-                icone: Icons.share_rounded,
+                icone: Icons.share,
                 onPressed: () async {
                   Navigator.of(folha).pop();
                   final partilhou = await partilharCitacao(versiculo.citacao);
@@ -713,7 +710,7 @@ Future<void> _mostrarAcoesVersiculo(
               ),
               _BotaoAcao(
                 texto: 'Limpar marcações',
-                icone: Icons.cleaning_services_rounded,
+                icone: Icons.cleaning_services,
                 onPressed: marcacao == null
                     ? null
                     : () => marcacoes.remover(marcacao),
@@ -740,7 +737,7 @@ Future<void> _mostrarAcoesVersiculo(
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 28),
+                          icon: const Icon(Icons.close, size: 28),
                           tooltip: 'Fechar',
                           onPressed: () => Navigator.of(folha).pop(),
                         ),
@@ -770,7 +767,7 @@ Future<void> _mostrarAcoesVersiculo(
                           cor: ShemaColors.superficieAlta,
                           nome: 'Sem cor',
                           escolhido: marcacao?.cor == null,
-                          icone: Icons.block_rounded,
+                          icone: Icons.block,
                           onTap: () => marcacoes.definirCor(versiculo, null),
                         ),
                       ],
@@ -840,7 +837,7 @@ class _CirculoCor extends StatelessWidget {
               ),
             ),
             child: Icon(
-              icone ?? (escolhido ? Icons.check_rounded : null),
+              icone ?? (escolhido ? Icons.check : null),
               color: corTextoSobre(cor),
               size: 24,
             ),
@@ -886,9 +883,7 @@ class _BotaoAcao extends StatelessWidget {
             fontSize: 15.5,
             fontWeight: FontWeight.w900,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
       ),
     );
@@ -969,7 +964,7 @@ class _NotaScreenState extends State<_NotaScreen> {
                         height: 56,
                         child: OutlinedButton.icon(
                           onPressed: () => _salvar(''),
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          icon: const Icon(Icons.delete_outline),
                           label: const Text('Apagar nota'),
                           style: _estiloOutline(),
                         ),
@@ -980,7 +975,7 @@ class _NotaScreenState extends State<_NotaScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Salvar nota',
-                      icone: Icons.check_rounded,
+                      icone: Icons.check,
                       altura: 56,
                       cor: ShemaColors.dourado,
                       onPressed: () => _salvar(_controlador.text),
@@ -1077,7 +1072,7 @@ class _BuscaBibliaScreenState extends State<_BuscaBibliaScreen> {
                     width: 118,
                     child: BotaoPrincipal(
                       texto: 'Buscar',
-                      icone: Icons.search_rounded,
+                      icone: Icons.search,
                       altura: 56,
                       cor: ShemaColors.dourado,
                       onPressed: _buscando ? null : _buscar,
@@ -1089,12 +1084,12 @@ class _BuscaBibliaScreenState extends State<_BuscaBibliaScreen> {
               Expanded(
                 child: resultados == null
                     ? const _Vazio(
-                        icone: Icons.search_rounded,
+                        icone: Icons.search,
                         texto: 'O que você procura?',
                       )
                     : resultados.isEmpty
                     ? const _Vazio(
-                        icone: Icons.search_off_rounded,
+                        icone: Icons.search_off,
                         texto: 'Nada encontrado',
                       )
                     : Column(
@@ -1116,7 +1111,7 @@ class _BuscaBibliaScreenState extends State<_BuscaBibliaScreen> {
                           if (_ehReferencia) ...[
                             BotaoPrincipal(
                               texto: 'Ler a referência',
-                              icone: Icons.menu_book_rounded,
+                              icone: Icons.menu_book,
                               altura: 52,
                               cor: ShemaColors.azul,
                               onPressed: () => Navigator.of(context).push(
@@ -1293,7 +1288,7 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                             ),
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           ),
                           child: FittedBox(
@@ -1326,7 +1321,7 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                     };
                     if (lista.isEmpty) {
                       return _Vazio(
-                        icone: Icons.bookmark_border_rounded,
+                        icone: Icons.bookmark_border,
                         texto: switch (_filtro) {
                           _FiltroMarcacoes.favoritos => 'Sem favoritos',
                           _FiltroMarcacoes.notas => 'Sem notas',
@@ -1442,8 +1437,7 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                                                                   left: 6,
                                                                 ),
                                                             child: Icon(
-                                                              Icons
-                                                                  .star_rounded,
+                                                              Icons.star,
                                                               size: 18,
                                                               color: ShemaColors
                                                                   .dourado,
@@ -1492,7 +1486,7 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                                               ),
                                               IconButton(
                                                 icon: const Icon(
-                                                  Icons.delete_outline_rounded,
+                                                  Icons.delete_outline,
                                                   size: 25,
                                                 ),
                                                 tooltip: 'Apagar marcação',
@@ -1592,10 +1586,7 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
                   acao: marcacoes.historico.isEmpty
                       ? null
                       : IconButton(
-                          icon: const Icon(
-                            Icons.delete_sweep_rounded,
-                            size: 28,
-                          ),
+                          icon: const Icon(Icons.delete_sweep, size: 28),
                           tooltip: 'Limpar histórico',
                           onPressed: _limpar,
                         ),
@@ -1608,7 +1599,7 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
                     final historico = marcacoes.historico;
                     if (historico.isEmpty) {
                       return const _Vazio(
-                        icone: Icons.history_rounded,
+                        icone: Icons.history,
                         texto: 'Sem leituras ainda',
                       );
                     }
@@ -1659,7 +1650,7 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
                                           child: Row(
                                             children: [
                                               const Icon(
-                                                Icons.menu_book_rounded,
+                                                Icons.menu_book,
                                                 size: 30,
                                                 color: ShemaColors.douradoClaro,
                                               ),
@@ -1692,7 +1683,7 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
                                               ),
                                               IconButton(
                                                 icon: const Icon(
-                                                  Icons.close_rounded,
+                                                  Icons.close,
                                                   size: 25,
                                                 ),
                                                 tooltip: 'Tirar do histórico',
@@ -1844,7 +1835,7 @@ class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
                 Selo(
                   texto: _selecao.referencia,
                   cor: ShemaColors.dourado,
-                  icone: Icons.bookmark_rounded,
+                  icone: Icons.bookmark,
                 ),
                 const SizedBox(height: 10),
               ],
@@ -2096,7 +2087,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                 Selo(
                   texto: widget.selecao.referencia,
                   cor: ShemaColors.dourado,
-                  icone: Icons.bookmark_rounded,
+                  icone: Icons.bookmark,
                 ),
                 const SizedBox(height: 10),
               ],
@@ -2176,7 +2167,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                       onPressed: _capitulo > 1
                           ? () => _mudarCapitulo(_capitulo - 1)
                           : null,
-                      icon: const Icon(Icons.chevron_left_rounded),
+                      icon: const Icon(Icons.chevron_left),
                       label: const Text('Capítulo anterior'),
                     ),
                   ),
@@ -2186,7 +2177,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                       onPressed: _capitulo < widget.livro.capitulos.length
                           ? () => _mudarCapitulo(_capitulo + 1)
                           : null,
-                      icon: const Icon(Icons.chevron_right_rounded),
+                      icon: const Icon(Icons.chevron_right),
                       label: const Text('Capítulo seguinte'),
                     ),
                   ),
@@ -2198,7 +2189,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Outro trecho',
-                      icone: Icons.add_rounded,
+                      icone: Icons.add,
                       altura: 54,
                       cor: ShemaColors.azul,
                       onPressed: _temAlgo
@@ -2219,7 +2210,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                       texto: _temAlgo
                           ? 'Confirmar · $_referencia'
                           : 'Toque nos versículos',
-                      icone: Icons.check_rounded,
+                      icone: Icons.check,
                       altura: 54,
                       cor: ShemaColors.dourado,
                       onPressed: _temAlgo

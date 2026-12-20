@@ -539,7 +539,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(
-                            Icons.document_scanner_rounded,
+                            Icons.document_scanner,
                             size: 84,
                             color: ShemaColors.douradoClaro,
                           ),
@@ -552,7 +552,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                         ],
                       )
                     : ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(4),
                         child: Image.file(
                           ficha.imagem,
                           fit: BoxFit.contain,
@@ -564,7 +564,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
               if (ficha != null) ...[
                 BotaoPrincipal(
                   texto: 'Ler o texto',
-                  icone: Icons.menu_book_rounded,
+                  icone: Icons.menu_book,
                   altura: 56,
                   cor: ShemaColors.dourado,
                   onPressed: () => Navigator.of(context).push(
@@ -583,7 +583,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: ficha == null ? 'Fotografar' : 'Escanear de novo',
-                      icone: Icons.photo_camera_rounded,
+                      icone: Icons.photo_camera,
                       altura: 56,
                       cor: ShemaColors.oliva,
                       onPressed: _ocupado ? null : () => _escanear(true),
@@ -593,7 +593,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                   Expanded(
                     child: BotaoPrincipal(
                       texto: 'Galeria',
-                      icone: Icons.photo_library_rounded,
+                      icone: Icons.photo_library,
                       altura: 56,
                       cor: ShemaColors.azul,
                       onPressed: _ocupado ? null : () => _escanear(false),
@@ -608,7 +608,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                     await apagarFicha(widget.canto.nome, widget.base);
                     if (mounted) setState(() => _ficha = null);
                   },
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(Icons.delete_outline),
                   label: const Text('Apagar minha ficha'),
                 ),
               ],
@@ -770,7 +770,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                                   ),
                                 ),
                                 child: const Icon(
-                                  Icons.open_with_rounded,
+                                  Icons.open_with,
                                   color: ShemaColors.tinta,
                                 ),
                               ),
@@ -784,7 +784,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
               const SizedBox(height: 14),
               BotaoPrincipal(
                 texto: _processando ? 'Recortando…' : 'Recortar assim',
-                icone: Icons.crop_rounded,
+                icone: Icons.crop,
                 altura: 58,
                 cor: ShemaColors.dourado,
                 onPressed: _processando ? null : _recortar,
@@ -920,7 +920,7 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
               Expanded(
                 flex: 5,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(4),
                   child: Image.memory(
                     widget.imagemTratada,
                     fit: BoxFit.contain,
@@ -957,7 +957,7 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
                           fillColor: ShemaColors.marfim,
                           hintText: 'Texto da ficha',
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide: const BorderSide(
                               color: ShemaColors.dourado,
                               width: 2.4,
@@ -969,7 +969,7 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
               const SizedBox(height: 14),
               BotaoPrincipal(
                 texto: 'Salvar minha ficha',
-                icone: Icons.check_rounded,
+                icone: Icons.check,
                 altura: 58,
                 cor: ShemaColors.dourado,
                 onPressed: _transcrevendo || _salvando ? null : _salvar,
@@ -1003,7 +1003,7 @@ class _TextoFichaScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: Color(corFundoCanto(canto.cor)),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: ShemaColors.dourado, width: 2.4),
                   ),
                   child: SingleChildScrollView(

@@ -238,13 +238,13 @@ class ArteRoteiro extends StatelessWidget {
   final DateTime? agora;
 
   IconData _icone(String categoria) => switch (categoria) {
-    'monicao' || 'monicao-canto' => Icons.campaign_rounded,
-    'canto' || 'canto-resposta' => Icons.music_note_rounded,
-    'leitura' => Icons.menu_book_rounded,
-    'evangelho' => Icons.auto_stories_rounded,
-    'catequese' => Icons.school_rounded,
-    'questionario' => Icons.home_rounded,
-    _ => Icons.brightness_7_rounded,
+    'monicao' || 'monicao-canto' => Icons.campaign,
+    'canto' || 'canto-resposta' => Icons.music_note,
+    'leitura' => Icons.menu_book,
+    'evangelho' => Icons.auto_stories,
+    'catequese' => Icons.school,
+    'questionario' => Icons.home,
+    _ => Icons.brightness_7,
   };
 
   @override
@@ -310,7 +310,7 @@ class ArteRoteiro extends StatelessWidget {
                           child: Selo(
                             texto: '${d.nomeTempo} · ${d.nomeCor}',
                             cor: d.paleta.acento,
-                            icone: Icons.circle_rounded,
+                            icone: Icons.circle,
                           ),
                         ),
                       ],
@@ -391,7 +391,7 @@ class ArteRoteiro extends StatelessWidget {
                                         )
                                       : Color(corFundoCanto(linhas[i].corCanto))
                                             .withValues(alpha: 0.94),
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
                                     color: d.paleta.borda.withValues(
                                       alpha: 0.85,
@@ -629,7 +629,7 @@ class _ArteRoteiroScreenState extends State<ArteRoteiroScreen> {
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Baixar',
-                        icone: Icons.download_rounded,
+                        icone: Icons.download,
                         altura: 56,
                         cor: d.paleta.acento,
                         onPressed: _ocupado ? null : _baixar,
@@ -639,7 +639,7 @@ class _ArteRoteiroScreenState extends State<ArteRoteiroScreen> {
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Partilhar',
-                        icone: Icons.share_rounded,
+                        icone: Icons.share,
                         altura: 56,
                         cor: ShemaColors.oliva,
                         onPressed: _ocupado ? null : _partilhar,
@@ -649,7 +649,7 @@ class _ArteRoteiroScreenState extends State<ArteRoteiroScreen> {
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'QR',
-                        icone: Icons.qr_code_2_rounded,
+                        icone: Icons.qr_code_2,
                         altura: 56,
                         cor: ShemaColors.azul,
                         onPressed: _mostrarQr,
@@ -715,7 +715,7 @@ class _QrRoteiroScreen extends StatelessWidget {
                 const Spacer(),
                 BotaoPrincipal(
                   texto: 'Voltar',
-                  icone: Icons.arrow_back_rounded,
+                  icone: Icons.arrow_back,
                   cor: d.paleta.acento,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),

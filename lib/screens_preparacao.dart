@@ -204,7 +204,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                   Cabecalho(
                     titulo: 'Preparação',
                     acao: IconButton(
-                      icon: const Icon(Icons.add_rounded, size: 30),
+                      icon: const Icon(Icons.add, size: 30),
                       tooltip: 'Nova preparação',
                       onPressed: _novaPreparacao,
                     ),
@@ -213,7 +213,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                   Expanded(
                     child: visiveis.isEmpty
                         ? const _Vazio(
-                            icone: Icons.church_rounded,
+                            icone: Icons.church,
                             texto: 'Nenhuma preparação ainda.\nToque em Nova preparação.',
                           )
                         : Column(
@@ -222,8 +222,8 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                                 Expanded(
                                   child: _CardPreparacao(
                                     icone: preparacao.tipo == 'temao'
-                                        ? Icons.celebration_rounded
-                                        : Icons.church_rounded,
+                                        ? Icons.celebration
+                                        : Icons.church,
                                     titulo: preparacao.nome,
                                     detalhe:
                                         '${preparacao.rotuloTipo} · '
@@ -241,7 +241,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                   ),
                   BotaoPrincipal(
                     texto: 'Nova preparação',
-                    icone: Icons.add_rounded,
+                    icone: Icons.add,
                     cor: ShemaColors.oliva,
                     onPressed: _novaPreparacao,
                   ),
@@ -286,7 +286,7 @@ class _TemaoScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _CardPreparacao(
-                        icone: Icons.groups_rounded,
+                        icone: Icons.groups,
                         titulo: 'Grupo',
                         detalhe: '${preparacao.membros.length} no grupo',
                         onTap: () => Navigator.of(context).push(
@@ -302,7 +302,7 @@ class _TemaoScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Expanded(
                       child: _CardPreparacao(
-                        icone: Icons.event_rounded,
+                        icone: Icons.event,
                         titulo: 'Datas',
                         detalhe: marco == null
                             ? 'Marcar datas'
@@ -323,9 +323,9 @@ class _TemaoScreen extends StatelessWidget {
                       Expanded(
                         child: _CardPreparacao(
                           icone: switch (celebracao.tipo) {
-                            'catequeses' => Icons.school_rounded,
-                            'questionario' => Icons.home_rounded,
-                            _ => Icons.church_rounded,
+                            'catequeses' => Icons.school,
+                            'questionario' => Icons.home,
+                            _ => Icons.church,
                           },
                           titulo: celebracao.titulo,
                           detalhe:
@@ -410,12 +410,12 @@ class _CardPreparacao extends StatelessWidget {
           ),
           if (aoExcluir != null)
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(Icons.delete_outline),
               tooltip: 'Excluir preparação',
               onPressed: aoExcluir,
             )
           else
-            const Icon(Icons.chevron_right_rounded),
+            const Icon(Icons.chevron_right),
         ],
       ),
     );
@@ -480,7 +480,7 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
               Cabecalho(
                 titulo: 'Grupo',
                 acao: IconButton(
-                  icon: const Icon(Icons.person_add_rounded, size: 28),
+                  icon: const Icon(Icons.person_add, size: 28),
                   tooltip: 'Adicionar ao grupo',
                   onPressed: _adicionar,
                 ),
@@ -488,7 +488,7 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
               Expanded(
                 child: membros.isEmpty
                     ? const _Vazio(
-                        icone: Icons.groups_rounded,
+                        icone: Icons.groups,
                         texto: 'Ninguém no grupo ainda.\nToque em + para adicionar.',
                       )
                     : Column(
@@ -505,7 +505,7 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
                                   child: Row(
                                     children: [
                                       const Icon(
-                                        Icons.person_rounded,
+                                        Icons.person,
                                         color: ShemaColors.oliva,
                                       ),
                                       const SizedBox(width: 10),
@@ -518,10 +518,7 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
                                         ),
                                       ),
                                       IconButton(
-                                        icon: const Icon(
-                                          Icons.close_rounded,
-                                          size: 20,
-                                        ),
+                                        icon: const Icon(Icons.close, size: 20),
                                         tooltip: 'Tirar do grupo',
                                         onPressed: () {
                                           preparacao.membros.remove(membro);
@@ -542,7 +539,7 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
                 texto: preparacao.responsavelComunidade.isEmpty
                     ? 'Responsável da comunidade (Evangelho)'
                     : 'Evangelho: ${preparacao.responsavelComunidade}',
-                icone: Icons.menu_book_rounded,
+                icone: Icons.menu_book,
                 altura: 56,
                 cor: ShemaColors.dourado,
                 onPressed: () async {
@@ -611,7 +608,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.groups_rounded, size: 28),
+                      icon: const Icon(Icons.groups, size: 28),
                       tooltip: 'Grupo',
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -623,7 +620,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.event_rounded, size: 28),
+                      icon: const Icon(Icons.event, size: 28),
                       tooltip: 'Datas',
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -640,7 +637,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
               const SizedBox(height: 8),
               if (widget.celebracao.tipo == 'questionario') ...[
                 _CardPreparacao(
-                  icone: Icons.help_rounded,
+                  icone: Icons.help,
                   titulo: 'Perguntas do questionário',
                   detalhe:
                       '${widget.preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 definidas',
@@ -703,7 +700,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                                       : ShemaColors.superficieAlta,
                                   child: parte.estado == 'pronto'
                                       ? const Icon(
-                                          Icons.check_rounded,
+                                          Icons.check,
                                           size: 17,
                                           color: ShemaColors.tinta,
                                         )
@@ -760,7 +757,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                                     ],
                                   ),
                                 ),
-                                const Icon(Icons.chevron_right_rounded),
+                                const Icon(Icons.chevron_right),
                               ],
                             ),
                           ),
@@ -771,7 +768,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
               ),
               BotaoPrincipal(
                 texto: 'Arte do roteiro',
-                icone: Icons.qr_code_2_rounded,
+                icone: Icons.qr_code_2,
                 altura: 54,
                 cor: ShemaColors.oliva,
                 onPressed: () => Navigator.of(context).push(
@@ -791,14 +788,14 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
+                      icon: const Icon(Icons.chevron_left, size: 30),
                       onPressed: pagina == 0
                           ? null
                           : () => setState(() => _pagina = pagina - 1),
                     ),
                     Text('${pagina + 1} de $paginas'),
                     IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded, size: 30),
+                      icon: const Icon(Icons.chevron_right, size: 30),
                       onPressed: pagina >= paginas - 1
                           ? null
                           : () => setState(() => _pagina = pagina + 1),
@@ -828,7 +825,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                     widget.aoSalvar();
                     setState(() {});
                   },
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(Icons.add),
                   label: const Text('Adicionar parte'),
                   style: _estiloOutline(),
                 ),
@@ -878,12 +875,12 @@ class _ParteScreenState extends State<_ParteScreen> {
           children: [
             for (final membro in membros)
               ListTile(
-                leading: const Icon(Icons.person_rounded),
+                leading: const Icon(Icons.person),
                 title: Text(membro),
                 onTap: () => Navigator.of(context).pop(membro),
               ),
             ListTile(
-              leading: const Icon(Icons.edit_rounded),
+              leading: const Icon(Icons.edit),
               title: const Text('Escrever outro nome'),
               onTap: () => Navigator.of(context).pop('__outro__'),
             ),
@@ -934,7 +931,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                 cor: parte.estado == 'pronto'
                     ? ShemaColors.pastelOliva
                     : ShemaColors.pastelDourado,
-                icone: Icons.checklist_rounded,
+                icone: Icons.checklist,
               ),
               const SizedBox(height: 14),
               ShemaCard(
@@ -972,7 +969,7 @@ class _ParteScreenState extends State<_ParteScreen> {
               const Spacer(),
               BotaoPrincipal(
                 texto: rotuloEscreverParte(parte),
-                icone: Icons.edit_note_rounded,
+                icone: Icons.edit_note,
                 altura: 54,
                 cor: ShemaColors.dourado,
                 onPressed: () => Navigator.of(context).push(
@@ -996,7 +993,7 @@ class _ParteScreenState extends State<_ParteScreen> {
               const SizedBox(height: 9),
               BotaoPrincipal(
                 texto: 'Quem faz',
-                icone: Icons.handshake_rounded,
+                icone: Icons.handshake,
                 altura: 54,
                 cor: ShemaColors.oliva,
                 onPressed: _escolherResponsavel,
@@ -1010,7 +1007,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                         texto: parte.canto.isEmpty
                             ? 'Escolher canto'
                             : 'Trocar canto',
-                        icone: Icons.library_music_rounded,
+                        icone: Icons.library_music,
                         altura: 54,
                         cor: ShemaColors.azul,
                         onPressed: _escolherCanto,
@@ -1021,7 +1018,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                       Expanded(
                         child: BotaoPrincipal(
                           texto: 'Ver canto',
-                          icone: Icons.music_note_rounded,
+                          icone: Icons.music_note,
                           altura: 54,
                           cor: ShemaColors.oliva,
                           onPressed: () => Navigator.of(context).push(
@@ -1040,7 +1037,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                     Expanded(
                       child: BotaoPrincipal(
                         texto: 'Escolher leitura',
-                        icone: Icons.menu_book_rounded,
+                        icone: Icons.menu_book,
                         altura: 54,
                         cor: ShemaColors.azul,
                         onPressed: () async {
@@ -1063,7 +1060,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                       Expanded(
                         child: BotaoPrincipal(
                           texto: 'Ler na Bíblia',
-                          icone: Icons.auto_stories_rounded,
+                          icone: Icons.auto_stories,
                           altura: 54,
                           cor: ShemaColors.oliva,
                           onPressed: () async {
@@ -1087,7 +1084,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                 const SizedBox(height: 9),
                 BotaoPrincipal(
                   texto: 'Quem vai neste grupo',
-                  icone: Icons.groups_rounded,
+                  icone: Icons.groups,
                   altura: 54,
                   cor: ShemaColors.azul,
                   onPressed: () async {
@@ -1120,7 +1117,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                         widget.aoSalvar();
                         setState(() {});
                       },
-                      icon: const Icon(Icons.note_alt_rounded),
+                      icon: const Icon(Icons.note_alt),
                       label: const Text('Nota'),
                       style: _estiloOutline(),
                     ),
@@ -1225,7 +1222,7 @@ class _QuestionarioScreenState extends State<_QuestionarioScreen> {
                                     ),
                                   ),
                                 ),
-                                const Icon(Icons.edit_rounded),
+                                const Icon(Icons.edit),
                               ],
                             ),
                           ),
@@ -1300,7 +1297,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
               Expanded(
                 child: visiveis.isEmpty
                     ? const _Vazio(
-                        icone: Icons.library_music_rounded,
+                        icone: Icons.library_music,
                         texto: 'Sem cantos',
                       )
                     : Column(
@@ -1336,7 +1333,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                                   child: Row(
                                     children: [
                                       const Icon(
-                                        Icons.music_note_rounded,
+                                        Icons.music_note,
                                         color: ShemaColors.tinta,
                                       ),
                                       const SizedBox(width: 10),
@@ -1382,7 +1379,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
+                      icon: const Icon(Icons.chevron_left, size: 30),
                       onPressed: pagina == 0
                           ? null
                           : () => setState(() => _pagina = pagina - 1),
@@ -1396,7 +1393,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded, size: 30),
+                      icon: const Icon(Icons.chevron_right, size: 30),
                       onPressed: pagina >= paginas - 1
                           ? null
                           : () => setState(() => _pagina = pagina + 1),
@@ -1416,7 +1413,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                       navegador.pop(nome.trim());
                     }
                   },
-                  icon: const Icon(Icons.edit_rounded),
+                  icon: const Icon(Icons.edit),
                   label: const Text('Escrever outro canto'),
                   style: _estiloOutline(),
                 ),
@@ -1465,7 +1462,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
               const Cabecalho(titulo: 'Canto do Caminho'),
               const Spacer(),
               const Icon(
-                Icons.library_music_rounded,
+                Icons.library_music,
                 size: 72,
                 color: ShemaColors.douradoClaro,
               ),
@@ -1481,12 +1478,12 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                     ? '${canto.cor} · ${canto.etapa}'
                     : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
                 cor: Color(corFundoCanto(canto.cor)),
-                icone: Icons.music_note_rounded,
+                icone: Icons.music_note,
               ),
               const Spacer(),
               BotaoPrincipal(
                 texto: _temFicha ? 'Minha ficha' : 'Escanear minha ficha',
-                icone: Icons.document_scanner_rounded,
+                icone: Icons.document_scanner,
                 altura: 56,
                 cor: ShemaColors.dourado,
                 onPressed: () async {
@@ -1502,7 +1499,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
               const SizedBox(height: 9),
               BotaoPrincipal(
                 texto: 'Letra oficial',
-                icone: Icons.open_in_new_rounded,
+                icone: Icons.open_in_new,
                 altura: 56,
                 cor: ShemaColors.azul,
                 onPressed: () => launchUrl(Uri.parse(urlOficialCanto(canto))),
@@ -1510,7 +1507,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
               const SizedBox(height: 9),
               BotaoPrincipal(
                 texto: 'App Ressuscitou',
-                icone: Icons.phone_android_rounded,
+                icone: Icons.phone_android,
                 altura: 56,
                 cor: ShemaColors.oliva,
                 onPressed: () => launchUrl(Uri.parse(urlAppRessuscitou)),
@@ -1519,7 +1516,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                 const SizedBox(height: 9),
                 BotaoPrincipal(
                   texto: 'Escolher este canto',
-                  icone: Icons.check_rounded,
+                  icone: Icons.check,
                   altura: 56,
                   cor: ShemaColors.dourado,
                   onPressed: () => Navigator.of(context).pop(canto.nome),

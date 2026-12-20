@@ -425,11 +425,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
       conteudo = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.wb_sunny_rounded,
-            size: 54,
-            color: d.paleta.acentoClaro,
-          ),
+          Icon(Icons.wb_sunny, size: 54, color: d.paleta.acentoClaro),
           const SizedBox(height: 16),
           Text(
             novidades[_pagina - 1],
@@ -442,7 +438,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
       conteudo = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.download_rounded, size: 54, color: d.paleta.acentoClaro),
+          Icon(Icons.download, size: 54, color: d.paleta.acentoClaro),
           const SizedBox(height: 16),
           Text(
             'Baixar e instalar',
@@ -475,7 +471,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
                         child: Selo(
                           texto: '${d.nomeTempo} · ${d.nomeCor}',
                           cor: d.paleta.acento,
-                          icone: Icons.circle_rounded,
+                          icone: Icons.circle,
                         ),
                       ),
                       Expanded(child: conteudo),
@@ -497,11 +493,10 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
                         icone: switch (_estado) {
                           _EstadoDownload.pronto ||
                           _EstadoDownload.semPermissao ||
-                          _EstadoDownload.erroInstalar =>
-                            Icons.system_update_rounded,
+                          _EstadoDownload.erroInstalar => Icons.system_update,
                           _EstadoDownload.parado when !ultima =>
-                            Icons.arrow_forward_rounded,
-                          _ => Icons.download_rounded,
+                            Icons.arrow_forward,
+                          _ => Icons.download,
                         },
                         cor: d.paleta.acento,
                         onPressed: switch (_estado) {
@@ -586,9 +581,9 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
         else
           Icon(
             switch (_estado) {
-              _EstadoDownload.erro => Icons.cloud_off_rounded,
-              _EstadoDownload.erroInstalar => Icons.error_outline_rounded,
-              _ => Icons.system_update_rounded,
+              _EstadoDownload.erro => Icons.cloud_off,
+              _EstadoDownload.erroInstalar => Icons.error_outline,
+              _ => Icons.system_update,
             },
             size: 54,
             color: d.paleta.acentoClaro,
@@ -632,14 +627,14 @@ class _TourDialog extends StatefulWidget {
 class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
-    ('Visual do missal', Icons.menu_book_rounded),
-    ('A cor do tempo', Icons.circle_rounded),
-    ('Festas decoradas', Icons.church_rounded),
-    ('Santo do dia', Icons.wb_sunny_rounded),
-    ('Datas e avisos', Icons.event_rounded),
-    ('Escrever minha parte', Icons.edit_note_rounded),
-    ('Marcar a Bíblia', Icons.bookmark_rounded),
-    ('Câmera da ficha no Shemá', Icons.photo_camera_rounded),
+    ('Índice da casa', Icons.menu_book),
+    ('A cor do tempo', Icons.circle),
+    ('Festas decoradas', Icons.church),
+    ('Santo do dia', Icons.wb_sunny),
+    ('Datas e avisos', Icons.event),
+    ('Escrever minha parte', Icons.edit_note),
+    ('Marcar a Bíblia', Icons.bookmark),
+    ('Câmera da ficha no Shemá', Icons.photo_camera),
   ];
 
   @override
@@ -699,9 +694,7 @@ class _TourDialogState extends State<_TourDialog> {
                       const SizedBox(height: 14),
                       BotaoPrincipal(
                         texto: ultima ? 'Começar' : 'Próximo',
-                        icone: ultima
-                            ? Icons.play_arrow_rounded
-                            : Icons.arrow_forward_rounded,
+                        icone: ultima ? Icons.play_arrow : Icons.arrow_forward,
                         cor: d.paleta.acento,
                         onPressed: () {
                           if (ultima) {

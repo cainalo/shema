@@ -336,7 +336,7 @@ void main() {
       // Um dia futuro qualquer do mês exibido (ou do seguinte).
       final hoje = DateTime.now();
       if (hoje.day > 20) {
-        await tester.tap(find.byIcon(Icons.chevron_right_rounded).first);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('15'));
       } else {
@@ -387,7 +387,7 @@ void main() {
       await tester.pumpAndSettle();
       final hoje = DateTime.now();
       if (hoje.day > 20) {
-        await tester.tap(find.byIcon(Icons.chevron_right_rounded).first);
+        await tester.tap(find.byIcon(Icons.chevron_right).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('15'));
       } else {

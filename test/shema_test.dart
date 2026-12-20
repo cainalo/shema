@@ -83,12 +83,12 @@ void main() {
 
     test('roteiro: fila pelos mais votados', () {
       final fila = SalaEngine.filaPorVotos({
-        'a': ['festival', 'mural'],
-        'b': ['festival', 'desafio'],
-        'c': ['mural'],
+        'a': ['cantos', 'preparacao'],
+        'b': ['cantos', 'liturgia'],
+        'c': ['preparacao'],
       });
-      expect(fila.first, anyOf('festival', 'mural'));
-      expect(fila, containsAll(['festival', 'mural', 'desafio']));
+      expect(fila.first, anyOf('cantos', 'preparacao'));
+      expect(fila, containsAll(['cantos', 'preparacao', 'liturgia']));
       expect(fila.length, 3);
     });
 
@@ -208,13 +208,13 @@ void main() {
       engine.aplicar('anfitriao', {'tipo': 'abrir_roteiro'});
       engine.aplicar('marta', {
         'tipo': 'votar_roteiro',
-        'areas': ['festival'],
+        'areas': ['cantos'],
       });
       engine.desconectar('marta');
       expect(engine.jogadores['marta']!.conectado, isFalse);
       engine.entrar('marta', 'Marta', '');
       expect(engine.jogadores['marta']!.conectado, isTrue);
-      expect(engine.votosRoteiro['marta'], ['festival']);
+      expect(engine.votosRoteiro['marta'], ['cantos']);
       expect(engine.jogadores.length, 3);
     });
 
@@ -401,10 +401,16 @@ void main() {
       expect(find.text('Criar sala'), findsOneWidget);
       expect(find.text('Entrar com QR'), findsOneWidget);
       expect(find.text('Liturgia'), findsOneWidget);
-      expect(find.text('Mural'), findsOneWidget);
-      expect(find.text('Festival'), findsOneWidget);
-      expect(find.text('Ranking'), findsOneWidget);
-      expect(find.text('Álbum'), findsWidgets);
+      expect(find.text('Preparação'), findsOneWidget);
+      expect(find.text('Cantos'), findsOneWidget);
+      expect(find.text('Bíblia completa'), findsOneWidget);
+      // Fora por enquanto (decisão do Cainã): sem mural, festival,
+      // desafio, álbum nem ranking na navegação.
+      expect(find.text('Mural'), findsNothing);
+      expect(find.text('Festival'), findsNothing);
+      expect(find.text('Desafio'), findsNothing);
+      expect(find.text('Ranking'), findsNothing);
+      expect(find.text('Álbum'), findsNothing);
       expect(find.text('Loja'), findsNothing);
       expect(find.text('a vida do Caminho, partilhada'), findsNothing);
       expect(find.text('fotos e vídeos partilhados'), findsNothing);
@@ -607,8 +613,14 @@ void main() {
       expect(tempoLiturgico(DateTime(2027, 1, 3)).nome, 'Epifania do Senhor');
       // Páscoa de 2026: 5 de abril; Quaresma começa 18 de fevereiro.
       expect(tempoLiturgico(DateTime(2026, 2, 18)).nome, 'Quaresma');
-      expect(tempoLiturgico(DateTime(2026, 4, 5)).nome, 'Domingo da Páscoa da Ressurreição');
-      expect(tempoLiturgico(DateTime(2026, 5, 24)).nome, 'Domingo de Pentecostes');
+      expect(
+        tempoLiturgico(DateTime(2026, 4, 5)).nome,
+        'Domingo da Páscoa da Ressurreição',
+      );
+      expect(
+        tempoLiturgico(DateTime(2026, 5, 24)).nome,
+        'Domingo de Pentecostes',
+      );
       expect(tempoLiturgico(DateTime(2026, 8, 16)).nome, 'Assunção de Maria');
       expect(tempoLiturgico(DateTime(2026, 6, 1)).nome, 'Tempo Comum');
       expect(capaDoTempo(DateTime(2026, 6, 1)), 'assets/capas/home.webp');

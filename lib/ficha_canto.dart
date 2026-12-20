@@ -1,17 +1,30 @@
 /// Ficha física do canto, escaneada pelo próprio Cainã.
 ///
-/// A ficha dele, fotografada na câmera do próprio Shemá
-/// (`camera_ficha.dart`) ou vinda da galeria, é recortada no
-/// formato exato da ficha (detecção das bordas com ajuste manual dos
-/// cantos), tratada para leitura e transcrita por OCR no aparelho
-/// (ML Kit, sem servidor). Imagem e transcrição ficam SÓ no celular,
-/// ligadas ao canto — nada disso entra no repositório nem é
-/// partilhado pela sala.
+/// A ficha dele, escaneada na câmera do próprio Shemá
+/// (`camera_ficha.dart`, reconhecimento contínuo com captura
+/// automática) ou vinda da galeria, é recortada no formato exato
+/// da ficha (detecção das bordas com ajuste manual dos cantos),
+/// reconstruída como ficha digital limpa (papel branco, texto
+/// forte, sem sombra, COM as notas/acordes vermelhos — pedido
+/// dele em 2026-12-20: as notas ficam na ficha, só não entram
+/// na transcrição, que traz só os versos, sem notas e sem as
+/// indicações S./A.) e transcrita por OCR no aparelho
+/// (ML Kit, sem servidor), sobre uma versão interna sem
+/// vermelho (só para o OCR, nunca mostrada nem guardada) e na
+/// ordem de leitura das colunas. A detecção dos cantos usa a
+/// saturação (papel branco é dessaturado; tecido claro, não),
+/// porque só a luminância cola a ficha no fundo claro — validado
+/// na foto real da ficha dele em 2026-12-20. Imagem e transcrição
+/// ficam SÓ no celular, ligadas ao canto — nada disso entra no
+/// repositório nem é partilhado
+/// pela sala. A transcrição é sempre revisável: o app não promete
+/// perfeição, quem confere é ele.
 library;
 
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
@@ -135,23 +148,81 @@ const cantosPadrao = <Offset>[
 int _lum(img.Pixel p) =>
     (0.299 * p.r + 0.587 * p.g + 0.114 * p.b).round().clamp(0, 255);
 
-/// Acha os cantos da ficha: a ficha é um cartão claro (ou bem
-/// diferente) sobre o fundo. Limiar de Otsu, maior região, extremos
-/// do fecho convexo. Sem confiança, devolve a margem padrão para o
-/// ajuste manual.
+/// Acha os cantos da ficha na foto capturada.
+///
+/// Discriminante principal é a SATURAÇÃO, não a luminância: na
+/// foto real da ficha dele (papel branco sobre tecido claro) o
+/// Otsu em luminância cola a ficha no tecido, mas o papel tem
+/// saturação mediana ~0,05 contra ~0,19 do tecido. Máscara
+/// validada nessa foto: `V = max(R,G,B) > 125` e
+/// `S = (max-min)/max < 0,10`. Sem ficha com confiança nessa
+/// máscara (papel na sombra funda, fundo branco dessaturado),
+/// cai para o Otsu em luminância; sem confiança em nenhum,
+/// devolve a margem padrão para o ajuste manual.
 CantosFicha detectarCantosFicha(img.Image original) {
-  const larguraAnalise = 320;
-  final escala = larguraAnalise / original.width;
-  final pequena = img.copyResize(
-    original,
-    width: larguraAnalise,
-    height: math.max(1, (original.height * escala).round()),
-  );
-  final histograma = List<int>.filled(256, 0);
+  const ladoAnalise = 360;
+  final maiorLado = math.max(original.width, original.height);
+  final escala = maiorLado > ladoAnalise ? ladoAnalise / maiorLado : 1.0;
+  final pequena = escala < 1
+      ? img.copyResize(
+          original,
+          width: math.max(1, (original.width * escala).round()),
+          height: math.max(1, (original.height * escala).round()),
+        )
+      : original;
+  final rgb = Uint8List(pequena.width * pequena.height * 3);
+  final luminancia = Uint8List(pequena.width * pequena.height);
+  var i = 0;
+  var j = 0;
   for (final p in pequena) {
-    histograma[_lum(p)]++;
+    rgb[j++] = p.r.toInt().clamp(0, 255);
+    rgb[j++] = p.g.toInt().clamp(0, 255);
+    rgb[j++] = p.b.toInt().clamp(0, 255);
+    luminancia[i++] = _lum(p);
   }
-  final total = pequena.width * pequena.height;
+  return detectarCantosSaturacao(rgb, pequena.width, pequena.height) ??
+      detectarCantosLuminancia(luminancia, pequena.width, pequena.height);
+}
+
+/// Cantos pela máscara de papel dessaturado e claro
+/// (`V > 125`, `S < 0,10`), em RGB entrelaçado já reduzido.
+/// É o caminho da foto capturada e, quando o fluxo entrega os
+/// planos de cor, também do reconhecimento ao vivo (ver
+/// `camera_ficha.dart`). `null` sem ficha com confiança.
+CantosFicha? detectarCantosSaturacao(Uint8List rgb, int largura, int altura) {
+  if (largura < 40 || altura < 40) return null;
+  if (rgb.length < largura * altura * 3) return null;
+  final mascara = Uint8List(largura * altura);
+  for (var i = 0; i < largura * altura; i++) {
+    final r = rgb[i * 3];
+    final g = rgb[i * 3 + 1];
+    final b = rgb[i * 3 + 2];
+    final vmax = math.max(r, math.max(g, b));
+    final vmin = math.min(r, math.min(g, b));
+    // S = (vmax-vmin)/vmax < 0,10, sem divisão por pixel.
+    if (vmax > 125 && (vmax - vmin) * 10 < vmax) mascara[i] = 1;
+  }
+  return _quadDaMascara(mascara, largura, altura);
+}
+
+/// Detecção só por luminância (Otsu): reserva da foto capturada
+/// e caminho do fluxo ao vivo quando não há planos de cor.
+/// Devolve [cantosPadrao] (a própria constante) quando não há
+/// ficha com confiança. Sozinha, ela cola a ficha num fundo
+/// claro de luminância parecida — por isso é reserva, não o
+/// caminho principal.
+CantosFicha detectarCantosLuminancia(
+  Uint8List luminancia,
+  int largura,
+  int altura,
+) {
+  if (largura < 40 || altura < 40) return cantosPadrao;
+  if (luminancia.length < largura * altura) return cantosPadrao;
+  final histograma = List<int>.filled(256, 0);
+  for (var i = 0; i < largura * altura; i++) {
+    histograma[luminancia[i]]++;
+  }
+  final total = largura * altura;
   var soma = 0;
   for (var i = 0; i < 256; i++) {
     soma += i * histograma[i];
@@ -176,54 +247,463 @@ CantosFicha detectarCantosFicha(img.Image original) {
     }
   }
 
-  List<Offset> pontos(bool claros) {
-    final lista = <Offset>[];
-    for (var y = 0; y < pequena.height; y += 2) {
-      for (var x = 0; x < pequena.width; x += 2) {
-        final claro = _lum(pequena.getPixel(x, y)) > limiar;
-        if (claro == claros) lista.add(Offset(x.toDouble(), y.toDouble()));
+  Uint8List mascara(bool claros) {
+    final saida = Uint8List(total);
+    for (var i = 0; i < total; i++) {
+      if ((luminancia[i] > limiar) == claros) saida[i] = 1;
+    }
+    return saida;
+  }
+
+  final claros = mascara(true);
+  var contaClaros = 0;
+  for (final v in claros) {
+    contaClaros += v;
+  }
+  final fracaoClara = contaClaros / total;
+  // Ficha clara é o normal; quase tudo claro ou quase nada claro
+  // sugere ficha escura sobre fundo claro — tenta o inverso
+  // primeiro, mas o outro lado continua como reserva.
+  final ordem = (fracaoClara > 0.85 || fracaoClara < 0.05)
+      ? const [false, true]
+      : const [true, false];
+  for (final lado in ordem) {
+    final quad = _quadDaMascara(
+      lado ? claros : mascara(false),
+      largura,
+      altura,
+    );
+    if (quad != null) return quad;
+  }
+  return cantosPadrao;
+}
+
+/// Máscara binária -> quadrilátero da ficha, ou `null` sem
+/// confiança. Pipeline validado na foto real: fechamento 3×3
+/// duas vezes, maior componente, preencher buracos (texto e
+/// acordes dentro do papel), fecho convexo, Douglas-Peucker
+/// adaptativo até 4 vértices, validação de área/convexidade/
+/// preenchimento e encolhimento de ~0,5% ao centroide (a borda
+/// da máscara inclui o halo claro da foto; encolher pousa o
+/// recorte dentro do papel).
+CantosFicha? _quadDaMascara(Uint8List mascara, int largura, int altura) {
+  // Teto de análise: máscara maior que ~360px no lado maior é
+  // reduzida por pooling (qualquer pixel da ficha no bloco
+  // marca o bloco). Os cantos normalizados não mudam além de
+  // ~1 bloco, e o custo fica limitado no fluxo ao vivo.
+  final maiorLado = math.max(largura, altura);
+  if (maiorLado > 360) {
+    final fator = (maiorLado / 360).ceil();
+    final novaLargura = (largura + fator - 1) ~/ fator;
+    final novaAltura = (altura + fator - 1) ~/ fator;
+    final reduzida = Uint8List(novaLargura * novaAltura);
+    for (var y = 0; y < altura; y++) {
+      final linha = y * largura;
+      final linhaNova = (y ~/ fator) * novaLargura;
+      for (var x = 0; x < largura; x++) {
+        if (mascara[linha + x] == 1) reduzida[linhaNova + x ~/ fator] = 1;
       }
+    }
+    return _quadDaMascara(reduzida, novaLargura, novaAltura);
+  }
+  final fechada = _fechamento(mascara, largura, altura, vezes: 2);
+  final maior = _maiorComponente(fechada, largura, altura);
+  if (maior == null) return null;
+  final preenchida = _preencherBuracos(maior, largura, altura);
+  var areaMascara = 0;
+  for (final v in preenchida) {
+    areaMascara += v;
+  }
+  final fracao = areaMascara / (largura * altura);
+  if (fracao < 0.05 || fracao > 0.95) return null;
+
+  // Só a fronteira entra no fecho convexo.
+  final fronteira = <Offset>[];
+  for (var y = 0; y < altura; y++) {
+    for (var x = 0; x < largura; x++) {
+      if (preenchida[y * largura + x] == 0) continue;
+      final borda =
+          x == 0 ||
+          y == 0 ||
+          x == largura - 1 ||
+          y == altura - 1 ||
+          preenchida[y * largura + x - 1] == 0 ||
+          preenchida[y * largura + x + 1] == 0 ||
+          preenchida[(y - 1) * largura + x] == 0 ||
+          preenchida[(y + 1) * largura + x] == 0;
+      if (borda) fronteira.add(Offset(x.toDouble(), y.toDouble()));
+    }
+  }
+  final fecho = _fechoConvexo(fronteira);
+  if (fecho.length < 4) return null;
+  final quad = _aproximarQuadrilatero(fecho);
+  if (quad.length != 4) return null;
+  final cantos = _ordenarCantos(quad);
+
+  final areaQuad = _areaPoligono(cantos);
+  final fracaoQuad = areaQuad / (largura * altura);
+  if (fracaoQuad < 0.08 || fracaoQuad > 0.97) return null;
+  // A máscara tem de preencher o quadrilátero como um cartão
+  // retangular preenche; forma irregular colada no fundo não.
+  final preenchimento = areaMascara / areaQuad;
+  if (preenchimento < 0.72 || preenchimento > 1.06) return null;
+
+  final arestas = [
+    for (var i = 0; i < 4; i++) (cantos[(i + 1) % 4] - cantos[i]).distance,
+  ];
+  for (var i = 0; i < 4; i++) {
+    if (arestas[i] < 0.08 * math.min(largura, altura)) return null;
+    // Lados opostos parecidos e ângulos nem agudos demais nem
+    // quase rasos: é um cartão em perspectiva, não uma mancha.
+    // A razão largura/altura NÃO é forçada (a ficha é ~1,02,
+    // não A4): só se rejeita o extremo.
+    final oposta = arestas[(i + 2) % 4];
+    if (arestas[i] / oposta < 0.35 || arestas[i] / oposta > 2.85) {
+      return null;
+    }
+    final vizinha = arestas[(i + 1) % 4];
+    if (arestas[i] / vizinha < 0.30 || arestas[i] / vizinha > 3.35) {
+      return null;
+    }
+    final a = cantos[i] - cantos[(i + 3) % 4];
+    final b = cantos[(i + 1) % 4] - cantos[i];
+    final seno = (a.dx * b.dy - a.dy * b.dx).abs() / (a.distance * b.distance);
+    if (seno < 0.30) return null;
+  }
+
+  final centroide = Offset(
+    cantos.fold(0.0, (s, c) => s + c.dx) / 4,
+    cantos.fold(0.0, (s, c) => s + c.dy) / 4,
+  );
+  return [
+    for (final c in cantos)
+      Offset(
+        ((centroide.dx + (c.dx - centroide.dx) * 0.995) / (largura - 1)).clamp(
+          0.0,
+          1.0,
+        ),
+        ((centroide.dy + (c.dy - centroide.dy) * 0.995) / (altura - 1)).clamp(
+          0.0,
+          1.0,
+        ),
+      ),
+  ];
+}
+
+/// Fechamento morfológico 3×3 (dilatar e depois erodir),
+/// separável em passadas horizontal/vertical — mesmo resultado
+/// do 3×3 cheio, bem mais barato no fluxo ao vivo. Fora da
+/// imagem conta como 0 ao dilatar e como 1 ao erodir, para a
+/// ficha encostada na borda não encolher.
+Uint8List _fechamento(
+  Uint8List mascara,
+  int largura,
+  int altura, {
+  required int vezes,
+}) {
+  var atual = mascara;
+  for (var i = 0; i < vezes; i++) {
+    atual = _morfologia(
+      _morfologia(atual, largura, altura, dilatar: true),
+      largura,
+      altura,
+      dilatar: false,
+    );
+  }
+  return atual;
+}
+
+Uint8List _morfologia(
+  Uint8List mascara,
+  int largura,
+  int altura, {
+  required bool dilatar,
+}) {
+  // Sem função por pixel: isto roda no fluxo ao vivo.
+  final fora = dilatar ? 0 : 1;
+  final horizontal = Uint8List(mascara.length);
+  for (var y = 0; y < altura; y++) {
+    final linha = y * largura;
+    for (var x = 0; x < largura; x++) {
+      final a = x > 0 ? mascara[linha + x - 1] : fora;
+      final b = mascara[linha + x];
+      final c = x < largura - 1 ? mascara[linha + x + 1] : fora;
+      horizontal[linha + x] = dilatar
+          ? (a > b ? (a > c ? a : c) : (b > c ? b : c))
+          : (a < b ? (a < c ? a : c) : (b < c ? b : c));
+    }
+  }
+  final saida = Uint8List(mascara.length);
+  for (var y = 0; y < altura; y++) {
+    final linha = y * largura;
+    for (var x = 0; x < largura; x++) {
+      final a = y > 0 ? horizontal[linha - largura + x] : fora;
+      final b = horizontal[linha + x];
+      final c = y < altura - 1 ? horizontal[linha + largura + x] : fora;
+      saida[linha + x] = dilatar
+          ? (a > b ? (a > c ? a : c) : (b > c ? b : c))
+          : (a < b ? (a < c ? a : c) : (b < c ? b : c));
+    }
+  }
+  return saida;
+}
+
+/// Maior componente conexa (4-vizinhos) da máscara.
+Uint8List? _maiorComponente(Uint8List mascara, int largura, int altura) {
+  final visitado = Uint8List(mascara.length);
+  var melhor = <int>[];
+  final pilha = <int>[];
+  for (var inicio = 0; inicio < mascara.length; inicio++) {
+    if (mascara[inicio] == 0 || visitado[inicio] == 1) continue;
+    final componente = <int>[];
+    pilha
+      ..clear()
+      ..add(inicio);
+    visitado[inicio] = 1;
+    while (pilha.isNotEmpty) {
+      final atual = pilha.removeLast();
+      componente.add(atual);
+      final x = atual % largura;
+      final y = atual ~/ largura;
+      if (x > 0 && mascara[atual - 1] == 1 && visitado[atual - 1] == 0) {
+        visitado[atual - 1] = 1;
+        pilha.add(atual - 1);
+      }
+      if (x < largura - 1 &&
+          mascara[atual + 1] == 1 &&
+          visitado[atual + 1] == 0) {
+        visitado[atual + 1] = 1;
+        pilha.add(atual + 1);
+      }
+      if (y > 0 &&
+          mascara[atual - largura] == 1 &&
+          visitado[atual - largura] == 0) {
+        visitado[atual - largura] = 1;
+        pilha.add(atual - largura);
+      }
+      if (y < altura - 1 &&
+          mascara[atual + largura] == 1 &&
+          visitado[atual + largura] == 0) {
+        visitado[atual + largura] = 1;
+        pilha.add(atual + largura);
+      }
+    }
+    if (componente.length > melhor.length) melhor = componente;
+  }
+  if (melhor.length < 40) return null;
+  final saida = Uint8List(mascara.length);
+  for (final indice in melhor) {
+    saida[indice] = 1;
+  }
+  return saida;
+}
+
+/// Preenche os buracos internos (texto, acordes, título) da
+/// componente: fundo é só o que alcança a borda da imagem.
+Uint8List _preencherBuracos(Uint8List mascara, int largura, int altura) {
+  final fundo = Uint8List(mascara.length);
+  final pilha = <int>[];
+  void semear(int indice) {
+    if (mascara[indice] == 0 && fundo[indice] == 0) {
+      fundo[indice] = 1;
+      pilha.add(indice);
+    }
+  }
+
+  for (var x = 0; x < largura; x++) {
+    semear(x);
+    semear((altura - 1) * largura + x);
+  }
+  for (var y = 0; y < altura; y++) {
+    semear(y * largura);
+    semear(y * largura + largura - 1);
+  }
+  while (pilha.isNotEmpty) {
+    final atual = pilha.removeLast();
+    final x = atual % largura;
+    final y = atual ~/ largura;
+    if (x > 0) semear(atual - 1);
+    if (x < largura - 1) semear(atual + 1);
+    if (y > 0) semear(atual - largura);
+    if (y < altura - 1) semear(atual + largura);
+  }
+  final saida = Uint8List(mascara.length);
+  for (var i = 0; i < mascara.length; i++) {
+    saida[i] = fundo[i] == 1 ? 0 : 1;
+  }
+  return saida;
+}
+
+/// Fecho convexo (monotone chain), sem pontos colineares.
+List<Offset> _fechoConvexo(List<Offset> pontos) {
+  final ordenados = [...pontos]
+    ..sort((a, b) {
+      final porX = a.dx.compareTo(b.dx);
+      return porX != 0 ? porX : a.dy.compareTo(b.dy);
+    });
+  final unicos = <Offset>[];
+  for (final p in ordenados) {
+    if (unicos.isEmpty || unicos.last != p) unicos.add(p);
+  }
+  if (unicos.length < 4) return unicos;
+  double cruz(Offset o, Offset a, Offset b) =>
+      (a.dx - o.dx) * (b.dy - o.dy) - (a.dy - o.dy) * (b.dx - o.dx);
+  List<Offset> metade(List<Offset> lista) {
+    final pilha = <Offset>[];
+    for (final p in lista) {
+      while (pilha.length >= 2 &&
+          cruz(pilha[pilha.length - 2], pilha.last, p) <= 0) {
+        pilha.removeLast();
+      }
+      pilha.add(p);
+    }
+    return pilha;
+  }
+
+  final inferior = metade(unicos);
+  final superior = metade(unicos.reversed.toList());
+  return [
+    ...inferior.take(inferior.length - 1),
+    ...superior.take(superior.length - 1),
+  ];
+}
+
+/// Douglas-Peucker sobre o fecho fechado, com tolerância
+/// adaptativa: sobe até sobrarem 4 vértices; se um salto passar
+/// de 4 (6 -> 3), volta um passo e poda os vértices de menor
+/// área de triângulo até 4.
+List<Offset> _aproximarQuadrilatero(List<Offset> fecho) {
+  var perimetro = 0.0;
+  for (var i = 0; i < fecho.length; i++) {
+    perimetro += (fecho[(i + 1) % fecho.length] - fecho[i]).distance;
+  }
+  var epsilon = perimetro * 0.002;
+  var poligono = _simplificarFechado(fecho, epsilon);
+  var anterior = poligono;
+  while (poligono.length > 4 && epsilon < perimetro * 0.08) {
+    anterior = poligono;
+    epsilon *= 1.35;
+    poligono = _simplificarFechado(fecho, epsilon);
+  }
+  if (poligono.length < 4) poligono = anterior;
+  while (poligono.length > 4) {
+    var pior = 0;
+    var menorArea = double.infinity;
+    for (var i = 0; i < poligono.length; i++) {
+      final a = poligono[(i + poligono.length - 1) % poligono.length];
+      final b = poligono[i];
+      final c = poligono[(i + 1) % poligono.length];
+      final area =
+          ((b.dx - a.dx) * (c.dy - a.dy) - (b.dy - a.dy) * (c.dx - a.dx))
+              .abs() /
+          2;
+      if (area < menorArea) {
+        menorArea = area;
+        pior = i;
+      }
+    }
+    poligono = [...poligono]..removeAt(pior);
+  }
+  return poligono;
+}
+
+List<Offset> _simplificarFechado(List<Offset> fecho, double epsilon) {
+  if (fecho.length <= 4) return fecho;
+  // Parte o anel em duas cadeias pelo par mais distante
+  // (aproximado) e simplifica cada cadeia aberta.
+  int maisDistante(int de) {
+    var melhor = de;
+    var maior = -1.0;
+    for (var i = 0; i < fecho.length; i++) {
+      final d = (fecho[i] - fecho[de]).distanceSquared;
+      if (d > maior) {
+        maior = d;
+        melhor = i;
+      }
+    }
+    return melhor;
+  }
+
+  final b = maisDistante(maisDistante(0));
+  final c = maisDistante(b);
+  List<Offset> cadeia(int de, int ate) {
+    final lista = <Offset>[];
+    var i = de;
+    while (true) {
+      lista.add(fecho[i]);
+      if (i == ate) break;
+      i = (i + 1) % fecho.length;
     }
     return lista;
   }
 
-  var mascara = pontos(true);
-  final fracao = mascara.length / (total / 4);
-  // Ficha clara demais na foto inteira ou quase nada: tenta o inverso.
-  if (fracao > 0.85 || fracao < 0.05) {
-    final inversa = pontos(false);
-    final fracaoInversa = inversa.length / (total / 4);
-    if (fracaoInversa >= 0.05 && fracaoInversa <= 0.85) mascara = inversa;
-  }
-  if (mascara.length < 40) return cantosPadrao;
+  final primeira = _douglasPeucker(cadeia(b, c), epsilon);
+  final segunda = _douglasPeucker(cadeia(c, b), epsilon);
+  return [...primeira, ...segunda.sublist(1, segunda.length - 1)];
+}
 
-  Offset extremo(double Function(Offset) valor, bool maior) {
-    var escolhido = mascara.first;
-    var melhorValor = valor(escolhido);
-    for (final p in mascara) {
-      final v = valor(p);
-      if (maior ? v > melhorValor : v < melhorValor) {
-        melhorValor = v;
-        escolhido = p;
+List<Offset> _douglasPeucker(List<Offset> cadeia, double epsilon) {
+  if (cadeia.length <= 2) return cadeia;
+  final manter = List<bool>.filled(cadeia.length, false);
+  manter[0] = true;
+  manter[cadeia.length - 1] = true;
+  final pilha = <(int, int)>[(0, cadeia.length - 1)];
+  while (pilha.isNotEmpty) {
+    final (inicio, fim) = pilha.removeLast();
+    if (fim <= inicio + 1) continue;
+    final a = cadeia[inicio];
+    final b = cadeia[fim];
+    final eixo = b - a;
+    final comprimento = eixo.distance;
+    var pior = -1;
+    var maior = epsilon;
+    for (var i = inicio + 1; i < fim; i++) {
+      final p = cadeia[i];
+      final distancia = comprimento == 0
+          ? (p - a).distance
+          : ((p.dx - a.dx) * eixo.dy - (p.dy - a.dy) * eixo.dx).abs() /
+                comprimento;
+      if (distancia > maior) {
+        maior = distancia;
+        pior = i;
       }
     }
-    return escolhido;
+    if (pior >= 0) {
+      manter[pior] = true;
+      pilha
+        ..add((inicio, pior))
+        ..add((pior, fim));
+    }
   }
-
-  final cantos = [
-    extremo((p) => p.dx + p.dy, false),
-    extremo((p) => p.dx - p.dy, true),
-    extremo((p) => p.dx + p.dy, true),
-    extremo((p) => p.dx - p.dy, false),
-  ];
-  final area = _areaPoligono(cantos) / (pequena.width * pequena.height);
-  if (area < 0.08 || area > 0.99) return cantosPadrao;
   return [
-    for (final c in cantos)
-      Offset(
-        (c.dx / pequena.width).clamp(0.0, 1.0),
-        (c.dy / pequena.height).clamp(0.0, 1.0),
-      ),
+    for (var i = 0; i < cadeia.length; i++)
+      if (manter[i]) cadeia[i],
+  ];
+}
+
+/// Ordem cima-esquerda, cima-direita, baixo-direita,
+/// baixo-esquerda, pelo ângulo ao centroide.
+List<Offset> _ordenarCantos(List<Offset> quad) {
+  final centroide = Offset(
+    quad.fold(0.0, (s, c) => s + c.dx) / quad.length,
+    quad.fold(0.0, (s, c) => s + c.dy) / quad.length,
+  );
+  final ordenados = [...quad]
+    ..sort(
+      (a, b) => math
+          .atan2(a.dy - centroide.dy, a.dx - centroide.dx)
+          .compareTo(math.atan2(b.dy - centroide.dy, b.dx - centroide.dx)),
+    );
+  var inicio = 0;
+  for (var i = 1; i < ordenados.length; i++) {
+    if (ordenados[i].dx + ordenados[i].dy <
+        ordenados[inicio].dx + ordenados[inicio].dy) {
+      inicio = i;
+    }
+  }
+  return [
+    for (var i = 0; i < ordenados.length; i++)
+      ordenados[(inicio + i) % ordenados.length],
   ];
 }
 
@@ -238,7 +718,9 @@ double _areaPoligono(List<Offset> pontos) {
 }
 
 /// Endireita a ficha: perspectiva dos quatro cantos para um
-/// retângulo, no formato exato da ficha.
+/// retângulo, no formato exato da ficha. A razão largura/altura
+/// sai das arestas medidas (a ficha dele é ~1,02, quase
+/// quadrada — não é A4 e nada aqui força proporção de papel).
 img.Image recortarPerspectiva(img.Image original, CantosFicha cantosNorm) {
   final cantos = [
     for (final c in cantosNorm)
@@ -251,8 +733,15 @@ img.Image recortarPerspectiva(img.Image original, CantosFicha cantosNorm) {
   var altura = math
       .max(distancia(cantos[0], cantos[3]), distancia(cantos[1], cantos[2]))
       .round();
-  largura = largura.clamp(50, 1600);
-  altura = altura.clamp(50, 2200);
+  // Teto de tamanho uniforme nos dois lados, para o limite não
+  // deformar a razão das arestas.
+  final maiorLado = math.max(largura, altura);
+  if (maiorLado > 1800) {
+    largura = (largura * 1800 / maiorLado).round();
+    altura = (altura * 1800 / maiorLado).round();
+  }
+  largura = math.max(50, largura);
+  altura = math.max(50, altura);
 
   // Homografia retângulo -> foto, resolvida por eliminação de Gauss.
   final destino = [
@@ -329,62 +818,220 @@ List<double> _homografia(List<Offset> de, List<Offset> para) {
   return [for (var i = 0; i < 8; i++) a[i][8]];
 }
 
-/// Tratamento para leitura e OCR: estica o contraste pelos
-/// percentis e realça o texto, mantendo a cor da ficha.
-img.Image tratarImagemFicha(img.Image entrada) {
-  final histograma = List<int>.filled(256, 0);
-  for (final p in entrada) {
-    histograma[_lum(p)]++;
-  }
-  final total = entrada.width * entrada.height;
-  int percentil(double fracao) {
-    var acumulado = 0;
-    for (var i = 0; i < 256; i++) {
-      acumulado += histograma[i];
-      if (acumulado >= total * fracao) return i;
+/// Reconstrução digital da ficha recortada: papel branco, texto
+/// preto forte e título/acordes com a cor viva, sem a sombra nem o
+/// gradiente da foto.
+///
+/// Como: estima a iluminação do papel por blocos (o máximo de
+/// luminância de cada bloco é papel, não texto), suaviza essa
+/// grade e divide cada canal por ela — sombra e vinheta somem,
+/// o papel vira branco em toda a página. Depois uma curva de
+/// contraste empurra o papel para o branco e a tinta para o preto
+/// sem achatar a cor. As notas/acordes vermelhos FICAM na ficha
+/// digital (decisão dele: só a transcrição sai sem notas e sem S./A.); quem
+/// apaga o vermelho é só a entrada interna do OCR
+/// ([removerAcordesImagem]). Nenhum traço é redesenhado nem
+/// inventado.
+img.Image reconstruirFicha(img.Image recorte) => _reconstruirComRealce(recorte);
+
+/// Apaga da imagem o que é vermelho — SÓ para a entrada interna
+/// do OCR, para a transcrição sair só com os versos; a ficha mostrada
+/// e guardada mantém os acordes. Vermelhidade
+/// `R - max(G,B) > limiar`, dilatada, vira papel branco.
+///
+/// Validado na foto real da ficha dele: os acordes são vermelho
+/// ESCURO, por isso o canal R sozinho não separa (o R do acorde
+/// é baixo como o da tinta preta) — quem separa é a vermelhidade.
+/// Para a entrada do OCR usa-se limiar 16 e dilatação 1,
+/// gentil com a tinta (os acordes somem com perda de preto
+/// abaixo de 1% na foto real dele). O título também é vermelho
+/// e sumiria junto: a faixa do cabeçalho (`y < 10%` da altura)
+/// é isenta, para o título entrar na transcrição.
+img.Image removerAcordesImagem(
+  img.Image imagem, {
+  int limiarVermelhidade = 12,
+  int dilatacao = 2,
+  double fracaoCabecalho = 0.10,
+}) {
+  final saida = img.Image.from(imagem);
+  final limiteCabecalho = (imagem.height * fracaoCabecalho).round();
+  for (var y = limiteCabecalho; y < imagem.height; y++) {
+    for (var x = 0; x < imagem.width; x++) {
+      final p = imagem.getPixel(x, y);
+      final vermelhidade = p.r - math.max(p.g, p.b);
+      if (vermelhidade <= limiarVermelhidade) continue;
+      for (var dy = -dilatacao; dy <= dilatacao; dy++) {
+        final ny = y + dy;
+        if (ny < limiteCabecalho || ny >= imagem.height) continue;
+        for (var dx = -dilatacao; dx <= dilatacao; dx++) {
+          final nx = x + dx;
+          if (nx < 0 || nx >= imagem.width) continue;
+          saida.setPixelRgb(nx, ny, 255, 255, 255);
+        }
+      }
     }
-    return 255;
+  }
+  return saida;
+}
+
+/// A reconstrução em si: papel branco, tinta forte, cor viva
+/// (notas incluídas) e realce leve. É a ficha de exibição e a
+/// base da versão interna do OCR (vermelho apagado, limiar 16,
+/// dilatação 1).
+img.Image _reconstruirComRealce(img.Image recorte) {
+  final largura = recorte.width;
+  final altura = recorte.height;
+  if (largura < 8 || altura < 8) return recorte;
+
+  // Grade de iluminação: máximo de luminância por bloco.
+  final bloco = math.max(16, math.min(72, largura ~/ 16));
+  final blocosX = (largura + bloco - 1) ~/ bloco;
+  final blocosY = (altura + bloco - 1) ~/ bloco;
+  var grade = List<double>.filled(blocosX * blocosY, 0);
+  for (var y = 0; y < altura; y++) {
+    final by = y ~/ bloco;
+    for (var x = 0; x < largura; x++) {
+      final lum = _lum(recorte.getPixel(x, y)).toDouble();
+      final indice = by * blocosX + (x ~/ bloco);
+      if (lum > grade[indice]) grade[indice] = lum;
+    }
+  }
+  // Suaviza a grade (média 3×3, duas passadas): a sombra é lenta,
+  // o texto não pode vazar para a estimativa do papel.
+  for (var passada = 0; passada < 2; passada++) {
+    final suave = List<double>.filled(grade.length, 0);
+    for (var by = 0; by < blocosY; by++) {
+      for (var bx = 0; bx < blocosX; bx++) {
+        var soma = 0.0;
+        var conta = 0;
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            final nx = bx + dx;
+            final ny = by + dy;
+            if (nx < 0 || ny < 0 || nx >= blocosX || ny >= blocosY) continue;
+            soma += grade[ny * blocosX + nx];
+            conta++;
+          }
+        }
+        suave[by * blocosX + bx] = soma / conta;
+      }
+    }
+    grade = suave;
   }
 
-  final baixo = percentil(0.01);
-  final alto = percentil(0.99);
-  // Ficha bem fotografada já tem contraste: esticar à força só
-  // escurece o papel. Sem faixa larga, só realça.
-  if (alto - baixo < 60) {
-    return img.convolution(
-      entrada,
-      filter: [0, -1, 0, -1, 5, -1, 0, -1, 0],
-      div: 1,
-    );
+  double iluminacao(int x, int y) {
+    // Bilinear entre os centros dos blocos.
+    final fx = ((x + 0.5) / bloco - 0.5).clamp(0.0, blocosX - 1.0);
+    final fy = ((y + 0.5) / bloco - 0.5).clamp(0.0, blocosY - 1.0);
+    final x0 = fx.floor();
+    final y0 = fy.floor();
+    final x1 = math.min(x0 + 1, blocosX - 1);
+    final y1 = math.min(y0 + 1, blocosY - 1);
+    final tx = fx - x0;
+    final ty = fy - y0;
+    final topo =
+        grade[y0 * blocosX + x0] * (1 - tx) + grade[y0 * blocosX + x1] * tx;
+    final baixo =
+        grade[y1 * blocosX + x0] * (1 - tx) + grade[y1 * blocosX + x1] * tx;
+    return topo * (1 - ty) + baixo * ty;
   }
-  final saida = img.Image(width: entrada.width, height: entrada.height);
-  for (var y = 0; y < entrada.height; y++) {
-    for (var x = 0; x < entrada.width; x++) {
-      final p = entrada.getPixel(x, y);
-      // Escala os três canais pelo mesmo fator: contraste sem
-      // mudar a cor da ficha.
-      final lum = _lum(p);
-      final alvo = (((lum - baixo) * 255) / (alto - baixo)).clamp(0.0, 255.0);
-      final fator = lum == 0 ? 1.0 : alvo / lum;
-      int ajustar(num canal) => (canal * fator).round().clamp(0, 255);
-      saida.setPixelRgb(x, y, ajustar(p.r), ajustar(p.g), ajustar(p.b));
+
+  final saida = img.Image(width: largura, height: altura);
+  for (var y = 0; y < altura; y++) {
+    for (var x = 0; x < largura; x++) {
+      final p = recorte.getPixel(x, y);
+      // Divide pela iluminação do papel (com piso, para não
+      // amplificar ruído onde a sombra é funda) e aplica a curva:
+      // papel -> branco, tinta -> preto, cor saturada continua cor.
+      final fundo = iluminacao(x, y).clamp(72.0, 255.0);
+      int canal(num valor) {
+        final normalizado = valor * 255 / fundo;
+        return (((normalizado - 30) * 255) / (234 - 30))
+            .clamp(0.0, 255.0)
+            .round();
+      }
+
+      saida.setPixelRgb(x, y, canal(p.r), canal(p.g), canal(p.b));
     }
   }
+  // Realce leve dos traços, sem halo forte.
   return img.convolution(
     saida,
-    filter: [0, -1, 0, -1, 5, -1, 0, -1, 0],
-    div: 1,
+    filter: [0, -1, 0, -1, 6, -1, 0, -1, 0],
+    div: 2,
   );
 }
 
-/// Foto + cantos -> JPEG da ficha recortada e tratada.
-Uint8List processarFicha(Uint8List bytesFoto, CantosFicha cantos) {
+/// Nome antigo do tratamento, mantido para quem já chamava.
+img.Image tratarImagemFicha(img.Image entrada) => reconstruirFicha(entrada);
+
+/// As duas versões da ficha processada: a de exibição/guardar
+/// (com as notas/acordes) e a interna de entrada do OCR (sem
+/// vermelho, remoção gentil para preservar a tinta). As duas
+/// saem da mesma reconstrução; a do OCR nunca é mostrada nem
+/// guardada.
+class FichaProcessada {
+  const FichaProcessada({required this.imagem, required this.imagemOcr});
+  final Uint8List imagem;
+  final Uint8List imagemOcr;
+}
+
+/// Foto + cantos -> ficha recortada e reconstruída, nas duas
+/// versões (exibição e OCR).
+FichaProcessada processarFichaCompleta(
+  Uint8List bytesFoto,
+  CantosFicha cantos,
+) {
   final foto = img.decodeImage(bytesFoto);
   if (foto == null) throw const FormatException('imagem ilegível');
   final orientada = img.bakeOrientation(foto);
   final recorte = recortarPerspectiva(orientada, cantos);
-  final tratada = tratarImagemFicha(recorte);
-  return Uint8List.fromList(img.encodeJpg(tratada, quality: 88));
+  final base = _reconstruirComRealce(recorte);
+  return FichaProcessada(
+    imagem: Uint8List.fromList(img.encodeJpg(base, quality: 90)),
+    imagemOcr: Uint8List.fromList(
+      img.encodeJpg(
+        removerAcordesImagem(base, limiarVermelhidade: 16, dilatacao: 1),
+        quality: 92,
+      ),
+    ),
+  );
+}
+
+/// Foto + cantos -> JPEG da ficha recortada e reconstruída
+/// (versão de exibição, com as notas).
+Uint8List processarFicha(Uint8List bytesFoto, CantosFicha cantos) =>
+    processarFichaCompleta(bytesFoto, cantos).imagem;
+
+/// Mesmo processamento fora da thread da tela (a reconstrução é
+/// pesada para rodar no toque do botão).
+Future<FichaProcessada> processarFichaCompletaEmIsolate(
+  Uint8List bytesFoto,
+  CantosFicha cantos,
+) async {
+  final planos = <double>[
+    for (final canto in cantos) ...[canto.dx, canto.dy],
+  ];
+  final (imagem, imagemOcr) = await compute(_processarFichaIsolate, (
+    bytesFoto,
+    planos,
+  ));
+  return FichaProcessada(imagem: imagem, imagemOcr: imagemOcr);
+}
+
+Future<Uint8List> processarFichaEmIsolate(
+  Uint8List bytesFoto,
+  CantosFicha cantos,
+) async => (await processarFichaCompletaEmIsolate(bytesFoto, cantos)).imagem;
+
+(Uint8List, Uint8List) _processarFichaIsolate(
+  (Uint8List, List<double>) entrada,
+) {
+  final (bytes, planos) = entrada;
+  final processada = processarFichaCompleta(bytes, [
+    for (var i = 0; i < 4; i++) Offset(planos[i * 2], planos[i * 2 + 1]),
+  ]);
+  return (processada.imagem, processada.imagemOcr);
 }
 
 CantosFicha detectarCantosBytes(Uint8List bytesFoto) {
@@ -393,21 +1040,732 @@ CantosFicha detectarCantosBytes(Uint8List bytesFoto) {
   return detectarCantosFicha(img.bakeOrientation(foto));
 }
 
-/// Transcrição no aparelho, ML Kit latino, linha a linha.
+// ---------------------------------------------------------------------------
+// Colunas da ficha (funções puras)
+// ---------------------------------------------------------------------------
+
+bool _ehTintaPreta(img.Pixel p) =>
+    math.max(p.r, math.max(p.g, p.b)) < 175 && p.r - math.max(p.g, p.b) <= 16;
+
+/// Onde fica a divisória entre as duas colunas, como fração da
+/// largura, ou `null` se não há duas colunas com confiança.
+///
+/// Na ficha real a divisória não é no meio: o vale da projeção
+/// vertical vai de ~0,423 a ~0,494 (centro ~0,459). Assumir
+/// 0,50 jogaria o começo da coluna direita para a esquerda.
+/// Aqui o vale é procurado na projeção da tinta preta (acordes
+/// vermelhos fora, cabeçalho fora) entre 0,35 e 0,65, e a
+/// divisória é o CENTRO do vale, não a primeira coluna vazia.
+double? detectarDivisoriaColunas(img.Image imagem) {
+  final largura = imagem.width;
+  final altura = imagem.height;
+  if (largura < 200 || altura < 200) return null;
+  final y0 = (altura * 0.12).round();
+  final y1 = (altura * 0.97).round();
+  final linhas = y1 - y0;
+  if (linhas < 50) return null;
+  final projecao = List<double>.filled(largura, 0);
+  for (var y = y0; y < y1; y++) {
+    for (var x = 0; x < largura; x++) {
+      if (_ehTintaPreta(imagem.getPixel(x, y))) projecao[x] += 1 / linhas;
+    }
+  }
+  // Suaviza (janela ~0,8% da largura): o vale é uma faixa, não
+  // um pixel de sorte entre duas letras.
+  final janela = math.max(3, (largura * 0.008).round());
+  final prefixo = List<double>.filled(largura + 1, 0);
+  for (var x = 0; x < largura; x++) {
+    prefixo[x + 1] = prefixo[x] + projecao[x];
+  }
+  double suave(int x) {
+    final a = math.max(0, x - janela);
+    final b = math.min(largura, x + janela + 1);
+    return (prefixo[b] - prefixo[a]) / (b - a);
+  }
+
+  final busca0 = (largura * 0.35).round();
+  final busca1 = (largura * 0.65).round();
+  var valeX = busca0;
+  var vale = double.infinity;
+  for (var x = busca0; x <= busca1; x++) {
+    final v = suave(x);
+    if (v < vale) {
+      vale = v;
+      valeX = x;
+    }
+  }
+  double media(int de, int ate) {
+    if (ate <= de) return 0;
+    var soma = 0.0;
+    for (var x = de; x < ate; x++) {
+      soma += suave(x);
+    }
+    return soma / (ate - de);
+  }
+
+  final margem = (largura * 0.04).round();
+  final esquerda = media((largura * 0.06).round(), valeX - margem);
+  final direita = media(valeX + margem, (largura * 0.94).round());
+  final ladoFraco = math.min(esquerda, direita);
+  // Precisa de texto de verdade dos dois lados e de um vale
+  // fundo em relação a eles; senão é coluna única (ou página
+  // com margem larga) e não se inventa divisória.
+  if (ladoFraco < 0.008) return null;
+  if (vale > 0.30 * ladoFraco) return null;
+
+  // Centro da faixa do vale: expande enquanto a projeção fica
+  // abaixo de um quarto do lado mais fraco.
+  final limiarVale = 0.25 * ladoFraco;
+  var inicio = valeX;
+  while (inicio > largura * 0.32 && suave(inicio - 1) <= limiarVale) {
+    inicio--;
+  }
+  var fim = valeX;
+  while (fim < largura * 0.68 && suave(fim + 1) <= limiarVale) {
+    fim++;
+  }
+  if ((fim - inicio) / largura > 0.22) return null;
+  final centro = (inicio + fim) / 2 / largura;
+  if (centro < 0.35 || centro > 0.65) return null;
+  return centro;
+}
+
+/// Onde o cabeçalho (título e referência centrados) termina e
+/// as colunas começam, como fração da altura, ou `null` sem
+/// confiança. É o corte que permite OCR por coluna sem partir o
+/// título ao meio: procura uma faixa horizontal vazia no topo
+/// com tinta acima e, abaixo, tinta dos dois lados (colunas) —
+/// a faixa entre título e referência não serve, porque abaixo
+/// dela só há a referência centrada.
+double? detectarFimCabecalho(img.Image imagem) {
+  final largura = imagem.width;
+  final altura = imagem.height;
+  if (largura < 200 || altura < 200) return null;
+  final x0 = (largura * 0.04).round();
+  final x1 = (largura * 0.96).round();
+  bool ehTinta(img.Pixel p) => _lum(p) < 185;
+  final porLinha = List<double>.filled(altura, 0);
+  for (var y = 0; y < altura; y++) {
+    var conta = 0;
+    for (var x = x0; x < x1; x++) {
+      if (ehTinta(imagem.getPixel(x, y))) conta++;
+    }
+    porLinha[y] = conta / (x1 - x0);
+  }
+  final busca0 = (altura * 0.06).round();
+  final busca1 = (altura * 0.24).round();
+  var y = busca0;
+  while (y < busca1) {
+    if (porLinha[y] >= 0.003) {
+      y++;
+      continue;
+    }
+    final inicioFaixa = y;
+    while (y < busca1 && porLinha[y] < 0.003) {
+      y++;
+    }
+    final fimFaixa = y;
+    if (fimFaixa - inicioFaixa < altura * 0.008) continue;
+    var tintaAcima = false;
+    for (var i = 0; i < inicioFaixa; i++) {
+      if (porLinha[i] > 0.02) tintaAcima = true;
+    }
+    if (!tintaAcima) continue;
+    // Logo abaixo da faixa tem de começar texto encostando nos
+    // dois lados (colunas com margem): a referência centrada
+    // abaixo do título não encosta, e a faixa entre título e
+    // referência é rejeitada por isso.
+    final bandaFim = math.min(altura, fimFaixa + (altura * 0.035).round());
+    var tintaEsquerda = 0;
+    var tintaDireita = 0;
+    for (var i = fimFaixa; i < bandaFim; i++) {
+      for (var x = x0; x < x1; x++) {
+        if (!ehTinta(imagem.getPixel(x, i))) continue;
+        if (x < largura * 0.30) tintaEsquerda++;
+        if (x > largura * 0.70) tintaDireita++;
+      }
+    }
+    final minimo = largura * altura * 0.0002;
+    if (tintaEsquerda > minimo && tintaDireita > minimo) {
+      return (inicioFaixa + fimFaixa) / 2 / altura;
+    }
+  }
+  return null;
+}
+
+/// Amplia para o OCR: até 2× (letra maior lê melhor), com teto
+/// de 2400px no lado maior para não estourar a memória — um
+/// recorte de coluna ~750×1400 vira ~1280×2400, a ficha inteira
+/// já grande fica como está.
+img.Image ampliarParaOcr(img.Image imagem) {
+  final maiorLado = math.max(imagem.width, imagem.height);
+  final escala = math.min(2.0, 2400 / maiorLado);
+  if (escala <= 1.05) return imagem;
+  return img.copyResize(
+    imagem,
+    width: (imagem.width * escala).round(),
+    height: (imagem.height * escala).round(),
+    interpolation: img.Interpolation.cubic,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Transcrição só com os versos (funções puras, testáveis sem ML Kit)
+// ---------------------------------------------------------------------------
+
+/// Uma linha lida pelo OCR, com a caixa normalizada 0..1 na ficha
+/// reconstruída quando houver (é a caixa que permite ordenar as
+/// duas colunas e juntar linhas quebradas).
+class LinhaFichaOcr {
+  const LinhaFichaOcr(this.texto, {this.caixa});
+  final String texto;
+  final Rect? caixa;
+}
+
+final _regexAcorde = RegExp(
+  r'^(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)'
+  r'((#|b)(-|m|menor|men|maj7|maj|dim|aum|aug|sus4|sus2|sus|7|9|11|13|6|4|2|\+|°|ø)*'
+  r'|(-|m|menor|men|maj7|maj|dim|aum|aug|sus4|sus2|sus|7|9|11|13|6|4|2|\+|°|ø)+'
+  r'|\/(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)(#|b)?(-|m)?)'
+  r'(\/(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)(#|b)?(-|m)?)?$',
+  caseSensitive: false,
+);
+final _regexAcordeNu = RegExp(
+  r'^(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)$',
+  caseSensitive: false,
+);
+
+String _tokenLimpo(String token) => token
+    .replaceAll('—', '-')
+    .replaceAll('–', '-')
+    .replaceAll('♯', '#')
+    .replaceAll('♭', 'b')
+    .replaceAll(RegExp(r'^[\s\.,:;!?\(\)\[\]\{\}"«»|·]+'), '')
+    .replaceAll(RegExp(r'[\s\.,:;!?\(\)\[\]\{\}"«»|·]+$'), '');
+
+/// O token é um acorde da ficha (Mi-, La-, Do, Si7, Ré, Sol, Fá#,
+/// Dó/Sol…)? Com [exigirSufixo], só acordes inconfundíveis (com
+/// -, 7, #, m…): "do", "lá", "sol" nus também são palavras da
+/// letra e não podem sumir do meio de uma frase.
+bool ehTokenAcorde(String token, {bool exigirSufixo = false}) {
+  final limpo = _tokenLimpo(token);
+  if (limpo.isEmpty) return false;
+  // Palavras da letra que parecem acorde com "m": ficam.
+  if (const {'mim', 'dom'}.contains(limpo.toLowerCase())) return false;
+  if (_regexAcorde.hasMatch(limpo)) return true;
+  if (exigirSufixo) return false;
+  return _regexAcordeNu.hasMatch(limpo);
+}
+
+bool _ehSeparador(String token) =>
+    RegExp(r'^[\|\-—–/·•]+$').hasMatch(token.trim());
+
+bool _ehMarcador(String token) =>
+    RegExp(r'^(S|A)\.?$', caseSensitive: false).hasMatch(_tokenLimpo(token)) &&
+    token.contains('.');
+
+/// Marcador de quem canta no começo do verso: "S.", "A:", "(A.)",
+/// "S.Louvai" (colado pelo OCR)… A letra sozinha sem pontuação
+/// não entra: "A luz…" é verso, não indicação.
+final _regexMarcadorInicio = RegExp(
+  r'^(?:\(\s*[SA]\s*[\.:;]?\s*\)|\[\s*[SA]\s*[\.:;]?\s*\]|[SA]\s*[\.:;])\s*',
+  caseSensitive: false,
+);
+
+/// A linha bruta começa com indicação S./A. (depois de eventuais
+/// acordes que o OCR misturou na mesma linha)? É o sinal de nova
+/// estrofe, mesmo depois de a indicação sair do texto.
+bool _comecaComMarcador(String linha) {
+  final tokens = linha.trim().split(RegExp(r'\s+'))
+    ..removeWhere((t) => t.isEmpty);
+  for (final token in tokens) {
+    if (_ehSeparador(token) || ehTokenAcorde(token, exigirSufixo: true)) {
+      continue;
+    }
+    return _regexMarcadorInicio.hasMatch(token) || _ehMarcador(token);
+  }
+  return false;
+}
+
+/// Tira as indicações S./A. de uma linha já sem acordes: no
+/// começo do verso, repetidas, coladas na palavra e depois de
+/// pontuação de fim de frase (aí viram separação de estrofe).
+/// "S. Paulo" no meio do verso e o artigo "A" ficam.
+String _semIndicacoes(String texto) {
+  var limpa = texto.trim();
+  // Começo do verso, quantas vezes o OCR tiver repetido.
+  while (_regexMarcadorInicio.hasMatch(limpa)) {
+    limpa = limpa.replaceFirst(_regexMarcadorInicio, '').trimLeft();
+  }
+  // Indicação colada na palavra: "S.Louvai" já sai acima; aqui é
+  // a que o OCR juntou no meio, depois de frase encerrada.
+  limpa = limpa.replaceAllMapped(
+    RegExp(
+      r'([.!?…])\s+(?:\(\s*[SA]\s*[\.:;]?\s*\)|\[\s*[SA]\s*[\.:;]?\s*\]|[SA]\s*[\.:;])\s+(?=[A-ZÀ-Ú"“«])',
+    ),
+    (m) => '${m.group(1)}\n\n',
+  );
+  // Indicação solta no fim (o refrão vem na linha seguinte).
+  limpa = limpa
+      .replaceFirst(
+        RegExp(
+          r'\s+(?:\(\s*[SA]\s*[\.:;]?\s*\)|\[\s*[SA]\s*[\.:;]?\s*\]|[SA]\s*[\.:;])\s*$',
+        ),
+        '',
+      )
+      .trim();
+  return limpa;
+}
+
+/// Limpa uma linha: `null` quando a linha é só acordes ou só a
+/// indicação S./A. (some inteira); senão devolve só o verso, sem
+/// os acordes que o OCR misturou e sem as indicações de quem
+/// canta — a transcrição é o texto do canto, como um poema.
+String? limparLinhaFicha(String linha) {
+  final tokens = linha.trim().split(RegExp(r'\s+'))
+    ..removeWhere((t) => t.isEmpty);
+  if (tokens.isEmpty) return null;
+  final uteis = tokens.where((t) => !_ehSeparador(t)).toList();
+  if (uteis.isEmpty) return null;
+
+  // Linha só de acordes (com ou sem sufixo): é a linha vermelha
+  // sobre a letra — some. Vocalise repetido ("lá lá lá") fica.
+  final todosAcordes = uteis.every((t) => ehTokenAcorde(t));
+  if (todosAcordes) {
+    final repetido =
+        uteis.length >= 3 &&
+        uteis.every(
+          (t) =>
+              _tokenLimpo(t).toLowerCase() ==
+              _tokenLimpo(uteis.first).toLowerCase(),
+        ) &&
+        uteis.every((t) => !ehTokenAcorde(t, exigirSufixo: true));
+    if (!repetido) return null;
+    return linha.trim();
+  }
+
+  final temAcordeClaro = uteis.any((t) => ehTokenAcorde(t, exigirSufixo: true));
+  final mantidos = <String>[];
+  for (var i = 0; i < tokens.length; i++) {
+    var token = tokens[i];
+    if (_ehSeparador(token)) continue;
+    // Acorde colado na palavra pelo OCR: "Mi-A" -> "A".
+    final colado = RegExp(
+      r'^(Dó|Do|Ré|Re|Mi|Fá|Fa|Sol|Lá|La|Si)(#|b)?(-|7|9|m|menor)*-(.+)$',
+    ).firstMatch(token);
+    if (colado != null && RegExp(r'^[A-ZÀ-Ú]').hasMatch(colado.group(4)!)) {
+      token = colado.group(4)!;
+    }
+    if (ehTokenAcorde(token, exigirSufixo: true)) continue;
+    // Solfejo nu no meio da linha só sai na forma de acorde
+    // (capitalizado: Do, Sol, Mi…) e quando a linha já tem acorde
+    // claro (contaminação) ou antes do marcador S./A. — "do",
+    // "lá" e "sol" minúsculos são letra e ficam onde estão.
+    final solfejoNuCapitalizado = RegExp(
+      r'^(Dó|Do|Ré|Re|Mi|Fá|Fa|Sol|Lá|La|Si)$',
+    ).hasMatch(_tokenLimpo(token));
+    if (solfejoNuCapitalizado &&
+        (temAcordeClaro ||
+            (i + 1 < tokens.length && _ehMarcador(tokens[i + 1])))) {
+      continue;
+    }
+    mantidos.add(token);
+  }
+  if (mantidos.isEmpty) return null;
+  final limpa = _semIndicacoes(mantidos.join(' '));
+  return limpa.isEmpty ? null : limpa;
+}
+
+/// Número da página solto num canto da ficha ("23"): não é letra.
+bool _ehNumeroPagina(LinhaFichaOcr linha, {required bool nasPontas}) {
+  final texto = linha.texto.trim();
+  if (!RegExp(r'^\d{1,3}$').hasMatch(texto)) return false;
+  final caixa = linha.caixa;
+  if (caixa == null) return nasPontas;
+  final noCanto =
+      (caixa.top < 0.09 || caixa.bottom > 0.91) &&
+      (caixa.left < 0.14 || caixa.right > 0.86);
+  return noCanto || nasPontas;
+}
+
+/// Ordena as linhas na ordem de leitura: cabeçalho (título e
+/// referência, centrados no topo), coluna da esquerda inteira,
+/// depois a da direita — quando as duas colunas são detectáveis
+/// pelas caixas. [divisoriaColunas] é a divisória medida na
+/// imagem (vale da projeção, ~0,459 na ficha real); sem ela,
+/// assume o meio. Sem caixas, mantém a ordem do OCR.
+List<LinhaFichaOcr> ordenarLinhasFicha(
+  List<LinhaFichaOcr> linhas, {
+  double? divisoriaColunas,
+}) {
+  final divisoria = (divisoriaColunas ?? 0.5).clamp(0.35, 0.65);
+  final comCaixa = linhas.where((l) => l.caixa != null).toList();
+  if (comCaixa.length < 6 || comCaixa.length != linhas.length) {
+    return linhas;
+  }
+  final ordenadas = [...linhas]
+    ..sort((a, b) {
+      final porTopo = a.caixa!.top.compareTo(b.caixa!.top);
+      return porTopo != 0 ? porTopo : a.caixa!.left.compareTo(b.caixa!.left);
+    });
+
+  bool centrada(LinhaFichaOcr l) =>
+      (l.caixa!.center.dx - 0.5).abs() < 0.09 && l.caixa!.width > 0.14;
+  bool atravessa(LinhaFichaOcr l) =>
+      l.caixa!.left < divisoria - 0.10 && l.caixa!.right > divisoria + 0.10;
+  bool deColuna(LinhaFichaOcr l) =>
+      l.caixa!.width < 0.55 &&
+      (l.caixa!.center.dx < divisoria - 0.10 ||
+          l.caixa!.center.dx > divisoria + 0.10);
+
+  // Cabeçalho: linhas do topo centradas ou atravessando a página,
+  // até a primeira linha claramente de coluna.
+  final cabecalho = <LinhaFichaOcr>[];
+  var resto = ordenadas;
+  while (resto.isNotEmpty &&
+      resto.first.caixa!.top < 0.24 &&
+      (centrada(resto.first) || atravessa(resto.first)) &&
+      !deColuna(resto.first)) {
+    cabecalho.add(resto.first);
+    resto = resto.sublist(1);
+  }
+
+  final esquerda = resto.where((l) => l.caixa!.center.dx < divisoria).toList();
+  final direita = resto.where((l) => l.caixa!.center.dx >= divisoria).toList();
+  double mediana(List<double> valores) {
+    if (valores.isEmpty) return 0;
+    final copia = [...valores]..sort();
+    return copia[copia.length ~/ 2];
+  }
+
+  final duasColunas =
+      esquerda.length >= 3 &&
+      direita.length >= 3 &&
+      mediana([for (final l in direita) l.caixa!.center.dx]) -
+              mediana([for (final l in esquerda) l.caixa!.center.dx]) >
+          0.28 &&
+      mediana([for (final l in esquerda) l.caixa!.right]) <
+          mediana([for (final l in direita) l.caixa!.left]) + 0.05;
+  if (!duasColunas) {
+    // Uma coluna só: topo para baixo (o cabeçalho já está no topo).
+    return ordenadas;
+  }
+  int porTopo(LinhaFichaOcr a, LinhaFichaOcr b) =>
+      a.caixa!.top.compareTo(b.caixa!.top);
+  esquerda.sort(porTopo);
+  direita.sort(porTopo);
+  // Linha larga no meio/fim (atravessa as colunas) não pertence a
+  // nenhuma: vai para o fim, na ordem dela.
+  final largas = <LinhaFichaOcr>[];
+  esquerda.removeWhere((l) {
+    if (atravessa(l)) largas.add(l);
+    return atravessa(l);
+  });
+  direita.removeWhere((l) {
+    if (atravessa(l)) largas.add(l);
+    return atravessa(l);
+  });
+  largas.sort(porTopo);
+  return [...cabecalho, ...esquerda, ...direita, ...largas];
+}
+
+/// Título da ficha: linha curta quase toda em caixa alta.
+bool _pareceTitulo(String texto) {
+  final limpo = texto.trim();
+  if (limpo.length > 80) return false;
+  final letras = RegExp(r'[A-Za-zÀ-ú]').allMatches(limpo).length;
+  if (letras < 3) return false;
+  final maiusculas = RegExp(r'[A-ZÀ-Ú]').allMatches(limpo).length;
+  return maiusculas / letras >= 0.8;
+}
+
+/// Referência sob o título: "(Ap 5, 6-14)", "Mateus 1, 18ss…".
+bool _pareceReferencia(String texto) {
+  final limpo = texto.trim();
+  if (limpo.length > 70) return false;
+  if (limpo.startsWith('(') && RegExp(r'\d').hasMatch(limpo)) return true;
+  return RegExp(r'^(?:[123]\s*)?[A-ZÀ-Ú][a-zà-ú]{1,20}\s+\d+\s*[,.:;]')
+      .hasMatch(limpo);
+}
+
+/// Quantas linhas iniciais são o cabeçalho do poema (título e,
+/// quando houver, a referência logo abaixo dele). Zero quando a
+/// ficha já começa no verso — aí não há cabeçalho para separar.
+int _linhasCabecalho(List<LinhaFichaOcr> ordenadas) {
+  final conteudo = <(LinhaFichaOcr, String)>[];
+  for (final bruta in ordenadas) {
+    final limpa = limparLinhaFicha(bruta.texto);
+    if (limpa != null) conteudo.add((bruta, limpa));
+    if (conteudo.length >= 6) break;
+  }
+  if (conteudo.length < 2 || _comecaComMarcador(conteudo.first.$1.texto)) {
+    return 0;
+  }
+  // Referência nas primeiras linhas confirma o cabeçalho, mesmo
+  // com o título em caixa normal.
+  for (var i = 1; i < conteudo.length - 1 && i <= 3; i++) {
+    if (_pareceReferencia(conteudo[i].$2) &&
+        conteudo.take(i).every((l) => !_comecaComMarcador(l.$1.texto))) {
+      return i + 1;
+    }
+  }
+  var titulo = 0;
+  while (titulo < conteudo.length - 1 &&
+      titulo < 3 &&
+      _pareceTitulo(conteudo[titulo].$2) &&
+      !_comecaComMarcador(conteudo[titulo].$1.texto)) {
+    titulo++;
+  }
+  return titulo;
+}
+
+/// Transcrição limpa a partir das linhas do OCR: só o texto do
+/// canto, como um poema — título e referência como cabeçalho,
+/// versos e estrofes separados, sem acordes, sem indicações
+/// S./A. e sem número de página, na ordem das colunas e com as
+/// quebras de linha da ficha preservadas como versos (só palavra
+/// hifenizada no fim da linha é rejuntada). Nada é inventado:
+/// só sai o que é acorde/indicação/página.
+String limparTranscricaoFicha(
+  List<LinhaFichaOcr> linhasOcr, {
+  double? divisoriaColunas,
+}) {
+  final divisoria = (divisoriaColunas ?? 0.5).clamp(0.35, 0.65);
+  final semPagina = <LinhaFichaOcr>[];
+  for (var i = 0; i < linhasOcr.length; i++) {
+    final linha = linhasOcr[i];
+    if (_ehNumeroPagina(
+      linha,
+      nasPontas: i == 0 || i == linhasOcr.length - 1,
+    )) {
+      continue;
+    }
+    semPagina.add(linha);
+  }
+  final ordenadas = ordenarLinhasFicha(semPagina, divisoriaColunas: divisoria);
+
+  final alturas = [
+    for (final l in ordenadas)
+      if (l.caixa != null) l.caixa!.height,
+  ]..sort();
+  final alturaLinha = alturas.isEmpty ? null : alturas[alturas.length ~/ 2];
+
+  final cabecalho = _linhasCabecalho(ordenadas);
+
+  // Espaçamento típico entre versos da mesma coluna: é contra ele
+  // que um salto de estrofe se mede, porque o acorde acima de
+  // cada verso já afasta as linhas na ficha.
+  final conteudoComCaixa = <LinhaFichaOcr>[];
+  for (final bruta in ordenadas) {
+    if (bruta.caixa != null && limparLinhaFicha(bruta.texto) != null) {
+      conteudoComCaixa.add(bruta);
+    }
+  }
+  final espacamentos = <double>[];
+  for (var i = cabecalho + 1; i < conteudoComCaixa.length; i++) {
+    final anterior = conteudoComCaixa[i - 1].caixa!;
+    final atual = conteudoComCaixa[i].caixa!;
+    final mesmaColuna =
+        (anterior.center.dx < divisoria) == (atual.center.dx < divisoria);
+    final passo = atual.top - anterior.top;
+    if (mesmaColuna && passo > 0 && passo < 0.2) espacamentos.add(passo);
+  }
+  espacamentos.sort();
+  // Percentil alto, não a mediana: verso sem acorde acima fica
+  // mais perto do anterior, e é o espaçamento com acorde que
+  // representa o passo normal entre versos.
+  final espacamentoTipico = espacamentos.isEmpty
+      ? null
+      : espacamentos[((espacamentos.length - 1) * 0.85).floor()];
+  final saida = <String>[];
+  LinhaFichaOcr? anteriorBruta;
+  String? anteriorLimpa;
+  var indiceConteudo = 0;
+  var estrofePendente = false;
+  for (final bruta in ordenadas) {
+    final limpa = limparLinhaFicha(bruta.texto);
+    if (limpa == null) {
+      // Indicação sozinha numa linha: a estrofe nova vem a seguir.
+      if (_comecaComMarcador(bruta.texto) && saida.isNotEmpty) {
+        estrofePendente = true;
+      }
+      continue;
+    }
+    final novaEstrofe = estrofePendente || _comecaComMarcador(bruta.texto);
+    estrofePendente = false;
+    final primeiroVerso = cabecalho > 0 && indiceConteudo == cabecalho;
+    if (anteriorLimpa == null) {
+      saida.add(limpa);
+    } else {
+      final trocaColuna =
+          anteriorBruta?.caixa != null &&
+          bruta.caixa != null &&
+          anteriorBruta!.caixa!.center.dx < divisoria &&
+          bruta.caixa!.center.dx >= divisoria &&
+          bruta.caixa!.top < anteriorBruta.caixa!.top;
+      final salto =
+          anteriorBruta?.caixa != null &&
+          bruta.caixa != null &&
+          !trocaColuna &&
+          (espacamentoTipico != null
+              ? bruta.caixa!.top - anteriorBruta!.caixa!.top >
+                    espacamentoTipico * 1.45
+              : alturaLinha != null &&
+                    bruta.caixa!.top - anteriorBruta!.caixa!.bottom >
+                        alturaLinha * 2.2);
+      // A indicação saiu do texto, mas a estrofe nova continua
+      // separada por linha em branco, como num poema.
+      final novoMarcador =
+          novaEstrofe && indiceConteudo > cabecalho && saida.isNotEmpty;
+      // Verso é a linha da ficha: quebra preservada. Só a
+      // palavra hifenizada no fim da linha se rejunta.
+      final quebradaHifen = anteriorLimpa.endsWith('-');
+      final podeRejuntar = !trocaColuna && !novaEstrofe && !primeiroVerso;
+      if (quebradaHifen && podeRejuntar) {
+        final ultimo = saida[saida.length - 1];
+        saida[saida.length - 1] =
+            '${ultimo.substring(0, ultimo.length - 1)}$limpa';
+      } else {
+        if (trocaColuna || salto || novoMarcador || primeiroVerso) {
+          saida.add('');
+        }
+        saida.add(limpa);
+      }
+    }
+    // Indicação solta no fim da linha anuncia a próxima estrofe.
+    if (RegExp(r'\s[SA][\.:;]\s*$').hasMatch(bruta.texto.trim())) {
+      estrofePendente = true;
+    }
+    indiceConteudo++;
+    anteriorBruta = bruta;
+    anteriorLimpa = saida.last.split('\n').last;
+  }
+  return saida.join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+}
+
+/// Prepara as regiões do OCR fora da thread da tela: tira o
+/// vermelho (limiar 16, dilatação 1), mede a divisória das
+/// colunas e o fim do cabeçalho e, havendo os dois com
+/// confiança, recorta cabeçalho + coluna esquerda + coluna
+/// direita — OCR por coluna, sem partir o título e sem a ordem
+/// de leitura depender do ML Kit. Sem confiança, uma região só
+/// (a ficha inteira) e a ordem sai das caixas + divisória.
+/// Cada região é ampliada até 2× com teto de memória.
+/// Devolve (PNGs, regiões achatadas [l,t,w,h,...] em frações,
+/// tamanhos achatados [w,h,...] de cada PNG, divisória).
+(List<Uint8List>, List<double>, List<int>, double?) _prepararRegioesOcr(
+  Uint8List bytes,
+) {
+  final imagem = img.decodeImage(bytes);
+  if (imagem == null) return (const [], const [], const [], null);
+  final semVermelho = removerAcordesImagem(
+    imagem,
+    limiarVermelhidade: 16,
+    dilatacao: 1,
+  );
+  final divisoria = detectarDivisoriaColunas(semVermelho);
+  final fimCabecalho = divisoria == null
+      ? null
+      : detectarFimCabecalho(semVermelho);
+  final regioes = <(double, double, double, double)>[
+    if (divisoria != null && fimCabecalho != null) ...[
+      (0, 0, 1, fimCabecalho),
+      (0, fimCabecalho, divisoria, 1 - fimCabecalho),
+      (divisoria, fimCabecalho, 1 - divisoria, 1 - fimCabecalho),
+    ] else
+      (0, 0, 1, 1),
+  ];
+  final pngs = <Uint8List>[];
+  final fracoes = <double>[];
+  final tamanhos = <int>[];
+  for (final (left, top, width, height) in regioes) {
+    final x = (left * semVermelho.width).round();
+    final y = (top * semVermelho.height).round();
+    final recorte = img.copyCrop(
+      semVermelho,
+      x: x,
+      y: y,
+      width: math.min(
+        semVermelho.width - x,
+        math.max(1, (width * semVermelho.width).round()),
+      ),
+      height: math.min(
+        semVermelho.height - y,
+        math.max(1, (height * semVermelho.height).round()),
+      ),
+    );
+    final ampliado = ampliarParaOcr(recorte);
+    pngs.add(Uint8List.fromList(img.encodePng(ampliado)));
+    fracoes.addAll([left, top, width, height]);
+    tamanhos.addAll([ampliado.width, ampliado.height]);
+  }
+  return (pngs, fracoes, tamanhos, divisoria);
+}
+
+/// Transcrição no aparelho, ML Kit latino, já limpa: OCR sobre a
+/// versão sem vermelho (acordes fora da imagem, não só do
+/// texto), por coluna quando a divisória e o cabeçalho são
+/// medidos com confiança, ampliado até 2× com teto, e limpeza
+/// de acordes, indicações S./A. e página sobre o texto como
+/// segunda rede. Continua revisável na tela — OCR erra, e quem
+/// confere é ele.
 Future<String> transcreverFicha(String caminhoImagem) async {
+  final bytes = await File(caminhoImagem).readAsBytes();
+  final (pngs, fracoes, tamanhos, divisoria) = await compute(
+    _prepararRegioesOcr,
+    bytes,
+  );
   final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
   try {
-    final resultado = await reconhecedor.processImage(
-      InputImage.fromFilePath(caminhoImagem),
-    );
-    final linhas = <String>[];
-    for (final bloco in resultado.blocks) {
-      for (final linha in bloco.lines) {
-        if (linha.text.trim().isNotEmpty) linhas.add(linha.text.trim());
+    final linhas = <LinhaFichaOcr>[];
+    if (pngs.isEmpty) {
+      // Imagem que o decodificador não leu: tenta o caminho
+      // direto do ML Kit, sem preparação.
+      final resultado = await reconhecedor.processImage(
+        InputImage.fromFilePath(caminhoImagem),
+      );
+      for (final bloco in resultado.blocks) {
+        for (final linha in bloco.lines) {
+          if (linha.text.trim().isNotEmpty) {
+            linhas.add(LinhaFichaOcr(linha.text.trim()));
+          }
+        }
       }
-      linhas.add('');
+      return limparTranscricaoFicha(linhas);
     }
-    return linhas.join('\n').trim();
+    for (var r = 0; r < pngs.length; r++) {
+      final temporario = File('${Directory.systemTemp.path}/shema_ocr_$r.png');
+      try {
+        temporario.writeAsBytesSync(pngs[r], flush: true);
+        final resultado = await reconhecedor.processImage(
+          InputImage.fromFilePath(temporario.path),
+        );
+        final left = fracoes[r * 4];
+        final top = fracoes[r * 4 + 1];
+        final width = fracoes[r * 4 + 2];
+        final height = fracoes[r * 4 + 3];
+        final pngLargura = tamanhos[r * 2];
+        final pngAltura = tamanhos[r * 2 + 1];
+        for (final bloco in resultado.blocks) {
+          for (final linha in bloco.lines) {
+            if (linha.text.trim().isEmpty) continue;
+            final b = linha.boundingBox;
+            // Caixa do recorte ampliado de volta para frações da
+            // ficha inteira: é ela que ordena as colunas.
+            final caixa = Rect.fromLTRB(
+              (left + b.left / pngLargura * width).clamp(0.0, 1.0),
+              (top + b.top / pngAltura * height).clamp(0.0, 1.0),
+              (left + b.right / pngLargura * width).clamp(0.0, 1.0),
+              (top + b.bottom / pngAltura * height).clamp(0.0, 1.0),
+            );
+            linhas.add(LinhaFichaOcr(linha.text.trim(), caixa: caixa));
+          }
+        }
+      } finally {
+        if (temporario.existsSync()) temporario.deleteSync();
+      }
+    }
+    return limparTranscricaoFicha(linhas, divisoriaColunas: divisoria);
   } finally {
     await reconhecedor.close();
   }
@@ -582,7 +1940,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                 children: [
                   Expanded(
                     child: BotaoPrincipal(
-                      texto: ficha == null ? 'Fotografar' : 'Escanear de novo',
+                      texto: ficha == null ? 'Escanear' : 'Escanear de novo',
                       icone: Icons.photo_camera,
                       altura: 56,
                       cor: ShemaColors.oliva,
@@ -682,13 +2040,17 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
     if (_processando) return;
     setState(() => _processando = true);
     try {
-      final tratada = processarFicha(widget.bytesFoto, _cantos);
+      final processada = await processarFichaCompletaEmIsolate(
+        widget.bytesFoto,
+        _cantos,
+      );
       if (!mounted) return;
       final guardada = await Navigator.of(context).push<FichaGuardada>(
         MaterialPageRoute<FichaGuardada>(
           builder: (_) => _RevisaoFichaScreen(
             canto: widget.canto,
-            imagemTratada: tratada,
+            imagemTratada: processada.imagem,
+            imagemOcr: processada.imagemOcr,
             base: widget.base,
             transcritor: widget.transcritor,
           ),
@@ -699,7 +2061,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Não consegui recortar. Tenta outra foto.'),
+            content: Text('Não consegui reconstruir. Tenta escanear de novo.'),
           ),
         );
       }
@@ -783,7 +2145,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
               ),
               const SizedBox(height: 14),
               BotaoPrincipal(
-                texto: _processando ? 'Recortando…' : 'Recortar assim',
+                texto: _processando ? 'Reconstruindo…' : 'Reconstruir a ficha',
                 icone: Icons.crop,
                 altura: 58,
                 cor: ShemaColors.dourado,
@@ -841,11 +2203,17 @@ class _RevisaoFichaScreen extends StatefulWidget {
   const _RevisaoFichaScreen({
     required this.canto,
     required this.imagemTratada,
+    this.imagemOcr,
     this.base,
     this.transcritor,
   });
   final CantoCaminho canto;
+
+  /// Ficha digital limpa, a que é mostrada e guardada.
   final Uint8List imagemTratada;
+
+  /// Versão sem vermelho para o OCR (remoção mais gentil).
+  final Uint8List? imagemOcr;
   final Directory? base;
   final TranscritorFicha? transcritor;
 
@@ -875,7 +2243,10 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
       final temporario = File(
         '${Directory.systemTemp.path}/shema_transcricao.jpg',
       );
-      temporario.writeAsBytesSync(widget.imagemTratada, flush: true);
+      temporario.writeAsBytesSync(
+        widget.imagemOcr ?? widget.imagemTratada,
+        flush: true,
+      );
       final texto = await (widget.transcritor ?? transcreverFicha)(
         temporario.path,
       );

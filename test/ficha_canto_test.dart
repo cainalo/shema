@@ -125,15 +125,15 @@ void main() {
     }
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Fotografar'));
+      await tester.tap(find.text('Escanear'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await espera('Ajusta os cantos');
     expect(find.text('Ajusta os cantos'), findsOneWidget);
-    expect(find.text('Recortar assim'), findsOneWidget);
+    expect(find.text('Reconstruir a ficha'), findsOneWidget);
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Recortar assim'));
+      await tester.tap(find.text('Reconstruir a ficha'));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await espera('Confere o texto');
@@ -152,5 +152,467 @@ void main() {
     await espera('linha dois', contendo: true);
     expect(find.textContaining('linha dois'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('reconstrução: papel branco sem sombra, tinta forte, cor viva', () {
+    // Recorte com sombra em gradiente: papel claro à esquerda,
+    // cinzento à direita; título vermelho e linhas pretas.
+    final recorte = img.Image(width: 600, height: 800);
+    for (var y = 0; y < 800; y++) {
+      for (var x = 0; x < 600; x++) {
+        final papel = (245 - 95 * x / 600).round();
+        recorte.setPixelRgb(x, y, papel, papel, papel - 8);
+      }
+    }
+    img.fillRect(
+      recorte,
+      x1: 150,
+      y1: 60,
+      x2: 450,
+      y2: 92,
+      color: img.ColorRgb8(190, 30, 30),
+    );
+    for (var linha = 0; linha < 8; linha++) {
+      img.fillRect(
+        recorte,
+        x1: 60,
+        y1: 160 + linha * 70,
+        x2: 540,
+        y2: 176 + linha * 70,
+        color: img.ColorRgb8(35, 35, 35),
+      );
+    }
+    final reconstruida = reconstruirFicha(recorte);
+    // Papel branco dos dois lados, mesmo onde havia sombra.
+    expect(reconstruida.getPixel(30, 400).r, greaterThan(238));
+    expect(reconstruida.getPixel(570, 400).r, greaterThan(238));
+    // Tinta preta forte.
+    expect(reconstruida.getPixel(300, 168).r, lessThan(70));
+    // Título continua vermelho, não vira cinza.
+    final titulo = reconstruida.getPixel(300, 76);
+    expect(titulo.r, greaterThan(170));
+    expect(titulo.g, lessThan(90));
+  });
+
+  test('acordes reconhecidos, palavras da letra preservadas', () {
+    for (final acorde in [
+      'Mi-',
+      'La-',
+      'Do',
+      'Si7',
+      'Ré',
+      'Sol',
+      'Fá#',
+      'Dó/Sol',
+      'La-7',
+      'Mi-7',
+      'Sol7',
+      'Ré-',
+    ]) {
+      expect(ehTokenAcorde(acorde), isTrue, reason: acorde);
+    }
+    expect(ehTokenAcorde('Si7', exigirSufixo: true), isTrue);
+    expect(ehTokenAcorde('Do', exigirSufixo: true), isFalse);
+    expect(ehTokenAcorde('casa'), isFalse);
+    expect(ehTokenAcorde('mim'), isFalse);
+
+    expect(limparLinhaFicha('Mi- La-'), isNull);
+    expect(limparLinhaFicha('Do Si7'), isNull);
+    expect(limparLinhaFicha('Sol'), isNull);
+    expect(limparLinhaFicha('Ré- Fá# Sol7'), isNull);
+    // Letra com palavras que parecem acorde: fica inteira.
+    expect(limparLinhaFicha('do alto do céu'), 'do alto do céu');
+    expect(limparLinhaFicha('de mim para o sol'), 'de mim para o sol');
+    expect(limparLinhaFicha('lá lá lá'), 'lá lá lá');
+    // Acorde misturado pelo OCR sai, o resto fica.
+    expect(limparLinhaFicha('Mi- Louvai do alto'), 'Louvai do alto');
+    // Indicação de quem canta sai: só o verso fica.
+    expect(limparLinhaFicha('S. Louvai'), 'Louvai');
+    expect(limparLinhaFicha('A: Cantai'), 'Cantai');
+    expect(limparLinhaFicha('Mi- S. Louvai'), 'Louvai');
+    expect(limparLinhaFicha('Do A. Cantai'), 'Cantai');
+    expect(limparLinhaFicha('S.Louvai'), 'Louvai');
+    expect(limparLinhaFicha('(A.) Cantai'), 'Cantai');
+    expect(limparLinhaFicha('S.'), isNull);
+    expect(limparLinhaFicha('A.'), isNull);
+    // Artigo e abreviatura dentro do verso não são indicação.
+    expect(limparLinhaFicha('A luz do Senhor'), 'A luz do Senhor');
+    expect(limparLinhaFicha('vem S. Paulo cantar'), 'vem S. Paulo cantar');
+    // Indicação depois de frase encerrada vira estrofe nova.
+    expect(
+      limparLinhaFicha('ele é bom. A. Cantai com alegria'),
+      'ele é bom.\n\nCantai com alegria',
+    );
+  });
+
+  test('transcrição poema: título, referência, versos, duas colunas', () {
+    LinhaFichaOcr linha(String texto, double x, double y, double w) =>
+        LinhaFichaOcr(texto, caixa: Rect.fromLTWH(x, y, w, 0.03));
+    // Estrutura da ficha dele (título, referência, página, S./A.,
+    // acordes sobre as linhas, duas colunas) com texto genérico —
+    // a letra de verdade fica só no celular dele.
+    final linhas = <LinhaFichaOcr>[
+      linha('23', 0.90, 0.03, 0.05),
+      linha('CANTO DE TESTE', 0.25, 0.04, 0.50),
+      linha('(Ap 5, 6-14)', 0.40, 0.095, 0.20),
+      // Coluna direita primeiro na lista: a ordem tem de sair da
+      // caixa, não da ordem em que o OCR entregou.
+      linha('La-', 0.54, 0.16, 0.10),
+      linha('A. Cantai um canto novo,', 0.54, 0.20, 0.38),
+      linha('Do Si7', 0.54, 0.245, 0.16),
+      linha('cantai com alegria,', 0.54, 0.285, 0.34),
+      linha('porque ele é bom.', 0.54, 0.33, 0.30),
+      linha('Mi- La-', 0.08, 0.16, 0.16),
+      linha('S. Louvai ao Senhor,', 0.08, 0.20, 0.38),
+      linha('Do Si7', 0.08, 0.245, 0.16),
+      linha('louvai do alto do céu,', 0.08, 0.285, 0.38),
+      linha('louvai com todo o coração', 0.08, 0.33, 0.38),
+      linha('e com toda a alma.', 0.08, 0.375, 0.30),
+    ];
+    final texto = limparTranscricaoFicha(linhas);
+    // Só o poema: cabeçalho, estrofes separadas, sem notas, sem
+    // indicações S./A. e sem número de página. Esquerda inteira
+    // antes da direita; linha quebrada pela coluna rejuntada.
+    expect(
+      texto,
+      'CANTO DE TESTE\n'
+      '(Ap 5, 6-14)\n'
+      '\n'
+      'Louvai ao Senhor,\n'
+      'louvai do alto do céu,\n'
+      'louvai com todo o coração\n'
+      'e com toda a alma.\n'
+      '\n'
+      'Cantai um canto novo,\n'
+      'cantai com alegria,\n'
+      'porque ele é bom.',
+    );
+  });
+
+  test('transcrição sem caixas mantém a ordem e só os versos', () {
+    final texto = limparTranscricaoFicha(const [
+      LinhaFichaOcr('CANTO DE TESTE'),
+      LinhaFichaOcr('Mateus 1, 18ss; 2, 13s.18'),
+      LinhaFichaOcr('Mi-'),
+      LinhaFichaOcr('S. Louvai ao Senhor,'),
+      LinhaFichaOcr('Do Si7'),
+      LinhaFichaOcr('louvai do alto do céu.'),
+      LinhaFichaOcr('A. Cantai com alegria,'),
+      LinhaFichaOcr('cantai um canto novo.'),
+      LinhaFichaOcr('S.'),
+      LinhaFichaOcr('Ele é bom e fiel.'),
+    ]);
+    expect(
+      texto,
+      'CANTO DE TESTE\n'
+      'Mateus 1, 18ss; 2, 13s.18\n'
+      '\n'
+      'Louvai ao Senhor,\n'
+      'louvai do alto do céu.\n'
+      '\n'
+      'Cantai com alegria,\n'
+      'cantai um canto novo.\n'
+      '\n'
+      'Ele é bom e fiel.',
+    );
+  });
+
+  test('tecido claro saturado: saturação acha, luminância cola', () {
+    // Como a foto real: papel branco dessaturado sobre tecido
+    // claro saturado em gradiente, com luminância encostando na
+    // do papel — Otsu em luminância cola, a máscara de saturação
+    // (V>125, S<0,10) separa. Ficha ~1,02 largura/altura.
+    final foto = img.Image(width: 800, height: 950);
+    for (var y = 0; y < 950; y++) {
+      for (var x = 0; x < 800; x++) {
+        final v = 228 + 27 * (x + y) / (800 + 950);
+        foto.setPixelRgb(
+          x,
+          y,
+          v.round(),
+          (v * 0.90).round(),
+          (v * 0.78).round(),
+        );
+      }
+    }
+    img.fillRect(
+      foto,
+      x1: 180,
+      y1: 260,
+      x2: 620,
+      y2: 690,
+      color: img.ColorRgb8(242, 240, 236),
+    );
+    // Título vermelho, acordes vermelho-escuros e texto preto.
+    img.fillRect(
+      foto,
+      x1: 300,
+      y1: 285,
+      x2: 500,
+      y2: 310,
+      color: img.ColorRgb8(190, 30, 30),
+    );
+    for (var linha = 0; linha < 5; linha++) {
+      img.fillRect(
+        foto,
+        x1: 220,
+        y1: 350 + linha * 62,
+        x2: 360,
+        y2: 362 + linha * 62,
+        color: img.ColorRgb8(150, 35, 30),
+      );
+      img.fillRect(
+        foto,
+        x1: 220,
+        y1: 372 + linha * 62,
+        x2: 580,
+        y2: 388 + linha * 62,
+        color: img.ColorRgb8(30, 30, 30),
+      );
+    }
+    final bytes = Uint8List.fromList(img.encodeJpg(foto, quality: 92));
+    final esperado = [
+      const Offset(180 / 800, 260 / 950),
+      const Offset(620 / 800, 260 / 950),
+      const Offset(620 / 800, 690 / 950),
+      const Offset(180 / 800, 690 / 950),
+    ];
+    final cantos = detectarCantosBytes(bytes);
+    for (var i = 0; i < 4; i++) {
+      expect(
+        (cantos[i] - esperado[i]).distance,
+        lessThan(0.03),
+        reason: 'saturação $i',
+      );
+    }
+    // Só luminância, na mesma foto: ou não acha, ou erra feio.
+    final decodificada = img.decodeImage(bytes)!;
+    final luminancia = Uint8List(decodificada.width * decodificada.height);
+    var i = 0;
+    for (final pixel in decodificada) {
+      luminancia[i++] = (0.299 * pixel.r + 0.587 * pixel.g + 0.114 * pixel.b)
+          .round();
+    }
+    final soLuminancia = detectarCantosLuminancia(
+      luminancia,
+      decodificada.width,
+      decodificada.height,
+    );
+    final erroLuminancia = identical(soLuminancia, cantosPadrao)
+        ? 1.0
+        : [for (var j = 0; j < 4; j++) (soLuminancia[j] - esperado[j]).distance]
+              .reduce((a, b) => a > b ? a : b);
+    expect(erroLuminancia, greaterThan(0.08));
+  });
+
+  test('ficha reconstruída mantém as notas; só o OCR sai sem elas', () {
+    final recorte = img.Image(width: 600, height: 800);
+    img.fill(recorte, color: img.ColorRgb8(248, 248, 246));
+    // Título na faixa do cabeçalho (y < 10% de 800).
+    img.fillRect(
+      recorte,
+      x1: 150,
+      y1: 30,
+      x2: 450,
+      y2: 60,
+      color: img.ColorRgb8(190, 30, 30),
+    );
+    // Acorde vermelho escuro e texto preto logo abaixo.
+    img.fillRect(
+      recorte,
+      x1: 80,
+      y1: 300,
+      x2: 220,
+      y2: 322,
+      color: img.ColorRgb8(150, 35, 30),
+    );
+    img.fillRect(
+      recorte,
+      x1: 80,
+      y1: 340,
+      x2: 520,
+      y2: 356,
+      color: img.ColorRgb8(30, 30, 30),
+    );
+    // Vermelho bem fraquinho: vermelhidade 14, entre os limiares.
+    img.fillRect(
+      recorte,
+      x1: 400,
+      y1: 300,
+      x2: 430,
+      y2: 322,
+      color: img.ColorRgb8(214, 200, 200),
+    );
+
+    // Exibição/guardar: título E notas vermelhas ficam.
+    final reconstruida = reconstruirFicha(recorte);
+    final titulo = reconstruida.getPixel(300, 45);
+    expect(titulo.r, greaterThan(170));
+    expect(titulo.g, lessThan(90));
+    final acorde = reconstruida.getPixel(150, 311);
+    expect(acorde.r - acorde.g, greaterThan(80));
+    expect(reconstruida.getPixel(300, 348).r, lessThan(70));
+    final fraquinhoExibicao = reconstruida.getPixel(415, 311);
+    expect(fraquinhoExibicao.r - fraquinhoExibicao.g, greaterThan(8));
+
+    // OCR (limiar 16, dilatação 1): acorde some, fraquinho fica,
+    // título fica.
+    final paraOcr = removerAcordesImagem(
+      recorte,
+      limiarVermelhidade: 16,
+      dilatacao: 1,
+    );
+    expect(paraOcr.getPixel(150, 311).r, greaterThan(245));
+    final fraquinho = paraOcr.getPixel(415, 311);
+    expect(fraquinho.r - fraquinho.g, greaterThan(8));
+    expect(paraOcr.getPixel(300, 45).r, greaterThan(170));
+
+    // Dilatação da remoção (só OCR): padrão apaga a 2px do
+    // vermelho, a gentil do OCR só a 1px.
+    final ponto = img.Image(width: 200, height: 200);
+    img.fill(ponto, color: img.ColorRgb8(255, 255, 255));
+    ponto.setPixelRgb(100, 150, 180, 30, 30);
+    ponto.setPixelRgb(102, 150, 20, 20, 20);
+    ponto.setPixelRgb(103, 150, 20, 20, 20);
+    final exibicao = removerAcordesImagem(ponto);
+    expect(exibicao.getPixel(102, 150).r, greaterThan(245));
+    expect(exibicao.getPixel(103, 150).r, lessThan(70));
+    final ocr = removerAcordesImagem(
+      ponto,
+      limiarVermelhidade: 16,
+      dilatacao: 1,
+    );
+    expect(ocr.getPixel(102, 150).r, lessThan(70));
+
+    // Ponta a ponta: a ficha guardada mantém a nota vermelha e
+    // a versão interna do OCR sai sem ela.
+    final processada = processarFichaCompleta(
+      Uint8List.fromList(img.encodeJpg(recorte, quality: 95)),
+      const [Offset(0, 0), Offset(1, 0), Offset(1, 1), Offset(0, 1)],
+    );
+    final guardada = img.decodeImage(processada.imagem)!;
+    final notaGuardada = guardada.getPixel(
+      guardada.width ~/ 4,
+      guardada.height * 311 ~/ 800,
+    );
+    expect(notaGuardada.r - notaGuardada.g, greaterThan(60));
+    final ocrImagem = img.decodeImage(processada.imagemOcr)!;
+    final notaOcr = ocrImagem.getPixel(
+      ocrImagem.width ~/ 4,
+      ocrImagem.height * 311 ~/ 800,
+    );
+    expect(notaOcr.r, greaterThan(235));
+    expect(notaOcr.g, greaterThan(235));
+  });
+
+  test('divisória no vale fora do meio e fim do cabeçalho', () {
+    // Duas colunas com vale de 0,420 a 0,500 (centro 0,460),
+    // como na ficha real — não assumir 0,50.
+    final ficha = img.Image(width: 1000, height: 1000);
+    img.fill(ficha, color: img.ColorRgb8(250, 250, 248));
+    img.fillRect(
+      ficha,
+      x1: 350,
+      y1: 40,
+      x2: 650,
+      y2: 65,
+      color: img.ColorRgb8(190, 30, 30),
+    );
+    img.fillRect(
+      ficha,
+      x1: 430,
+      y1: 85,
+      x2: 570,
+      y2: 100,
+      color: img.ColorRgb8(30, 30, 30),
+    );
+    for (var linha = 0; linha < 12; linha++) {
+      final y = 150 + linha * 62;
+      img.fillRect(
+        ficha,
+        x1: 60,
+        y1: y,
+        x2: linha.isEven ? 420 : 380,
+        y2: y + 18,
+        color: img.ColorRgb8(30, 30, 30),
+      );
+      img.fillRect(
+        ficha,
+        x1: linha.isEven ? 500 : 520,
+        y1: y,
+        x2: 940,
+        y2: y + 18,
+        color: img.ColorRgb8(30, 30, 30),
+      );
+    }
+    final divisoria = detectarDivisoriaColunas(ficha);
+    expect(divisoria, isNotNull);
+    expect(divisoria!, closeTo(0.46, 0.02));
+    final fim = detectarFimCabecalho(ficha);
+    expect(fim, isNotNull);
+    expect(fim!, inInclusiveRange(0.10, 0.15));
+
+    // Coluna única atravessando a página: sem divisória inventada.
+    final umaColuna = img.Image(width: 1000, height: 1000);
+    img.fill(umaColuna, color: img.ColorRgb8(250, 250, 248));
+    for (var linha = 0; linha < 12; linha++) {
+      img.fillRect(
+        umaColuna,
+        x1: 80,
+        y1: 150 + linha * 62,
+        x2: 920,
+        y2: 168 + linha * 62,
+        color: img.ColorRgb8(30, 30, 30),
+      );
+    }
+    expect(detectarDivisoriaColunas(umaColuna), isNull);
+  });
+
+  test('ordenação usa a divisória medida, não o meio', () {
+    LinhaFichaOcr linha(String texto, double x, double y, double w) =>
+        LinhaFichaOcr(texto, caixa: Rect.fromLTWH(x, y, w, 0.03));
+    final linhas = <LinhaFichaOcr>[
+      linha('CANTO DE TESTE', 0.25, 0.04, 0.50),
+      // Linha curta da coluna direita com centro em 0,49: com a
+      // divisória real (0,459) é da direita; assumindo 0,50 ela
+      // cairia na esquerda, no meio da leitura.
+      linha('resposta curta', 0.465, 0.20, 0.05),
+      linha('direita um,', 0.50, 0.25, 0.38),
+      linha('direita dois.', 0.50, 0.30, 0.38),
+      linha('esquerda um,', 0.08, 0.20, 0.34),
+      linha('esquerda dois,', 0.08, 0.25, 0.34),
+      linha('esquerda três.', 0.08, 0.30, 0.34),
+    ];
+    final texto = limparTranscricaoFicha(linhas, divisoriaColunas: 0.459);
+    expect(
+      texto.indexOf('esquerda três'),
+      lessThan(texto.indexOf('resposta curta')),
+    );
+    expect(
+      texto.indexOf('resposta curta'),
+      lessThan(texto.indexOf('direita um')),
+    );
+  });
+
+  test('ampliação do OCR até 2x com teto de memória', () {
+    final coluna = ampliarParaOcr(img.Image(width: 800, height: 1000));
+    expect((coluna.width, coluna.height), (1600, 2000));
+    final grande = ampliarParaOcr(img.Image(width: 2000, height: 1600));
+    expect(grande.width, 2400);
+    expect(grande.height, 1920);
+    final enorme = ampliarParaOcr(img.Image(width: 3000, height: 1000));
+    expect((enorme.width, enorme.height), (3000, 1000));
+  });
+
+  test('recorte preserva a razão da ficha, sem forçar A4', () {
+    final foto = img.Image(width: 800, height: 800);
+    img.fill(foto, color: img.ColorRgb8(245, 245, 240));
+    final recorte = recortarPerspectiva(foto, const [
+      Offset(0.10, 0.10),
+      Offset(0.7375, 0.10),
+      Offset(0.7375, 0.725),
+      Offset(0.10, 0.725),
+    ]);
+    expect(recorte.width / recorte.height, closeTo(1.02, 0.02));
   });
 }

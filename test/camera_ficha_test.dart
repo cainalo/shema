@@ -6,7 +6,13 @@ import 'package:shema/camera_ficha.dart';
 
 /// Quadro do sensor (deitado) com uma ficha clara em pé na cena:
 /// depois de endireitar, a ficha ocupa o meio do quadro.
-Uint8List quadroComFicha() {
+Uint8List quadroComFicha({
+  double deslocamento = 0,
+  bool listras = true,
+  int papel = 240,
+  int tinta = 30,
+  double margem = 0,
+}) {
   const largura = 640;
   const altura = 480;
   final quadro = Uint8List(largura * altura);
@@ -18,14 +24,62 @@ Uint8List quadroComFicha() {
   // invertido da altura.
   for (var y = 0; y < altura; y++) {
     for (var x = 0; x < largura; x++) {
-      final px = x / largura;
+      final px = x / largura - deslocamento;
       final py = 1 - y / altura;
-      if (px > 0.12 && px < 0.88 && py > 0.18 && py < 0.82) {
-        quadro[y * largura + x] = 240;
+      if (px > 0.12 + margem &&
+          px < 0.88 - margem &&
+          py > 0.18 + margem &&
+          py < 0.82 - margem) {
+        var valor = papel;
+        // Linhas de texto: faixas de tinta com falhas, como letra.
+        if (listras && (px * 480) ~/ 7 % 3 == 0 && (py * 640) ~/ 22 % 2 == 0) {
+          valor = tinta;
+        }
+        quadro[y * largura + x] = valor;
       }
     }
   }
   return quadro;
+}
+
+/// Quadro do sensor (deitado) com a ficha sobre tecido claro
+/// saturado em gradiente, como a foto real: a luminância do
+/// tecido encosta na do papel, a saturação não. Devolve
+/// (luminância, RGB) do mesmo quadro.
+(Uint8List, Uint8List) quadroCorTecido() {
+  const largura = 640;
+  const altura = 480;
+  final luminancia = Uint8List(largura * altura);
+  final rgb = Uint8List(largura * altura * 3);
+  for (var y = 0; y < altura; y++) {
+    for (var x = 0; x < largura; x++) {
+      final px = x / largura;
+      final py = 1 - y / altura;
+      final dentro = px > 0.12 && px < 0.88 && py > 0.18 && py < 0.82;
+      int r, g, b;
+      if (dentro) {
+        r = 242;
+        g = 240;
+        b = 236;
+        if ((px * 480) ~/ 7 % 3 == 0 && (py * 640) ~/ 22 % 2 == 0) {
+          r = 30;
+          g = 30;
+          b = 30;
+        }
+      } else {
+        final v = 228 + 27 * (px + py) / 2;
+        r = v.round();
+        g = (v * 0.90).round();
+        b = (v * 0.78).round();
+      }
+      final i = y * largura + x;
+      luminancia[i] = (0.299 * r + 0.587 * g + 0.114 * b).round();
+      rgb[i * 3] = r;
+      rgb[i * 3 + 1] = g;
+      rgb[i * 3 + 2] = b;
+    }
+  }
+  return (luminancia, rgb);
 }
 
 void main() {
@@ -62,7 +116,8 @@ void main() {
     expect(moldura.right, lessThan(tela.width));
     expect(moldura.top, greaterThan(0));
     expect(moldura.bottom, lessThan(tela.height));
-    expect(moldura.height, greaterThan(moldura.width));
+    // Moldura na razão da ficha de verdade (~1,02), não A4 em pé.
+    expect(moldura.width / moldura.height, closeTo(1.02, 0.01));
   });
 
   testWidgets('câmera do Shemá: moldura, bordas e captura dentro do app', (
@@ -106,15 +161,166 @@ void main() {
     await tester.tap(find.text('abrir'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('Enquadra a ficha'), findsOneWidget);
+    expect(find.text('Escaneando a ficha'), findsOneWidget);
+    expect(find.text('Procurando a ficha'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    // Botão de captura: círculo grande embaixo, sem sair do app.
-    await tester.tapAt(const Offset(195, 844 - 34 - 43));
+    // Reserva manual discreta embaixo, sem sair do app.
+    await tester.tapAt(const Offset(195, 844 - 26 - 29));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(resultado?.bytesFoto, [1, 2, 3]);
     expect(resultado?.cantos, isNotNull);
     expect(resultado?.usarGaleria, isFalse);
+  });
+
+  test('analisador aprova só depois de quadros estáveis e nítidos', () {
+    final analisador = AnalisadorEscaneamento();
+    final quadro = quadroComFicha();
+    QualidadeQuadro? qualidade;
+    for (var i = 0; i < 5; i++) {
+      qualidade = analisador.analisar(quadro, 640, 480);
+      expect(qualidade.pronto, isFalse, reason: 'quadro $i');
+      expect(qualidade.cantos, isNotNull);
+      expect(qualidade.area, greaterThan(0.35));
+      expect(qualidade.nitidez, greaterThan(0.4));
+    }
+    expect(qualidade!.estado, EstadoEscaneamento.quase);
+    expect(qualidade.mensagem, 'Quase…');
+    expect(qualidade.progresso, greaterThan(0.5));
+    // Sexto quadro bom seguido: captura automática liberada.
+    qualidade = analisador.analisar(quadro, 640, 480);
+    qualidade = analisador.analisar(quadro, 640, 480);
+    expect(qualidade.pronto, isTrue);
+    expect(qualidade.estado, EstadoEscaneamento.escaneando);
+    expect(qualidade.progresso, 1);
+  });
+
+  test('mexendo, desfocado, escuro ou longe: não captura', () {
+    // Tremendo: cantos pulando entre quadros.
+    final tremendo = AnalisadorEscaneamento();
+    for (var i = 0; i < 14; i++) {
+      final q = tremendo.analisar(
+        quadroComFicha(deslocamento: i.isEven ? 0.035 : -0.035),
+        640,
+        480,
+      );
+      expect(q.pronto, isFalse, reason: 'tremendo $i');
+    }
+
+    // Sem traço nítido (desfoque): pede foco, nunca aprova.
+    final desfocado = AnalisadorEscaneamento();
+    QualidadeQuadro? q;
+    for (var i = 0; i < 10; i++) {
+      q = desfocado.analisar(quadroComFicha(listras: false), 640, 480);
+    }
+    expect(q!.pronto, isFalse);
+    expect(q.mensagem, 'Segura firme para focar');
+
+    // Escuro: pede luz.
+    final escuro = AnalisadorEscaneamento();
+    q = escuro.analisar(quadroComFicha(papel: 88, tinta: 40), 640, 480);
+    q = escuro.analisar(quadroComFicha(papel: 88, tinta: 40), 640, 480);
+    expect(q.pronto, isFalse);
+    expect(q.mensagem, 'Mais luz na ficha');
+
+    // Longe: ficha pequena no quadro.
+    final longe = AnalisadorEscaneamento();
+    q = longe.analisar(quadroComFicha(margem: 0.17), 640, 480);
+    q = longe.analisar(quadroComFicha(margem: 0.17), 640, 480);
+    expect(q.pronto, isFalse);
+    expect(q.mensagem, 'Chega mais perto');
+
+    // Sem ficha: procurando, sequência zerada.
+    final perdido = AnalisadorEscaneamento();
+    perdido.analisar(quadroComFicha(), 640, 480);
+    q = perdido.analisar(
+      Uint8List(640 * 480)..fillRange(0, 640 * 480, 60),
+      640,
+      480,
+    );
+    expect(q.estado, EstadoEscaneamento.procurando);
+    expect(q.cantos, isNull);
+    expect(perdido.sequencia, 0);
+  });
+
+  testWidgets('captura automática sem apertar botão', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    ResultadoCameraFicha? resultado;
+    final quadro = quadroComFicha();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Center(
+            child: ElevatedButton(
+              onPressed: () async {
+                resultado = await Navigator.of(context)
+                    .push<ResultadoCameraFicha>(
+                      MaterialPageRoute<ResultadoCameraFicha>(
+                        builder: (_) => CameraFichaScreen(
+                          previaTeste: Container(
+                            color: const Color(0xFF3A3358),
+                          ),
+                          capturarTeste: () async =>
+                              Uint8List.fromList([4, 5, 6]),
+                          quadrosTeste: [
+                            for (var i = 0; i < 12; i++) (quadro, 640, 480),
+                          ],
+                        ),
+                      ),
+                    );
+              },
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    // Sem nenhum toque: os quadros estáveis disparam a captura.
+    for (var i = 0; i < 30 && resultado == null; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    expect(resultado?.bytesFoto, [4, 5, 6]);
+    expect(resultado?.cantos, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('ao vivo com cor: saturação separa papel de tecido claro', () {
+    final (luminancia, rgb) = quadroCorTecido();
+    final esperado = [
+      const Offset(0.18, 0.12),
+      const Offset(0.82, 0.12),
+      const Offset(0.82, 0.88),
+      const Offset(0.18, 0.88),
+    ];
+    final comCor = detectarCantosQuadro(luminancia, 640, 480, rgb: rgb);
+    expect(comCor, isNotNull);
+    for (var i = 0; i < 4; i++) {
+      expect(
+        (comCor![i] - esperado[i]).distance,
+        lessThan(0.04),
+        reason: 'com cor $i',
+      );
+    }
+    // Sem os planos de cor, o Otsu cola no tecido: ou não acha,
+    // ou erra feio — é por isso que a cor manda no fluxo.
+    final semCor = detectarCantosQuadro(luminancia, 640, 480);
+    final erroSemCor = semCor == null
+        ? 1.0
+        : [for (var i = 0; i < 4; i++) (semCor[i] - esperado[i]).distance]
+              .reduce((a, b) => a > b ? a : b);
+    expect(erroSemCor, greaterThan(0.08));
+
+    // E o analisador aprova a captura automática nesse cenário.
+    final analisador = AnalisadorEscaneamento();
+    QualidadeQuadro? qualidade;
+    for (var i = 0; i < 8; i++) {
+      qualidade = analisador.analisar(luminancia, 640, 480, rgb: rgb);
+    }
+    expect(qualidade!.pronto, isTrue);
+    expect(qualidade.cantos, isNotNull);
   });
 }

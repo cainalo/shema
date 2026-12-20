@@ -1,19 +1,22 @@
 /// Câmera do próprio Shemá para escanear a ficha do canto.
 ///
-/// Pedido do Cainã (2026-12-19): o app não abre o app de câmera do
-/// celular — ele próprio roda a câmera, com prévia ao vivo, moldura
-/// da ficha, detecção das bordas em tempo real no fluxo de imagens,
-/// captura, e daí recorte, tratamento e transcrição dentro do app
-/// (ver `ficha_canto.dart`). A galeria continua como opção
-/// secundária na tela da ficha.
+/// Pedido do Cainã (2026-12-19, reforçado em 2026-12-20): ele não
+/// quer tirar foto — o próprio app escaneia enquanto a câmera roda.
+/// Reconhecimento visual contínuo da ficha no fluxo de imagens
+/// (bordas pela saturação do papel nos planos de cor, área,
+/// estabilidade, nitidez, brilho), estado claro na
+/// tela e captura AUTOMÁTICA do melhor quadro quando a ficha está
+/// estável e nítida, sem apertar botão. Daí recorte, reconstrução
+/// digital (com as notas) e transcrição só com os versos, sem notas e sem S./A. (ver
+/// `ficha_canto.dart`). O botão manual fica só como reserva
+/// discreta, e a galeria como opção secundária na tela da ficha.
 library;
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
-import 'package:image/image.dart' as img;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ficha_canto.dart';
@@ -23,36 +26,336 @@ import 'theme.dart';
 // Detecção em tempo real (funções puras, testáveis sem câmera)
 // ---------------------------------------------------------------------------
 
-/// Cantos da ficha a partir da luminância de um quadro do fluxo.
+/// Endireita um quadro do sensor (deitado) para em pé, com
+/// [canais] bytes por pixel (1 = luminância, 3 = RGB).
+Uint8List endireitarQuadro(
+  Uint8List quadro,
+  int largura,
+  int altura, {
+  int canais = 1,
+  bool girar90 = true,
+}) {
+  if (!girar90) return quadro;
+  final saida = Uint8List(largura * altura * canais);
+  // Girar 90° no sentido horário: o sensor deitado vira em pé.
+  for (var y = 0; y < largura; y++) {
+    for (var x = 0; x < altura; x++) {
+      final de = ((altura - 1 - x) * largura + y) * canais;
+      final para = (y * altura + x) * canais;
+      for (var c = 0; c < canais; c++) {
+        saida[para + c] = quadro[de + c];
+      }
+    }
+  }
+  return saida;
+}
+
+/// Endireita a luminância do sensor (deitado) para em pé.
+Uint8List endireitarLuminancia(
+  Uint8List luminancia,
+  int largura,
+  int altura, {
+  bool girar90 = true,
+}) => endireitarQuadro(luminancia, largura, altura, girar90: girar90);
+
+/// Cantos da ficha a partir de um quadro do fluxo.
 ///
-/// [luminancia] é o plano Y (Android) já reduzido, [largura]×[altura]
-/// no sensor (deitado); o quadro é endireitado para em pé antes da
-/// detecção. Devolve `null` quando não há ficha com confiança — a
-/// moldura guia continua na tela e o ajuste manual resolve depois
-/// da captura.
+/// [luminancia] é o plano Y (Android) já reduzido e [rgb], quando
+/// os planos de cor estão disponíveis, o RGB entrelaçado do
+/// mesmo quadro reduzido; [largura]×[altura] no sensor
+/// (deitado), endireitado para em pé antes da detecção. Com cor,
+/// quem manda é a máscara de saturação (papel dessaturado contra
+/// tecido claro saturado — só luminância cola os dois, como na
+/// foto real); sem cor, ou sem ficha na máscara, cai para o
+/// Otsu em luminância. Devolve `null` sem ficha com confiança.
 CantosFicha? detectarCantosQuadro(
   Uint8List luminancia,
   int largura,
   int altura, {
+  Uint8List? rgb,
   bool girar90 = true,
 }) {
   if (largura < 40 || altura < 40) return null;
   if (luminancia.length < largura * altura) return null;
   final larguraPe = girar90 ? altura : largura;
   final alturaPe = girar90 ? largura : altura;
-  final quadro = img.Image(width: larguraPe, height: alturaPe);
-  for (var y = 0; y < alturaPe; y++) {
-    for (var x = 0; x < larguraPe; x++) {
-      // Girar 90° no sentido horário: o sensor deitado vira em pé.
-      final sx = girar90 ? y : x;
-      final sy = girar90 ? altura - 1 - x : y;
-      final v = luminancia[sy * largura + sx];
-      quadro.setPixelRgb(x, y, v, v, v);
-    }
+  if (rgb != null && rgb.length >= largura * altura * 3) {
+    final rgbEmPe = endireitarQuadro(
+      rgb,
+      largura,
+      altura,
+      canais: 3,
+      girar90: girar90,
+    );
+    final porSaturacao = detectarCantosSaturacao(rgbEmPe, larguraPe, alturaPe);
+    if (porSaturacao != null) return porSaturacao;
   }
-  final cantos = detectarCantosFicha(quadro);
+  final emPe = endireitarLuminancia(
+    luminancia,
+    largura,
+    altura,
+    girar90: girar90,
+  );
+  final cantos = detectarCantosLuminancia(emPe, larguraPe, alturaPe);
   if (identical(cantos, cantosPadrao)) return null;
   return cantos;
+}
+
+/// Estado do escaneamento ao vivo, mostrado na tela.
+enum EstadoEscaneamento {
+  /// Nenhuma ficha reconhecida ainda.
+  procurando,
+
+  /// Ficha vista, mas mexendo, longe, escura ou desfocada.
+  seguraFirme,
+
+  /// Estável e nítida: acumulando quadros bons.
+  quase,
+
+  /// Capturando o melhor quadro.
+  escaneando,
+}
+
+/// Qualidade de um quadro do fluxo, medida dentro da ficha.
+class QualidadeQuadro {
+  const QualidadeQuadro({
+    required this.estado,
+    required this.mensagem,
+    required this.progresso,
+    this.cantos,
+    this.area = 0,
+    this.nitidez = 0,
+    this.brilho = 0,
+    this.movimento = 1,
+    this.pronto = false,
+  });
+
+  final EstadoEscaneamento estado;
+
+  /// Texto curto e claro para a tela ("Segura firme", "Quase…").
+  final String mensagem;
+
+  /// 0..1 até a captura automática.
+  final double progresso;
+
+  /// Cantos suavizados da ficha, quando detectada.
+  final CantosFicha? cantos;
+
+  /// Fração do quadro ocupada pela ficha.
+  final double area;
+
+  /// 0..1, do gradiente dentro da ficha (foco).
+  final double nitidez;
+
+  /// Luminância média dentro da ficha, 0..255.
+  final double brilho;
+
+  /// Deslocamento médio dos cantos desde o quadro anterior.
+  final double movimento;
+
+  /// Estável e nítida por quadros suficientes: capturar já.
+  final bool pronto;
+}
+
+/// Reconhecimento contínuo da ficha no fluxo da câmera.
+///
+/// Cada quadro é medido (ficha detectada, área, estabilidade dos
+/// cantos, nitidez/foco, brilho e contraste). Os cantos são
+/// suavizados entre quadros e a captura automática só dispara
+/// depois de [quadrosNecessarios] quadros bons seguidos — um quadro
+/// ruim derruba parte da sequência, perder a ficha zera. É função
+/// de estado pura: testável com quadros sintéticos, sem câmera.
+class AnalisadorEscaneamento {
+  AnalisadorEscaneamento({this.quadrosNecessarios = 6});
+
+  final int quadrosNecessarios;
+  CantosFicha? _suavizados;
+  int _sequencia = 0;
+
+  CantosFicha? get cantosSuavizados => _suavizados;
+  int get sequencia => _sequencia;
+
+  void reiniciar() {
+    _suavizados = null;
+    _sequencia = 0;
+  }
+
+  QualidadeQuadro analisar(
+    Uint8List luminancia,
+    int largura,
+    int altura, {
+    Uint8List? rgb,
+    bool girar90 = true,
+  }) {
+    if (largura < 40 || altura < 40 || luminancia.length < largura * altura) {
+      return _perdida();
+    }
+    final emPe = endireitarLuminancia(
+      luminancia,
+      largura,
+      altura,
+      girar90: girar90,
+    );
+    final larguraPe = girar90 ? altura : largura;
+    final alturaPe = girar90 ? largura : altura;
+    // Com os planos de cor, a máscara de saturação manda (é ela
+    // que separa papel de tecido claro); o Otsu em luminância é
+    // só reserva para quadro sem cor ou papel na sombra.
+    CantosFicha? detectados;
+    if (rgb != null && rgb.length >= largura * altura * 3) {
+      detectados = detectarCantosSaturacao(
+        endireitarQuadro(rgb, largura, altura, canais: 3, girar90: girar90),
+        larguraPe,
+        alturaPe,
+      );
+    }
+    detectados ??= detectarCantosLuminancia(emPe, larguraPe, alturaPe);
+    if (identical(detectados, cantosPadrao)) return _perdida();
+
+    // Estabilidade: quanto os cantos crus fugiram dos suavizados.
+    final anteriores = _suavizados;
+    var movimento = 0.0;
+    if (anteriores != null) {
+      for (var i = 0; i < 4; i++) {
+        movimento += (detectados[i] - anteriores[i]).distance;
+      }
+      movimento /= 4;
+    }
+    _suavizados = anteriores == null
+        ? detectados
+        : [
+            for (var i = 0; i < 4; i++)
+              Offset.lerp(anteriores[i], detectados[i], 0.45)!,
+          ];
+    final cantos = _suavizados!;
+    final area = _areaCantos(cantos);
+    final medidas = _medir(emPe, larguraPe, alturaPe, cantos);
+    final cortada = cantos.any(
+      (c) => c.dx < 0.015 || c.dx > 0.985 || c.dy < 0.015 || c.dy > 0.985,
+    );
+
+    // O que impede a captura, em ordem de conserto pela pessoa.
+    String? problema;
+    if (area < 0.30) {
+      problema = 'Chega mais perto';
+    } else if (cortada || area > 0.97) {
+      problema = 'Enquadra a ficha inteira';
+    } else if (medidas.brilho < 78 ||
+        (medidas.contraste < 55 && medidas.brilho < 150)) {
+      problema = 'Mais luz na ficha';
+    } else if (medidas.brilho > 246) {
+      problema = 'Luz demais na ficha';
+    } else if (anteriores != null && movimento > 0.010) {
+      problema = 'Segura firme';
+    } else if (medidas.nitidez < 0.40) {
+      problema = 'Segura firme para focar';
+    }
+
+    if (problema == null && anteriores != null) {
+      _sequencia++;
+    } else if (problema != null) {
+      // Um quadro ruim não apaga tudo, mas custa caro.
+      _sequencia = math.max(0, _sequencia - 2);
+    }
+    final pronto = _sequencia >= quadrosNecessarios;
+    final progresso = pronto
+        ? 1.0
+        : (0.12 + 0.88 * _sequencia / quadrosNecessarios).clamp(0.0, 1.0);
+    return QualidadeQuadro(
+      estado: pronto
+          ? EstadoEscaneamento.escaneando
+          : _sequencia >= 2
+          ? EstadoEscaneamento.quase
+          : EstadoEscaneamento.seguraFirme,
+      mensagem: pronto
+          ? 'Escaneando…'
+          : problema ?? (_sequencia >= 2 ? 'Quase…' : 'Segura firme'),
+      progresso: progresso,
+      cantos: cantos,
+      area: area,
+      nitidez: medidas.nitidez,
+      brilho: medidas.brilho,
+      movimento: movimento,
+      pronto: pronto,
+    );
+  }
+
+  QualidadeQuadro _perdida() {
+    reiniciar();
+    return const QualidadeQuadro(
+      estado: EstadoEscaneamento.procurando,
+      mensagem: 'Procurando a ficha',
+      progresso: 0,
+    );
+  }
+
+  double _areaCantos(CantosFicha cantos) {
+    var soma = 0.0;
+    for (var i = 0; i < 4; i++) {
+      final a = cantos[i];
+      final b = cantos[(i + 1) % 4];
+      soma += a.dx * b.dy - b.dx * a.dy;
+    }
+    return soma.abs() / 2;
+  }
+
+  /// Brilho, contraste e nitidez dentro da ficha (caixa dos cantos
+  /// com margem para dentro, para o fundo não contaminar).
+  ({double brilho, double contraste, double nitidez}) _medir(
+    Uint8List emPe,
+    int largura,
+    int altura,
+    CantosFicha cantos,
+  ) {
+    var minX = 1.0, maxX = 0.0, minY = 1.0, maxY = 0.0;
+    for (final c in cantos) {
+      minX = math.min(minX, c.dx);
+      maxX = math.max(maxX, c.dx);
+      minY = math.min(minY, c.dy);
+      maxY = math.max(maxY, c.dy);
+    }
+    final margemX = (maxX - minX) * 0.10;
+    final margemY = (maxY - minY) * 0.08;
+    final x0 = ((minX + margemX) * largura).floor().clamp(1, largura - 2);
+    final x1 = ((maxX - margemX) * largura).ceil().clamp(x0 + 1, largura - 1);
+    final y0 = ((minY + margemY) * altura).floor().clamp(1, altura - 2);
+    final y1 = ((maxY - margemY) * altura).ceil().clamp(y0 + 1, altura - 1);
+
+    final histograma = List<int>.filled(256, 0);
+    var soma = 0.0;
+    var somaGradiente2 = 0.0;
+    var conta = 0;
+    for (var y = y0; y < y1; y++) {
+      final linha = y * largura;
+      for (var x = x0; x < x1; x++) {
+        final v = emPe[linha + x];
+        histograma[v]++;
+        soma += v;
+        final gx = v - emPe[linha + x - 1];
+        final gy = v - emPe[linha - largura + x];
+        somaGradiente2 += gx * gx + gy * gy;
+        conta++;
+      }
+    }
+    if (conta == 0) return (brilho: 0, contraste: 0, nitidez: 0);
+    int percentil(double fracao) {
+      var acumulado = 0;
+      for (var i = 0; i < 256; i++) {
+        acumulado += histograma[i];
+        if (acumulado >= conta * fracao) return i;
+      }
+      return 255;
+    }
+
+    // RMS do gradiente: traço focado tem borda forte e fina;
+    // desfoque espalha a borda e o RMS despenca.
+    final rms = math.sqrt(somaGradiente2 / (2 * conta));
+    return (
+      brilho: soma / conta,
+      contraste: (percentil(0.92) - percentil(0.08)).toDouble(),
+      nitidez: ((rms - 6) / 22).clamp(0.0, 1.0),
+    );
+  }
 }
 
 /// Retângulo onde a prévia realmente aparece cobrindo a tela
@@ -69,10 +372,12 @@ Rect retanguloPrevia(Size tela, double proporcaoPrevia) {
   );
 }
 
-/// Moldura guia da ficha: cartão em pé, centrado, com respiro.
+/// Moldura guia da ficha: quase quadrada, como a ficha de
+/// verdade (largura/altura ~1,02, não A4 em pé), centrada e com
+/// respiro.
 Rect molduraFicha(Size tela) {
-  final largura = math.min(tela.width * 0.86, tela.height * 0.52);
-  final altura = math.min(largura / 0.72, tela.height * 0.68);
+  final largura = math.min(tela.width * 0.88, tela.height * 0.62 * 1.02);
+  final altura = largura / 1.02;
   return Rect.fromCenter(
     center: Offset(tela.width / 2, tela.height * 0.47),
     width: largura,
@@ -103,12 +408,18 @@ class CameraFichaScreen extends StatefulWidget {
     this.previaTeste,
     this.cantosTeste,
     this.capturarTeste,
+    this.quadrosTeste,
   });
 
   /// Só para teste e print: prévia falsa no lugar da câmera real.
   final Widget? previaTeste;
   final CantosFicha? cantosTeste;
   final Future<Uint8List?> Function()? capturarTeste;
+
+  /// Só para teste: quadros de luminância (bytes, largura, altura)
+  /// alimentados no mesmo analisador do fluxo real, para provar a
+  /// captura automática sem câmera.
+  final List<(Uint8List, int, int)>? quadrosTeste;
 
   @override
   State<CameraFichaScreen> createState() => _CameraFichaScreenState();
@@ -120,6 +431,12 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     with WidgetsBindingObserver {
   CameraController? _controlador;
   _EstadoCamera _estado = _EstadoCamera.abrindo;
+  final _analisador = AnalisadorEscaneamento();
+  QualidadeQuadro _qualidade = const QualidadeQuadro(
+    estado: EstadoEscaneamento.procurando,
+    mensagem: 'Procurando a ficha',
+    progresso: 0,
+  );
   CantosFicha? _cantosAoVivo;
   bool _lanterna = false;
   bool _capturando = false;
@@ -127,6 +444,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   DateTime _ultimaAnalise = DateTime.fromMillisecondsSinceEpoch(0);
   Offset? _foco;
   Timer? _timerFoco;
+  Timer? _timerTeste;
 
   bool get _modoTeste => widget.previaTeste != null;
 
@@ -137,6 +455,20 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     if (_modoTeste) {
       _estado = _EstadoCamera.pronta;
       _cantosAoVivo = widget.cantosTeste;
+      final quadros = widget.quadrosTeste;
+      if (quadros != null && quadros.isNotEmpty) {
+        var indice = 0;
+        _timerTeste = Timer.periodic(const Duration(milliseconds: 30), (_) {
+          if (indice >= quadros.length || _capturando) {
+            _timerTeste?.cancel();
+            return;
+          }
+          final quadro = quadros[indice++];
+          _aplicarQualidade(
+            _analisador.analisar(quadro.$1, quadro.$2, quadro.$3),
+          );
+        });
+      }
     } else {
       _abrirCamera();
     }
@@ -146,6 +478,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timerFoco?.cancel();
+    _timerTeste?.cancel();
     _controlador?.dispose();
     super.dispose();
   }
@@ -157,6 +490,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     if (estado == AppLifecycleState.inactive ||
         estado == AppLifecycleState.paused) {
       _controlador = null;
+      _analisador.reiniciar();
       controlador.dispose();
       if (mounted) setState(() => _estado = _EstadoCamera.abrindo);
     } else if (estado == AppLifecycleState.resumed &&
@@ -201,76 +535,135 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     }
   }
 
-  /// Detecção das bordas no fluxo, no máximo ~3× por segundo e só
-  /// sobre uma luminância reduzida — leve para o aparelho.
+  /// Reconhecimento contínuo no fluxo: mede cada quadro (bordas,
+  /// área, estabilidade, nitidez, brilho) umas 5× por segundo sobre
+  /// a luminância reduzida e dispara a captura automática quando a
+  /// ficha fica estável e nítida — sem ele apertar nada.
   void _analisarQuadro(CameraImage quadro) {
     if (_analisando || _capturando) return;
     final agora = DateTime.now();
-    if (agora.difference(_ultimaAnalise).inMilliseconds < 320) return;
+    if (agora.difference(_ultimaAnalise).inMilliseconds < 190) return;
     _ultimaAnalise = agora;
     _analisando = true;
     try {
-      final reduzida = _luminanciaReduzida(quadro);
-      if (reduzida == null) return;
-      final cantos = detectarCantosQuadro(
-        reduzida.$1,
-        reduzida.$2,
-        reduzida.$3,
+      final reduzido = _quadroReduzido(quadro);
+      if (reduzido == null) return;
+      _aplicarQualidade(
+        _analisador.analisar(
+          reduzido.$1,
+          reduzido.$3,
+          reduzido.$4,
+          rgb: reduzido.$2,
+        ),
       );
-      if (!mounted) return;
-      setState(() {
-        if (cantos == null) {
-          _cantosAoVivo = null;
-        } else if (_cantosAoVivo == null) {
-          _cantosAoVivo = cantos;
-        } else {
-          // Suaviza: a moldura não treme a cada quadro.
-          _cantosAoVivo = [
-            for (var i = 0; i < 4; i++)
-              Offset.lerp(_cantosAoVivo![i], cantos[i], 0.45)!,
-          ];
-        }
-      });
     } finally {
       _analisando = false;
     }
   }
 
-  /// Plano de luminância reduzido a no máximo ~360px no lado maior.
-  /// Android entrega YUV420 (plano Y); iOS, BGRA8888.
-  (Uint8List, int, int)? _luminanciaReduzida(CameraImage quadro) {
+  void _aplicarQualidade(QualidadeQuadro qualidade) {
+    if (!mounted || _capturando) return;
+    setState(() {
+      _qualidade = qualidade;
+      _cantosAoVivo = qualidade.cantos ?? _cantosAoVivo;
+      if (qualidade.estado == EstadoEscaneamento.procurando) {
+        _cantosAoVivo = widget.cantosTeste;
+      }
+    });
+    if (qualidade.pronto) {
+      unawaited(_capturar(automatica: true));
+    }
+  }
+
+  /// Quadro reduzido a no máximo ~320px no lado maior:
+  /// luminância e, quando os planos de cor existem, RGB
+  /// entrelaçado do mesmo tamanho — é a cor que alimenta a
+  /// máscara de saturação ao vivo. Android entrega YUV420
+  /// (planos Y, U, V com croma subamostrado 2×2; em aparelhos
+  /// semiplanares o croma vem intercalado e o `bytesPerPixel`
+  /// do plano diz o passo); iOS, BGRA8888 num plano só. Sem
+  /// planos de cor utilizáveis, devolve só a luminância e a
+  /// detecção cai para o Otsu — a foto capturada sempre passa
+  /// pela máscara completa, então o pior caso ao vivo é a
+  /// moldura guiar pior, nunca o recorte final errar por isso.
+  (Uint8List, Uint8List?, int, int)? _quadroReduzido(CameraImage quadro) {
     if (quadro.planes.isEmpty) return null;
     final plano = quadro.planes.first;
-    final passo = math.max(1, math.max(quadro.width, quadro.height) ~/ 360);
+    final passo = math.max(1, math.max(quadro.width, quadro.height) ~/ 320);
     final largura = quadro.width ~/ passo;
     final altura = quadro.height ~/ passo;
-    final saida = Uint8List(largura * altura);
+    final luminancia = Uint8List(largura * altura);
+    Uint8List? rgb = Uint8List(largura * altura * 3);
     final bytes = plano.bytes;
     final bytesPorPixel = plano.bytesPerPixel ?? 1;
+    final planoU = quadro.planes.length >= 3 ? quadro.planes[1] : null;
+    final planoV = quadro.planes.length >= 3 ? quadro.planes[2] : null;
     for (var y = 0; y < altura; y++) {
       final linha = y * passo * plano.bytesPerRow;
       for (var x = 0; x < largura; x++) {
         final indice = linha + x * passo * bytesPorPixel;
         if (indice >= bytes.length) return null;
+        final destino = y * largura + x;
         if (bytesPorPixel >= 4) {
-          // BGRA: luminância aproximada dos três canais.
+          // BGRA: luminância e RGB dos três canais.
           if (indice + 2 >= bytes.length) return null;
-          saida[y * largura + x] =
-              (0.114 * bytes[indice] +
-                      0.587 * bytes[indice + 1] +
-                      0.299 * bytes[indice + 2])
-                  .round();
+          final b = bytes[indice];
+          final g = bytes[indice + 1];
+          final r = bytes[indice + 2];
+          luminancia[destino] = (0.114 * b + 0.587 * g + 0.299 * r).round();
+          rgb![destino * 3] = r;
+          rgb[destino * 3 + 1] = g;
+          rgb[destino * 3 + 2] = b;
         } else {
-          saida[y * largura + x] = bytes[indice];
+          final yValor = bytes[indice];
+          luminancia[destino] = yValor;
+          if (rgb != null && planoU != null && planoV != null) {
+            // YUV420 (BT.601, faixa limitada) -> RGB. O croma é
+            // subamostrado: um U/V para cada bloco 2×2 do sensor.
+            final cx = (x * passo) ~/ 2;
+            final cy = (y * passo) ~/ 2;
+            final indiceU =
+                cy * planoU.bytesPerRow + cx * (planoU.bytesPerPixel ?? 1);
+            final indiceV =
+                cy * planoV.bytesPerRow + cx * (planoV.bytesPerPixel ?? 1);
+            if (indiceU >= planoU.bytes.length ||
+                indiceV >= planoV.bytes.length) {
+              rgb = null;
+            } else {
+              final yy = 1.164 * (yValor - 16);
+              final u = planoU.bytes[indiceU] - 128;
+              final v = planoV.bytes[indiceV] - 128;
+              rgb[destino * 3] = (yy + 1.596 * v).round().clamp(0, 255);
+              rgb[destino * 3 + 1] = (yy - 0.813 * v - 0.391 * u).round().clamp(
+                0,
+                255,
+              );
+              rgb[destino * 3 + 2] = (yy + 2.018 * u).round().clamp(0, 255);
+            }
+          } else {
+            rgb = null;
+          }
         }
       }
     }
-    return (saida, largura, altura);
+    return (luminancia, rgb, largura, altura);
   }
 
-  Future<void> _capturar() async {
+  /// Captura o melhor quadro: a automática dispara sozinha quando
+  /// o analisador aprova; a manual é só reserva discreta.
+  Future<void> _capturar({bool automatica = false}) async {
     if (_capturando) return;
-    setState(() => _capturando = true);
+    _timerTeste?.cancel();
+    setState(() {
+      _capturando = true;
+      _qualidade = QualidadeQuadro(
+        estado: EstadoEscaneamento.escaneando,
+        mensagem: 'Escaneando…',
+        progresso: 1,
+        cantos: _cantosAoVivo,
+      );
+    });
+    if (automatica) unawaited(HapticFeedback.mediumImpact());
     try {
       Uint8List? bytes;
       if (_modoTeste) {
@@ -278,6 +671,14 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       } else {
         final controlador = _controlador;
         if (controlador == null || !controlador.value.isInitialized) return;
+        // Trava foco e exposição no ponto aprovado, se o aparelho
+        // deixar, para o quadro capturado ser o quadro medido.
+        try {
+          await controlador.setFocusMode(FocusMode.locked);
+          await controlador.setExposureMode(ExposureMode.locked);
+        } catch (_) {
+          // Sem trava neste aparelho: captura assim mesmo.
+        }
         if (controlador.value.isStreamingImages) {
           await controlador.stopImageStream();
         }
@@ -291,14 +692,22 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Não consegui fotografar. Tenta de novo.'),
+          content: Text('Não consegui escanear. Segura firme de novo.'),
         ),
       );
-      // Volta o fluxo para a detecção ao vivo continuar.
+      // Zera a sequência e volta o fluxo: o reconhecimento recomeça
+      // e só captura de novo depois de estabilizar outra vez.
+      _analisador.reiniciar();
       final controlador = _controlador;
       if (controlador != null &&
           controlador.value.isInitialized &&
           !controlador.value.isStreamingImages) {
+        try {
+          await controlador.setFocusMode(FocusMode.auto);
+          await controlador.setExposureMode(ExposureMode.auto);
+        } catch (_) {
+          // Segue sem destravar.
+        }
         unawaited(controlador.startImageStream(_analisarQuadro));
       }
     } finally {
@@ -435,7 +844,13 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
         final tela = Size(limites.maxWidth, limites.maxHeight);
         final previa = retanguloPrevia(tela, _proporcaoPrevia);
         final moldura = molduraFicha(tela);
-        final detectou = _cantosAoVivo != null;
+        final qualidade = _qualidade;
+        final corEstado = switch (qualidade.estado) {
+          EstadoEscaneamento.procurando => ShemaColors.marfim,
+          EstadoEscaneamento.seguraFirme => ShemaColors.douradoClaro,
+          EstadoEscaneamento.quase ||
+          EstadoEscaneamento.escaneando => const Color(0xFF7ED491),
+        };
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -452,6 +867,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   moldura: moldura,
                   cantos: _cantosAoVivo,
                   retanguloPrevia: previa,
+                  cor: corEstado,
                 ),
               ),
             ),
@@ -491,10 +907,13 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       Expanded(
-                        child: Text(
-                          'Enquadra a ficha',
-                          textAlign: TextAlign.center,
-                          style: estiloTitulo(24),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Escaneando a ficha',
+                            textAlign: TextAlign.center,
+                            style: estiloTitulo(24),
+                          ),
                         ),
                       ),
                       _botaoRedondo(
@@ -508,42 +927,122 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                 ),
               ),
             ),
+            // Flash curto no instante da captura automática.
+            if (_capturando)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Colors.white.withValues(alpha: 0.55),
+                  ),
+                ),
+              ),
             Positioned(
               left: 0,
               right: 0,
-              bottom: 34,
-              child: Center(
-                child: GestureDetector(
-                  onTap: _capturando ? null : _capturar,
-                  child: Container(
-                    width: 86,
-                    height: 86,
+              bottom: 26,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Estado do reconhecimento, grande e claro, com o
+                  // progresso até a captura automática.
+                  Container(
+                    constraints: BoxConstraints(maxWidth: tela.width - 32),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withValues(alpha: 0.35),
-                      border: Border.all(
-                        color: detectou
-                            ? const Color(0xFF7ED491)
-                            : ShemaColors.marfim,
-                        width: 5,
-                      ),
+                      color: Colors.black.withValues(alpha: 0.62),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: corEstado, width: 2.2),
                     ),
-                    child: Center(
-                      child: _capturando
-                          ? const CircularProgressIndicator(
-                              color: ShemaColors.marfim,
-                            )
-                          : Container(
-                              width: 62,
-                              height: 62,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: ShemaColors.marfim,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              switch (qualidade.estado) {
+                                EstadoEscaneamento.procurando =>
+                                  Icons.document_scanner,
+                                EstadoEscaneamento.seguraFirme =>
+                                  Icons.pan_tool,
+                                EstadoEscaneamento.quase =>
+                                  Icons.center_focus_strong,
+                                EstadoEscaneamento.escaneando =>
+                                  Icons.check_circle,
+                              },
+                              color: corEstado,
+                              size: 26,
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  qualidade.mensagem,
+                                  style: estiloTitulo(23),
+                                ),
                               ),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: 210,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: qualidade.progresso,
+                              minHeight: 7,
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.22,
+                              ),
+                              valueColor: AlwaysStoppedAnimation(corEstado),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  // Reserva discreta: capturar na mão, se quiser. O
+                  // normal é o app capturar sozinho.
+                  GestureDetector(
+                    onTap: _capturando ? null : () => _capturar(),
+                    child: Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.black.withValues(alpha: 0.35),
+                        border: Border.all(
+                          color: ShemaColors.marfim.withValues(alpha: 0.75),
+                          width: 3,
+                        ),
+                      ),
+                      child: Center(
+                        child: _capturando
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  color: ShemaColors.marfim,
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: ShemaColors.marfim.withValues(
+                                    alpha: 0.9,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -570,10 +1069,12 @@ class _MolduraPainter extends CustomPainter {
     required this.moldura,
     required this.cantos,
     required this.retanguloPrevia,
+    required this.cor,
   });
   final Rect moldura;
   final CantosFicha? cantos;
   final Rect retanguloPrevia;
+  final Color cor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -611,22 +1112,18 @@ class _MolduraPainter extends CustomPainter {
     canvas.drawPath(
       caminho,
       Paint()
-        ..color = const Color(0xFF7ED491).withValues(alpha: 0.14)
+        ..color = cor.withValues(alpha: 0.14)
         ..style = PaintingStyle.fill,
     );
     canvas.drawPath(
       caminho,
       Paint()
-        ..color = const Color(0xFF7ED491)
+        ..color = cor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.4,
     );
     for (final canto in detectados) {
-      canvas.drawCircle(
-        ponto(canto),
-        7,
-        Paint()..color = const Color(0xFF7ED491),
-      );
+      canvas.drawCircle(ponto(canto), 7, Paint()..color = cor);
     }
   }
 
@@ -634,5 +1131,6 @@ class _MolduraPainter extends CustomPainter {
   bool shouldRepaint(_MolduraPainter antigo) =>
       antigo.moldura != moldura ||
       antigo.cantos != cantos ||
-      antigo.retanguloPrevia != retanguloPrevia;
+      antigo.retanguloPrevia != retanguloPrevia ||
+      antigo.cor != cor;
 }

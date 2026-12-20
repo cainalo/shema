@@ -902,7 +902,10 @@ class _ParteScreenState extends State<_ParteScreen> {
 
   Future<void> _escolherCanto() async {
     final escolhido = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(builder: (_) => const _CatalogoCantosScreen()),
+      MaterialPageRoute<String>(
+        builder: (_) =>
+            _CatalogoCantosScreen(store: widget.store, sessao: widget.sessao),
+      ),
     );
     if (escolhido == null || escolhido.isEmpty) return;
     parte.canto = escolhido;
@@ -1023,7 +1026,11 @@ class _ParteScreenState extends State<_ParteScreen> {
                           cor: ShemaColors.oliva,
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => _CantoCaminhoScreen(canto: canto),
+                              builder: (_) => _CantoCaminhoScreen(
+                                canto: canto,
+                                store: widget.store,
+                                sessao: widget.sessao,
+                              ),
                             ),
                           ),
                         ),
@@ -1239,11 +1246,20 @@ class _QuestionarioScreenState extends State<_QuestionarioScreen> {
   }
 }
 
-/// Catálogo de cantos do Caminho por etapa: só nomes, para escolher.
-/// Letras e gravações ficam no livro/app oficial Ressuscitou.
+/// Catálogo de cantos do Caminho por etapa, na cor de cada cartão:
+/// é a página principal de Cantos e também a escolha na Preparação.
+/// Tocar num canto abre a página dele, onde fica o gravar.
 class _CatalogoCantosScreen extends StatefulWidget {
-  const _CatalogoCantosScreen({this.escolher = true});
+  const _CatalogoCantosScreen({
+    this.escolher = true,
+    this.titulo = 'Cantos do Caminho',
+    this.store,
+    this.sessao,
+  });
   final bool escolher;
+  final String titulo;
+  final ShemaStore? store;
+  final SalaSessao? sessao;
 
   @override
   State<_CatalogoCantosScreen> createState() => _CatalogoCantosScreenState();
@@ -1267,7 +1283,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
           child: Column(
             children: [
-              const Cabecalho(titulo: 'Cantos do Caminho'),
+              Cabecalho(titulo: widget.titulo),
               SizedBox(
                 height: 44,
                 child: ListView.separated(
@@ -1321,6 +1337,8 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                                                     _CantoCaminhoScreen(
                                                       canto: canto,
                                                       escolher: widget.escolher,
+                                                      store: widget.store,
+                                                      sessao: widget.sessao,
                                                     ),
                                               ),
                                             );
@@ -1425,12 +1443,20 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
   }
 }
 
-/// Canto do Caminho: nome exato, etapa, caminho oficial da letra e
-/// a ficha física do Cainã escaneada, guardada só no celular dele.
+/// Canto do Caminho: nome exato, etapa e cor do cartão. É aqui que
+/// se grava a minha versão e se ouvem as gravações deste canto; a
+/// ficha física escaneada e a letra oficial também ficam aqui.
 class _CantoCaminhoScreen extends StatefulWidget {
-  const _CantoCaminhoScreen({required this.canto, this.escolher = false});
+  const _CantoCaminhoScreen({
+    required this.canto,
+    this.escolher = false,
+    this.store,
+    this.sessao,
+  });
   final CantoCaminho canto;
   final bool escolher;
+  final ShemaStore? store;
+  final SalaSessao? sessao;
 
   @override
   State<_CantoCaminhoScreen> createState() => _CantoCaminhoScreenState();
@@ -1438,6 +1464,8 @@ class _CantoCaminhoScreen extends StatefulWidget {
 
 class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
   bool _temFicha = false;
+  int _paginaGravacoes = 0;
+  static const _gravacoesPorPagina = 2;
 
   CantoCaminho get canto => widget.canto;
   bool get escolher => widget.escolher;
@@ -1450,8 +1478,44 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
     });
   }
 
+  /// Gravações deste canto: as da sala primeiro, depois as minhas,
+  /// sem repetir a mesma gravação.
+  List<Canto> get _gravacoes {
+    bool desteCanto(Canto c) =>
+        c.titulo.trim().toLowerCase() == canto.nome.trim().toLowerCase();
+    final daSala = [
+      for (final c in widget.sessao?.engine.cantos ?? const <Canto>[])
+        if (desteCanto(c)) c,
+    ];
+    final ids = daSala.map((c) => c.id).toSet();
+    return [
+      ...daSala,
+      for (final c in widget.store?.cantos ?? const <Canto>[])
+        if (desteCanto(c) && !ids.contains(c.id)) c,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ouvir = Listenable.merge([widget.store, widget.sessao]);
+    return ListenableBuilder(
+      listenable: ouvir,
+      builder: (context, _) => _pagina(context),
+    );
+  }
+
+  Widget _pagina(BuildContext context) {
+    final store = widget.store;
+    final gravacoes = store == null ? const <Canto>[] : _gravacoes;
+    final paginas = math.max(
+      1,
+      (gravacoes.length / _gravacoesPorPagina).ceil(),
+    );
+    final pagina = _paginaGravacoes.clamp(0, paginas - 1);
+    final visiveis = gravacoes
+        .skip(pagina * _gravacoesPorPagina)
+        .take(_gravacoesPorPagina)
+        .toList();
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
@@ -1461,16 +1525,16 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
             children: [
               const Cabecalho(titulo: 'Canto do Caminho'),
               const Spacer(),
-              const Icon(
+              Icon(
                 Icons.library_music,
-                size: 72,
+                size: gravacoes.isEmpty ? 72 : 44,
                 color: ShemaColors.douradoClaro,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               Text(
                 canto.nome,
                 textAlign: TextAlign.center,
-                style: estiloTitulo(28),
+                style: estiloTitulo(gravacoes.isEmpty ? 28 : 24),
               ),
               const SizedBox(height: 10),
               Selo(
@@ -1480,11 +1544,58 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                 cor: Color(corFundoCanto(canto.cor)),
                 icone: Icons.music_note,
               ),
+              if (gravacoes.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                for (final gravacao in visiveis)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _GravacaoCanto(store: store!, canto: gravacao),
+                  ),
+                if (paginas > 1)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.chevron_left, size: 30),
+                        onPressed: pagina == 0
+                            ? null
+                            : () =>
+                                  setState(() => _paginaGravacoes = pagina - 1),
+                      ),
+                      Text('${pagina + 1} de $paginas'),
+                      IconButton(
+                        icon: const Icon(Icons.chevron_right, size: 30),
+                        onPressed: pagina >= paginas - 1
+                            ? null
+                            : () =>
+                                  setState(() => _paginaGravacoes = pagina + 1),
+                      ),
+                    ],
+                  ),
+              ],
               const Spacer(),
+              if (store != null) ...[
+                BotaoPrincipal(
+                  texto: 'Gravar',
+                  icone: Icons.mic,
+                  altura: 52,
+                  cor: ShemaColors.azul,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GravarCantoScreen(
+                        store: store,
+                        sessao: widget.sessao,
+                        canto: canto,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 9),
+              ],
               BotaoPrincipal(
                 texto: _temFicha ? 'Minha ficha' : 'Escanear minha ficha',
                 icone: Icons.document_scanner,
-                altura: 56,
+                altura: 52,
                 cor: ShemaColors.dourado,
                 onPressed: () async {
                   await Navigator.of(context).push(
@@ -1500,7 +1611,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
               BotaoPrincipal(
                 texto: 'Letra oficial',
                 icone: Icons.open_in_new,
-                altura: 56,
+                altura: 52,
                 cor: ShemaColors.azul,
                 onPressed: () => launchUrl(Uri.parse(urlOficialCanto(canto))),
               ),
@@ -1508,7 +1619,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
               BotaoPrincipal(
                 texto: 'App Ressuscitou',
                 icone: Icons.phone_android,
-                altura: 56,
+                altura: 52,
                 cor: ShemaColors.oliva,
                 onPressed: () => launchUrl(Uri.parse(urlAppRessuscitou)),
               ),
@@ -1517,7 +1628,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                 BotaoPrincipal(
                   texto: 'Escolher este canto',
                   icone: Icons.check,
-                  altura: 56,
+                  altura: 52,
                   cor: ShemaColors.dourado,
                   onPressed: () => Navigator.of(context).pop(canto.nome),
                 ),

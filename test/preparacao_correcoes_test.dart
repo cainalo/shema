@@ -91,25 +91,85 @@ void main() {
     expect(urlAppRessuscitou, contains('br.org.cn.ressuscitou'));
   });
 
-  testWidgets('tocar no canto abre nome, etapa e caminho oficial', (
+  testWidgets('Cantos mostra o catálogo; gravar fica dentro do canto', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
     final store = ShemaStore();
     await store.carregar();
+    store.cantos = [
+      Canto(
+        id: 'g1',
+        titulo: 'A cabana dos pastores',
+        autor: 'Cainã',
+        estiloAutor: '',
+      ),
+      Canto(id: 'g2', titulo: 'Outro canto', autor: 'Maria', estiloAutor: ''),
+    ];
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home: CantosScreen(store: store)));
     await tester.pump();
-    await tester.tap(find.text('Cantos do Caminho'));
-    await tester.pumpAndSettle();
+    // Página principal é o catálogo, sem botão de gravar.
+    expect(find.text('Cantos'), findsOneWidget);
+    expect(find.text('A cabana dos pastores'), findsOneWidget);
+    expect(find.text('Gravar'), findsNothing);
+    expect(find.text('Gravar minha versão'), findsNothing);
+    expect(find.text('Cantos do Caminho'), findsNothing);
     await tester.tap(find.text('A cabana dos pastores'));
     await tester.pumpAndSettle();
     expect(find.text('A cabana dos pastores'), findsOneWidget);
     expect(find.text('Branco · Pré-catecumenato'), findsOneWidget);
+    expect(find.text('Gravar'), findsOneWidget);
+    expect(find.text('Escanear minha ficha'), findsOneWidget);
     expect(find.text('Letra oficial'), findsOneWidget);
     expect(find.text('App Ressuscitou'), findsOneWidget);
+    // Só a gravação deste canto aparece, para ouvir.
+    expect(find.text('Cainã'), findsOneWidget);
+    expect(find.text('Maria'), findsNothing);
+    // Gravar abre com o nome exato fixo, sem campo de título.
+    await tester.tap(find.text('Gravar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gravar canto'), findsOneWidget);
+    expect(find.text('A cabana dos pastores'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('escolher canto na Preparação devolve o nome exato', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ShemaStore();
+    await store.carregar();
+    final preparacao = Preparacao.teminha(
+      id: 't',
+      nome: 'Teminha — X',
+      tema: 'X',
+    );
+    store.preparacoes = [preparacao];
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
+    await tester.pump();
+    await tester.tap(find.text('Teminha — X'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Canto de entrada'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Escolher canto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A cabana dos pastores'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escolher este canto'), findsOneWidget);
+    await tester.tap(find.text('Escolher este canto'));
+    await tester.pumpAndSettle();
+    expect(
+      preparacao.celebracoes.first.partes[1].canto,
+      'A cabana dos pastores',
+    );
+    expect(find.text('A cabana dos pastores'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

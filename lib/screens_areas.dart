@@ -751,248 +751,93 @@ Future<String?> _pedirTexto(
 // Cantos
 // ---------------------------------------------------------------------------
 
-class CantosScreen extends StatefulWidget {
+/// Página principal de Cantos: mostra os cantos do Caminho (catálogo
+/// por etapa, cor do cartão). Gravar é dentro da página de cada canto.
+class CantosScreen extends StatelessWidget {
   const CantosScreen({super.key, required this.store, this.sessao});
   final ShemaStore store;
   final SalaSessao? sessao;
 
   @override
-  State<CantosScreen> createState() => _CantosScreenState();
+  Widget build(BuildContext context) => _CatalogoCantosScreen(
+    escolher: false,
+    titulo: 'Cantos',
+    store: store,
+    sessao: sessao,
+  );
 }
 
-class _CantosScreenState extends State<CantosScreen> {
-  String _filtro = 'Todos';
-  int _pagina = 0;
-
-  List<Canto> get _todos {
-    final daSala = widget.sessao?.engine.cantos ?? const <Canto>[];
-    final ids = daSala.map((c) => c.id).toSet();
-    return [
-      ...daSala,
-      ...widget.store.cantos.where((c) => !ids.contains(c.id)),
-    ];
-  }
-
-  List<Canto> get _filtrados => [
-    for (final c in _todos)
-      if (_filtro == 'Todos' ||
-          c.momento == _filtro ||
-          (_filtro == 'Favoritos' &&
-              widget.store.perfil.favoritos.contains(c.id)))
-        c,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final ouvir = widget.sessao ?? widget.store;
-    return ListenableBuilder(
-      listenable: ouvir,
-      builder: (context, _) {
-        final filtrados = _filtrados;
-        final paginas = math.max(1, (filtrados.length / 4).ceil());
-        final pagina = _pagina.clamp(0, paginas - 1);
-        final visiveis = filtrados.skip(pagina * 4).take(4).toList();
-        return Scaffold(
-          body: FundoShema(
-            corCeu: ShemaColors.pastelAzul,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-              child: Column(
-                children: [
-                  const Cabecalho(titulo: 'Cantos'),
-                  SizedBox(
-                    height: 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: momentosCanto.length + 2,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) {
-                        final filtro = i == 0
-                            ? 'Todos'
-                            : i == 1
-                            ? 'Favoritos'
-                            : momentosCanto[i - 2];
-                        return ChoiceChip(
-                          label: Text(filtro),
-                          selected: _filtro == filtro,
-                          selectedColor: ShemaColors.pastelAzul,
-                          side: const BorderSide(
-                            color: ShemaColors.douradoClaro,
-                            width: 2,
-                          ),
-                          labelStyle: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                          ),
-                          onSelected: (_) => setState(() {
-                            _filtro = filtro;
-                            _pagina = 0;
-                          }),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: filtrados.isEmpty
-                        ? const _Vazio(
-                            icone: Icons.library_music,
-                            texto:
-                                'Nenhum canto aqui ainda.\nGrave a sua versão!',
-                          )
-                        : Column(
-                            children: [
-                              for (final canto in visiveis)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: _CardCanto(
-                                    store: widget.store,
-                                    canto: canto,
-                                  ),
-                                ),
-                              const Spacer(),
-                            ],
-                          ),
-                  ),
-                  if (paginas > 1)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.chevron_left, size: 32),
-                          onPressed: pagina == 0
-                              ? null
-                              : () => setState(() => _pagina = pagina - 1),
-                        ),
-                        Text('${pagina + 1} de $paginas'),
-                        IconButton(
-                          icon: const Icon(Icons.chevron_right, size: 32),
-                          onPressed: pagina >= paginas - 1
-                              ? null
-                              : () => setState(() => _pagina = pagina + 1),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 8),
-                  BotaoPrincipal(
-                    texto: 'Cantos do Caminho',
-                    icone: Icons.library_music,
-                    altura: 52,
-                    cor: ShemaColors.oliva,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            const _CatalogoCantosScreen(escolher: false),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  BotaoPrincipal(
-                    texto: 'Gravar minha versão',
-                    icone: Icons.mic,
-                    cor: ShemaColors.azul,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => GravarCantoScreen(
-                          store: widget.store,
-                          sessao: widget.sessao,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _CardCanto extends StatelessWidget {
-  const _CardCanto({required this.store, required this.canto});
+/// Gravação existente de um canto: quem gravou e o play, numa linha só.
+class _GravacaoCanto extends StatelessWidget {
+  const _GravacaoCanto({required this.store, required this.canto});
   final ShemaStore store;
   final Canto canto;
 
   @override
   Widget build(BuildContext context) {
     final favorito = store.perfil.favoritos.contains(canto.id);
-    return ShemaCard(
-      cor: ShemaColors.pastelAzul,
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              AvatarJogador(
-                estilo: EstiloAvatar.decodificar(canto.estiloAutor),
-                tamanho: 40,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      canto.titulo,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: estiloTitulo(17),
-                    ),
-                    Text(
-                      '${canto.autor} · ${canto.momento}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                icon: Icon(
-                  favorito ? Icons.favorite : Icons.favorite_border,
-                  color: ShemaColors.tijolo,
-                ),
-                onPressed: () {
-                  if (favorito) {
-                    store.perfil.favoritos.remove(canto.id);
-                  } else {
-                    store.perfil.favoritos.add(canto.id);
-                  }
-                  store.atualizar();
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          BotaoAudio(
+    return Row(
+      children: [
+        AvatarJogador(
+          estilo: EstiloAvatar.decodificar(canto.estiloAutor),
+          tamanho: 34,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: BotaoAudio(
             caminho: canto.caminho,
             base64: canto.base64,
-            rotulo: 'Ouvir canto',
+            rotulo: canto.autor.isEmpty ? 'Gravação' : canto.autor,
           ),
-        ],
-      ),
+        ),
+        IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+          icon: Icon(
+            favorito ? Icons.favorite : Icons.favorite_border,
+            color: ShemaColors.tijolo,
+          ),
+          onPressed: () {
+            if (favorito) {
+              store.perfil.favoritos.remove(canto.id);
+            } else {
+              store.perfil.favoritos.add(canto.id);
+            }
+            store.atualizar();
+          },
+        ),
+      ],
     );
   }
 }
 
+/// Gravar a minha versão de um canto. Com [canto], o título é o nome
+/// exato dele, fixo; sem, o título é escrito à mão.
 class GravarCantoScreen extends StatefulWidget {
-  const GravarCantoScreen({super.key, required this.store, this.sessao});
+  const GravarCantoScreen({
+    super.key,
+    required this.store,
+    this.sessao,
+    this.canto,
+  });
   final ShemaStore store;
   final SalaSessao? sessao;
+  final CantoCaminho? canto;
 
   @override
   State<GravarCantoScreen> createState() => _GravarCantoScreenState();
 }
 
 class _GravarCantoScreenState extends State<GravarCantoScreen> {
-  final _titulo = TextEditingController();
+  late final _titulo = TextEditingController(text: widget.canto?.nome ?? '');
   String _momento = 'Acolhida';
   bool _confirmo = false;
+
+  @override
+  void dispose() {
+    _titulo.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1004,15 +849,30 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
           child: Column(
             children: [
               const Cabecalho(titulo: 'Gravar canto'),
-              TextField(
-                controller: _titulo,
-                maxLength: 60,
-                decoration: _decoracaoCampo('Título do canto'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
+              if (widget.canto case final canto?) ...[
+                Text(
+                  canto.nome,
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(26),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Selo(
+                  texto: canto.momento.isEmpty
+                      ? '${canto.cor} · ${canto.etapa}'
+                      : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
+                  cor: Color(corFundoCanto(canto.cor)),
+                  icone: Icons.music_note,
+                ),
+              ] else
+                TextField(
+                  controller: _titulo,
+                  maxLength: 60,
+                  decoration: _decoracaoCampo('Título do canto'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
+                ),
               const SizedBox(height: 12),
               SizedBox(
                 height: 44,

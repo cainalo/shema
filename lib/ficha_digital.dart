@@ -1038,15 +1038,23 @@ class FichaDigitalView extends StatelessWidget {
                   }
                   final fonte = fonteMin;
                   return Container(
+                    // Folha de papel flutuando: sem borda nenhuma,
+                    // só a sombra macia descolando do fundo.
                     decoration: BoxDecoration(
                       color: corPapel ?? _papelFicha,
                       borderRadius: BorderRadius.circular(6 * escala + 2),
-                      border: Border.all(color: const Color(0xFFE3DCCB)),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x55000000),
-                          blurRadius: 18,
-                          offset: Offset(0, 8),
+                          color: Color(0x4D000000),
+                          blurRadius: 28,
+                          spreadRadius: -4,
+                          offset: Offset(0, 12),
+                        ),
+                        BoxShadow(
+                          color: Color(0x2EFFB81F),
+                          blurRadius: 34,
+                          spreadRadius: -8,
+                          offset: Offset(0, 6),
                         ),
                       ],
                     ),

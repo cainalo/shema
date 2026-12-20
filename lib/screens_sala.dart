@@ -74,32 +74,35 @@ class _CriarSalaScreenState extends State<CriarSalaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelDourado,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 12 : 24),
           child: Column(
             children: [
               const Cabecalho(titulo: 'Criar sala'),
               const Spacer(),
-              const SimboloShema(tamanho: 150),
-              const SizedBox(height: 16),
+              SimboloShema(tamanho: baixa ? 64 : 150),
+              SizedBox(height: baixa ? 8 : 16),
               Text(
                 'Como você quer se encontrar?',
-                style: estiloTitulo(24),
+                style: estiloTitulo(baixa ? 21 : 24),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _nomeSala,
-                maxLength: 40,
-                textAlign: TextAlign.center,
-                decoration: _decoracaoCampo('Nome do encontro'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
+              SizedBox(height: baixa ? 10 : 28),
+              Vidro(
+                raio: BorderRadius.circular(18),
+                child: TextField(
+                  controller: _nomeSala,
+                  maxLength: 40,
+                  textAlign: TextAlign.center,
+                  decoration: _decoracaoCampo('Nome do encontro'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
                 ),
               ),
               if (_erro != null) ...[
@@ -114,18 +117,41 @@ class _CriarSalaScreenState extends State<CriarSalaScreen> {
                 ),
               ],
               const Spacer(),
-              BotaoPrincipal(
-                texto: _criando ? 'Abrindo…' : 'Com a turma pelo QR',
-                icone: Icons.qr_code_2,
-                onPressed: _criando ? null : () => _criar(solo: false),
-              ),
-              const SizedBox(height: 12),
-              BotaoPrincipal(
-                texto: 'Sozinho, com bots',
-                icone: Icons.smart_toy,
-                cor: ShemaColors.azul,
-                onPressed: _criando ? null : () => _criar(solo: true),
-              ),
+              if (baixa)
+                Row(
+                  children: [
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: _criando ? 'Abrindo…' : 'Com a turma pelo QR',
+                        icone: Icons.qr_code_2,
+                        onPressed: _criando ? null : () => _criar(solo: false),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Sozinho, com bots',
+                        icone: Icons.smart_toy,
+                        cor: ShemaColors.azul,
+                        onPressed: _criando ? null : () => _criar(solo: true),
+                      ),
+                    ),
+                  ],
+                )
+              else ...[
+                BotaoPrincipal(
+                  texto: _criando ? 'Abrindo…' : 'Com a turma pelo QR',
+                  icone: Icons.qr_code_2,
+                  onPressed: _criando ? null : () => _criar(solo: false),
+                ),
+                const SizedBox(height: 12),
+                BotaoPrincipal(
+                  texto: 'Sozinho, com bots',
+                  icone: Icons.smart_toy,
+                  cor: ShemaColors.azul,
+                  onPressed: _criando ? null : () => _criar(solo: true),
+                ),
+              ],
             ],
           ),
         ),
@@ -192,32 +218,38 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
               const Cabecalho(titulo: 'Entrar com QR'),
               if (_lendo) ...[
                 Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: MobileScanner(
-                      onDetect: (captura) {
-                        for (final codigo in captura.barcodes) {
-                          final texto = codigo.rawValue;
-                          if (texto == null) continue;
-                          final roteiro = decodificarRoteiroQr(texto);
-                          if (roteiro != null) {
-                            setState(() => _lendo = false);
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    ArteRoteiroScreen(roteiro: roteiro),
-                              ),
-                            );
-                            return;
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: sombrasFlutuantes(ShemaColors.azul),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: MobileScanner(
+                        onDetect: (captura) {
+                          for (final codigo in captura.barcodes) {
+                            final texto = codigo.rawValue;
+                            if (texto == null) continue;
+                            final roteiro = decodificarRoteiroQr(texto);
+                            if (roteiro != null) {
+                              setState(() => _lendo = false);
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      ArteRoteiroScreen(roteiro: roteiro),
+                                ),
+                              );
+                              return;
+                            }
+                            final lido = SalaSessao.lerQrEntrada(texto);
+                            if (lido != null) {
+                              setState(() => _lendo = false);
+                              _entrar(lido.endereco, lido.codigo);
+                              return;
+                            }
                           }
-                          final lido = SalaSessao.lerQrEntrada(texto);
-                          if (lido != null) {
-                            setState(() => _lendo = false);
-                            _entrar(lido.endereco, lido.codigo);
-                            return;
-                          }
-                        }
-                      },
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -228,32 +260,42 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
+                FilledButton(
                   onPressed: () => setState(() => _lendo = false),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                   child: const Text('Digitar código manualmente'),
                 ),
               ] else ...[
                 const Spacer(),
-                const Icon(Icons.qr_code_2, size: 72, color: ShemaColors.azul),
+                Icon(
+                  Icons.qr_code_2,
+                  size: MediaQuery.sizeOf(context).height < 520 ? 36 : 72,
+                  color: ShemaColors.azul,
+                ),
                 const SizedBox(height: 16),
-                TextField(
-                  controller: _enderecoManual,
-                  decoration: _decoracaoCampo(
-                    'Endereço da sala (ex.: 192.168.0.10:8741)',
+                Vidro(
+                  raio: BorderRadius.circular(18),
+                  child: TextField(
+                    controller: _enderecoManual,
+                    decoration: _decoracaoCampo(
+                      'Endereço da sala (ex.: 192.168.0.10:8741)',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: _codigoManual,
-                  textCapitalization: TextCapitalization.characters,
-                  maxLength: 6,
-                  textAlign: TextAlign.center,
-                  decoration: _decoracaoCampo('Código da sala'),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 4,
+                Vidro(
+                  raio: BorderRadius.circular(18),
+                  child: TextField(
+                    controller: _codigoManual,
+                    textCapitalization: TextCapitalization.characters,
+                    maxLength: 6,
+                    textAlign: TextAlign.center,
+                    decoration: _decoracaoCampo('Código da sala'),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 4,
+                    ),
                   ),
                 ),
                 if (_erro != null) ...[
@@ -280,9 +322,9 @@ class _EntrarSalaScreenState extends State<EntrarSalaScreen> {
                         ),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
+                FilledButton(
                   onPressed: () => setState(() => _lendo = true),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                   child: const Text('Ler QR com a câmera'),
                 ),
               ],
@@ -495,7 +537,7 @@ class SalaScreen extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: FilledButton.icon(
                 onPressed: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -510,7 +552,7 @@ class SalaScreen extends StatelessWidget {
                 },
                 icon: const Icon(Icons.face),
                 label: const Text('Personagem'),
-                style: _estiloOutline(),
+                style: _estiloBotaoVidro(),
               ),
             ),
             const SizedBox(width: 12),
@@ -545,7 +587,7 @@ class SalaScreen extends StatelessWidget {
   }
 
   Widget _botaoRecolhimento() {
-    return OutlinedButton.icon(
+    return FilledButton.icon(
       onPressed: () {
         ShemaSom.instancia.tocar('recolhimento');
         sessao.agir({
@@ -559,7 +601,7 @@ class SalaScreen extends StatelessWidget {
             ? 'Sair do recolhimento'
             : 'Modo recolhimento',
       ),
-      style: _estiloOutline(),
+      style: _estiloBotaoVidro(),
     );
   }
 
@@ -688,17 +730,17 @@ class SalaScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: FilledButton(
                   onPressed: () => sessao.agir({'tipo': 'abrir_roteiro'}),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                   child: const Text('Votar de novo'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: OutlinedButton(
+                child: FilledButton(
                   onPressed: () => sessao.agir({'tipo': 'encerrar'}),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                   child: const Text('Encerrar encontro'),
                 ),
               ),
@@ -818,7 +860,11 @@ class _PodioEncontroState extends State<_PodioEncontro> {
                 padding: const EdgeInsets.only(bottom: 9),
                 child: ShemaCard(
                   cor: i == 0
-                      ? ShemaColors.pastelDourado
+                      ? Color.lerp(
+                          ShemaColors.pastelDourado,
+                          ShemaColors.dourado,
+                          .34,
+                        )!
                       : ShemaColors.superficie,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -915,7 +961,11 @@ class _RoteiroVotacaoState extends State<_RoteiroVotacao> {
                     padding: const EdgeInsets.only(bottom: 9),
                     child: ShemaCard(
                       cor: _escolhas.contains(areaId)
-                          ? areaPorId(areaId).pastel
+                          ? Color.lerp(
+                              areaPorId(areaId).pastel,
+                              areaPorId(areaId).cor,
+                              .38,
+                            )!
                           : ShemaColors.superficie,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -1033,18 +1083,20 @@ class _PaginaQr extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tela = MediaQuery.sizeOf(context);
+    final ladoQr = (tela.height - 210).clamp(150.0, 250.0);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(tituloQr, style: estiloTitulo(26)),
-        const SizedBox(height: 16),
+        Text(tituloQr, style: estiloTitulo(tela.height < 520 ? 21 : 26)),
+        SizedBox(height: tela.height < 520 ? 8 : 16),
         ShemaCard(
           // QR sempre sobre claro, para a câmera ler sem esforço.
           cor: Colors.white,
-          padding: const EdgeInsets.all(18),
+          padding: EdgeInsets.all(tela.height < 520 ? 10 : 18),
           child: QrImageView(
             data: dados,
-            size: 250,
+            size: ladoQr,
             eyeStyle: const QrEyeStyle(
               eyeShape: QrEyeShape.square,
               color: ShemaColors.douradoClaro,
@@ -1055,7 +1107,7 @@ class _PaginaQr extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tela.height < 520 ? 8 : 16),
         Text(
           texto,
           textAlign: TextAlign.center,
@@ -1180,7 +1232,7 @@ class _CompeticaoScreenState extends State<CompeticaoScreen> {
                   },
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                FilledButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => CriarSalaScreen(store: widget.store),
@@ -1188,7 +1240,7 @@ class _CompeticaoScreenState extends State<CompeticaoScreen> {
                   ),
                   icon: const Icon(Icons.qr_code_2),
                   label: const Text('Criar sala com a turma'),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                 ),
               ] else
                 Expanded(
@@ -1460,7 +1512,11 @@ class _ResultadoCompeticaoState extends State<_ResultadoCompeticao> {
                         padding: const EdgeInsets.only(bottom: 9),
                         child: ShemaCard(
                           cor: i == 0
-                              ? ShemaColors.pastelDourado
+                              ? Color.lerp(
+                                  ShemaColors.pastelDourado,
+                                  ShemaColors.dourado,
+                                  .34,
+                                )!
                               : ShemaColors.superficie,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -1569,7 +1625,11 @@ class _GradeEntradas extends StatelessWidget {
         for (var i = 0; i < entradas.length; i++)
           ShemaCard(
             cor: selecionada == entradas[i].id
-                ? ShemaColors.pastelDourado
+                ? Color.lerp(
+                    ShemaColors.pastelDourado,
+                    ShemaColors.dourado,
+                    .42,
+                  )!
                 : ShemaColors.superficie,
             padding: const EdgeInsets.all(10),
             onTap: entradas[i].id == minhaEntrada
@@ -1645,14 +1705,14 @@ class _EnviarFotoDesafioState extends State<_EnviarFotoDesafio> {
             },
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          FilledButton.icon(
             onPressed: () async {
               final foto = await escolherFoto();
               if (foto != null && mounted) setState(() => _foto = foto);
             },
             icon: const Icon(Icons.photo_library),
             label: const Text('Escolher da galeria'),
-            style: _estiloOutline(),
+            style: _estiloBotaoVidro(),
           ),
         ],
       );
@@ -1669,6 +1729,14 @@ class _EnviarFotoDesafioState extends State<_EnviarFotoDesafio> {
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
+          side: BorderSide.none,
+          activeColor: ShemaColors.oliva,
+          checkColor: ShemaColors.tinta,
+          fillColor: WidgetStateProperty.resolveWith(
+            (estados) => estados.contains(WidgetState.selected)
+                ? ShemaColors.oliva
+                : ShemaColors.superficieAlta.withValues(alpha: .6),
+          ),
           title: const Text(
             'Se aparece alguém, a pessoa permitiu.',
             style: TextStyle(fontWeight: FontWeight.w700),
@@ -1679,9 +1747,9 @@ class _EnviarFotoDesafioState extends State<_EnviarFotoDesafio> {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(
+              child: FilledButton(
                 onPressed: () => setState(() => _foto = null),
-                style: _estiloOutline(),
+                style: _estiloBotaoVidro(),
                 child: const Text('Trocar'),
               ),
             ),

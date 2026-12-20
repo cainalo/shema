@@ -54,6 +54,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     final tipo = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Nova preparação'),
         actions: [
           TextButton(
@@ -61,10 +62,26 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
             child: const Text('Voltar'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              elevation: 8,
+              shadowColor: const Color(0x80000000),
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
             onPressed: () => Navigator.of(context).pop('teminha'),
             child: const Text('Teminha'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              elevation: 8,
+              shadowColor: const Color(0x80000000),
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
             onPressed: () => Navigator.of(context).pop('temao'),
             child: const Text('Temão'),
           ),
@@ -84,11 +101,20 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
           await showDialog<int>(
             context: context,
             builder: (context) => AlertDialog(
+              scrollable: true,
               title: const Text('1ª celebração'),
               content: const Text('Quantas leituras ela terá?'),
               actions: [
                 for (final n in [2, 3, 4, 5, 6])
                   FilledButton(
+                    style: FilledButton.styleFrom(
+                      elevation: 8,
+                      shadowColor: const Color(0x80000000),
+                      surfaceTintColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
                     onPressed: () => Navigator.of(context).pop(n),
                     child: Text('$n'),
                   ),
@@ -129,6 +155,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Excluir esta preparação?'),
         content: Text(
           '"${preparacao.nome}" e tudo o que foi preparado nela '
@@ -140,6 +167,16 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
             child: const Text('Voltar'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ShemaColors.tijolo.withValues(alpha: .94),
+              foregroundColor: ShemaColors.marfim,
+              elevation: 8,
+              shadowColor: ShemaColors.tijolo.withValues(alpha: .5),
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Excluir'),
           ),
@@ -216,26 +253,22 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                             icone: Icons.church,
                             texto: 'Nenhuma preparação ainda.\nToque em Nova preparação.',
                           )
-                        : Column(
+                        : ListaCardsAjustada(
                             children: [
-                              for (final preparacao in visiveis) ...[
-                                Expanded(
-                                  child: _CardPreparacao(
-                                    icone: preparacao.tipo == 'temao'
-                                        ? Icons.celebration
-                                        : Icons.church,
-                                    titulo: preparacao.nome,
-                                    detalhe:
-                                        '${preparacao.rotuloTipo} · '
-                                        '${preparacao.prontas}/${preparacao.partes.length} prontas',
-                                    onTap: () => _abrir(context, preparacao),
-                                    aoExcluir: widget.sessao == null
-                                        ? () => _excluir(preparacao)
-                                        : null,
-                                  ),
+                              for (final preparacao in visiveis)
+                                _CardPreparacao(
+                                  icone: preparacao.tipo == 'temao'
+                                      ? Icons.celebration
+                                      : Icons.church,
+                                  titulo: preparacao.nome,
+                                  detalhe:
+                                      '${preparacao.rotuloTipo} · '
+                                      '${preparacao.prontas}/${preparacao.partes.length} prontas',
+                                  onTap: () => _abrir(context, preparacao),
+                                  aoExcluir: widget.sessao == null
+                                      ? () => _excluir(preparacao)
+                                      : null,
                                 ),
-                                const SizedBox(height: 8),
-                              ],
                             ],
                           ),
                   ),
@@ -282,69 +315,61 @@ class _TemaoScreen extends StatelessWidget {
               Cabecalho(titulo: preparacao.nome),
               const SizedBox(height: 10),
               Expanded(
-                child: Column(
+                child: ListaCardsAjustada(
+                  colunasLargas: 3,
                   children: [
-                    Expanded(
-                      child: _CardPreparacao(
-                        icone: Icons.groups,
-                        titulo: 'Grupo',
-                        detalhe: '${preparacao.membros.length} no grupo',
+                    _CardPreparacao(
+                      icone: Icons.groups,
+                      titulo: 'Grupo',
+                      detalhe: '${preparacao.membros.length} no grupo',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => _GrupoPreparacaoScreen(
+                            preparacao: preparacao,
+                            aoSalvar: aoSalvar,
+                          ),
+                        ),
+                      ),
+                    ),
+                    _CardPreparacao(
+                      icone: Icons.event,
+                      titulo: 'Datas',
+                      detalhe: marco == null
+                          ? 'Marcar datas'
+                          : '${formatarDataHora(marco.dataHora)} · '
+                                '${contagemCurta(marco.dataHora)}',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DataCelebracaoScreen(
+                            preparacao: preparacao,
+                            aoSalvar: aoSalvar,
+                          ),
+                        ),
+                      ),
+                    ),
+                    for (final celebracao in preparacao.celebracoes)
+                      _CardPreparacao(
+                        icone: switch (celebracao.tipo) {
+                          'catequeses' => Icons.school,
+                          'questionario' => Icons.home,
+                          _ => Icons.church,
+                        },
+                        titulo: celebracao.titulo,
+                        detalhe:
+                            '${celebracao.prontas}/${celebracao.partes.length} prontas'
+                            '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => _GrupoPreparacaoScreen(
+                            builder: (_) => _CelebracaoScreen(
+                              store: store,
+                              sessao: sessao,
                               preparacao: preparacao,
+                              celebracao: celebracao,
                               aoSalvar: aoSalvar,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: _CardPreparacao(
-                        icone: Icons.event,
-                        titulo: 'Datas',
-                        detalhe: marco == null
-                            ? 'Marcar datas'
-                            : '${formatarDataHora(marco.dataHora)} · '
-                                  '${contagemCurta(marco.dataHora)}',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => DataCelebracaoScreen(
-                              preparacao: preparacao,
-                              aoSalvar: aoSalvar,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    for (final celebracao in preparacao.celebracoes) ...[
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: _CardPreparacao(
-                          icone: switch (celebracao.tipo) {
-                            'catequeses' => Icons.school,
-                            'questionario' => Icons.home,
-                            _ => Icons.church,
-                          },
-                          titulo: celebracao.titulo,
-                          detalhe:
-                              '${celebracao.prontas}/${celebracao.partes.length} prontas'
-                              '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => _CelebracaoScreen(
-                                store: store,
-                                sessao: sessao,
-                                preparacao: preparacao,
-                                celebracao: celebracao,
-                                aoSalvar: aoSalvar,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -491,44 +516,39 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
                         icone: Icons.groups,
                         texto: 'Ninguém no grupo ainda.\nToque em + para adicionar.',
                       )
-                    : Column(
+                    : ListaCardsAjustada(
                         children: [
                           for (final membro in membros)
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                                child: ShemaCard(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 4,
+                            ShemaCard(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 4,
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.person,
+                                    color: ShemaColors.oliva,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.person,
-                                        color: ShemaColors.oliva,
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      membro,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
                                       ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          membro,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.close, size: 20),
-                                        tooltip: 'Tirar do grupo',
-                                        onPressed: () {
-                                          preparacao.membros.remove(membro);
-                                          widget.aoSalvar();
-                                          setState(() {});
-                                        },
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close, size: 20),
+                                    tooltip: 'Tirar do grupo',
+                                    onPressed: () {
+                                      preparacao.membros.remove(membro);
+                                      widget.aoSalvar();
+                                      setState(() {});
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                         ],
@@ -656,111 +676,114 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                 const SizedBox(height: 8),
               ],
               Expanded(
-                child: Column(
+                child: ListaCardsAjustada(
                   children: [
                     for (final (indiceParte, parte) in visiveis.indexed)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 7),
-                          child: ShemaCard(
-                            cor: cantoDoCatalogo(parte.canto) != null
-                                ? Color(
-                                    corFundoCanto(
-                                      cantoDoCatalogo(parte.canto)!.cor,
-                                    ),
-                                  )
-                                : parte.estado == 'pronto'
-                                ? ShemaColors.pastelOliva
-                                : ShemaColors.superficie,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 4,
-                            ),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => _ParteScreen(
-                                  store: widget.store,
-                                  sessao: widget.sessao,
-                                  preparacao: widget.preparacao,
-                                  celebracao: widget.celebracao,
-                                  parte: parte,
-                                  aoSalvar: () {
-                                    widget.aoSalvar();
-                                    setState(() {});
-                                  },
+                      ShemaCard(
+                        cor: cantoDoCatalogo(parte.canto) != null
+                            ? Color(
+                                corFundoCanto(
+                                  cantoDoCatalogo(parte.canto)!.cor,
                                 ),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: parte.estado == 'pronto'
-                                      ? ShemaColors.oliva
-                                      : ShemaColors.superficieAlta,
-                                  child: parte.estado == 'pronto'
-                                      ? const Icon(
-                                          Icons.check,
-                                          size: 17,
-                                          color: ShemaColors.tinta,
-                                        )
-                                      : Text(
-                                          '${pagina * _porPagina + indiceParte + 1}',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 13,
-                                          ),
-                                        ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        parte.nome,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 15,
-                                          color:
-                                              cantoDoCatalogo(parte.canto) !=
-                                                  null
-                                              ? ShemaColors.tinta
-                                              : ShemaColors.marfim,
-                                        ),
-                                      ),
-                                      Text(
-                                        [
-                                          if (parte.responsavel.isNotEmpty)
-                                            parte.responsavel,
-                                          if (parte.canto.isNotEmpty)
-                                            parte.canto,
-                                          if (parte.referencia.isNotEmpty)
-                                            parte.referencia,
-                                        ].join(' · '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color:
-                                              cantoDoCatalogo(parte.canto) !=
-                                                  null
-                                              ? ShemaColors.tinta
-                                              : ShemaColors.areia,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(Icons.chevron_right),
-                              ],
+                              )
+                            : parte.estado == 'pronto'
+                            ? Color.lerp(
+                                ShemaColors.pastelOliva,
+                                ShemaColors.oliva,
+                                .32,
+                              )!
+                            : ShemaColors.superficie,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 4,
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => _ParteScreen(
+                              store: widget.store,
+                              sessao: widget.sessao,
+                              preparacao: widget.preparacao,
+                              celebracao: widget.celebracao,
+                              parte: parte,
+                              aoSalvar: () {
+                                widget.aoSalvar();
+                                setState(() {});
+                              },
                             ),
                           ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: decoracaoVidro(
+                                cor: parte.estado == 'pronto'
+                                    ? ShemaColors.oliva
+                                    : ShemaColors.superficieAlta,
+                                raio: BorderRadius.circular(999),
+                                alphaTopo: .95,
+                                alphaBase: .85,
+                                elevacao: .6,
+                              ),
+                              child: parte.estado == 'pronto'
+                                  ? const Icon(
+                                      Icons.check,
+                                      size: 17,
+                                      color: ShemaColors.tinta,
+                                    )
+                                  : Text(
+                                      '${pagina * _porPagina + indiceParte + 1}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    parte.nome,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 15,
+                                      color:
+                                          cantoDoCatalogo(parte.canto) != null
+                                          ? ShemaColors.tinta
+                                          : ShemaColors.marfim,
+                                    ),
+                                  ),
+                                  Text(
+                                    [
+                                      if (parte.responsavel.isNotEmpty)
+                                        parte.responsavel,
+                                      if (parte.canto.isNotEmpty) parte.canto,
+                                      if (parte.referencia.isNotEmpty)
+                                        parte.referencia,
+                                    ].join(' · '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color:
+                                          cantoDoCatalogo(parte.canto) != null
+                                          ? ShemaColors.tinta
+                                          : ShemaColors.areia,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right),
+                          ],
                         ),
                       ),
                   ],
@@ -804,7 +827,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                 ),
               if (widget.celebracao.tipo == 'catequeses' ||
                   widget.celebracao.tipo == 'questionario')
-                OutlinedButton.icon(
+                FilledButton.icon(
                   onPressed: () async {
                     final nome = await _pedirTexto(
                       context,
@@ -827,7 +850,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   },
                   icon: const Icon(Icons.add),
                   label: const Text('Adicionar parte'),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                 ),
             ],
           ),
@@ -869,19 +892,31 @@ class _ParteScreenState extends State<_ParteScreen> {
     final escolhido = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Quem faz esta parte?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final membro in membros)
-              ListTile(
-                leading: const Icon(Icons.person),
-                title: Text(membro),
-                onTap: () => Navigator.of(context).pop(membro),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: ListTile(
+                  leading: const Icon(Icons.person),
+                  title: Text(membro),
+                  tileColor: ShemaColors.superficieAlta.withValues(alpha: .5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: () => Navigator.of(context).pop(membro),
+                ),
               ),
             ListTile(
               leading: const Icon(Icons.edit),
               title: const Text('Escrever outro nome'),
+              tileColor: ShemaColors.superficieAlta.withValues(alpha: .5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               onTap: () => Navigator.of(context).pop('__outro__'),
             ),
           ],
@@ -915,20 +950,23 @@ class _ParteScreenState extends State<_ParteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelOliva,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 12 : 20),
           child: Column(
             children: [
               Cabecalho(titulo: widget.celebracao.titulo),
               Text(
                 parte.nome,
-                style: estiloTitulo(23),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: estiloTitulo(baixa ? 20 : 23),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: baixa ? 3 : 6),
               Selo(
                 texto: parte.estado,
                 cor: parte.estado == 'pronto'
@@ -936,8 +974,9 @@ class _ParteScreenState extends State<_ParteScreen> {
                     : ShemaColors.pastelDourado,
                 icone: Icons.checklist,
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: baixa ? 7 : 14),
               ShemaCard(
+                padding: EdgeInsets.all(baixa ? 10 : 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -993,7 +1032,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 9),
+              SizedBox(height: baixa ? 5 : 9),
               BotaoPrincipal(
                 texto: 'Quem faz',
                 icone: Icons.handshake,
@@ -1001,7 +1040,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                 cor: ShemaColors.oliva,
                 onPressed: _escolherResponsavel,
               ),
-              const SizedBox(height: 9),
+              SizedBox(height: baixa ? 5 : 9),
               if (_ehCanto)
                 Row(
                   children: [
@@ -1088,7 +1127,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                   ],
                 ),
               if (widget.celebracao.tipo == 'questionario') ...[
-                const SizedBox(height: 9),
+                SizedBox(height: baixa ? 5 : 9),
                 BotaoPrincipal(
                   texto: 'Quem vai neste grupo',
                   icone: Icons.groups,
@@ -1108,11 +1147,11 @@ class _ParteScreenState extends State<_ParteScreen> {
                   },
                 ),
               ],
-              const SizedBox(height: 9),
+              SizedBox(height: baixa ? 5 : 9),
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: FilledButton.icon(
                       onPressed: () async {
                         final nota = await _pedirTexto(
                           context,
@@ -1126,7 +1165,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                       },
                       icon: const Icon(Icons.note_alt),
                       label: const Text('Nota'),
-                      style: _estiloOutline(),
+                      style: _estiloBotaoVidro(),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1207,8 +1246,17 @@ class _QuestionarioScreenState extends State<_QuestionarioScreen> {
                             ),
                             child: Row(
                               children: [
-                                CircleAvatar(
-                                  backgroundColor: ShemaColors.dourado,
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  alignment: Alignment.center,
+                                  decoration: decoracaoVidro(
+                                    cor: ShemaColors.dourado,
+                                    raio: BorderRadius.circular(999),
+                                    alphaTopo: .95,
+                                    alphaBase: .86,
+                                    elevacao: .6,
+                                  ),
                                   child: Text(
                                     '${i + 1}',
                                     style: const TextStyle(
@@ -1268,10 +1316,11 @@ class _CatalogoCantosScreen extends StatefulWidget {
 class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
   String _etapa = '';
   int _pagina = 0;
-  static const _porPagina = 7;
+  int get _porPagina => MediaQuery.sizeOf(context).height < 520 ? 4 : 7;
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     final cantos = cantosDaEtapa(_etapa);
     final paginas = math.max(1, (cantos.length / _porPagina).ceil());
     final pagina = _pagina.clamp(0, paginas - 1);
@@ -1280,28 +1329,24 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          padding: EdgeInsets.fromLTRB(18, 8, 18, baixa ? 10 : 18),
           child: Column(
             children: [
               Cabecalho(titulo: widget.titulo),
               SizedBox(
-                height: 44,
+                height: baixa ? 44 : 54,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(vertical: 7),
                   itemCount: etapasCantos.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, i) {
                     final etapa = i == 0 ? '' : etapasCantos[i - 1];
-                    return ChoiceChip(
-                      label: Text(etapa.isEmpty ? 'Todas' : etapa),
-                      selected: _etapa == etapa,
-                      selectedColor: ShemaColors.pastelAzul,
-                      side: const BorderSide(
-                        color: ShemaColors.douradoClaro,
-                        width: 2,
-                      ),
-                      labelStyle: const TextStyle(fontWeight: FontWeight.w900),
-                      onSelected: (_) => setState(() {
+                    return _ChipVidro(
+                      texto: etapa.isEmpty ? 'Todas' : etapa,
+                      selecionado: _etapa == etapa,
+                      corSelecionado: ShemaColors.azul,
+                      onTap: () => setState(() {
                         _etapa = etapa;
                         _pagina = 0;
                       }),
@@ -1309,84 +1354,78 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: baixa ? 6 : 10),
               Expanded(
                 child: visiveis.isEmpty
                     ? const _Vazio(
                         icone: Icons.library_music,
                         texto: 'Sem cantos',
                       )
-                    : Column(
+                    : ListaCardsAjustada(
                         children: [
                           for (final canto in visiveis)
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                                child: ShemaCard(
-                                  cor: Color(corFundoCanto(canto.cor)),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 4,
-                                  ),
-                                  onTap: () async {
-                                    final escolhido =
-                                        await Navigator.of(context)
-                                            .push<String>(
-                                              MaterialPageRoute<String>(
-                                                builder: (_) =>
-                                                    _CantoCaminhoScreen(
-                                                      canto: canto,
-                                                      escolher: widget.escolher,
-                                                      store: widget.store,
-                                                      sessao: widget.sessao,
-                                                    ),
-                                              ),
-                                            );
-                                    if (escolhido != null &&
-                                        escolhido.isNotEmpty &&
-                                        context.mounted) {
-                                      Navigator.of(context).pop(escolhido);
-                                    }
-                                  },
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.music_note,
-                                        color: ShemaColors.tinta,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              canto.nome,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w900,
-                                                color: ShemaColors.tinta,
-                                              ),
-                                            ),
-                                            Text(
-                                              canto.momento.isEmpty
-                                                  ? '${canto.cor} · ${canto.etapa}'
-                                                  : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                                color: ShemaColors.tinta,
-                                              ),
-                                            ),
-                                          ],
+                            ShemaCard(
+                              cor: Color(corFundoCanto(canto.cor)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 13,
+                                vertical: 4,
+                              ),
+                              onTap: () async {
+                                final escolhido = await Navigator.of(context)
+                                    .push<String>(
+                                      MaterialPageRoute<String>(
+                                        builder: (_) => _CantoCaminhoScreen(
+                                          canto: canto,
+                                          escolher: widget.escolher,
+                                          store: widget.store,
+                                          sessao: widget.sessao,
                                         ),
                                       ),
-                                    ],
+                                    );
+                                if (escolhido != null &&
+                                    escolhido.isNotEmpty &&
+                                    context.mounted) {
+                                  Navigator.of(context).pop(escolhido);
+                                }
+                              },
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.music_note,
+                                    color: ShemaColors.tinta,
                                   ),
-                                ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          canto.nome,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            color: ShemaColors.tinta,
+                                          ),
+                                        ),
+                                        if (!baixa)
+                                          Text(
+                                            canto.momento.isEmpty
+                                                ? '${canto.cor} · ${canto.etapa}'
+                                                : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: ShemaColors.tinta,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                         ],
@@ -1419,7 +1458,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                   ],
                 ),
               if (widget.escolher)
-                OutlinedButton.icon(
+                FilledButton.icon(
                   onPressed: () async {
                     final navegador = Navigator.of(context);
                     final nome = await _pedirTexto(
@@ -1433,7 +1472,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                   },
                   icon: const Icon(Icons.edit),
                   label: const Text('Escrever outro canto'),
-                  style: _estiloOutline(),
+                  style: _estiloBotaoVidro(),
                 ),
             ],
           ),
@@ -1445,7 +1484,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
 
 /// Canto do Caminho: nome exato, etapa e cor do cartão. É aqui que
 /// se grava a minha versão e se ouvem as gravações deste canto; a
-/// ficha física escaneada e a letra oficial também ficam aqui.
+/// ficha física escaneada também fica aqui.
 class _CantoCaminhoScreen extends StatefulWidget {
   const _CantoCaminhoScreen({
     required this.canto,
@@ -1505,6 +1544,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
   }
 
   Widget _pagina(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     final store = widget.store;
     final gravacoes = store == null ? const <Canto>[] : _gravacoes;
     final paginas = math.max(
@@ -1520,23 +1560,25 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 12 : 20),
           child: Column(
             children: [
               const Cabecalho(titulo: 'Canto do Caminho'),
               const Spacer(),
               Icon(
                 Icons.library_music,
-                size: gravacoes.isEmpty ? 72 : 44,
+                size: baixa ? 34 : (gravacoes.isEmpty ? 72 : 44),
                 color: ShemaColors.douradoClaro,
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: baixa ? 6 : 14),
               Text(
                 canto.nome,
                 textAlign: TextAlign.center,
-                style: estiloTitulo(gravacoes.isEmpty ? 28 : 24),
+                maxLines: baixa ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: estiloTitulo(baixa ? 21 : (gravacoes.isEmpty ? 28 : 24)),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: baixa ? 5 : 10),
               Selo(
                 texto: canto.momento.isEmpty
                     ? '${canto.cor} · ${canto.etapa}'
@@ -1545,7 +1587,7 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                 icone: Icons.music_note,
               ),
               if (gravacoes.isNotEmpty) ...[
-                const SizedBox(height: 14),
+                SizedBox(height: baixa ? 7 : 14),
                 for (final gravacao in visiveis)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -1574,7 +1616,51 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                   ),
               ],
               const Spacer(),
-              if (store != null) ...[
+              if (baixa && store != null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: 'Gravar',
+                        icone: Icons.mic,
+                        altura: 52,
+                        cor: ShemaColors.azul,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => GravarCantoScreen(
+                              store: store,
+                              sessao: widget.sessao,
+                              canto: canto,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: BotaoPrincipal(
+                        texto: _temFicha
+                            ? 'Minha ficha'
+                            : 'Escanear minha ficha',
+                        icone: Icons.document_scanner,
+                        altura: 52,
+                        cor: ShemaColors.dourado,
+                        onPressed: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => FichaCantoScreen(canto: canto),
+                            ),
+                          );
+                          final ficha = await carregarFicha(canto.nome);
+                          if (mounted) {
+                            setState(() => _temFicha = ficha != null);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                )
+              else if (store != null) ...[
                 BotaoPrincipal(
                   texto: 'Gravar',
                   icone: Icons.mic,
@@ -1592,37 +1678,22 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                 ),
                 const SizedBox(height: 9),
               ],
-              BotaoPrincipal(
-                texto: _temFicha ? 'Minha ficha' : 'Escanear minha ficha',
-                icone: Icons.document_scanner,
-                altura: 52,
-                cor: ShemaColors.dourado,
-                onPressed: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => FichaCantoScreen(canto: canto),
-                    ),
-                  );
-                  final ficha = await carregarFicha(canto.nome);
-                  if (mounted) setState(() => _temFicha = ficha != null);
-                },
-              ),
-              const SizedBox(height: 9),
-              BotaoPrincipal(
-                texto: 'Letra oficial',
-                icone: Icons.open_in_new,
-                altura: 52,
-                cor: ShemaColors.azul,
-                onPressed: () => launchUrl(Uri.parse(urlOficialCanto(canto))),
-              ),
-              const SizedBox(height: 9),
-              BotaoPrincipal(
-                texto: 'App Ressuscitou',
-                icone: Icons.phone_android,
-                altura: 52,
-                cor: ShemaColors.oliva,
-                onPressed: () => launchUrl(Uri.parse(urlAppRessuscitou)),
-              ),
+              if (!baixa || store == null)
+                BotaoPrincipal(
+                  texto: _temFicha ? 'Minha ficha' : 'Escanear minha ficha',
+                  icone: Icons.document_scanner,
+                  altura: 52,
+                  cor: ShemaColors.dourado,
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => FichaCantoScreen(canto: canto),
+                      ),
+                    );
+                    final ficha = await carregarFicha(canto.nome);
+                    if (mounted) setState(() => _temFicha = ficha != null);
+                  },
+                ),
               if (escolher) ...[
                 const SizedBox(height: 9),
                 BotaoPrincipal(

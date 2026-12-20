@@ -19,6 +19,74 @@ import 'theme.dart';
 // Data e aviso
 // ---------------------------------------------------------------------------
 
+/// Chip de vidro sem borda: o escolhido acende na cor viva, ganha
+/// check e sombra colorida; os outros são vidro escuro translúcido.
+class _ChipVidro extends StatelessWidget {
+  const _ChipVidro({
+    required this.texto,
+    required this.selecionado,
+    required this.corSelecionado,
+    required this.onTap,
+  });
+
+  final String texto;
+  final bool selecionado;
+  final Color corSelecionado;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = selecionado ? corSelecionado : ShemaColors.superficie;
+    final frente = selecionado
+        ? corTextoSobre(corSelecionado)
+        : ShemaColors.marfim;
+    final raio = BorderRadius.circular(999);
+    return Semantics(
+      button: true,
+      selected: selecionado,
+      label: texto,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: raio,
+          child: Ink(
+            decoration: decoracaoVidro(
+              cor: cor,
+              raio: raio,
+              alphaTopo: selecionado ? .94 : .60,
+              alphaBase: selecionado ? .84 : .44,
+              elevacao: selecionado ? 1.15 : .55,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (selecionado) ...[
+                    Icon(Icons.check, size: 16, color: frente),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(
+                    texto,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 17,
+                      color: frente,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Os dois marcos da preparação: o encontro para preparar e a
 /// celebração — cada um com data, horário, aviso e responsáveis.
 class DataCelebracaoScreen extends StatefulWidget {
@@ -245,19 +313,31 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
     final escolhido = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(tarefa.tarefa),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final membro in preparacao.membros)
-              ListTile(
-                leading: const Icon(Icons.person),
-                title: Text(membro),
-                onTap: () => Navigator.of(context).pop(membro),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: ListTile(
+                  leading: const Icon(Icons.person),
+                  title: Text(membro),
+                  tileColor: ShemaColors.superficieAlta.withValues(alpha: .5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: () => Navigator.of(context).pop(membro),
+                ),
               ),
             ListTile(
               leading: const Icon(Icons.edit),
               title: const Text('Escrever outro nome'),
+              tileColor: ShemaColors.superficieAlta.withValues(alpha: .5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               onTap: () => Navigator.of(context).pop('__outro__'),
             ),
           ],
@@ -340,7 +420,13 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
           ),
           Switch(
             value: preparacao.avisoEncontroLigado,
-            activeThumbColor: ShemaColors.douradoClaro,
+            trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+            activeTrackColor: ShemaColors.dourado.withValues(alpha: .7),
+            activeThumbColor: ShemaColors.marfim,
+            inactiveTrackColor: ShemaColors.superficieAlta.withValues(
+              alpha: .55,
+            ),
+            inactiveThumbColor: ShemaColors.areia,
             onChanged: (ligado) async {
               preparacao.avisoEncontroLigado = ligado;
               widget.aoSalvar();
@@ -363,22 +449,31 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, size: 30),
-                    color: ShemaColors.douradoClaro,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Encontro de preparação',
-                      style: estiloTitulo(22),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              Vidro(
+                cor: Color.lerp(
+                  ShemaColors.superficie,
+                  TemaLiturgicoScope.de(context).acento,
+                  .16,
+                )!,
+                raio: BorderRadius.circular(999),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back, size: 30),
+                      color: ShemaColors.douradoClaro,
+                      onPressed: () => Navigator.of(context).maybePop(),
                     ),
-                  ),
-                ],
+                    Expanded(
+                      child: Text(
+                        'Encontro de preparação',
+                        style: estiloTitulo(22),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (deitado)
                 Row(
@@ -573,12 +668,37 @@ Future<String?> _pedirTextoCurto(
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: Text(titulo),
-      content: TextField(
-        controller: controlador,
-        autofocus: true,
-        maxLength: 60,
-        decoration: InputDecoration(hintText: dica, counterText: ''),
+      content: Vidro(
+        raio: BorderRadius.circular(18),
+        child: TextField(
+          controller: controlador,
+          autofocus: true,
+          maxLength: 60,
+          decoration: InputDecoration(
+            hintText: dica,
+            counterText: '',
+            filled: true,
+            fillColor: ShemaColors.superficie.withValues(alpha: .35),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
       ),
       actions: [
         TextButton(
@@ -586,6 +706,14 @@ Future<String?> _pedirTextoCurto(
           child: const Text('Voltar'),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(
+            elevation: 8,
+            shadowColor: const Color(0x80000000),
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
           onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
           child: const Text('Salvar'),
         ),
@@ -690,7 +818,17 @@ class _CelebracoesDataScreenState extends State<_CelebracoesDataScreen> {
                     ),
                     Switch(
                       value: preparacao.avisoLigado,
-                      activeThumbColor: ShemaColors.douradoClaro,
+                      trackOutlineColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                      activeTrackColor: ShemaColors.dourado.withValues(
+                        alpha: .7,
+                      ),
+                      activeThumbColor: ShemaColors.marfim,
+                      inactiveTrackColor: ShemaColors.superficieAlta.withValues(
+                        alpha: .55,
+                      ),
+                      inactiveThumbColor: ShemaColors.areia,
                       onChanged: (ligado) async {
                         preparacao.avisoLigado = ligado;
                         widget.aoSalvar();
@@ -953,39 +1091,85 @@ class _EscolherDiaScreenState extends State<_EscolherDiaScreen> {
               widget.inicial!.day,
             ) ==
             data;
+    // Sem anel: o dia escolhido acende em dourado vivo com sombra
+    // colorida; hoje brilha tingido de dourado claro e ganha um ponto
+    // sob o número; passado é vidro bem apagado.
+    final cor = escolhido
+        ? ShemaColors.dourado
+        : ehHoje
+        ? Color.lerp(ShemaColors.superficie, ShemaColors.douradoClaro, .38)!
+        : ShemaColors.superficie;
+    final raio = BorderRadius.circular(14);
     return Padding(
       padding: const EdgeInsets.all(3),
       child: Material(
-        color: escolhido
-            ? ShemaColors.dourado
-            : ShemaColors.superficie.withValues(alpha: passado ? 0.35 : 1),
-        borderRadius: BorderRadius.circular(4),
+        color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: raio,
           onTap: passado ? null : () => Navigator.of(context).pop(data),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(
-                color: ehHoje
-                    ? ShemaColors.douradoClaro
-                    : ShemaColors.dourado.withValues(alpha: 0.45),
-                width: ehHoje ? 2.6 : 1.4,
-              ),
+          child: Ink(
+            decoration: decoracaoVidro(
+              cor: cor,
+              raio: raio,
+              alphaTopo: escolhido
+                  ? .95
+                  : ehHoje
+                  ? .82
+                  : passado
+                  ? .32
+                  : .62,
+              alphaBase: escolhido
+                  ? .86
+                  : ehHoje
+                  ? .66
+                  : passado
+                  ? .24
+                  : .48,
+              elevacao: escolhido || ehHoje ? 1.25 : .55,
             ),
-            child: Center(
-              child: Text(
-                '$dia',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                  color: escolhido
-                      ? ShemaColors.tinta
-                      : passado
-                      ? ShemaColors.areia.withValues(alpha: 0.5)
-                      : ShemaColors.marfim,
+            child: Stack(
+              children: [
+                Center(
+                  child: Text(
+                    '$dia',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                      color: escolhido
+                          ? ShemaColors.tinta
+                          : passado
+                          ? ShemaColors.areia.withValues(alpha: 0.5)
+                          : ShemaColors.marfim,
+                    ),
+                  ),
                 ),
-              ),
+                if (ehHoje)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 5,
+                    child: Center(
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: escolhido
+                              ? ShemaColors.tinta
+                              : ShemaColors.douradoClaro,
+                          boxShadow: [
+                            BoxShadow(
+                              color: ShemaColors.douradoClaro.withValues(
+                                alpha: .8,
+                              ),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1043,22 +1227,11 @@ class _EscolherHoraScreenState extends State<_EscolherHoraScreen> {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ChoiceChip(
-                          label: Text(':${minuto.toString().padLeft(2, '0')}'),
-                          selected: _minuto == minuto,
-                          selectedColor: ShemaColors.dourado,
-                          side: const BorderSide(
-                            color: ShemaColors.dourado,
-                            width: 1.8,
-                          ),
-                          labelStyle: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 17,
-                            color: _minuto == minuto
-                                ? ShemaColors.tinta
-                                : ShemaColors.marfim,
-                          ),
-                          onSelected: (_) => setState(() => _minuto = minuto),
+                        child: _ChipVidro(
+                          texto: ':${minuto.toString().padLeft(2, '0')}',
+                          selecionado: _minuto == minuto,
+                          corSelecionado: ShemaColors.dourado,
+                          onTap: () => setState(() => _minuto = minuto),
                         ),
                       ),
                     ),
@@ -1081,31 +1254,53 @@ class _EscolherHoraScreenState extends State<_EscolherHoraScreen> {
 
   Widget _celulaHora(int hora) {
     final escolhida = hora == _hora;
+    // Sem anel: a hora escolhida acende em dourado vivo, com sombra
+    // colorida e ponto sob o número; as outras são vidro escuro.
+    final raio = BorderRadius.circular(14);
     return Padding(
       padding: const EdgeInsets.all(3),
       child: Material(
-        color: escolhida ? ShemaColors.dourado : ShemaColors.superficie,
-        borderRadius: BorderRadius.circular(4),
+        color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: raio,
           onTap: () => setState(() => _hora = hora),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(
-                color: ShemaColors.dourado.withValues(alpha: 0.55),
-                width: 1.4,
-              ),
+          child: Ink(
+            decoration: decoracaoVidro(
+              cor: escolhida ? ShemaColors.dourado : ShemaColors.superficie,
+              raio: raio,
+              alphaTopo: escolhida ? .95 : .62,
+              alphaBase: escolhida ? .86 : .48,
+              elevacao: escolhida ? 1.25 : .55,
             ),
-            child: Center(
-              child: Text(
-                '${hora}h',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: escolhida ? ShemaColors.tinta : ShemaColors.marfim,
+            child: Stack(
+              children: [
+                Center(
+                  child: Text(
+                    '${hora}h',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: escolhida ? ShemaColors.tinta : ShemaColors.marfim,
+                    ),
+                  ),
                 ),
-              ),
+                if (escolhida)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 5,
+                    child: Center(
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: ShemaColors.tinta,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1199,19 +1394,39 @@ class _EditorTextoScreenState extends State<EditorTextoScreen> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: TextField(
-                  controller: _controlador,
-                  onChanged: _aoDigitar,
-                  expands: true,
-                  maxLines: null,
-                  minLines: null,
-                  textAlignVertical: TextAlignVertical.top,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: const TextStyle(fontSize: 19, height: 1.45),
-                  decoration: InputDecoration(
-                    hintText: widget.dica,
-                    alignLabelWithHint: true,
+                child: Vidro(
+                  raio: BorderRadius.circular(20),
+                  alphaTopo: .58,
+                  alphaBase: .44,
+                  child: TextField(
+                    controller: _controlador,
+                    onChanged: _aoDigitar,
+                    expands: true,
+                    maxLines: null,
+                    minLines: null,
+                    textAlignVertical: TextAlignVertical.top,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(fontSize: 19, height: 1.45),
+                    decoration: InputDecoration(
+                      hintText: widget.dica,
+                      alignLabelWithHint: true,
+                      filled: true,
+                      fillColor: Colors.transparent,
+                      contentPadding: const EdgeInsets.all(18),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1286,47 +1501,56 @@ class _LeituraParteScreenState extends State<LeituraParteScreen> {
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, size: 30),
-                    color: ShemaColors.douradoClaro,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.titulo,
-                      style: estiloTitulo(22),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              Vidro(
+                cor: Color.lerp(
+                  ShemaColors.superficie,
+                  TemaLiturgicoScope.de(context).acento,
+                  .16,
+                )!,
+                raio: BorderRadius.circular(999),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back, size: 30),
+                      color: ShemaColors.douradoClaro,
+                      onPressed: () => Navigator.of(context).maybePop(),
                     ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.text_decrease, size: 28),
-                        tooltip: 'Letra menor',
-                        onPressed: _fonte <= 22
-                            ? null
-                            : () => setState(() {
-                                _fonte -= 2;
-                                _pagina = 0;
-                              }),
+                    Expanded(
+                      child: Text(
+                        widget.titulo,
+                        style: estiloTitulo(22),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.text_increase, size: 28),
-                        tooltip: 'Letra maior',
-                        onPressed: _fonte >= 42
-                            ? null
-                            : () => setState(() {
-                                _fonte += 2;
-                                _pagina = 0;
-                              }),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.text_decrease, size: 28),
+                          tooltip: 'Letra menor',
+                          onPressed: _fonte <= 22
+                              ? null
+                              : () => setState(() {
+                                  _fonte -= 2;
+                                  _pagina = 0;
+                                }),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.text_increase, size: 28),
+                          tooltip: 'Letra maior',
+                          onPressed: _fonte >= 42
+                              ? null
+                              : () => setState(() {
+                                  _fonte += 2;
+                                  _pagina = 0;
+                                }),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: LayoutBuilder(

@@ -1,6 +1,6 @@
 /// Telas do Shemá: home, capas, áreas, sala, ranking e álbum.
 /// Regras da casa: uma decisão por tela, sem rolagem vertical, botão
-/// principal embaixo, cards coloridos com borda e sombra dura.
+/// principal embaixo, cards de vidro flutuante sem borda.
 library;
 
 import 'dart:async';
@@ -149,6 +149,19 @@ const areasVisiveis = <AreaInfo>[
   ),
 ];
 
+/// Voltar flutuando em vidro sobre a ilustração, sem borda.
+Widget _voltarVidro(BuildContext context, Color cor) {
+  return Vidro(
+    raio: BorderRadius.circular(999),
+    elevacao: .7,
+    child: IconButton(
+      icon: const Icon(Icons.arrow_back, size: 30),
+      color: cor,
+      onPressed: () => Navigator.of(context).maybePop(),
+    ),
+  );
+}
+
 /// Capa de área em tela inteira, como capa de jogo: a ilustração cobre
 /// tudo, o nome vem embaixo sobre o véu da noite. Tocou, entrou.
 class CapaArea extends StatelessWidget {
@@ -176,11 +189,7 @@ class CapaArea extends StatelessWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, size: 30),
-                    color: ShemaColors.douradoClaro,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
+                  child: _voltarVidro(context, ShemaColors.douradoClaro),
                 ),
                 const Spacer(),
                 Align(
@@ -386,11 +395,7 @@ class TempoScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, size: 30),
-                      color: d.paleta.acentoClaro,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
+                    _voltarVidro(context, d.paleta.acentoClaro),
                     const Spacer(),
                     Selo(
                       texto: '${d.nomeTempo} · ${d.nomeCor}',
@@ -478,11 +483,7 @@ class SantoScreen extends StatelessWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, size: 30),
-                    color: d.paleta.acentoClaro,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
+                  child: _voltarVidro(context, d.paleta.acentoClaro),
                 ),
                 const Spacer(),
                 Icon(
@@ -674,29 +675,22 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Elemento flutuante do topo: cada um com seu fundo, borda e sombra.
+  /// Elemento flutuante do topo: vidro desfocado tingido pela cor
+  /// do tempo, flutuando sobre sombra macia, sem borda.
   Widget _flutuante({
     required Widget child,
     VoidCallback? onTap,
     String? rotulo,
   }) {
-    final caixa = Container(
+    final caixa = Vidro(
+      cor: Color.lerp(
+        ShemaColors.superficie,
+        TemaLiturgicoScope.de(context).acento,
+        .16,
+      )!,
+      raio: BorderRadius.circular(999),
       padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: ShemaColors.superficie.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: TemaLiturgicoScope.de(context).borda,
-          width: 1.6,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x59000000),
-            offset: Offset(0, 5),
-            blurRadius: 12,
-          ),
-        ],
-      ),
+      elevacao: .8,
       child: child,
     );
     if (onTap == null) return caixa;
@@ -710,30 +704,43 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _abrirSala() async {
     final escolha = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: ShemaColors.superficie,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BotaoPrincipal(
-                texto: 'Criar sala',
-                icone: Icons.qr_code_2,
-                onPressed: () => Navigator.of(context).pop('criar'),
-              ),
-              const SizedBox(height: 10),
-              BotaoPrincipal(
-                texto: 'Entrar com QR',
-                icone: Icons.qr_code_scanner,
-                cor: ShemaColors.azul,
-                onPressed: () => Navigator.of(context).pop('entrar'),
-              ),
-            ],
+      builder: (context) => Vidro(
+        cor: Color.lerp(
+          ShemaColors.superficie,
+          TemaLiturgicoScope.de(context).acento,
+          .14,
+        )!,
+        raio: const BorderRadius.vertical(top: Radius.circular(28)),
+        alphaTopo: .94,
+        alphaBase: .88,
+        elevacao: 1.3,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BotaoPrincipal(
+                  texto: 'Criar sala',
+                  icone: Icons.qr_code_2,
+                  onPressed: () => Navigator.of(context).pop('criar'),
+                ),
+                const SizedBox(height: 10),
+                BotaoPrincipal(
+                  texto: 'Entrar com QR',
+                  icone: Icons.qr_code_scanner,
+                  cor: ShemaColors.azul,
+                  onPressed: () => Navigator.of(context).pop('entrar'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -759,9 +766,17 @@ class _HomeScreenState extends State<HomeScreen> {
         final deitado = MediaQuery.sizeOf(context).height < 520;
         // Respiro via SafeArea das páginas: o fundo vetorial pinta a
         // tela inteira e os elementos flutuam sobre ele, sem faixa.
+        // Somar os insets reais do aparelho: substituir o padding do
+        // MediaQuery apagava a barra de navegação do Android e o
+        // botão da página nascia sob a barra inferior (captura do
+        // Cainã, 2026-12-20). Topo flutuante + folga e barra fina +
+        // folga ficam fora da área útil de cada página principal.
+        final inset = MediaQuery.paddingOf(context);
         final respiro = EdgeInsets.only(
-          top: deitado ? 58 : 70,
-          bottom: deitado ? 60 : 70,
+          top: inset.top + (deitado ? 56 : 70),
+          bottom: inset.bottom + (deitado ? 58 : 66),
+          left: inset.left,
+          right: inset.right,
         );
         final tamanhoTopo = deitado ? 36.0 : 42.0;
         return TemaLiturgicoScope(
@@ -808,18 +823,26 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          _flutuante(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                              child: MarcaLogoHorizontal(
-                                altura: tamanhoTopo - 14,
-                                corSol: paleta.acento,
+                          Flexible(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _flutuante(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: MarcaLogoHorizontal(
+                                      altura: tamanhoTopo - 14,
+                                      corSol: paleta.acento,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           _flutuante(
                             rotulo:
                                 'Tempo litúrgico: ${decoracao.nomeTempo}, cor ${decoracao.nomeCor}',
@@ -834,9 +857,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Container(
                               width: tamanhoTopo - 10,
                               height: tamanhoTopo - 10,
-                              decoration: BoxDecoration(
-                                color: paleta.acento,
-                                shape: BoxShape.circle,
+                              decoration: decoracaoVidro(
+                                cor: paleta.acento,
+                                raio: BorderRadius.circular(999),
+                                alphaTopo: .98,
+                                alphaBase: .88,
+                                elevacao: .5,
                               ),
                               child: Icon(
                                 Icons.circle,
@@ -899,37 +925,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   right: 14,
                   child: SafeArea(
                     top: false,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: ShemaColors.superficie.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: paleta.borda, width: 1.6),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x66000000),
-                            offset: Offset(0, 6),
-                            blurRadius: 14,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < _itens.length; i++)
-                            Expanded(
-                              child: _ItemMenuPrincipal(
-                                rotulo: _itens[i].$1,
-                                icone: _itens[i].$2,
-                                cor: _itens[i].$3,
-                                selecionado: _pagina == i,
-                                onTap: () => _irPara(i),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Vidro(
+                        cor: Color.lerp(
+                          ShemaColors.superficie,
+                          paleta.acento,
+                          .16,
+                        )!,
+                        raio: BorderRadius.circular(999),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        elevacao: 1.1,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < _itens.length; i++)
+                              Expanded(
+                                child: _ItemMenuPrincipal(
+                                  rotulo: _itens[i].$1,
+                                  icone: _itens[i].$2,
+                                  cor: _itens[i].$3,
+                                  selecionado: _pagina == i,
+                                  onTap: () => _irPara(i),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -977,6 +1000,16 @@ class _ItemMenuPrincipal extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selecionado ? cor : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
+                boxShadow: selecionado
+                    ? [
+                        BoxShadow(
+                          color: cor.withValues(alpha: .65),
+                          offset: const Offset(0, 3),
+                          blurRadius: 14,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : const [],
               ),
               child: IconePrincipalDesenho(
                 icone: icone,
@@ -1005,6 +1038,7 @@ class PerfilScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final perfil = store.perfil;
+        final baixa = MediaQuery.sizeOf(context).height < 520;
         return Scaffold(
           body: FundoShema(
             child: Padding(
@@ -1014,19 +1048,19 @@ class PerfilScreen extends StatelessWidget {
                   const Cabecalho(titulo: 'Meu perfil'),
                   AvatarJogador(
                     estilo: perfil.estilo,
-                    tamanho: 150,
+                    tamanho: baixa ? 74 : 150,
                     animado: true,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: baixa ? 6 : 12),
                   Text(
                     perfil.nome.isEmpty ? 'Sem nome ainda' : perfil.nome,
-                    style: estiloTitulo(28),
+                    style: estiloTitulo(baixa ? 24 : 28),
                   ),
                   Text(
                     perfil.titulo,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: baixa ? 6 : 14),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1037,7 +1071,7 @@ class PerfilScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: baixa ? 5 : 10),
                   Text('${perfil.sequenciaDias} dia(s) seguidos'),
                   const Spacer(),
                   BotaoPrincipal(
@@ -1127,18 +1161,24 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
     void Function(T) aoTocar,
     Widget Function(T) conteudo,
   ) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return GridView.count(
-      crossAxisCount: 4,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
+      crossAxisCount: baixa ? 8 : 4,
+      childAspectRatio: baixa ? 1.9 : 1,
+      mainAxisSpacing: baixa ? 6 : 10,
+      crossAxisSpacing: baixa ? 6 : 10,
       physics: const NeverScrollableScrollPhysics(),
       children: [
         for (final opcao in opcoes)
           ShemaCard(
             cor: selecionado(opcao)
-                ? ShemaColors.pastelDourado
+                ? Color.lerp(
+                    ShemaColors.pastelDourado,
+                    ShemaColors.dourado,
+                    .38,
+                  )!
                 : ShemaColors.superficie,
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(baixa ? 3 : 6),
             onTap: () => aoTocar(opcao),
             child: Center(child: conteudo(opcao)),
           ),
@@ -1158,15 +1198,16 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(personagem: p.$1, acessorio: 'nenhum'),
-                tamanho: 40,
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
               Text(
                 p.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                  height: 1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1190,15 +1231,16 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(acessorio: a.$1),
-                tamanho: 40,
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
               Text(
                 a.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                  height: 1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1215,15 +1257,16 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(expressao: e.$1),
-                tamanho: 40,
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
               Text(
                 e.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                  height: 1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1240,15 +1283,16 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(moldura: m.$1),
-                tamanho: 40,
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
               Text(
                 m.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                  height: 1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -1310,14 +1354,36 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: cores[i],
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: i == selecionada
-                            ? ShemaColors.douradoClaro
-                            : ShemaColors.dourado.withValues(alpha: 0.55),
-                        width: i == selecionada ? 4 : 2,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(cores[i], Colors.white, .22)!,
+                          cores[i],
+                          Color.lerp(cores[i], ShemaColors.noite, .18)!,
+                        ],
                       ),
+                      boxShadow: i == selecionada
+                          ? [
+                              BoxShadow(
+                                color: cores[i].withValues(alpha: .85),
+                                blurRadius: 16,
+                                spreadRadius: 3,
+                              ),
+                              const BoxShadow(
+                                color: Color(0x59000000),
+                                offset: Offset(0, 5),
+                                blurRadius: 10,
+                              ),
+                            ]
+                          : const [
+                              BoxShadow(
+                                color: Color(0x4D000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 8,
+                              ),
+                            ],
                     ),
                     child: i == selecionada
                         ? Icon(
@@ -1337,11 +1403,12 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+          padding: EdgeInsets.fromLTRB(18, 8, 18, baixa ? 12 : 20),
           child: Column(
             children: [
               Cabecalho(
@@ -1366,41 +1433,63 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                   ],
                 ),
               ),
-              AvatarJogador(estilo: _estilo, tamanho: 185, animado: true),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _nome,
-                textAlign: TextAlign.center,
-                maxLength: 24,
-                decoration: InputDecoration(
-                  hintText: 'Seu nome ou apelido',
-                  hintStyle: const TextStyle(color: ShemaColors.areia),
-                  counterText: '',
-                  filled: true,
-                  fillColor: ShemaColors.superficie,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                    borderSide: const BorderSide(
-                      color: ShemaColors.dourado,
-                      width: 2.2,
+              AvatarJogador(
+                estilo: _estilo,
+                tamanho: baixa ? 52 : 185,
+                animado: true,
+              ),
+              SizedBox(height: baixa ? 5 : 10),
+              Vidro(
+                cor: Color.lerp(
+                  ShemaColors.superficie,
+                  ShemaColors.dourado,
+                  .10,
+                )!,
+                raio: BorderRadius.circular(999),
+                elevacao: .7,
+                child: TextField(
+                  controller: _nome,
+                  textAlign: TextAlign.center,
+                  maxLength: 24,
+                  cursorColor: ShemaColors.douradoClaro,
+                  decoration: InputDecoration(
+                    isDense: baixa,
+                    contentPadding: baixa
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          )
+                        : const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                    hintText: 'Seu nome ou apelido',
+                    hintStyle: const TextStyle(color: ShemaColors.areia),
+                    counterText: '',
+                    filled: true,
+                    fillColor: Colors.transparent,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide.none,
                     ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                    borderSide: const BorderSide(
-                      color: ShemaColors.dourado,
-                      width: 2.2,
-                    ),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
-                ),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: baixa ? 6 : 12),
               SizedBox(
-                height: 44,
+                height: baixa ? 32 : 44,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _abas.length,
@@ -1408,19 +1497,30 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                   itemBuilder: (context, i) => ChoiceChip(
                     label: Text(_abas[i]),
                     selected: _aba == i,
-                    selectedColor: ShemaColors.pastelDourado,
-                    side: const BorderSide(
-                      color: ShemaColors.dourado,
-                      width: 1.8,
+                    backgroundColor: ShemaColors.superficie.withValues(
+                      alpha: .72,
                     ),
+                    selectedColor: Color.lerp(
+                      ShemaColors.pastelDourado,
+                      ShemaColors.dourado,
+                      .42,
+                    ),
+                    side: BorderSide.none,
+                    elevation: 3,
+                    shadowColor: const Color(0x66000000),
+                    selectedShadowColor: ShemaColors.dourado.withValues(
+                      alpha: .8,
+                    ),
+                    showCheckmark: true,
+                    checkmarkColor: ShemaColors.douradoClaro,
                     labelStyle: const TextStyle(fontWeight: FontWeight.w900),
                     onSelected: (_) => setState(() => _aba = i),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: baixa ? 6 : 12),
               Expanded(child: _conteudoAba()),
-              const SizedBox(height: 12),
+              SizedBox(height: baixa ? 6 : 12),
               BotaoPrincipal(
                 texto: 'Salvar personagem',
                 icone: Icons.check,
@@ -1483,23 +1583,21 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
     }
     final pagina = _pagina.clamp(0, paginas.length - 1);
     final (tituloPagina, textos) = paginas[pagina];
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return TemaLiturgicoScope(
       paleta: d.paleta,
       child: Scaffold(
         body: IlustracaoTelaInteira(
           caminho: d.imagem,
+          simbolo: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
+            padding: EdgeInsets.fromLTRB(22, 8, 22, baixa ? 12 : 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, size: 30),
-                      color: d.paleta.acentoClaro,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
+                    _voltarVidro(context, d.paleta.acentoClaro),
                     Expanded(
                       child: Text(
                         d.liturgia.santo,
@@ -1514,23 +1612,26 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
                 Text(
                   tituloPagina,
                   textAlign: TextAlign.center,
-                  style: estiloTitulo(30, cor: d.paleta.acentoClaro),
+                  style: estiloTitulo(
+                    baixa ? 23 : 30,
+                    cor: d.paleta.acentoClaro,
+                  ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: baixa ? 8 : 16),
                 ShemaCard(
-                  padding: const EdgeInsets.all(18),
+                  padding: EdgeInsets.all(baixa ? 12 : 18),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (final texto in textos)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: EdgeInsets.only(bottom: baixa ? 6 : 12),
                           child: Text(
                             texto,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              height: 1.45,
+                            style: TextStyle(
+                              fontSize: baixa ? 15 : 18,
+                              height: baixa ? 1.3 : 1.45,
                               fontWeight: FontWeight.w600,
                               color: ShemaColors.marfim,
                             ),

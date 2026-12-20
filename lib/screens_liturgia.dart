@@ -63,23 +63,15 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
   }
 
   Widget _chipDia(Widget child, {VoidCallback? onTap, String? tooltip}) {
-    final caixa = Container(
+    final caixa = Vidro(
+      cor: Color.lerp(
+        ShemaColors.superficie,
+        TemaLiturgicoScope.de(context).acento,
+        .16,
+      )!,
+      raio: BorderRadius.circular(999),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: ShemaColors.superficie.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: TemaLiturgicoScope.de(context).borda,
-          width: 1.6,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x4D000000),
-            offset: Offset(0, 4),
-            blurRadius: 10,
-          ),
-        ],
-      ),
+      elevacao: .8,
       child: child,
     );
     if (onTap == null) return caixa;
@@ -315,18 +307,47 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
     final texto = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: ShemaColors.superficie,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
-        ),
+        scrollable: true,
+        backgroundColor: ShemaColors.superficie.withValues(alpha: .88),
+        surfaceTintColor: Colors.transparent,
+        shadowColor: ShemaColors.dourado.withValues(alpha: .45),
+        elevation: 24,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         title: Text('Intenção do dia', style: estiloTitulo(22)),
-        content: TextField(
-          controller: controlador,
-          autofocus: true,
-          maxLines: 4,
-          maxLength: 280,
-          decoration: _decoracaoCampo('Escreva sua intenção'),
+        content: Vidro(
+          cor: Color.lerp(ShemaColors.superficie, ShemaColors.dourado, .10)!,
+          raio: BorderRadius.circular(20),
+          elevacao: .6,
+          child: TextField(
+            controller: controlador,
+            autofocus: true,
+            maxLines: 4,
+            maxLength: 280,
+            cursorColor: ShemaColors.douradoClaro,
+            decoration: InputDecoration(
+              hintText: 'Escreva sua intenção',
+              hintStyle: const TextStyle(color: ShemaColors.areia),
+              counterText: '',
+              filled: true,
+              fillColor: Colors.transparent,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
         ),
         actions: [
           TextButton(
@@ -337,6 +358,11 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: ShemaColors.dourado,
               foregroundColor: ShemaColors.tinta,
+              elevation: 6,
+              shadowColor: ShemaColors.dourado.withValues(alpha: .6),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
             ),
             onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
             child: const Text('Partilhar'),
@@ -587,27 +613,63 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: _botaoVidro(
+                icone: Icons.auto_stories,
+                rotulo: 'Bíblia',
+                cor: ShemaColors.azul,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const BibliaScreen()),
                 ),
-                icon: const Icon(Icons.auto_stories),
-                label: const Text('Bíblia'),
-                style: _estiloOutline(),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
+              child: _botaoVidro(
+                icone: Icons.open_in_new,
+                rotulo: 'CNBB',
+                cor: ShemaColors.dourado,
                 onPressed: () => _abrirCnbb(context),
-                icon: const Icon(Icons.open_in_new),
-                label: const Text('CNBB'),
-                style: _estiloOutline(),
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  /// Botão secundário de vidro tingido, flutuando sem borda.
+  Widget _botaoVidro({
+    required IconData icone,
+    required String rotulo,
+    required Color cor,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      height: 54,
+      child: Vidro(
+        cor: Color.lerp(ShemaColors.superficie, cor, .38)!,
+        raio: BorderRadius.circular(999),
+        elevacao: .8,
+        onTap: onPressed,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icone, color: cor, size: 22),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                rotulo,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: ShemaColors.marfim,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -628,19 +690,14 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
                   // Voltar e título flutuando separados, sem barra.
                   Row(
                     children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: ShemaColors.superficie.withValues(alpha: 0.90),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: paleta.borda, width: 1.6),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x4D000000),
-                              offset: Offset(0, 4),
-                              blurRadius: 10,
-                            ),
-                          ],
-                        ),
+                      Vidro(
+                        cor: Color.lerp(
+                          ShemaColors.superficie,
+                          paleta.acento,
+                          .16,
+                        )!,
+                        raio: BorderRadius.circular(999),
+                        elevacao: .8,
                         child: IconButton(
                           icon: const Icon(Icons.arrow_back, size: 24),
                           tooltip: 'Voltar',
@@ -649,25 +706,18 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Flexible(
-                        child: Container(
+                        child: Vidro(
+                          cor: Color.lerp(
+                            ShemaColors.superficie,
+                            paleta.acento,
+                            .16,
+                          )!,
+                          raio: BorderRadius.circular(999),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
                           ),
-                          decoration: BoxDecoration(
-                            color: ShemaColors.superficie.withValues(
-                              alpha: 0.90,
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: paleta.borda, width: 1.6),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x4D000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                              ),
-                            ],
-                          ),
+                          elevacao: .8,
                           child: Text(
                             l.titulo,
                             maxLines: 1,

@@ -46,23 +46,17 @@ class _MuralScreenState extends State<MuralScreen> {
                     titulo: widget.sessao == null ? 'Mural' : 'Mural da sala',
                   ),
                   SizedBox(
-                    height: 44,
+                    height: 54,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(vertical: 7),
                       itemCount: categoriasMural.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) => ChoiceChip(
-                        label: Text(categoriasMural[i]),
-                        selected: _filtro == categoriasMural[i],
-                        selectedColor: ShemaColors.pastelTijolo,
-                        side: const BorderSide(
-                          color: ShemaColors.douradoClaro,
-                          width: 2,
-                        ),
-                        labelStyle: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                        ),
-                        onSelected: (_) => setState(() {
+                      itemBuilder: (context, i) => _ChipVidro(
+                        texto: categoriasMural[i],
+                        selecionado: _filtro == categoriasMural[i],
+                        corSelecionado: ShemaColors.tijolo,
+                        onTap: () => setState(() {
                           _filtro = categoriasMural[i];
                           _pagina = 0;
                         }),
@@ -301,12 +295,12 @@ class PartilhaDetalheScreen extends StatelessWidget {
                   IconButton.filled(
                     iconSize: 30,
                     style: IconButton.styleFrom(
-                      backgroundColor: ShemaColors.tijolo,
-                      foregroundColor: ShemaColors.superficie,
-                      side: const BorderSide(
-                        color: ShemaColors.douradoClaro,
-                        width: 2.5,
+                      backgroundColor: ShemaColors.tijolo.withValues(
+                        alpha: .92,
                       ),
+                      foregroundColor: ShemaColors.marfim,
+                      elevation: 12,
+                      shadowColor: ShemaColors.tijolo.withValues(alpha: .55),
                     ),
                     icon: const Icon(Icons.favorite),
                     onPressed: () {
@@ -375,11 +369,12 @@ Future<bool> _confirmar(
   final resposta = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: ShemaColors.superficie,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
-      ),
+      scrollable: true,
+      backgroundColor: ShemaColors.superficie.withValues(alpha: .92),
+      surfaceTintColor: Colors.transparent,
+      elevation: 18,
+      shadowColor: ShemaColors.dourado.withValues(alpha: .35),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Text(titulo, style: estiloTitulo(22)),
       content: Text(texto),
       actions: [
@@ -389,8 +384,13 @@ Future<bool> _confirmar(
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: ShemaColors.tijolo,
-            foregroundColor: ShemaColors.tinta,
+            backgroundColor: ShemaColors.tijolo.withValues(alpha: .94),
+            foregroundColor: ShemaColors.marfim,
+            elevation: 8,
+            shadowColor: ShemaColors.tijolo.withValues(alpha: .5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
           ),
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Apagar'),
@@ -523,20 +523,20 @@ class _PartilharScreenState extends State<PartilharScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: FilledButton.icon(
                         onPressed: () => _escolher(escolherFoto),
                         icon: const Icon(Icons.photo_library),
                         label: const Text('Foto da galeria'),
-                        style: _estiloOutline(),
+                        style: _estiloBotaoVidro(),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: FilledButton.icon(
                         onPressed: () => _escolher(escolherVideo),
                         icon: const Icon(Icons.video_library),
                         label: const Text('Vídeo da galeria'),
-                        style: _estiloOutline(),
+                        style: _estiloBotaoVidro(),
                       ),
                     ),
                   ],
@@ -550,39 +550,44 @@ class _PartilharScreenState extends State<PartilharScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: _legenda,
-                  maxLength: 80,
-                  decoration: _decoracaoCampo('Legenda curta'),
+                Vidro(
+                  raio: BorderRadius.circular(18),
+                  child: TextField(
+                    controller: _legenda,
+                    maxLength: 80,
+                    decoration: _decoracaoCampo('Legenda curta'),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
-                  height: 44,
+                  height: 54,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(vertical: 7),
                     itemCount: categoriasMural.length - 1,
                     separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, i) {
                       final categoria = categoriasMural[i + 1];
-                      return ChoiceChip(
-                        label: Text(categoria),
-                        selected: _categoria == categoria,
-                        selectedColor: ShemaColors.pastelTijolo,
-                        side: const BorderSide(
-                          color: ShemaColors.douradoClaro,
-                          width: 2,
-                        ),
-                        labelStyle: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                        ),
-                        onSelected: (_) =>
-                            setState(() => _categoria = categoria),
+                      return _ChipVidro(
+                        texto: categoria,
+                        selecionado: _categoria == categoria,
+                        corSelecionado: ShemaColors.tijolo,
+                        onTap: () => setState(() => _categoria = categoria),
                       );
                     },
                   ),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  activeTrackColor: ShemaColors.tijolo.withValues(alpha: .75),
+                  activeThumbColor: ShemaColors.marfim,
+                  inactiveTrackColor: ShemaColors.superficieAlta.withValues(
+                    alpha: .55,
+                  ),
+                  inactiveThumbColor: ShemaColors.areia,
                   title: const Text(
                     'Aparecem pessoas?',
                     style: TextStyle(fontWeight: FontWeight.w800),
@@ -594,6 +599,14 @@ class _PartilharScreenState extends State<PartilharScreen> {
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
+                    side: BorderSide.none,
+                    activeColor: ShemaColors.oliva,
+                    checkColor: ShemaColors.tinta,
+                    fillColor: WidgetStateProperty.resolveWith(
+                      (estados) => estados.contains(WidgetState.selected)
+                          ? ShemaColors.oliva
+                          : ShemaColors.superficieAlta.withValues(alpha: .6),
+                    ),
                     title: const Text(
                       'Quem aparece permitiu partilhar. Menor só com o responsável presente.',
                       style: TextStyle(fontWeight: FontWeight.w700),
@@ -606,9 +619,9 @@ class _PartilharScreenState extends State<PartilharScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
+                      child: FilledButton(
                         onPressed: () => setState(() => _midia = null),
-                        style: _estiloOutline(),
+                        style: _estiloBotaoVidro(),
                         child: const Text('Trocar'),
                       ),
                     ),
@@ -633,26 +646,116 @@ class _PartilharScreenState extends State<PartilharScreen> {
   }
 }
 
-ButtonStyle _estiloOutline() => OutlinedButton.styleFrom(
-  minimumSize: const Size.fromHeight(54),
-  side: const BorderSide(color: ShemaColors.dourado, width: 2.2),
-  foregroundColor: ShemaColors.marfim,
-);
+/// Botão secundário de vidro: preenchimento translúcido tingido,
+/// sombra macia na cor e nenhuma borda — flutua sobre a caverna em
+/// vez de ser um contorno desenhado nela.
+ButtonStyle _estiloBotaoVidro({Color cor = ShemaColors.dourado}) =>
+    FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(54),
+      backgroundColor: Color.lerp(
+        ShemaColors.superficie,
+        cor,
+        .24,
+      )!.withValues(alpha: .62),
+      foregroundColor: ShemaColors.marfim,
+      elevation: 10,
+      shadowColor: cor.withValues(alpha: .45),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+    );
 
+/// Campo de vidro (usar dentro de [Vidro], que dá o desfoque e a
+/// sombra): só o preenchimento translúcido, sem borda em nenhum
+/// estado; o foco aparece pelo cursor e pelo texto.
 InputDecoration _decoracaoCampo(String dica) => InputDecoration(
   hintText: dica,
   counterText: '',
   filled: true,
-  fillColor: ShemaColors.superficie,
+  fillColor: ShemaColors.superficie.withValues(alpha: .35),
+  hintStyle: const TextStyle(color: ShemaColors.areia),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
   border: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(4),
-    borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.2),
+    borderRadius: BorderRadius.circular(18),
+    borderSide: BorderSide.none,
   ),
   enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(4),
-    borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.2),
+    borderRadius: BorderRadius.circular(18),
+    borderSide: BorderSide.none,
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(18),
+    borderSide: BorderSide.none,
   ),
 );
+
+/// Chip de filtro de vidro, sem borda: o escolhido acende na cor viva
+/// da área, ganha check e sombra colorida mais forte; os outros são
+/// vidro escuro translúcido sobre a caverna.
+class _ChipVidro extends StatelessWidget {
+  const _ChipVidro({
+    required this.texto,
+    required this.selecionado,
+    required this.corSelecionado,
+    required this.onTap,
+  });
+
+  final String texto;
+  final bool selecionado;
+  final Color corSelecionado;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = selecionado ? corSelecionado : ShemaColors.superficie;
+    final frente = selecionado
+        ? corTextoSobre(corSelecionado)
+        : ShemaColors.marfim;
+    final raio = BorderRadius.circular(999);
+    return Semantics(
+      button: true,
+      selected: selecionado,
+      label: texto,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: raio,
+          child: Ink(
+            decoration: decoracaoVidro(
+              cor: cor,
+              raio: raio,
+              alphaTopo: selecionado ? .94 : .60,
+              alphaBase: selecionado ? .84 : .44,
+              elevacao: selecionado ? 1.15 : .55,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (selecionado) ...[
+                    Icon(Icons.check, size: 16, color: frente),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(
+                    texto,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                      color: frente,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class AlbumScreen extends StatelessWidget {
   const AlbumScreen({super.key, required this.store});
@@ -717,17 +820,21 @@ Future<String?> _pedirTexto(
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: ShemaColors.superficie,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
-      ),
+      scrollable: true,
+      backgroundColor: ShemaColors.superficie.withValues(alpha: .92),
+      surfaceTintColor: Colors.transparent,
+      elevation: 18,
+      shadowColor: ShemaColors.dourado.withValues(alpha: .35),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Text(tituloDialogo, style: estiloTitulo(22)),
-      content: TextField(
-        controller: controlador,
-        autofocus: true,
-        maxLength: 60,
-        decoration: _decoracaoCampo(dica),
+      content: Vidro(
+        raio: BorderRadius.circular(18),
+        child: TextField(
+          controller: controlador,
+          autofocus: true,
+          maxLength: 60,
+          decoration: _decoracaoCampo(dica),
+        ),
       ),
       actions: [
         TextButton(
@@ -736,8 +843,13 @@ Future<String?> _pedirTexto(
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: ShemaColors.oliva,
+            backgroundColor: ShemaColors.oliva.withValues(alpha: .94),
             foregroundColor: ShemaColors.tinta,
+            elevation: 8,
+            shadowColor: ShemaColors.oliva.withValues(alpha: .5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
           ),
           onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
           child: const Text('Salvar'),
@@ -841,11 +953,12 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 12 : 24),
           child: Column(
             children: [
               const Cabecalho(titulo: 'Gravar canto'),
@@ -853,9 +966,9 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
                 Text(
                   canto.nome,
                   textAlign: TextAlign.center,
-                  style: estiloTitulo(26),
+                  style: estiloTitulo(baixa ? 21 : 26),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: baixa ? 4 : 8),
                 Selo(
                   texto: canto.momento.isEmpty
                       ? '${canto.cor} · ${canto.etapa}'
@@ -864,39 +977,47 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
                   icone: Icons.music_note,
                 ),
               ] else
-                TextField(
-                  controller: _titulo,
-                  maxLength: 60,
-                  decoration: _decoracaoCampo('Título do canto'),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
+                Vidro(
+                  raio: BorderRadius.circular(18),
+                  child: TextField(
+                    controller: _titulo,
+                    maxLength: 60,
+                    decoration: _decoracaoCampo('Título do canto'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                    ),
                   ),
                 ),
-              const SizedBox(height: 12),
+              SizedBox(height: baixa ? 6 : 12),
               SizedBox(
-                height: 44,
+                height: baixa ? 44 : 54,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(vertical: 7),
                   itemCount: momentosCanto.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) => ChoiceChip(
-                    label: Text(momentosCanto[i]),
-                    selected: _momento == momentosCanto[i],
-                    selectedColor: ShemaColors.pastelAzul,
-                    side: const BorderSide(
-                      color: ShemaColors.dourado,
-                      width: 1.8,
-                    ),
-                    labelStyle: const TextStyle(fontWeight: FontWeight.w900),
-                    onSelected: (_) =>
-                        setState(() => _momento = momentosCanto[i]),
+                  itemBuilder: (context, i) => _ChipVidro(
+                    texto: momentosCanto[i],
+                    selecionado: _momento == momentosCanto[i],
+                    corSelecionado: ShemaColors.azul,
+                    onTap: () => setState(() => _momento = momentosCanto[i]),
                   ),
                 ),
               ),
               CheckboxListTile(
+                dense: baixa,
+                visualDensity: baixa ? VisualDensity.compact : null,
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
+                side: BorderSide.none,
+                activeColor: ShemaColors.azul,
+                checkColor: ShemaColors.marfim,
+                fillColor: WidgetStateProperty.resolveWith(
+                  (estados) => estados.contains(WidgetState.selected)
+                      ? ShemaColors.azul
+                      : ShemaColors.superficieAlta.withValues(alpha: .6),
+                ),
                 title: const Text(
                   'Esta gravação é minha ou tenho permissão para partilhar.',
                   style: TextStyle(fontWeight: FontWeight.w700),
@@ -907,6 +1028,7 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
               const Spacer(),
               ShemaCard(
                 cor: ShemaColors.superficie,
+                padding: EdgeInsets.all(baixa ? 10 : 16),
                 child: GravadorAudio(
                   textoEnviar: 'Partilhar canto',
                   maxSegundos: 120,

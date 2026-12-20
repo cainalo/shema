@@ -190,7 +190,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                     final livros = foto.data!.livros;
                     return LayoutBuilder(
                       builder: (context, limites) {
-                        final colunas = limites.maxWidth > 560 ? 4 : 2;
+                        final colunas = limites.maxWidth > 560 ? 6 : 2;
                         final larguraCelula =
                             (limites.maxWidth - (colunas - 1) * 8) / colunas;
                         final alturaCelula = larguraCelula / 2.6;
@@ -306,7 +306,7 @@ class _CapitulosScreenState extends State<_CapitulosScreen> {
                   listenable: marcacoes,
                   builder: (context, _) => LayoutBuilder(
                     builder: (context, limites) {
-                      final colunas = limites.maxWidth > 560 ? 10 : 5;
+                      final colunas = limites.maxWidth > 560 ? 12 : 5;
                       final celula =
                           (limites.maxWidth - (colunas - 1) * 8) / colunas;
                       final linhas = math.max(
@@ -460,19 +460,35 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => _tocarVersiculo(versiculo),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: fundo,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selecionado
-                    ? ShemaColors.douradoClaro
-                    : Colors.transparent,
-                width: 2,
-              ),
-            ),
+            // Sem anel: o selecionado acende em vidro vivo com halo
+            // na cor da marcação (ou dourado); o só marcado fica um
+            // véu tingido, sem sombra para não pesar na leitura.
+            decoration: selecionado
+                ? decoracaoVidro(
+                    cor: cor == null
+                        ? ShemaColors.pastelDourado
+                        : Color.lerp(
+                            corDaMarcacao(cor),
+                            ShemaColors.noite,
+                            0.34,
+                          )!,
+                    raio: BorderRadius.circular(16),
+                    alphaTopo: 0.92,
+                    alphaBase: 0.80,
+                    elevacao: 1.15,
+                  )
+                : cor == null
+                ? BoxDecoration(borderRadius: BorderRadius.circular(16))
+                : decoracaoVidro(
+                    cor: fundo,
+                    raio: BorderRadius.circular(16),
+                    alphaTopo: 0.78,
+                    alphaBase: 0.62,
+                    sombra: false,
+                  ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -643,14 +659,20 @@ Future<void> _mostrarAcoesVersiculo(
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: ShemaColors.superficie,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      side: BorderSide(color: ShemaColors.dourado, width: 2.4),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (folha) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+    builder: (folha) => Vidro(
+      cor: Color.lerp(ShemaColors.superficie, ShemaColors.dourado, 0.14)!,
+      raio: const BorderRadius.vertical(top: Radius.circular(28)),
+      alphaTopo: 0.88,
+      alphaBase: 0.76,
+      elevacao: 1.4,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: SafeArea(
+        top: false,
         child: ListenableBuilder(
           listenable: marcacoes,
           builder: (context, _) {
@@ -825,21 +847,27 @@ class _CirculoCor extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: cor,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: escolhido ? ShemaColors.douradoClaro : ShemaColors.tinta,
-                width: escolhido ? 3.4 : 2,
+          // Sem anel: o escolhido cresce um fio, acende o halo na
+          // própria cor e mostra o check; os outros flutuam baixos.
+          child: AnimatedScale(
+            scale: escolhido ? 1.14 : 1,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: decoracaoVidro(
+                cor: cor,
+                raio: BorderRadius.circular(999),
+                alphaTopo: escolhido ? 1 : 0.94,
+                alphaBase: escolhido ? 0.94 : 0.86,
+                elevacao: escolhido ? 1.5 : 0.55,
               ),
-            ),
-            child: Icon(
-              icone ?? (escolhido ? Icons.check : null),
-              color: corTextoSobre(cor),
-              size: 24,
+              child: Icon(
+                icone ?? (escolhido ? Icons.check : null),
+                color: corTextoSobre(cor),
+                size: 24,
+              ),
             ),
           ),
         ),
@@ -865,25 +893,73 @@ class _BotaoAcao extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 54,
-      child: OutlinedButton.icon(
+      // Ativo acende dourado vivo; inativo é vidro escuro flutuante.
+      child: _BotaoVidro(
+        texto: texto,
+        icone: icone,
         onPressed: onPressed,
-        icon: Icon(icone, size: 22),
-        label: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(texto, maxLines: 1),
-        ),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: ativo ? ShemaColors.pastelDourado : null,
-          side: BorderSide(
-            color: ativo ? ShemaColors.douradoClaro : ShemaColors.dourado,
-            width: ativo ? 2.8 : 2.2,
-          ),
-          foregroundColor: ShemaColors.marfim,
-          textStyle: const TextStyle(
-            fontSize: 15.5,
-            fontWeight: FontWeight.w900,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        cor: ativo ? ShemaColors.dourado : ShemaColors.superficieAlta,
+        frente: ativo ? ShemaColors.tinta : ShemaColors.marfim,
+      ),
+    );
+  }
+}
+
+/// Botão secundário preenchido de vidro, sem borda: pílula
+/// translúcida com sombra macia na própria cor. Desligado apaga o
+/// vidro e o texto, sem perder o lugar.
+class _BotaoVidro extends StatelessWidget {
+  const _BotaoVidro({
+    required this.texto,
+    required this.onPressed,
+    required this.cor,
+    required this.frente,
+    this.icone,
+  });
+
+  final String texto;
+  final VoidCallback? onPressed;
+  final Color cor;
+  final Color frente;
+  final IconData? icone;
+
+  @override
+  Widget build(BuildContext context) {
+    final ativo = onPressed != null;
+    final frenteEfetiva = ativo ? frente : frente.withValues(alpha: 0.45);
+    return Semantics(
+      button: true,
+      enabled: ativo,
+      child: Vidro(
+        cor: cor,
+        raio: BorderRadius.circular(999),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        onTap: onPressed,
+        alphaTopo: ativo ? 0.96 : 0.42,
+        alphaBase: ativo ? 0.88 : 0.34,
+        elevacao: ativo ? 0.85 : 0.3,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icone != null) ...[
+              Icon(icone, size: 22, color: frenteEfetiva),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  texto,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w900,
+                    color: frenteEfetiva,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -962,11 +1038,12 @@ class _NotaScreenState extends State<_NotaScreen> {
                     Expanded(
                       child: SizedBox(
                         height: 56,
-                        child: OutlinedButton.icon(
+                        child: _BotaoVidro(
+                          texto: 'Apagar nota',
+                          icone: Icons.delete_outline,
                           onPressed: () => _salvar(''),
-                          icon: const Icon(Icons.delete_outline),
-                          label: const Text('Apagar nota'),
-                          style: _estiloOutline(),
+                          cor: ShemaColors.tijolo,
+                          frente: corTextoSobre(ShemaColors.tijolo),
                         ),
                       ),
                     ),
@@ -1270,38 +1347,20 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                     Expanded(
                       child: SizedBox(
                         height: 46,
-                        child: OutlinedButton(
+                        // Escolhido dourado vivo com halo; os outros,
+                        // vidro escuro — seleção sem anel.
+                        child: _BotaoVidro(
+                          texto: rotulo,
                           onPressed: () => setState(() {
                             _filtro = filtro;
                             _pagina = 0;
                           }),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: _filtro == filtro
-                                ? ShemaColors.dourado
-                                : ShemaColors.superficie,
-                            foregroundColor: _filtro == filtro
-                                ? ShemaColors.tinta
-                                : ShemaColors.marfim,
-                            side: const BorderSide(
-                              color: ShemaColors.dourado,
-                              width: 2.2,
-                            ),
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              rotulo,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
+                          cor: _filtro == filtro
+                              ? ShemaColors.dourado
+                              : ShemaColors.superficieAlta,
+                          frente: _filtro == filtro
+                              ? ShemaColors.tinta
+                              : ShemaColors.marfim,
                         ),
                       ),
                     ),
@@ -1391,11 +1450,21 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                                                                   ),
                                                               shape: BoxShape
                                                                   .circle,
-                                                              border: Border.all(
-                                                                color: ShemaColors
-                                                                    .douradoClaro,
-                                                                width: 1.6,
-                                                              ),
+                                                              boxShadow: [
+                                                                BoxShadow(
+                                                                  color:
+                                                                      corDaMarcacao(
+                                                                        marcacao
+                                                                            .cor!,
+                                                                      ).withValues(
+                                                                        alpha:
+                                                                            0.65,
+                                                                      ),
+                                                                  blurRadius: 7,
+                                                                  spreadRadius:
+                                                                      1,
+                                                                ),
+                                                              ],
                                                             ),
                                                           ),
                                                           const SizedBox(
@@ -1548,9 +1617,11 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
     final limpar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Limpar o histórico?'),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(shape: const StadiumBorder()),
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Voltar'),
           ),
@@ -1558,6 +1629,9 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: ShemaColors.dourado,
               foregroundColor: ShemaColors.tinta,
+              shape: const StadiumBorder(),
+              elevation: 6,
+              shadowColor: ShemaColors.dourado.withValues(alpha: 0.5),
             ),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Limpar'),
@@ -1751,43 +1825,41 @@ class CreditosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Scaffold(
       body: FundoShema(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 10 : 18),
           child: Column(
             children: [
               const Cabecalho(titulo: 'Créditos'),
               Expanded(
-                child: Column(
+                child: ListaCardsAjustada(
+                  colunasLargas: 3,
                   children: [
                     for (final (titulo, texto) in _itens)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 7),
-                          child: ShemaCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  titulo,
-                                  style: estiloTitulo(
-                                    17,
-                                    cor: ShemaColors.douradoClaro,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  texto,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    height: 1.22,
-                                  ),
-                                ),
-                              ],
+                      ShemaCard(
+                        padding: EdgeInsets.all(baixa ? 10 : 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              titulo,
+                              style: estiloTitulo(
+                                baixa ? 15 : 17,
+                                cor: ShemaColors.douradoClaro,
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 3),
+                            Text(
+                              texto,
+                              style: TextStyle(
+                                fontSize: baixa ? 12 : 13.5,
+                                height: baixa ? 1.14 : 1.22,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                   ],
@@ -1847,77 +1919,91 @@ class _EscolherLeituraScreenState extends State<EscolherLeituraScreen> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     final livros = foto.data!.livros;
-                    const porPagina = 12;
-                    final paginas = (livros.length / porPagina).ceil();
-                    final pagina = _pagina.clamp(0, paginas - 1);
-                    final visiveis = livros
-                        .skip(pagina * porPagina)
-                        .take(porPagina)
-                        .toList();
-                    return Column(
-                      children: [
-                        Expanded(
-                          child: GridView.count(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 2.6,
-                            physics: const NeverScrollableScrollPhysics(),
-                            children: [
-                              for (final livro in visiveis)
-                                ShemaCard(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 4,
-                                  ),
-                                  onTap: () async {
-                                    final escolha = await Navigator.of(context)
-                                        .push<EscolhaLeitura>(
-                                          MaterialPageRoute<EscolhaLeitura>(
-                                            builder: (_) =>
-                                                _EscolherCapituloScreen(
-                                                  livro: livro,
-                                                  selecao: _selecao,
-                                                ),
-                                          ),
-                                        );
-                                    if (!context.mounted) return;
-                                    if (escolha != null &&
-                                        escolha.referencia.isNotEmpty) {
-                                      Navigator.of(context).pop(escolha);
-                                    } else {
-                                      // "Outro trecho": volta aos livros
-                                      // com o que já foi escolhido.
-                                      setState(() {});
-                                    }
-                                  },
-                                  child: Row(
-                                    children: [
-                                      Selo(texto: livro.abrev),
-                                      const SizedBox(width: 9),
-                                      Expanded(
-                                        child: Text(
-                                          livro.nome,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 15,
-                                          ),
-                                        ),
+                    return LayoutBuilder(
+                      builder: (context, limites) {
+                        final colunas = limites.maxWidth > 560 ? 4 : 2;
+                        final larguraCelula =
+                            (limites.maxWidth - (colunas - 1) * 8) / colunas;
+                        final alturaCelula = larguraCelula / 2.6;
+                        final linhas =
+                            ((limites.maxHeight - 48 + 8) / (alturaCelula + 8))
+                                .floor()
+                                .clamp(1, 12);
+                        final porPagina = colunas * linhas;
+                        final paginas = (livros.length / porPagina).ceil();
+                        final pagina = _pagina.clamp(0, paginas - 1);
+                        final visiveis = livros
+                            .skip(pagina * porPagina)
+                            .take(porPagina)
+                            .toList();
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: GridView.count(
+                                crossAxisCount: colunas,
+                                mainAxisSpacing: 8,
+                                crossAxisSpacing: 8,
+                                childAspectRatio: 2.6,
+                                physics: const NeverScrollableScrollPhysics(),
+                                children: [
+                                  for (final livro in visiveis)
+                                    ShemaCard(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
                                       ),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        _paginador(
-                          pagina: pagina,
-                          total: paginas,
-                          aoMudar: (p) => setState(() => _pagina = p),
-                        ),
-                      ],
+                                      onTap: () async {
+                                        final escolha =
+                                            await Navigator.of(
+                                              context,
+                                            ).push<EscolhaLeitura>(
+                                              MaterialPageRoute<EscolhaLeitura>(
+                                                builder: (_) =>
+                                                    _EscolherCapituloScreen(
+                                                      livro: livro,
+                                                      selecao: _selecao,
+                                                    ),
+                                              ),
+                                            );
+                                        if (!context.mounted) return;
+                                        if (escolha != null &&
+                                            escolha.referencia.isNotEmpty) {
+                                          Navigator.of(context).pop(escolha);
+                                        } else {
+                                          // "Outro trecho": volta aos livros
+                                          // com o que já foi escolhido.
+                                          setState(() {});
+                                        }
+                                      },
+                                      child: Row(
+                                        children: [
+                                          Selo(texto: livro.abrev),
+                                          const SizedBox(width: 9),
+                                          Expanded(
+                                            child: Text(
+                                              livro.nome,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w900,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            _paginador(
+                              pagina: pagina,
+                              total: paginas,
+                              aoMudar: (p) => setState(() => _pagina = p),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
@@ -1946,11 +2032,6 @@ class _EscolherCapituloScreenState extends State<_EscolherCapituloScreen> {
   @override
   Widget build(BuildContext context) {
     final total = widget.livro.capitulos.length;
-    const porPagina = 25;
-    final paginas = (total / porPagina).ceil();
-    final pagina = _pagina.clamp(0, paginas - 1);
-    final inicio = pagina * porPagina;
-    final fim = math.min(total, inicio + porPagina);
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
@@ -1960,41 +2041,66 @@ class _EscolherCapituloScreenState extends State<_EscolherCapituloScreen> {
             children: [
               Cabecalho(titulo: widget.livro.nome),
               Expanded(
-                child: GridView.count(
-                  crossAxisCount: 5,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    for (var c = inicio; c < fim; c++)
-                      ShemaCard(
-                        padding: EdgeInsets.zero,
-                        onTap: () async {
-                          final escolha = await Navigator.of(context)
-                              .push<EscolhaLeitura>(
-                                MaterialPageRoute<EscolhaLeitura>(
-                                  builder: (_) => _EscolherVersiculosScreen(
-                                    livro: widget.livro,
-                                    capitulo: c + 1,
-                                    selecao: widget.selecao,
+                child: LayoutBuilder(
+                  builder: (context, limites) {
+                    final colunas = limites.maxWidth > 560 ? 10 : 5;
+                    final celula =
+                        (limites.maxWidth - (colunas - 1) * 8) / colunas;
+                    final linhas = ((limites.maxHeight + 8) / (celula + 8))
+                        .floor()
+                        .clamp(1, 10);
+                    final porPagina = colunas * linhas;
+                    final paginas = (total / porPagina).ceil();
+                    final pagina = _pagina.clamp(0, paginas - 1);
+                    final inicio = pagina * porPagina;
+                    final fim = math.min(total, inicio + porPagina);
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: GridView.count(
+                            crossAxisCount: colunas,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            physics: const NeverScrollableScrollPhysics(),
+                            children: [
+                              for (var c = inicio; c < fim; c++)
+                                ShemaCard(
+                                  padding: EdgeInsets.zero,
+                                  onTap: () async {
+                                    final escolha = await Navigator.of(context)
+                                        .push<EscolhaLeitura>(
+                                          MaterialPageRoute<EscolhaLeitura>(
+                                            builder: (_) =>
+                                                _EscolherVersiculosScreen(
+                                                  livro: widget.livro,
+                                                  capitulo: c + 1,
+                                                  selecao: widget.selecao,
+                                                ),
+                                          ),
+                                        );
+                                    if (escolha != null && context.mounted) {
+                                      Navigator.of(context).pop(escolha);
+                                    }
+                                  },
+                                  child: Center(
+                                    child: Text(
+                                      '${c + 1}',
+                                      style: estiloTitulo(19),
+                                    ),
                                   ),
                                 ),
-                              );
-                          if (escolha != null && context.mounted) {
-                            Navigator.of(context).pop(escolha);
-                          }
-                        },
-                        child: Center(
-                          child: Text('${c + 1}', style: estiloTitulo(19)),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                        _paginador(
+                          pagina: pagina,
+                          total: paginas,
+                          aoMudar: (p) => setState(() => _pagina = p),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-              ),
-              _paginador(
-                pagina: pagina,
-                total: paginas,
-                aoMudar: (p) => setState(() => _pagina = p),
               ),
             ],
           ),
@@ -2104,7 +2210,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                             color: Colors.transparent,
                             child: InkWell(
                               key: Key('versiculo-${versiculo.numero}'),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                               onTap: () => setState(() {
                                 if (!_escolhidos.remove(versiculo.numero)) {
                                   _escolhidos.add(versiculo.numero);
@@ -2115,21 +2221,25 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                                   horizontal: 10,
                                   vertical: 7,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: _escolhidos.contains(versiculo.numero)
-                                      ? ShemaColors.dourado.withValues(
-                                          alpha: 0.35,
-                                        )
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color:
-                                        _escolhidos.contains(versiculo.numero)
-                                        ? ShemaColors.douradoClaro
-                                        : Colors.transparent,
-                                    width: 2,
-                                  ),
-                                ),
+                                // Sem anel: escolhido acende em vidro
+                                // dourado com halo e ganha o check no
+                                // fim do versículo.
+                                decoration:
+                                    _escolhidos.contains(versiculo.numero)
+                                    ? decoracaoVidro(
+                                        cor: Color.lerp(
+                                          ShemaColors.dourado,
+                                          ShemaColors.noite,
+                                          0.38,
+                                        )!,
+                                        raio: BorderRadius.circular(16),
+                                        alphaTopo: 0.94,
+                                        alphaBase: 0.84,
+                                        elevacao: 1.1,
+                                      )
+                                    : BoxDecoration(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
                                 child: RichText(
                                   text: TextSpan(
                                     style: const TextStyle(
@@ -2148,6 +2258,20 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                                         ),
                                       ),
                                       TextSpan(text: versiculo.texto.trim()),
+                                      if (_escolhidos.contains(
+                                        versiculo.numero,
+                                      )) ...[
+                                        const TextSpan(text: ' '),
+                                        const WidgetSpan(
+                                          alignment:
+                                              PlaceholderAlignment.middle,
+                                          child: Icon(
+                                            Icons.check_circle,
+                                            size: 19,
+                                            color: ShemaColors.douradoClaro,
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -2163,22 +2287,26 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: _BotaoVidro(
+                      texto: 'Capítulo anterior',
+                      icone: Icons.chevron_left,
                       onPressed: _capitulo > 1
                           ? () => _mudarCapitulo(_capitulo - 1)
                           : null,
-                      icon: const Icon(Icons.chevron_left),
-                      label: const Text('Capítulo anterior'),
+                      cor: ShemaColors.superficieAlta,
+                      frente: ShemaColors.marfim,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: _BotaoVidro(
+                      texto: 'Capítulo seguinte',
+                      icone: Icons.chevron_right,
                       onPressed: _capitulo < widget.livro.capitulos.length
                           ? () => _mudarCapitulo(_capitulo + 1)
                           : null,
-                      icon: const Icon(Icons.chevron_right),
-                      label: const Text('Capítulo seguinte'),
+                      cor: ShemaColors.superficieAlta,
+                      frente: ShemaColors.marfim,
                     ),
                   ),
                 ],

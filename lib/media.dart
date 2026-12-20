@@ -72,38 +72,37 @@ class MidiaView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tipo == 'texto') {
-      return Container(
+      return SizedBox(
         height: altura,
         width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: ShemaColors.pastelAzul,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: ShemaColors.dourado, width: 2),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.menu_book,
-              size: 42,
-              color: ShemaColors.douradoClaro,
-            ),
-            const SizedBox(height: 12),
-            Flexible(
-              child: Text(
-                texto,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 8,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  height: 1.35,
+        child: Vidro(
+          cor: ShemaColors.pastelAzul,
+          raio: BorderRadius.circular(18),
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.menu_book,
+                size: 42,
+                color: ShemaColors.douradoClaro,
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: Text(
+                  texto,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 8,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
@@ -116,9 +115,19 @@ class MidiaView extends StatelessWidget {
       } else {
         imagem = const _SemMidia(icone: Icons.photo);
       }
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: SizedBox(height: altura, width: double.infinity, child: imagem),
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: sombrasFlutuantes(ShemaColors.superficieAlta),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: SizedBox(
+            height: altura,
+            width: double.infinity,
+            child: imagem,
+          ),
+        ),
       );
     }
     if (tipo == 'video') {
@@ -145,7 +154,10 @@ class _SemMidia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: ShemaColors.pastelDourado,
+      decoration: decoracaoVidro(
+        cor: ShemaColors.pastelDourado,
+        raio: BorderRadius.circular(18),
+      ),
       alignment: Alignment.center,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -193,48 +205,54 @@ class _VideoViewState extends State<_VideoView> {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: SizedBox(
-        height: widget.altura,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (_pronto)
-              FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _c.value.size.width,
-                  height: _c.value.size.height,
-                  child: VideoPlayer(_c),
-                ),
-              )
-            else
-              const _SemMidia(
-                icone: Icons.videocam,
-                texto: 'Carregando vídeo…',
-              ),
-            Center(
-              child: IconButton.filled(
-                iconSize: 44,
-                style: IconButton.styleFrom(
-                  backgroundColor: ShemaColors.tijolo,
-                  foregroundColor: ShemaColors.marfim,
-                  side: const BorderSide(
-                    color: ShemaColors.dourado,
-                    width: 2.4,
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: sombrasFlutuantes(ShemaColors.superficieAlta),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          height: widget.altura,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_pronto)
+                FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox(
+                    width: _c.value.size.width,
+                    height: _c.value.size.height,
+                    child: VideoPlayer(_c),
                   ),
+                )
+              else
+                const _SemMidia(
+                  icone: Icons.videocam,
+                  texto: 'Carregando vídeo…',
                 ),
-                icon: Icon(_c.value.isPlaying ? Icons.pause : Icons.play_arrow),
-                onPressed: !_pronto
-                    ? null
-                    : () => setState(() {
-                        _c.value.isPlaying ? _c.pause() : _c.play();
-                      }),
+              Center(
+                child: IconButton.filled(
+                  iconSize: 44,
+                  style: IconButton.styleFrom(
+                    backgroundColor: ShemaColors.tijolo.withValues(alpha: .92),
+                    foregroundColor: ShemaColors.marfim,
+                    elevation: 12,
+                    shadowColor: ShemaColors.tijolo.withValues(alpha: .55),
+                  ),
+                  icon: Icon(
+                    _c.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                  ),
+                  onPressed: !_pronto
+                      ? null
+                      : () => setState(() {
+                          _c.value.isPlaying ? _c.pause() : _c.play();
+                        }),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -339,9 +357,10 @@ class _BotaoAudioState extends State<BotaoAudio> {
           IconButton.filled(
             iconSize: 34,
             style: IconButton.styleFrom(
-              backgroundColor: ShemaColors.azul,
+              backgroundColor: ShemaColors.azul.withValues(alpha: .92),
               foregroundColor: ShemaColors.marfim,
-              side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
+              elevation: 12,
+              shadowColor: ShemaColors.azul.withValues(alpha: .55),
             ),
             icon: Icon(_tocando ? Icons.pause : Icons.play_arrow),
             onPressed: _alternar,
@@ -362,8 +381,8 @@ class _BotaoAudioState extends State<BotaoAudio> {
                 LinearProgressIndicator(
                   value: progresso,
                   minHeight: 8,
-                  borderRadius: BorderRadius.circular(3),
-                  backgroundColor: ShemaColors.noite,
+                  borderRadius: BorderRadius.circular(999),
+                  backgroundColor: ShemaColors.noite.withValues(alpha: .45),
                   color: ShemaColors.dourado,
                 ),
               ],
@@ -447,6 +466,7 @@ class _GravadorAudioState extends State<GravadorAudio> {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -463,21 +483,21 @@ class _GravadorAudioState extends State<GravadorAudio> {
             ),
           ),
         if (_gravando) ...[
-          const Icon(Icons.mic, size: 64, color: ShemaColors.tijolo),
+          Icon(Icons.mic, size: baixa ? 36 : 64, color: ShemaColors.tijolo),
           Text(
             'Gravando… $_segundos de ${widget.maxSegundos}s',
             style: estiloTitulo(20),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: baixa ? 8 : 16),
           BotaoPrincipal(texto: 'Parar', icone: Icons.stop, onPressed: _parar),
         ] else if (_caminho == null) ...[
-          const Icon(Icons.mic, size: 64, color: ShemaColors.azul),
+          Icon(Icons.mic, size: baixa ? 36 : 64, color: ShemaColors.azul),
           const SizedBox(height: 8),
           Text(
             'Toque e cante. Até ${widget.maxSegundos} segundos.',
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: baixa ? 8 : 16),
           BotaoPrincipal(
             texto: 'Gravar',
             icone: Icons.mic,
@@ -490,17 +510,30 @@ class _GravadorAudioState extends State<GravadorAudio> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
+                child: FilledButton.icon(
                   onPressed: _comecar,
                   icon: const Icon(Icons.refresh),
                   label: const Text('Regravar'),
-                  style: OutlinedButton.styleFrom(
+                  style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
-                    side: const BorderSide(
-                      color: ShemaColors.douradoClaro,
-                      width: 2.5,
-                    ),
+                    backgroundColor: Color.lerp(
+                      ShemaColors.superficie,
+                      ShemaColors.douradoClaro,
+                      .24,
+                    )!.withValues(alpha: .62),
                     foregroundColor: ShemaColors.marfim,
+                    elevation: 10,
+                    shadowColor: ShemaColors.douradoClaro.withValues(
+                      alpha: .45,
+                    ),
+                    surfaceTintColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
               ),

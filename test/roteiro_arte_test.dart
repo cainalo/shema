@@ -200,15 +200,26 @@ void main() {
         expect(ultima.top, greaterThanOrEqualTo(0));
         expect(ultima.bottom, lessThanOrEqualTo(tamanho.height));
         expect(ultima.right, lessThanOrEqualTo(tamanho.width));
-        // Cor do canto mantida no card do canto.
-        final corAzul = Color(corFundoCanto('Azul')).withValues(alpha: 0.96);
+        // Cor do canto mantida no card de vidro do canto: degradê
+        // translúcido tingido dela, sem borda e com sombra macia.
+        final corAzul = Color(corFundoCanto('Azul'));
         expect(
-          find.byWidgetPredicate(
-            (w) =>
-                w is Container &&
-                w.decoration is BoxDecoration &&
-                (w.decoration! as BoxDecoration).color == corAzul,
-          ),
+          find.byWidgetPredicate((w) {
+            if (w is! Container || w.decoration is! BoxDecoration) {
+              return false;
+            }
+            final d = w.decoration! as BoxDecoration;
+            final cores = d.gradient?.colors ?? const <Color>[];
+            return d.border == null &&
+                (d.boxShadow?.isNotEmpty ?? false) &&
+                cores.any(
+                  (c) =>
+                      (c.r - corAzul.r).abs() < 0.22 &&
+                      (c.g - corAzul.g).abs() < 0.22 &&
+                      (c.b - corAzul.b).abs() < 0.22 &&
+                      c.b > c.r + 0.12,
+                );
+          }),
           findsOneWidget,
         );
         expect(

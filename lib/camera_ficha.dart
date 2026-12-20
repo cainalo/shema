@@ -15,6 +15,7 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
@@ -1411,11 +1412,27 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                 child: Container(
                   width: 68,
                   height: 68,
+                  // Sem anel: véu dourado translúcido com halo e
+                  // miolo aceso marcam onde o foco pousou.
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: ShemaColors.douradoClaro,
-                      width: 2.4,
+                    color: ShemaColors.douradoClaro.withValues(alpha: 0.16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: ShemaColors.douradoClaro.withValues(alpha: 0.5),
+                        blurRadius: 20,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ShemaColors.douradoClaro,
+                      ),
                     ),
                   ),
                 ),
@@ -1460,29 +1477,30 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
             // clareza e a ficha digital montando ao vivo.
             if (_guiado)
               Positioned(
-                top: 76,
-                left: 14,
-                right: 14,
+                top:
+                    MediaQuery.paddingOf(context).top +
+                    (tela.height < 520 ? 58 : 66),
+                left: 14 + MediaQuery.paddingOf(context).left,
+                right: 14 + MediaQuery.paddingOf(context).right,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(child: _chipsClareza()),
                     if (_parcial != null && !_parcial!.vazia) ...[
                       const SizedBox(width: 10),
-                      Container(
-                        width: 104,
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: ShemaColors.douradoClaro,
-                            width: 1.6,
+                      SizedBox(
+                        width: tela.height < 520 ? 72 : 104,
+                        child: Vidro(
+                          cor: ShemaColors.noite,
+                          raio: BorderRadius.circular(14),
+                          padding: const EdgeInsets.all(4),
+                          alphaTopo: 0.62,
+                          alphaBase: 0.50,
+                          desfoque: 10,
+                          child: FichaDigitalView(
+                            ficha: _parcial!,
+                            corPapel: ShemaColors.marfim,
                           ),
-                        ),
-                        child: FichaDigitalView(
-                          ficha: _parcial!,
-                          corPapel: ShemaColors.marfim,
                         ),
                       ),
                     ],
@@ -1491,17 +1509,29 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
               ),
             if (_guiado && _etapaAtual > 0 && !_conferindo)
               Positioned(
-                left: 14,
-                bottom: 196,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context)
-                      .pop(const ResultadoCameraFicha(guiadoConcluido: true)),
-                  child: const Text(
-                    'Terminar aqui',
-                    style: TextStyle(
-                      color: ShemaColors.marfim,
-                      fontWeight: FontWeight.w700,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                left: 14 + MediaQuery.paddingOf(context).left,
+                bottom:
+                    MediaQuery.paddingOf(context).bottom +
+                    (tela.height < 520 ? 118 : 196),
+                child: Semantics(
+                  button: true,
+                  child: Vidro(
+                    cor: ShemaColors.noite,
+                    raio: BorderRadius.circular(999),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    alphaTopo: 0.58,
+                    alphaBase: 0.44,
+                    onTap: () => Navigator.of(context)
+                        .pop(const ResultadoCameraFicha(guiadoConcluido: true)),
+                    child: const Text(
+                      'Terminar aqui',
+                      style: TextStyle(
+                        color: ShemaColors.marfim,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -1516,70 +1546,75 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                 ),
               ),
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: 26,
+              left: MediaQuery.paddingOf(context).left,
+              right: MediaQuery.paddingOf(context).right,
+              bottom: MediaQuery.paddingOf(context).bottom + 14,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Estado do reconhecimento, grande e claro, com o
                   // progresso até a captura automática.
-                  Container(
+                  ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: tela.width - 32),
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.62),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: corEstado, width: 2.2),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              switch (qualidade.estado) {
-                                EstadoEscaneamento.procurando =>
-                                  Icons.document_scanner,
-                                EstadoEscaneamento.seguraFirme =>
-                                  Icons.pan_tool,
-                                EstadoEscaneamento.quase =>
-                                  Icons.center_focus_strong,
-                                EstadoEscaneamento.escaneando =>
-                                  Icons.check_circle,
-                              },
-                              color: corEstado,
-                              size: 26,
-                            ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  qualidade.mensagem,
-                                  style: estiloTitulo(23),
+                    // Sem borda: o estado tinge o vidro inteiro e o
+                    // halo na cor dele — procurando apagado, firme
+                    // dourado, claro verde.
+                    child: Vidro(
+                      cor: Color.lerp(ShemaColors.noite, corEstado, 0.30)!,
+                      raio: BorderRadius.circular(28),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                      alphaTopo: 0.80,
+                      alphaBase: 0.66,
+                      elevacao: 1.3,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                switch (qualidade.estado) {
+                                  EstadoEscaneamento.procurando =>
+                                    Icons.document_scanner,
+                                  EstadoEscaneamento.seguraFirme =>
+                                    Icons.pan_tool,
+                                  EstadoEscaneamento.quase =>
+                                    Icons.center_focus_strong,
+                                  EstadoEscaneamento.escaneando =>
+                                    Icons.check_circle,
+                                },
+                                color: corEstado,
+                                size: 26,
+                              ),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    qualidade.mensagem,
+                                    style: estiloTitulo(23),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: 210,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
-                              value: qualidade.progresso,
-                              minHeight: 7,
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.22,
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: 210,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: qualidade.progresso,
+                                minHeight: 7,
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.22,
+                                ),
+                                valueColor: AlwaysStoppedAnimation(corEstado),
                               ),
-                              valueColor: AlwaysStoppedAnimation(corEstado),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1592,13 +1627,14 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                     child: Container(
                       width: 58,
                       height: 58,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.black.withValues(alpha: 0.35),
-                        border: Border.all(
-                          color: ShemaColors.marfim.withValues(alpha: 0.75),
-                          width: 3,
-                        ),
+                      // Sem anel: disco de vidro claro flutuando,
+                      // miolo marfim aceso no centro.
+                      decoration: decoracaoVidro(
+                        cor: ShemaColors.marfim,
+                        raio: BorderRadius.circular(999),
+                        alphaTopo: 0.42,
+                        alphaBase: 0.26,
+                        elevacao: 1.2,
                       ),
                       child: Center(
                         child: _capturando
@@ -1606,7 +1642,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                                 width: 24,
                                 height: 24,
                                 child: CircularProgressIndicator(
-                                  color: ShemaColors.marfim,
+                                  color: ShemaColors.tinta,
                                   strokeWidth: 3,
                                 ),
                               )
@@ -1616,8 +1652,17 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: ShemaColors.marfim.withValues(
-                                    alpha: 0.9,
+                                    alpha: 0.95,
                                   ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
                                 ),
                               ),
                       ),
@@ -1657,10 +1702,14 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   horizontal: 10,
                   vertical: 6,
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.58),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: cor, width: atual ? 2.6 : 1.6),
+                // Sem anel: a clareza tinge o vidro e o halo; a
+                // região atual vem mais viva e mais alta.
+                decoration: decoracaoVidro(
+                  cor: Color.lerp(ShemaColors.noite, cor, atual ? 0.44 : 0.30)!,
+                  raio: BorderRadius.circular(999),
+                  alphaTopo: atual ? 0.94 : 0.82,
+                  alphaBase: atual ? 0.84 : 0.70,
+                  elevacao: atual ? 1.25 : 0.55,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1693,12 +1742,26 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   }
 
   Widget _botaoRedondo({required IconData icone, VoidCallback? onPressed}) {
-    return Material(
-      color: Colors.black.withValues(alpha: 0.45),
-      shape: const CircleBorder(),
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(icone, color: ShemaColors.marfim, size: 28),
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: Vidro(
+        cor: ShemaColors.noite,
+        raio: BorderRadius.circular(999),
+        alphaTopo: onPressed == null ? 0.34 : 0.58,
+        alphaBase: onPressed == null ? 0.26 : 0.44,
+        onTap: onPressed,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(
+            icone,
+            color: ShemaColors.marfim.withValues(
+              alpha: onPressed == null ? 0.5 : 1,
+            ),
+            size: 28,
+          ),
+        ),
       ),
     );
   }
@@ -1730,12 +1793,17 @@ class _MolduraPainter extends CustomPainter {
 
     final detectados = cantos;
     if (detectados == null) {
+      // Guia sem linha dura: véu claro dentro da moldura e halo
+      // desfocado na cor do estado em volta dela.
+      final guia = RRect.fromRectAndRadius(moldura, const Radius.circular(18));
+      canvas.drawRRect(guia, Paint()..color = cor.withValues(alpha: 0.08));
       canvas.drawRRect(
-        RRect.fromRectAndRadius(moldura, const Radius.circular(18)),
+        guia,
         Paint()
-          ..color = ShemaColors.marfim.withValues(alpha: 0.9)
+          ..color = cor.withValues(alpha: 0.55)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
+          ..strokeWidth = 9
+          ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 9),
       );
       return;
     }
@@ -1756,14 +1824,24 @@ class _MolduraPainter extends CustomPainter {
         ..color = cor.withValues(alpha: 0.14)
         ..style = PaintingStyle.fill,
     );
+    // Contorno detectado como halo desfocado, nunca linha dura;
+    // os cantos são discos acesos com brilho em volta.
     canvas.drawPath(
       caminho,
       Paint()
-        ..color = cor
+        ..color = cor.withValues(alpha: 0.6)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.4,
+        ..strokeWidth = 10
+        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 9),
     );
     for (final canto in detectados) {
+      canvas.drawCircle(
+        ponto(canto),
+        13,
+        Paint()
+          ..color = cor.withValues(alpha: 0.45)
+          ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 7),
+      );
       canvas.drawCircle(ponto(canto), 7, Paint()..color = cor);
     }
   }

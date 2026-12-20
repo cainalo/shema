@@ -23,6 +23,7 @@ library;
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
@@ -2888,12 +2889,18 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
             ),
           )
         : ficha.imagem != null
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Image.file(
-              ficha.imagem!,
-              fit: BoxFit.contain,
-              width: double.infinity,
+        ? Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: sombrasFlutuantes(ShemaColors.dourado),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.file(
+                ficha.imagem!,
+                fit: BoxFit.contain,
+                width: double.infinity,
+              ),
             ),
           )
         : const SizedBox.shrink();
@@ -2976,13 +2983,38 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
       ),
       if (ficha != null) ...[
         const SizedBox(height: 9),
-        TextButton.icon(
-          onPressed: () async {
-            await apagarFicha(widget.canto.nome, widget.base);
-            if (mounted) setState(() => _ficha = null);
-          },
-          icon: const Icon(Icons.delete_outline),
-          label: const Text('Apagar minha ficha'),
+        Semantics(
+          button: true,
+          child: Vidro(
+            cor: ShemaColors.tijolo,
+            raio: BorderRadius.circular(999),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            alphaTopo: 0.94,
+            alphaBase: 0.86,
+            elevacao: 0.7,
+            onTap: () async {
+              await apagarFicha(widget.canto.nome, widget.base);
+              if (mounted) setState(() => _ficha = null);
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.delete_outline,
+                  size: 21,
+                  color: corTextoSobre(ShemaColors.tijolo),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Apagar minha ficha',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: corTextoSobre(ShemaColors.tijolo),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     ];
@@ -3168,15 +3200,12 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                               child: Container(
                                 width: 52,
                                 height: 52,
-                                decoration: BoxDecoration(
-                                  color: ShemaColors.dourado.withValues(
-                                    alpha: 0.85,
-                                  ),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: ShemaColors.tinta,
-                                    width: 2.4,
-                                  ),
+                                decoration: decoracaoVidro(
+                                  cor: ShemaColors.dourado,
+                                  raio: BorderRadius.circular(999),
+                                  alphaTopo: 0.97,
+                                  alphaBase: 0.90,
+                                  elevacao: 0.9,
                                 ),
                                 child: const Icon(
                                   Icons.open_with,
@@ -3231,12 +3260,15 @@ class _QuadPainter extends CustomPainter {
         ..color = ShemaColors.dourado.withValues(alpha: 0.16)
         ..style = PaintingStyle.fill,
     );
+    // Sem linha dura: o recorte se mostra pelo véu dourado e
+    // pelo halo desfocado em volta dele.
     canvas.drawPath(
       caminho,
       Paint()
-        ..color = ShemaColors.douradoClaro
+        ..color = ShemaColors.douradoClaro.withValues(alpha: 0.6)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
+        ..strokeWidth = 10
+        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 9),
     );
   }
 
@@ -3423,10 +3455,14 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
                               horizontal: 10,
                               vertical: 6,
                             ),
-                            decoration: BoxDecoration(
-                              color: ShemaColors.marfim,
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: cor, width: 2),
+                            // Sem anel: o papel tinge na cor da
+                            // clareza e flutua sobre sombra macia.
+                            decoration: decoracaoVidro(
+                              cor: Color.lerp(ShemaColors.marfim, cor, 0.38)!,
+                              raio: BorderRadius.circular(999),
+                              alphaTopo: 0.97,
+                              alphaBase: 0.92,
+                              elevacao: 0.6,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -3469,12 +3505,18 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
                         ),
                       )
                     : _mostrarFoto
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: Image.memory(
-                          widget.imagemTratada,
-                          fit: BoxFit.contain,
-                          width: double.infinity,
+                    ? Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: sombrasFlutuantes(ShemaColors.dourado),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.memory(
+                            widget.imagemTratada,
+                            fit: BoxFit.contain,
+                            width: double.infinity,
+                          ),
                         ),
                       )
                     : Center(
@@ -3516,25 +3558,40 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
               const SizedBox(height: 10),
               Expanded(
                 flex: 4,
-                child: TextField(
-                  controller: _controlador,
-                  expands: true,
-                  maxLines: null,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    height: 1.45,
-                    color: ShemaColors.tinta,
+                // Papel flutuante: sem borda, só a sombra dourada.
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: sombrasFlutuantes(
+                      ShemaColors.dourado,
+                      elevacao: 0.75,
+                    ),
                   ),
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: ShemaColors.marfim,
-                    hintText: 'Texto da ficha',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(4),
-                      borderSide: const BorderSide(
-                        color: ShemaColors.dourado,
-                        width: 2.4,
+                  child: TextField(
+                    controller: _controlador,
+                    expands: true,
+                    maxLines: null,
+                    textAlignVertical: TextAlignVertical.top,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      height: 1.45,
+                      color: ShemaColors.tinta,
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: ShemaColors.marfim.withValues(alpha: 0.97),
+                      hintText: 'Texto da ficha',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
@@ -3598,31 +3655,46 @@ class _EditorFichaDigitalScreenState extends State<_EditorFichaDigitalScreen> {
     String rotulo, {
     bool expandir = false,
   }) {
-    return TextField(
-      controller: controlador,
-      expands: expandir,
-      maxLines: expandir ? null : 1,
-      textAlignVertical: TextAlignVertical.top,
-      style: const TextStyle(
-        fontSize: 16,
-        height: 1.4,
-        color: ShemaColors.tinta,
+    // Papel flutuante: sem borda, só a sombra dourada macia.
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: sombrasFlutuantes(ShemaColors.dourado, elevacao: 0.65),
       ),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: ShemaColors.marfim,
-        labelText: rotulo,
-        labelStyle: const TextStyle(
+      child: TextField(
+        controller: controlador,
+        expands: expandir,
+        maxLines: expandir ? null : 1,
+        textAlignVertical: TextAlignVertical.top,
+        style: const TextStyle(
+          fontSize: 16,
+          height: 1.4,
           color: ShemaColors.tinta,
-          fontWeight: FontWeight.w700,
         ),
-        floatingLabelStyle: const TextStyle(
-          color: ShemaColors.tinta,
-          fontWeight: FontWeight.w800,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
-          borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.4),
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: ShemaColors.marfim.withValues(alpha: 0.97),
+          labelText: rotulo,
+          labelStyle: const TextStyle(
+            color: ShemaColors.tinta,
+            fontWeight: FontWeight.w700,
+          ),
+          floatingLabelStyle: const TextStyle(
+            color: ShemaColors.tinta,
+            fontWeight: FontWeight.w800,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );
@@ -3713,10 +3785,12 @@ class _TextoFichaScreen extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Color(corFundoCanto(canto.cor)),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: ShemaColors.dourado, width: 2.4),
+                  decoration: decoracaoVidro(
+                    cor: Color(corFundoCanto(canto.cor)),
+                    raio: BorderRadius.circular(24),
+                    alphaTopo: 0.97,
+                    alphaBase: 0.92,
+                    elevacao: 1,
                   ),
                   child: SingleChildScrollView(
                     child: Text(

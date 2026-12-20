@@ -1007,21 +1007,6 @@ CantoCaminho? cantoDoCatalogo(String nome) {
   return null;
 }
 
-/// Página oficial do Ressuscitou no portal do Caminho no Brasil.
-/// As letras são de direitos reservados e uso interno das
-/// comunidades; o app abre o caminho oficial, sem copiar a letra.
-String urlOficialCanto(CantoCaminho canto) => switch (canto.etapa) {
-  'Pré-catecumenato' =>
-    'https://cn.org.br/portal/ressuscitou-pre-catecumenato/',
-  'Catecumenato' => 'https://cn.org.br/portal/ressuscitou-catecumenato/',
-  'Eleição' => 'https://cn.org.br/portal/category/ressuscitou/eleicao/',
-  'Liturgia' => 'https://cn.org.br/portal/category/ressuscitou/liturgia/',
-  _ => 'https://cn.org.br/portal/category/ressuscitou/',
-};
-
-const urlAppRessuscitou =
-    'https://play.google.com/store/apps/details?id=br.org.cn.ressuscitou';
-
 /// Fundo do card na cor do canto, pastel para o texto escuro ler bem.
 int corFundoCanto(String cor) => switch (cor) {
   'Branco' => 0xFFEDE6D6,

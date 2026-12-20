@@ -79,16 +79,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('canto do catálogo tem caminho oficial, sem letra embutida', () {
+  test('canto do catálogo mantém nome, etapa e cor exatos', () {
     final canto = cantoDoCatalogo('Shemá Israel');
     expect(canto, isNotNull);
     expect(canto!.etapa, 'Catecumenato');
     expect(canto.cor, 'Azul');
-    expect(
-      urlOficialCanto(canto),
-      'https://cn.org.br/portal/ressuscitou-catecumenato/',
-    );
-    expect(urlAppRessuscitou, contains('br.org.cn.ressuscitou'));
   });
 
   testWidgets('Cantos mostra o catálogo; gravar fica dentro do canto', (
@@ -123,8 +118,8 @@ void main() {
     expect(find.text('Branco · Pré-catecumenato'), findsOneWidget);
     expect(find.text('Gravar'), findsOneWidget);
     expect(find.text('Escanear minha ficha'), findsOneWidget);
-    expect(find.text('Letra oficial'), findsOneWidget);
-    expect(find.text('App Ressuscitou'), findsOneWidget);
+    expect(find.text('Letra oficial'), findsNothing);
+    expect(find.text('App Ressuscitou'), findsNothing);
     // Só a gravação deste canto aparece, para ouvir.
     expect(find.text('Cainã'), findsOneWidget);
     expect(find.text('Maria'), findsNothing);

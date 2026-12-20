@@ -47,11 +47,22 @@ class _RankingScreenState extends State<RankingScreen> {
                       itemBuilder: (context, i) => ChoiceChip(
                         label: Text(_filtros[i].$2),
                         selected: _area == _filtros[i].$1,
-                        selectedColor: ShemaColors.pastelOliva,
-                        side: const BorderSide(
-                          color: ShemaColors.douradoClaro,
-                          width: 2,
+                        backgroundColor: ShemaColors.superficie.withValues(
+                          alpha: .72,
                         ),
+                        selectedColor: Color.lerp(
+                          ShemaColors.pastelOliva,
+                          ShemaColors.oliva,
+                          .42,
+                        ),
+                        side: BorderSide.none,
+                        elevation: 3,
+                        shadowColor: const Color(0x66000000),
+                        selectedShadowColor: ShemaColors.oliva.withValues(
+                          alpha: .8,
+                        ),
+                        showCheckmark: true,
+                        checkmarkColor: ShemaColors.douradoClaro,
                         labelStyle: const TextStyle(
                           fontWeight: FontWeight.w900,
                         ),

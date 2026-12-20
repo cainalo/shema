@@ -456,62 +456,72 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
         child: Dialog(
           insetPadding: const EdgeInsets.all(16),
           backgroundColor: Colors.transparent,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: deitado ? 340 : 560,
-              child: IlustracaoTelaInteira(
-                caminho: d.imagem,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
-                  child: Column(
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Selo(
-                          texto: '${d.nomeTempo} · ${d.nomeCor}',
-                          cor: d.paleta.acento,
-                          icone: Icons.circle,
+          elevation: 0,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: sombrasFlutuantes(d.paleta.acento, elevacao: 1.4),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: SizedBox(
+                height: deitado ? 340 : 560,
+                child: IlustracaoTelaInteira(
+                  caminho: d.imagem,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+                    child: Column(
+                      children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Selo(
+                            texto: '${d.nomeTempo} · ${d.nomeCor}',
+                            cor: d.paleta.acento,
+                            icone: Icons.circle,
+                          ),
                         ),
-                      ),
-                      Expanded(child: conteudo),
-                      if (!_comecou) ...[
-                        _pontos(total, d),
-                        const SizedBox(height: 14),
+                        Expanded(child: conteudo),
+                        if (!_comecou) ...[
+                          _pontos(total, d),
+                          const SizedBox(height: 14),
+                        ],
+                        BotaoPrincipal(
+                          texto: switch (_estado) {
+                            _EstadoDownload.baixando => 'Baixando…',
+                            _EstadoDownload.pronto => 'Instalar agora',
+                            _EstadoDownload.semPermissao =>
+                              'Permitir e instalar',
+                            _EstadoDownload.erroInstalar =>
+                              'Tentar instalar de novo',
+                            _EstadoDownload.erro => 'Tentar de novo',
+                            _EstadoDownload.parado =>
+                              ultima ? 'Baixar atualização' : 'Próximo',
+                          },
+                          icone: switch (_estado) {
+                            _EstadoDownload.pronto ||
+                            _EstadoDownload.semPermissao ||
+                            _EstadoDownload.erroInstalar => Icons.system_update,
+                            _EstadoDownload.parado when !ultima =>
+                              Icons.arrow_forward,
+                            _ => Icons.download,
+                          },
+                          cor: d.paleta.acento,
+                          onPressed: switch (_estado) {
+                            // Bloqueado enquanto baixa: sem sair, sem
+                            // recomeçar por cima do download em curso.
+                            _EstadoDownload.baixando => null,
+                            _EstadoDownload.pronto ||
+                            _EstadoDownload.semPermissao ||
+                            _EstadoDownload.erroInstalar => _instalar,
+                            _EstadoDownload.erro => _baixar,
+                            _EstadoDownload.parado =>
+                              ultima
+                                  ? _baixar
+                                  : () => setState(() => _pagina++),
+                          },
+                        ),
                       ],
-                      BotaoPrincipal(
-                        texto: switch (_estado) {
-                          _EstadoDownload.baixando => 'Baixando…',
-                          _EstadoDownload.pronto => 'Instalar agora',
-                          _EstadoDownload.semPermissao => 'Permitir e instalar',
-                          _EstadoDownload.erroInstalar =>
-                            'Tentar instalar de novo',
-                          _EstadoDownload.erro => 'Tentar de novo',
-                          _EstadoDownload.parado =>
-                            ultima ? 'Baixar atualização' : 'Próximo',
-                        },
-                        icone: switch (_estado) {
-                          _EstadoDownload.pronto ||
-                          _EstadoDownload.semPermissao ||
-                          _EstadoDownload.erroInstalar => Icons.system_update,
-                          _EstadoDownload.parado when !ultima =>
-                            Icons.arrow_forward,
-                          _ => Icons.download,
-                        },
-                        cor: d.paleta.acento,
-                        onPressed: switch (_estado) {
-                          // Bloqueado enquanto baixa: sem sair, sem
-                          // recomeçar por cima do download em curso.
-                          _EstadoDownload.baixando => null,
-                          _EstadoDownload.pronto ||
-                          _EstadoDownload.semPermissao ||
-                          _EstadoDownload.erroInstalar => _instalar,
-                          _EstadoDownload.erro => _baixar,
-                          _EstadoDownload.parado =>
-                            ultima ? _baixar : () => setState(() => _pagina++),
-                        },
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -535,7 +545,16 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
               color: i == _pagina
                   ? d.paleta.acento
                   : ShemaColors.marfim.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: i == _pagina
+                  ? [
+                      BoxShadow(
+                        color: d.paleta.acento.withValues(alpha: .8),
+                        blurRadius: 10,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : const [],
             ),
           ),
       ],
@@ -651,62 +670,84 @@ class _TourDialogState extends State<_TourDialog> {
         child: Dialog(
           insetPadding: const EdgeInsets.all(16),
           backgroundColor: Colors.transparent,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: 520,
-              child: IlustracaoTelaInteira(
-                caminho: d.imagem,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
-                  child: Column(
-                    children: [
-                      Selo(
-                        texto: 'Versão ${widget.versao}',
-                        cor: d.paleta.acento,
-                      ),
-                      const Spacer(),
-                      Icon(icone, size: 62, color: d.paleta.acentoClaro),
-                      const SizedBox(height: 16),
-                      Text(
-                        tituloPagina,
-                        textAlign: TextAlign.center,
-                        style: estiloTitulo(30),
-                      ),
-                      const Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (var i = 0; i < _paginas.length; i++)
-                            Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              width: i == _pagina ? 22 : 9,
-                              height: 9,
-                              decoration: BoxDecoration(
-                                color: i == _pagina
-                                    ? d.paleta.acento
-                                    : ShemaColors.marfim.withValues(
-                                        alpha: 0.45,
-                                      ),
-                                borderRadius: BorderRadius.circular(3),
+          elevation: 0,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: sombrasFlutuantes(d.paleta.acento, elevacao: 1.4),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: SizedBox(
+                height: 520,
+                child: IlustracaoTelaInteira(
+                  caminho: d.imagem,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+                    child: Column(
+                      children: [
+                        Selo(
+                          texto: 'Versão ${widget.versao}',
+                          cor: d.paleta.acento,
+                        ),
+                        const Spacer(),
+                        Icon(icone, size: 62, color: d.paleta.acentoClaro),
+                        const SizedBox(height: 16),
+                        Text(
+                          tituloPagina,
+                          textAlign: TextAlign.center,
+                          style: estiloTitulo(30),
+                        ),
+                        const Spacer(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < _paginas.length; i++)
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                width: i == _pagina ? 22 : 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: i == _pagina
+                                      ? d.paleta.acento
+                                      : ShemaColors.marfim.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: i == _pagina
+                                      ? [
+                                          BoxShadow(
+                                            color: d.paleta.acento.withValues(
+                                              alpha: .8,
+                                            ),
+                                            blurRadius: 10,
+                                            spreadRadius: 1,
+                                          ),
+                                        ]
+                                      : const [],
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      BotaoPrincipal(
-                        texto: ultima ? 'Começar' : 'Próximo',
-                        icone: ultima ? Icons.play_arrow : Icons.arrow_forward,
-                        cor: d.paleta.acento,
-                        onPressed: () {
-                          if (ultima) {
-                            Navigator.of(context).pop();
-                          } else {
-                            setState(() => _pagina++);
-                          }
-                        },
-                      ),
-                    ],
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        BotaoPrincipal(
+                          texto: ultima ? 'Começar' : 'Próximo',
+                          icone: ultima
+                              ? Icons.play_arrow
+                              : Icons.arrow_forward,
+                          cor: d.paleta.acento,
+                          onPressed: () {
+                            if (ultima) {
+                              Navigator.of(context).pop();
+                            } else {
+                              setState(() => _pagina++);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -277,26 +277,32 @@ class ArteRoteiro extends StatelessWidget {
     return SizedBox(
       height: alturaCard,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: temCorCanto
-              ? Color(corFundoCanto(linha.corCanto)).withValues(alpha: 0.96)
-              : ShemaColors.noite.withValues(alpha: 0.74),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: PaletaLiturgica.dourada.borda.withValues(alpha: 0.85),
-            width: 1.6,
-          ),
+        padding: EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: alturaCard < 40 ? 3 : 8,
+        ),
+        // Card de vidro flutuante, também na imagem partilhada:
+        // sem borda, transparência e sombra macia na própria cor.
+        decoration: decoracaoVidro(
+          cor: temCorCanto
+              ? Color(corFundoCanto(linha.corCanto))
+              : Color.lerp(ShemaColors.noite, ShemaColors.dourado, 0.16)!,
+          raio: BorderRadius.circular(18),
+          alphaTopo: temCorCanto ? 0.97 : 0.84,
+          alphaBase: temCorCanto ? 0.92 : 0.70,
+          elevacao: 0.75,
         ),
         child: Row(
           children: [
             Container(
               width: medalhao,
               height: medalhao,
-              decoration: BoxDecoration(
-                color: ShemaColors.dourado,
-                shape: BoxShape.circle,
-                border: Border.all(color: ShemaColors.douradoClaro, width: 1.6),
+              decoration: decoracaoVidro(
+                cor: ShemaColors.dourado,
+                raio: BorderRadius.circular(999),
+                alphaTopo: 0.98,
+                alphaBase: 0.90,
+                elevacao: 0.5,
               ),
               child: Center(
                 child: Text(
@@ -351,10 +357,10 @@ class ArteRoteiro extends StatelessWidget {
           final fileiras = n == 0 ? 0 : (n + 1) ~/ 2;
           final temTema = roteiro.tema.isNotEmpty;
           final cabecalho = temTema
-              ? (altura * 0.13).clamp(58.0, 86.0)
-              : (altura * 0.08).clamp(38.0, 54.0);
-          final respiro = altura < 560 ? 6.0 : 8.0;
-          const respiroCabecalho = 10.0;
+              ? (altura * 0.13).clamp(28.0, 86.0)
+              : (altura * 0.08).clamp(26.0, 54.0);
+          final respiro = altura < 560 ? 5.0 : 8.0;
+          final respiroCabecalho = altura < 560 ? 5.0 : 10.0;
           // Altura exata para todas as fileiras caberem sem corte;
           // com poucas partes o card não estica sem fim e a grade
           // fica centrada no espaço que sobra.
@@ -367,10 +373,10 @@ class ArteRoteiro extends StatelessWidget {
                             respiro * (fileiras - 1) -
                             1) /
                         fileiras)
-                    .clamp(30.0, 118.0);
+                    .clamp(10.0, 118.0);
           final larguraCard = (largura - 28 - respiro) / 2;
-          final fonte = (alturaCard * 0.23).clamp(13.5, 19.0);
-          final medalhao = (alturaCard * 0.4).clamp(24.0, 34.0);
+          final fonte = (alturaCard * 0.23).clamp(10.0, 19.0);
+          final medalhao = (alturaCard * 0.4).clamp(15.0, 34.0);
           return ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: Stack(
@@ -396,40 +402,43 @@ class ArteRoteiro extends StatelessWidget {
                     children: [
                       SizedBox(
                         height: cabecalho,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                roteiro.tituloArte,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                style: estiloTitulo(
-                                  (largura * 0.078).clamp(24.0, 34.0),
-                                ),
-                              ),
-                            ),
-                            if (temTema) ...[
-                              const SizedBox(height: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
                               FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  roteiro.tema,
+                                  roteiro.tituloArte,
                                   textAlign: TextAlign.center,
                                   maxLines: 1,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: ShemaColors.douradoClaro,
+                                  style: estiloTitulo(
+                                    (largura * 0.078).clamp(24.0, 34.0),
                                   ),
                                 ),
                               ),
+                              if (temTema) ...[
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    roteiro.tema,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: ShemaColors.douradoClaro,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: respiroCabecalho),
+                      SizedBox(height: respiroCabecalho),
                       const Spacer(),
                       for (var f = 0; f < fileiras; f++) ...[
                         Row(
@@ -549,59 +558,79 @@ class _ArteRoteiroScreenState extends State<ArteRoteiroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final baixa = MediaQuery.sizeOf(context).height < 520;
+    final arte = RepaintBoundary(
+      key: _chaveArte,
+      child: ArteRoteiro(roteiro: widget.roteiro, agora: widget.agora),
+    );
+    final botoes = <Widget>[
+      BotaoPrincipal(
+        texto: 'Baixar',
+        icone: Icons.download,
+        altura: 56,
+        cor: ShemaColors.dourado,
+        onPressed: _ocupado ? null : _baixar,
+      ),
+      BotaoPrincipal(
+        texto: 'Partilhar',
+        icone: Icons.share,
+        altura: 56,
+        cor: ShemaColors.oliva,
+        onPressed: _ocupado ? null : _partilhar,
+      ),
+      BotaoPrincipal(
+        texto: 'QR',
+        icone: Icons.qr_code_2,
+        altura: 56,
+        cor: ShemaColors.azul,
+        onPressed: _mostrarQr,
+      ),
+    ];
     return TemaLiturgicoScope(
       paleta: PaletaLiturgica.dourada,
       child: Scaffold(
         body: FundoShema(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+            padding: EdgeInsets.fromLTRB(18, 8, 18, baixa ? 12 : 18),
             child: Column(
               children: [
                 const Cabecalho(titulo: 'Arte do roteiro'),
-                const SizedBox(height: 8),
+                SizedBox(height: baixa ? 5 : 8),
                 Expanded(
-                  child: RepaintBoundary(
-                    key: _chaveArte,
-                    child: ArteRoteiro(
-                      roteiro: widget.roteiro,
-                      agora: widget.agora,
-                    ),
+                  child: baixa
+                      ? Row(
+                          children: [
+                            Expanded(child: arte),
+                            const SizedBox(width: 12),
+                            SizedBox(
+                              width: 170,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  botoes[0],
+                                  const SizedBox(height: 9),
+                                  botoes[1],
+                                  const SizedBox(height: 9),
+                                  botoes[2],
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      : arte,
+                ),
+                if (!baixa) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: botoes[0]),
+                      const SizedBox(width: 8),
+                      Expanded(child: botoes[1]),
+                      const SizedBox(width: 8),
+                      Expanded(child: botoes[2]),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: 'Baixar',
-                        icone: Icons.download,
-                        altura: 56,
-                        cor: ShemaColors.dourado,
-                        onPressed: _ocupado ? null : _baixar,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: 'Partilhar',
-                        icone: Icons.share,
-                        altura: 56,
-                        cor: ShemaColors.oliva,
-                        onPressed: _ocupado ? null : _partilhar,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: 'QR',
-                        icone: Icons.qr_code_2,
-                        altura: 56,
-                        cor: ShemaColors.azul,
-                        onPressed: _mostrarQr,
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ],
             ),
           ),
@@ -620,12 +649,19 @@ class _QrRoteiroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tela = MediaQuery.sizeOf(context);
+    final ladoQr = (tela.height - 250).clamp(140.0, 280.0);
     return TemaLiturgicoScope(
       paleta: PaletaLiturgica.dourada,
       child: Scaffold(
         body: FundoShema(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 22),
+            padding: EdgeInsets.fromLTRB(
+              22,
+              8,
+              22,
+              tela.height < 520 ? 12 : 22,
+            ),
             child: Column(
               children: [
                 const Cabecalho(titulo: 'QR do roteiro'),
@@ -633,7 +669,10 @@ class _QrRoteiroScreen extends StatelessWidget {
                 Text(
                   roteiro.tituloArte,
                   textAlign: TextAlign.center,
-                  style: estiloTitulo(26, cor: ShemaColors.douradoClaro),
+                  style: estiloTitulo(
+                    tela.height < 520 ? 21 : 26,
+                    cor: ShemaColors.douradoClaro,
+                  ),
                 ),
                 if (roteiro.tema.isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -650,18 +689,20 @@ class _QrRoteiroScreen extends StatelessWidget {
                 const SizedBox(height: 18),
                 if (dados != null)
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: EdgeInsets.all(tela.height < 520 ? 10 : 18),
+                    // QR sobre branco opaco para escanear bem, sem
+                    // borda: só a sombra dourada flutuando.
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: PaletaLiturgica.dourada.borda,
-                        width: 3,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: sombrasFlutuantes(
+                        ShemaColors.dourado,
+                        elevacao: 1.1,
                       ),
                     ),
                     child: QrImageView(
                       data: dados!,
-                      size: 280,
+                      size: ladoQr,
                       backgroundColor: Colors.white,
                     ),
                   )

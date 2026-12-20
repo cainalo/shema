@@ -10,13 +10,15 @@
 /// como miniatura dentro de card. Card é gráfico: cor profunda, borda
 /// dourada, medalhão com ícone e texto claro.
 ///
-/// Direção do Cainã (2026-12-20): ele rejeitou a revisão editorial e
-/// pediu o visual anterior com revisões — cores vibrantes, cards
-/// arredondados com borda, barras flutuantes, gesto lateral entre as
-/// páginas principais e tudo vetorizado, sem imagens de fundo.
+/// Direção do Cainã (2026-12-20): cores vibrantes, gesto lateral
+/// entre as páginas principais e tudo vetorizado, sem imagens de
+/// fundo. Na revisão da 2.7.0 ele pediu tirar as bordas de botões e
+/// cards: sensação flutuante de verdade, com sombra macia e
+/// transparência de vidro sobre a caverna — sem perder legibilidade.
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -313,29 +315,29 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: ShemaColors.superficie,
+      fillColor: ShemaColors.superficie.withValues(alpha: .55),
       hintStyle: const TextStyle(color: ShemaColors.areia),
       labelStyle: const TextStyle(color: ShemaColors.areia),
+      // Campo de vidro: sem borda, só o preenchimento translúcido.
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: paleta.borda, width: 1.6),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: paleta.borda, width: 1.6),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: paleta.acentoClaro, width: 2.2),
+        borderSide: BorderSide.none,
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: ShemaColors.superficie,
+      backgroundColor: ShemaColors.superficie.withValues(alpha: .92),
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: paleta.borda, width: 1.8),
-      ),
+      elevation: 18,
+      shadowColor: const Color(0x99000000),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titleTextStyle: estiloTitulo(24),
       contentTextStyle: const TextStyle(
         fontFamily: 'Roboto',
@@ -351,10 +353,8 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
         color: ShemaColors.marfim,
         fontWeight: FontWeight.w700,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: paleta.borda, width: 1.4),
-      ),
+      elevation: 14,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       behavior: SnackBarBehavior.floating,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: paleta.acento),
@@ -385,9 +385,122 @@ TextStyle estiloRotulo({Color cor = ShemaColors.areia}) => TextStyle(
   color: cor,
 );
 
-/// Superfície da casa: campo chapado tingido, canto quase reto e
-/// filete neutro de 1px. Sem lombada, sem moldura interna, sem sombra:
-/// quem separa é o espaço e o filete, como página impressa.
+/// Sombras de quem flutua sobre a caverna: uma escura e macia que
+/// descola a peça do fundo e um halo curto na cor da peça. Nada de
+/// sombra dura deslocada — é ela que fazia o card parecer colado.
+List<BoxShadow> sombrasFlutuantes(Color cor, {double elevacao = 1}) => [
+  BoxShadow(
+    color: const Color(0x73000000),
+    offset: Offset(0, 10 * elevacao),
+    blurRadius: 24 * elevacao,
+    spreadRadius: -4,
+  ),
+  BoxShadow(
+    color: cor.withValues(alpha: .20),
+    offset: Offset(0, 5 * elevacao),
+    blurRadius: 28 * elevacao,
+    spreadRadius: -8,
+  ),
+];
+
+/// Decoração de vidro: degradê translúcido com brilho no canto
+/// superior esquerdo, aprofundando para a base, sem borda nenhuma.
+/// Peça clara fica mais opaca para o texto escuro continuar legível;
+/// peça escura deixa a caverna aparecer por trás.
+BoxDecoration decoracaoVidro({
+  required Color cor,
+  BorderRadius raio = const BorderRadius.all(Radius.circular(24)),
+  double? alphaTopo,
+  double? alphaBase,
+  bool sombra = true,
+  double elevacao = 1,
+}) {
+  final clara = cor.computeLuminance() > 0.32;
+  final topo = alphaTopo ?? (clara ? .90 : .66);
+  final base = alphaBase ?? (clara ? .82 : .50);
+  return BoxDecoration(
+    borderRadius: raio,
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color.lerp(cor, Colors.white, .20)!.withValues(alpha: topo),
+        cor.withValues(alpha: (topo + base) / 2),
+        Color.lerp(cor, ShemaColors.noite, .22)!.withValues(alpha: base),
+      ],
+      stops: const [0, .45, 1],
+    ),
+    boxShadow: sombra ? sombrasFlutuantes(cor, elevacao: elevacao) : null,
+  );
+}
+
+/// Peça de vidro flutuante: desfoca a caverna atrás, tinge com a cor
+/// e flutua sobre sombra macia. É a superfície de cards, barras e
+/// elementos do topo — sem borda em nenhum deles.
+class Vidro extends StatelessWidget {
+  const Vidro({
+    super.key,
+    required this.child,
+    this.cor = ShemaColors.superficie,
+    this.raio = const BorderRadius.all(Radius.circular(24)),
+    this.padding = EdgeInsets.zero,
+    this.onTap,
+    this.desfoque = 14,
+    this.alphaTopo,
+    this.alphaBase,
+    this.elevacao = 1,
+  });
+
+  final Widget child;
+  final Color cor;
+  final BorderRadius raio;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+  final double desfoque;
+  final double? alphaTopo;
+  final double? alphaBase;
+  final double elevacao;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget conteudo = Container(
+      padding: padding,
+      decoration: decoracaoVidro(
+        cor: cor,
+        raio: raio,
+        alphaTopo: alphaTopo,
+        alphaBase: alphaBase,
+        sombra: false,
+      ),
+      child: child,
+    );
+    if (onTap != null) {
+      conteudo = Material(
+        color: Colors.transparent,
+        child: InkWell(onTap: onTap, borderRadius: raio, child: conteudo),
+      );
+    }
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: raio,
+        boxShadow: sombrasFlutuantes(cor, elevacao: elevacao),
+      ),
+      child: ClipRRect(
+        borderRadius: raio,
+        child: desfoque <= 0
+            ? conteudo
+            : BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: desfoque, sigmaY: desfoque),
+                child: conteudo,
+              ),
+      ),
+    );
+  }
+}
+
+/// Superfície da casa: vidro flutuante tingido pela cor da área e
+/// pela cor do tempo, sem borda. A caverna aparece desfocada por
+/// trás e a sombra macia descola o card do fundo.
 class ShemaCard extends StatelessWidget {
   const ShemaCard({
     super.key,
@@ -408,37 +521,23 @@ class ShemaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final paleta = TemaLiturgicoScope.de(context);
     final raio = BorderRadius.circular(24);
-    final fundo = Color.lerp(cor, paleta.ceu, 0.16)!;
-    final card = Container(
-      decoration: BoxDecoration(
-        color: fundo,
-        borderRadius: raio,
-        border: Border.all(color: paleta.borda, width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x59000000),
-            offset: Offset(0, 5),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      child: LayoutBuilder(
-        builder: (context, limites) {
-          final conteudo = Padding(padding: padding, child: child);
-          return limites.hasBoundedHeight
-              ? SizedBox(height: limites.maxHeight, child: conteudo)
-              : conteudo;
-        },
-      ),
+    // Cor viva da área, temperada pela cor do tempo sem apagar.
+    final fundo = Color.lerp(cor, paleta.acento, 0.14)!;
+    final card = LayoutBuilder(
+      builder: (context, limites) {
+        final vidro = Vidro(
+          cor: fundo,
+          raio: raio,
+          padding: padding,
+          onTap: onTap,
+          child: child,
+        );
+        return limites.hasBoundedHeight
+            ? SizedBox(height: limites.maxHeight, child: vidro)
+            : vidro;
+      },
     );
-    final girado = rotacao == 0
-        ? card
-        : Transform.rotate(angle: rotacao, child: card);
-    if (onTap == null) return girado;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(onTap: onTap, borderRadius: raio, child: girado),
-    );
+    return rotacao == 0 ? card : Transform.rotate(angle: rotacao, child: card);
   }
 }
 
@@ -461,9 +560,12 @@ class MedallhaoArea extends StatelessWidget {
     return Container(
       width: tamanho,
       height: tamanho,
-      decoration: BoxDecoration(
-        color: cor,
-        borderRadius: BorderRadius.circular(18),
+      decoration: decoracaoVidro(
+        cor: cor,
+        raio: BorderRadius.circular(18),
+        alphaTopo: .95,
+        alphaBase: .85,
+        elevacao: .55,
       ),
       child: Icon(icone, size: tamanho * 0.5, color: corTextoSobre(cor)),
     );
@@ -471,9 +573,8 @@ class MedallhaoArea extends StatelessWidget {
 }
 
 /// Botão principal grande, sempre embaixo, sempre no mesmo lugar.
-/// Reto como ficha, sombra dura curta e encolhe um fio ao toque —
-/// resposta física, sem brilho. A cor é aprofundada para o texto
-/// claro manter contraste.
+/// Pílula de vidro colorido flutuando sobre sombra macia na própria
+/// cor, sem borda; encolhe um fio ao toque.
 class BotaoPrincipal extends StatefulWidget {
   const BotaoPrincipal({
     super.key,
@@ -500,12 +601,15 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
   @override
   Widget build(BuildContext context) {
     final ativo = widget.onPressed != null;
+    final alturaEfetiva = MediaQuery.sizeOf(context).height < 520
+        ? math.min(widget.altura, 46.0)
+        : widget.altura;
     final fundo = widget.cor;
     final frente = corTextoSobre(fundo);
     final raio = BorderRadius.circular(999);
     return SizedBox(
       width: double.infinity,
-      height: widget.altura,
+      height: alturaEfetiva,
       child: AnimatedScale(
         scale: _pressionado ? 0.98 : 1,
         duration: const Duration(milliseconds: 90),
@@ -524,16 +628,12 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
                 : null,
             borderRadius: raio,
             child: Container(
-              decoration: BoxDecoration(
-                color: ativo ? fundo : fundo.withValues(alpha: 0.45),
-                borderRadius: raio,
-                border: Border.all(
-                  color: ShemaColors.douradoClaro.withValues(alpha: .65),
-                  width: 1.6,
-                ),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x4D000000), offset: Offset(0, 4)),
-                ],
+              decoration: decoracaoVidro(
+                cor: fundo,
+                raio: raio,
+                alphaTopo: ativo ? .96 : .45,
+                alphaBase: ativo ? .88 : .38,
+                elevacao: _pressionado ? .45 : 1,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
@@ -579,9 +679,11 @@ class SimboloShema extends StatelessWidget {
       MarcaSimbolo(tamanho: tamanho, corSol: corSol ?? ShemaColors.dourado);
 }
 
-/// Fundo de página: noite profunda com arco frontal dourado, estrelas,
-/// colinas escuras e linha de horizonte. [corCeu] tinge o brilho do topo
-/// com a cor profunda da área.
+/// Fundo de página: interior de caverna desenhado só com vetor em
+/// código — boca de pedra irregular, estratos, estalactites,
+/// estalagmites, fissuras e grão mineral. A cor do tempo litúrgico
+/// tinge a pedra e a luz que entra; o centro fica escuro e quieto
+/// para o conteúdo ler bem. Nenhuma imagem de fundo.
 class FundoShema extends StatelessWidget {
   const FundoShema({super.key, required this.child, this.corCeu});
 
@@ -597,7 +699,9 @@ class FundoShema extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        CustomPaint(painter: _FundoPainter(ceu, paleta)),
+        RepaintBoundary(
+          child: CustomPaint(painter: _FundoPainter(ceu, paleta)),
+        ),
         SafeArea(child: child),
       ],
     );
@@ -609,169 +713,393 @@ class _FundoPainter extends CustomPainter {
   final Color corCeu;
   final PaletaLiturgica paleta;
 
+  // Ruído determinístico: a mesma caverna em toda página e print,
+  // sem depender de Random a cada pintura.
+  double _ruido(int i, [int sal = 0]) {
+    var x = (i + 1) * 374761393 + (sal + 17) * 668265263;
+    x = (x ^ (x >> 13)) * 1274126177;
+    return ((x ^ (x >> 16)) & 0xffff) / 0xffff;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    // Tudo vetor: céu em degradê da cor do tempo, arco frontal duplo,
-    // estrelas, colinas e motivo do tempo. Nenhuma imagem de fundo.
     final rect = Offset.zero & size;
+    final pedraClara = Color.lerp(paleta.colina, paleta.acento, .34)!;
+    final pedra = Color.lerp(paleta.colina, paleta.acento, .18)!;
+    final pedraFunda = Color.lerp(ShemaColors.noite, paleta.colina, .58)!;
+    final luz = Color.lerp(corCeu, paleta.acento, .42)!;
+
+    // Profundidade da gruta: luz do tempo no alto/centro, pedra
+    // escurecendo para as bordas e para o chão.
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color.lerp(corCeu, paleta.acento, .38)!, ShemaColors.noite],
+        ..shader = RadialGradient(
+          center: const Alignment(0, -.48),
+          radius: 1.28,
+          colors: [
+            Color.lerp(luz, paleta.acentoClaro, .14)!,
+            Color.lerp(corCeu, ShemaColors.noite, .42)!,
+            ShemaColors.noite,
+          ],
+          stops: const [0, .52, 1],
         ).createShader(rect),
     );
-    final rnd = math.Random(7);
-    final estrela = Paint()
-      ..color = ShemaColors.douradoClaro.withValues(alpha: .75);
-    for (var i = 0; i < 70; i++) {
-      final x = rnd.nextDouble() * size.width,
-          y = rnd.nextDouble() * size.height * .62,
-          r = .8 + rnd.nextDouble() * 1.7;
-      canvas.drawCircle(Offset(x, y), r, estrela);
-    }
-    // Arco frontal duplo, linguagem dos ícones.
-    for (final (inset, alpha, w) in [(18.0, .55, 2.4), (30.0, .30, 1.6)]) {
-      final arco = Path()
-        ..moveTo(inset, size.height)
-        ..lineTo(inset, size.height * .34)
-        ..arcToPoint(
-          Offset(size.width - inset, size.height * .34),
-          radius: Radius.circular(size.width / 2),
-          clockwise: true,
-        )
-        ..lineTo(size.width - inset, size.height);
-      canvas.drawPath(
-        arco,
-        Paint()
-          ..color = paleta.acentoClaro.withValues(alpha: alpha)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w,
-      );
-    }
-    // Colinas vetoriais.
-    for (final (base, amp, cor) in [
-      (.86, .05, paleta.colina),
-      (.93, .04, ShemaColors.noite),
-    ]) {
-      final colina = Path()
-        ..moveTo(0, size.height)
-        ..lineTo(0, size.height * base)
-        ..quadraticBezierTo(
-          size.width * .28,
-          size.height * (base - amp),
-          size.width * .52,
-          size.height * base,
-        )
-        ..quadraticBezierTo(
-          size.width * .78,
-          size.height * (base + amp * .7),
-          size.width,
-          size.height * (base - amp * .4),
-        )
-        ..lineTo(size.width, size.height)
-        ..close();
-      canvas.drawPath(colina, Paint()..color = cor.withValues(alpha: .92));
-    }
-    _motivo(canvas, size);
+
+    _manchasPedra(canvas, size, pedraClara);
+    _graoMineral(canvas, size, pedraClara);
+    _fissuras(canvas, size, pedraClara);
+
+    // Três camadas de boca de caverna. A mais funda é só contorno
+    // luminoso; as da frente são pedra com borda irregular. O miolo
+    // continua livre para cards e texto.
+    _bocaCaverna(
+      canvas,
+      size,
+      recuo: .105,
+      cor: pedraFunda.withValues(alpha: .42),
+      contorno: paleta.acentoClaro.withValues(alpha: .20),
+      sal: 3,
+    );
+    _bocaCaverna(
+      canvas,
+      size,
+      recuo: .062,
+      cor: pedra.withValues(alpha: .72),
+      contorno: pedraClara.withValues(alpha: .34),
+      sal: 11,
+    );
+    _bocaCaverna(
+      canvas,
+      size,
+      recuo: .026,
+      cor: pedraFunda.withValues(alpha: .96),
+      contorno: Color.lerp(
+        pedraClara,
+        paleta.acentoClaro,
+        .28,
+      )!.withValues(alpha: .46),
+      sal: 23,
+    );
+
+    _facetas(canvas, size, pedra, pedraClara);
+    _estalactites(canvas, size, pedra, pedraClara);
+    _chao(canvas, size, pedraFunda, pedraClara);
   }
 
-  void _motivo(Canvas canvas, Size size) {
-    final c = paleta.acentoClaro;
-    final paint = Paint()..color = c.withValues(alpha: .8);
-    final cx = size.width / 2, base = size.height * .965;
-    switch (paleta.motivo) {
-      case MotivoLiturgico.velas:
-        for (final dx in [-54.0, 0.0, 54.0]) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromLTWH(cx + dx - 7, base - 34, 14, 34),
-              const Radius.circular(4),
-            ),
-            Paint()..color = ShemaColors.marfim.withValues(alpha: .9),
-          );
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: Offset(cx + dx, base - 42),
-              width: 11,
-              height: 20,
-            ),
-            paint,
-          );
-        }
-      case MotivoLiturgico.estrela:
-        final path = Path();
-        for (var i = 0; i < 8; i++) {
-          final a = -math.pi / 2 + i * math.pi / 4;
-          final r = i.isEven ? 30.0 : 10.0;
-          final pt = Offset(cx + math.cos(a) * r, base - 42 + math.sin(a) * r);
-          i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
-        }
-        canvas.drawPath(path..close(), paint);
-      case MotivoLiturgico.chamas:
-        for (final dx in [-36.0, 0.0, 36.0]) {
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: Offset(cx + dx, base - 28),
-              width: 22,
-              height: 44,
-            ),
-            paint,
-          );
-        }
-      case MotivoLiturgico.cruz:
-        canvas.drawRect(Rect.fromLTWH(cx - 5, base - 62, 10, 62), paint);
-        canvas.drawRect(Rect.fromLTWH(cx - 24, base - 46, 48, 10), paint);
-      case MotivoLiturgico.deserto:
-        canvas.drawCircle(Offset(cx, base - 18), 22, paint);
-      case MotivoLiturgico.oliveira:
-        for (var i = 0; i < 7; i++) {
-          final a = math.pi * (.15 + .7 * i / 6);
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: Offset(
-                cx + math.cos(a) * 34,
-                base - 12 - math.sin(a) * 30,
-              ),
-              width: 16,
-              height: 8,
-            ),
-            paint,
-          );
-        }
-      case MotivoLiturgico.halos:
-        for (final dx in [-42.0, 0.0, 42.0]) {
-          canvas.drawCircle(
-            Offset(cx + dx, base - 30),
-            15,
-            Paint()
-              ..color = c.withValues(alpha: .8)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 4,
-          );
-        }
-      case MotivoLiturgico.mariano:
-        canvas.drawCircle(
-          Offset(cx, base - 34),
-          24,
-          Paint()
-            ..color = c.withValues(alpha: .8)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 4,
+  /// Moldura rochosa: desenha pedra fora de uma abertura irregular.
+  /// [recuo] é fração da menor dimensão; em paisagem a abertura abre
+  /// mais para não espremer o conteúdo.
+  void _bocaCaverna(
+    Canvas canvas,
+    Size size, {
+    required double recuo,
+    required Color cor,
+    required Color contorno,
+    required int sal,
+  }) {
+    final menor = math.min(size.width, size.height);
+    final deitado = size.width > size.height;
+    final margemX = menor * recuo * (deitado ? .72 : 1);
+    final margemTopo = menor * recuo * (deitado ? .58 : .92);
+    final margemBase = menor * recuo * .72;
+    final abertura = Path();
+    const passos = 28;
+
+    // Contorno da abertura, do canto inferior esquerdo ao direito,
+    // subindo pelas paredes e fechando pela abóbada irregular.
+    for (var i = 0; i <= passos; i++) {
+      final t = i / passos;
+      final angulo = math.pi + t * math.pi; // meia volta superior
+      final tremor = (_ruido(i, sal) - .5) * menor * .052;
+      final x =
+          size.width / 2 +
+          math.cos(angulo) * (size.width / 2 - margemX + tremor);
+      final y = t == 0 || t == 1
+          ? size.height - margemBase
+          : margemTopo +
+                (1 - math.sin(t * math.pi)) * size.height * .30 +
+                (_ruido(i, sal + 1) - .5) * menor * .034;
+      i == 0 ? abertura.moveTo(x, y) : abertura.lineTo(x, y);
+    }
+    abertura
+      ..lineTo(size.width - margemX * .45, size.height)
+      ..lineTo(margemX * .45, size.height)
+      ..close();
+
+    final pedraPath = Path()
+      ..addRect(Offset.zero & size)
+      ..addPath(abertura, Offset.zero)
+      ..fillType = PathFillType.evenOdd;
+    canvas.drawPath(pedraPath, Paint()..color = cor);
+    canvas.drawPath(
+      abertura,
+      Paint()
+        ..color = contorno
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Estratos curtos acompanhando a parede, sem virar listra.
+    final estrato = Paint()
+      ..color = contorno.withValues(alpha: contorno.a * .55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 18; i++) {
+      final esquerda = i.isEven;
+      final y = size.height * (.16 + .72 * _ruido(i, sal + 5));
+      final alcance = menor * (.018 + .045 * _ruido(i, sal + 6));
+      final x0 = esquerda ? margemX * .25 : size.width - margemX * .25;
+      final x1 = esquerda ? x0 + alcance : x0 - alcance;
+      canvas.drawLine(
+        Offset(x0, y),
+        Offset(x1, y + (_ruido(i, sal + 7) - .5) * 9),
+        estrato,
+      );
+    }
+  }
+
+  void _estalactites(Canvas canvas, Size size, Color pedra, Color pedraClara) {
+    final deitado = size.width > size.height;
+    final quantidade = deitado ? 17 : 13;
+    for (var i = 0; i < quantidade; i++) {
+      final t = (i + .18 + _ruido(i, 41) * .64) / quantidade;
+      final cx = size.width * t;
+      // Mais longas perto das paredes; no centro só pontas curtas,
+      // para não competir com título e elementos flutuantes.
+      final distanciaCentro = (t - .5).abs() * 2;
+      final comprimento =
+          size.height *
+          (deitado ? .045 : .035) *
+          (.45 + distanciaCentro) *
+          (.65 + _ruido(i, 42) * .8);
+      final largura = 9 + _ruido(i, 43) * 22;
+      final ponta = Offset(cx + (_ruido(i, 44) - .5) * 8, comprimento);
+      final forma = Path()
+        ..moveTo(cx - largura / 2, -2)
+        ..quadraticBezierTo(
+          cx - largura * .18,
+          comprimento * .48,
+          ponta.dx,
+          ponta.dy,
+        )
+        ..quadraticBezierTo(
+          cx + largura * .20,
+          comprimento * .44,
+          cx + largura / 2,
+          -2,
+        )
+        ..close();
+      canvas.drawPath(
+        forma,
+        Paint()..color = Color.lerp(pedra, ShemaColors.noite, .28)!,
+      );
+      canvas.drawLine(
+        Offset(cx - largura * .14, 2),
+        Offset(ponta.dx, ponta.dy - 3),
+        Paint()
+          ..color = pedraClara.withValues(alpha: .34)
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  void _chao(Canvas canvas, Size size, Color pedraFunda, Color pedraClara) {
+    final base = size.height * .955;
+    final chao = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, base);
+    const passos = 18;
+    for (var i = 1; i <= passos; i++) {
+      final t = i / passos;
+      final borda = math.pow((t - .5).abs() * 2, 2).toDouble();
+      final y =
+          base -
+          size.height * (.008 + .035 * borda) -
+          _ruido(i, 61) * size.height * .012;
+      chao.lineTo(size.width * t, y);
+    }
+    chao
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(chao, Paint()..color = pedraFunda);
+    canvas.drawPath(
+      chao,
+      Paint()
+        ..color = pedraClara.withValues(alpha: .28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3,
+    );
+
+    // Estalagmites só nos cantos, fora do caminho dos botões.
+    for (final lado in [-1.0, 1.0]) {
+      for (var i = 0; i < 3; i++) {
+        final cx = lado < 0 ? 12.0 + i * 24 : size.width - 12.0 - i * 24;
+        final altura = 24 + _ruido(i, lado < 0 ? 71 : 72) * 42;
+        final largura = 16 + _ruido(i, 73) * 18;
+        final forma = Path()
+          ..moveTo(cx - largura / 2, size.height)
+          ..quadraticBezierTo(
+            cx - largura * .16,
+            size.height - altura * .55,
+            cx,
+            size.height - altura,
+          )
+          ..quadraticBezierTo(
+            cx + largura * .18,
+            size.height - altura * .52,
+            cx + largura / 2,
+            size.height,
+          )
+          ..close();
+        canvas.drawPath(forma, Paint()..color = pedraFunda);
+      }
+    }
+  }
+
+  void _graoMineral(Canvas canvas, Size size, Color pedraClara) {
+    // Grão fino e pontos minerais, mais densos perto das paredes.
+    for (var i = 0; i < 340; i++) {
+      final x = _ruido(i, 81) * size.width;
+      final y = _ruido(i, 82) * size.height;
+      final distanciaParede = math.min(
+        math.min(x, size.width - x) / size.width,
+        math.min(y, size.height - y) / size.height,
+      );
+      final alpha = .025 + math.max(0, .16 - distanciaParede) * .65;
+      canvas.drawCircle(
+        Offset(x, y),
+        .55 + _ruido(i, 83) * 1.25,
+        Paint()..color = pedraClara.withValues(alpha: alpha),
+      );
+    }
+    final brilho = Paint()..color = paleta.acentoClaro.withValues(alpha: .20);
+    for (var i = 0; i < 42; i++) {
+      final esquerda = i.isEven;
+      final x = esquerda
+          ? _ruido(i, 91) * size.width * .16
+          : size.width * (.84 + _ruido(i, 91) * .16);
+      final y = _ruido(i, 92) * size.height;
+      canvas.drawCircle(Offset(x, y), .8 + _ruido(i, 93) * 1.5, brilho);
+    }
+  }
+
+  void _fissuras(Canvas canvas, Size size, Color pedraClara) {
+    final paint = Paint()
+      ..color = pedraClara.withValues(alpha: .17)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 12; i++) {
+      final esquerda = i.isEven;
+      var ponto = Offset(
+        esquerda
+            ? size.width * (.015 + _ruido(i, 101) * .07)
+            : size.width * (.915 + _ruido(i, 101) * .07),
+        size.height * (.08 + _ruido(i, 102) * .76),
+      );
+      final caminho = Path()..moveTo(ponto.dx, ponto.dy);
+      for (var j = 0; j < 4; j++) {
+        ponto += Offset(
+          (esquerda ? 1 : -1) * (4 + _ruido(i * 7 + j, 103) * 13),
+          9 + _ruido(i * 7 + j, 104) * 24,
         );
-        canvas.drawRect(Rect.fromLTWH(cx - 3, base - 52, 6, 36), paint);
-        canvas.drawRect(Rect.fromLTWH(cx - 14, base - 42, 28, 6), paint);
-      case MotivoLiturgico.solNascente:
-      case MotivoLiturgico.nenhum:
-        canvas.drawArc(
-          Rect.fromCenter(center: Offset(cx, base), width: 84, height: 84),
-          math.pi,
-          math.pi,
-          false,
-          paint,
+        caminho.lineTo(ponto.dx, ponto.dy);
+      }
+      canvas.drawPath(caminho, paint);
+    }
+  }
+
+  /// Manchas grandes e irregulares na parede do fundo: quebra o
+  /// degradê liso e dá matéria de pedra atrás do conteúdo.
+  void _manchasPedra(Canvas canvas, Size size, Color pedraClara) {
+    for (var i = 0; i < 26; i++) {
+      final cx = _ruido(i, 121) * size.width;
+      final cy = _ruido(i, 122) * size.height;
+      final raio = 34 + _ruido(i, 123) * 110;
+      final forma = Path();
+      const vertices = 7;
+      for (var j = 0; j < vertices; j++) {
+        final angulo = j / vertices * math.pi * 2;
+        final r = raio * (.55 + _ruido(i * 11 + j, 124) * .65);
+        final ponto = Offset(
+          cx + math.cos(angulo) * r,
+          cy + math.sin(angulo) * r * .72,
         );
+        j == 0
+            ? forma.moveTo(ponto.dx, ponto.dy)
+            : forma.lineTo(ponto.dx, ponto.dy);
+      }
+      forma.close();
+      canvas.drawPath(
+        forma,
+        Paint()
+          ..color = (i.isEven ? pedraClara : ShemaColors.noite).withValues(
+            alpha: i.isEven ? .055 : .10,
+          ),
+      );
+    }
+  }
+
+  /// Facetas de pedra nas paredes laterais e na abóbada: polígonos
+  /// vizinhos com tons alternados, como rocha quebrada.
+  void _facetas(Canvas canvas, Size size, Color pedra, Color pedraClara) {
+    void faceta(Offset centro, double raio, int semente) {
+      final forma = Path();
+      const vertices = 6;
+      for (var j = 0; j < vertices; j++) {
+        final angulo = j / vertices * math.pi * 2 + _ruido(semente, 131);
+        final r = raio * (.62 + _ruido(semente * 7 + j, 132) * .55);
+        final ponto = Offset(
+          centro.dx + math.cos(angulo) * r,
+          centro.dy + math.sin(angulo) * r * .82,
+        );
+        j == 0
+            ? forma.moveTo(ponto.dx, ponto.dy)
+            : forma.lineTo(ponto.dx, ponto.dy);
+      }
+      forma.close();
+      final claro = semente.isEven;
+      canvas.drawPath(
+        forma,
+        Paint()
+          ..color = (claro ? pedraClara : ShemaColors.noite).withValues(
+            alpha: claro ? .16 : .20,
+          ),
+      );
+      canvas.drawPath(
+        forma,
+        Paint()
+          ..color = pedraClara.withValues(alpha: .13)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+    }
+
+    final passoY = size.height / 9;
+    for (var i = 0; i < 9; i++) {
+      final y = passoY * (i + .5);
+      faceta(Offset(size.width * .018, y), 30 + _ruido(i, 141) * 28, i);
+      faceta(
+        Offset(size.width * .982, y + passoY * .22),
+        30 + _ruido(i, 142) * 28,
+        i + 20,
+      );
+      if (i.isEven) {
+        faceta(Offset(size.width * .075, y), 20 + _ruido(i, 143) * 18, i + 40);
+        faceta(Offset(size.width * .925, y), 20 + _ruido(i, 144) * 18, i + 60);
+      }
+    }
+    final passoX = size.width / 8;
+    for (var i = 0; i < 8; i++) {
+      faceta(
+        Offset(passoX * (i + .5), size.height * .012),
+        26 + _ruido(i, 151) * 24,
+        i + 80,
+      );
     }
   }
 
@@ -788,9 +1116,11 @@ class IlustracaoTelaInteira extends StatelessWidget {
     super.key,
     required this.caminho,
     required this.child,
+    this.simbolo = true,
   });
   final String caminho;
   final Widget child;
+  final bool simbolo;
   @override
   Widget build(BuildContext context) {
     final paleta = TemaLiturgicoScope.de(context);
@@ -798,16 +1128,66 @@ class IlustracaoTelaInteira extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Align(
-            alignment: const Alignment(0, -.42),
-            child: Opacity(
-              opacity: .9,
-              child: SimboloShema(tamanho: 190, corSol: paleta.acento),
+          if (simbolo && MediaQuery.sizeOf(context).height >= 520)
+            Align(
+              alignment: const Alignment(0, -.60),
+              child: Opacity(
+                opacity: .9,
+                child: SimboloShema(tamanho: 165, corSol: paleta.acento),
+              ),
             ),
-          ),
           child,
         ],
       ),
+    );
+  }
+}
+
+/// Lista de cards que preenche a página sem rolagem: uma coluna em
+/// pé e duas (ou três) deitado, para card nenhum virar uma tirinha
+/// cortada quando o celular gira.
+class ListaCardsAjustada extends StatelessWidget {
+  const ListaCardsAjustada({
+    super.key,
+    required this.children,
+    this.colunasLargas = 2,
+    this.espaco = 8,
+  });
+
+  final List<Widget> children;
+  final int colunasLargas;
+  final double espaco;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final colunas = limites.maxWidth > 620 ? colunasLargas : 1;
+        final fileiras = (children.length / colunas).ceil();
+        return Column(
+          children: [
+            for (var f = 0; f < fileiras; f++) ...[
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var c = 0; c < colunas; c++) ...[
+                      Expanded(
+                        child: f * colunas + c < children.length
+                            ? children[f * colunas + c]
+                            : const SizedBox.shrink(),
+                      ),
+                      if (c < colunas - 1) SizedBox(width: espaco),
+                    ],
+                  ],
+                ),
+              ),
+              if (f < fileiras - 1) SizedBox(height: espaco),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -823,41 +1203,39 @@ class Cabecalho extends StatelessWidget {
   Widget build(BuildContext context) {
     final paleta = TemaLiturgicoScope.de(context);
     final podeVoltar = Navigator.of(context).canPop();
+    final baixa = MediaQuery.sizeOf(context).height < 520;
     return Container(
-      margin: const EdgeInsets.fromLTRB(2, 6, 2, 12),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: ShemaColors.superficie.withValues(alpha: .82),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: paleta.borda, width: 1.6),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x4D000000),
-            offset: Offset(0, 4),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          if (podeVoltar)
-            IconButton(
-              icon: const Icon(Icons.arrow_back, size: 26),
-              color: paleta.acentoClaro,
-              onPressed: () => Navigator.of(context).maybePop(),
-            )
-          else
-            const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              titulo,
-              style: estiloTitulo(23),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      margin: EdgeInsets.fromLTRB(2, baixa ? 2 : 6, 2, baixa ? 6 : 12),
+      child: Vidro(
+        cor: Color.lerp(ShemaColors.superficie, paleta.acento, .16)!,
+        raio: BorderRadius.circular(999),
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: baixa ? 2 : 6),
+        child: Row(
+          children: [
+            if (podeVoltar)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                icon: const Icon(Icons.arrow_back, size: 26),
+                color: paleta.acentoClaro,
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            else
+              const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                titulo,
+                style: estiloTitulo(baixa ? 20 : 23),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          ?acao,
-        ],
+            ?acao,
+          ],
+        ),
       ),
     );
   }
@@ -881,9 +1259,12 @@ class Selo extends StatelessWidget {
     final frente = corTextoSobre(cor);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: cor,
-        borderRadius: BorderRadius.circular(999),
+      decoration: decoracaoVidro(
+        cor: cor,
+        raio: BorderRadius.circular(999),
+        alphaTopo: .95,
+        alphaBase: .86,
+        elevacao: .5,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

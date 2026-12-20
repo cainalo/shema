@@ -1,0 +1,178 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shema/camera_ficha.dart';
+import 'package:shema/ficha_canto.dart';
+
+/// Quadro em pé já (girar90: false) com papel enchendo a moldura
+/// da coluna e faixas de tinta como linhas de texto.
+Uint8List quadroColuna({int papel = 240, bool tinta = true}) {
+  const largura = 360;
+  const altura = 640;
+  final quadro = Uint8List(largura * altura);
+  for (var y = 0; y < altura; y++) {
+    for (var x = 0; x < largura; x++) {
+      var valor = papel;
+      if (tinta && y % 28 < 7 && x % 9 < 6) valor = 35;
+      quadro[y * largura + x] = valor;
+    }
+  }
+  return quadro;
+}
+
+LinhaFichaOcr linha(String texto, double x, double y, {double conf = 0.95}) =>
+    LinhaFichaOcr(
+      texto,
+      caixa: Rect.fromLTWH(x, y, 0.34, 0.03),
+      confianca: conf,
+    );
+
+LeituraCapturaFicha leituraInteira() => LeituraCapturaFicha(
+  divisoria: 0.46,
+  fimCabecalho: 0.12,
+  linhas: [
+    linha('CANTO DE EXEMPLO', 0.30, 0.03),
+    linha('Mateus 1, 18ss', 0.38, 0.08),
+    for (var i = 0; i < 8; i++)
+      linha('Verso esquerdo numero $i da ficha', 0.05, 0.16 + i * 0.09),
+    for (var i = 0; i < 8; i++)
+      linha('Verso direito numero $i da ficha', 0.52, 0.16 + i * 0.09),
+  ],
+  elementos: [
+    ElementoVisualFicha(
+      'Mi-',
+      caixa: const Rect.fromLTWH(0.06, 0.13, 0.05, 0.02),
+      vermelho: true,
+      confianca: 0.9,
+    ),
+  ],
+);
+
+void main() {
+  test('analisador de região aprova coluna aproximada estável', () {
+    final analisador = AnalisadorRegiao();
+    QualidadeQuadro? qualidade;
+    for (var i = 0; i < 8; i++) {
+      qualidade = analisador.analisar(
+        quadroColuna(),
+        360,
+        640,
+        EtapaGuiada.colunaEsquerda,
+        girar90: false,
+      );
+    }
+    expect(qualidade!.pronto, isTrue);
+    expect(qualidade.mensagem, 'Coletando…');
+  });
+
+  test('analisador de região pede luz e texto', () {
+    final escuro = AnalisadorRegiao().analisar(
+      quadroColuna(papel: 60),
+      360,
+      640,
+      EtapaGuiada.colunaDireita,
+      girar90: false,
+    );
+    expect(escuro.pronto, isFalse);
+    final semTexto = AnalisadorRegiao().analisar(
+      quadroColuna(tinta: false),
+      360,
+      640,
+      EtapaGuiada.cabecalho,
+      girar90: false,
+    );
+    expect(semTexto.mensagem, 'Enquadra o texto da região');
+  });
+
+  test('sessão coleta, funde, monta e indica clareza', () async {
+    var chamadas = 0;
+    final sessao = SessaoEscaneamentoFicha(
+      tituloFallback: 'Canto de exemplo',
+      lerCaptura: (etapa, bytes, cantos) async {
+        chamadas++;
+        if (etapa == EtapaGuiada.fichaInteira) return leituraInteira();
+        // Aproximação confirma as mesmas linhas: segundo voto.
+        final inteira = leituraInteira();
+        return LeituraCapturaFicha(
+          linhas: inteira.linhas,
+          elementos: inteira.elementos,
+        );
+      },
+    );
+    final bytes = Uint8List(0);
+    final d0 = await sessao.conferir(EtapaGuiada.fichaInteira, bytes, null);
+    expect(d0.repetir, isFalse);
+    expect(d0.parcial, isNotNull);
+    for (final etapa in EtapaGuiada.values.skip(1)) {
+      final decisao = await sessao.conferir(etapa, bytes, null);
+      expect(decisao.repetir, isFalse, reason: etapa.rotulo);
+      expect(decisao.clarezas[etapa], greaterThan(0.5));
+    }
+    expect(chamadas, 4);
+    final resultado = sessao.resultadoFinal();
+    expect(resultado.digital.titulo, contains('CANTO'));
+    expect(resultado.digital.totalVersos, greaterThanOrEqualTo(8));
+    expect(resultado.transcricao, contains('Verso esquerdo'));
+    expect(resultado.transcricao, isNot(contains('Mi-')));
+  });
+
+  test('sessão pede repassar onde falta clareza', () async {
+    final sessao = SessaoEscaneamentoFicha(
+      tituloFallback: 'Canto',
+      lerCaptura: (etapa, bytes, cantos) async => LeituraCapturaFicha(
+        linhas: [linha('x9# borrado', 0.05, 0.2, conf: 0.2)],
+        elementos: const [],
+      ),
+    );
+    final decisao = await sessao.conferir(
+      EtapaGuiada.colunaEsquerda,
+      Uint8List(0),
+      null,
+    );
+    expect(decisao.repetir, isTrue);
+    expect(decisao.mensagem, isNotEmpty);
+  });
+
+  testWidgets('câmera guiada mostra etapas, clareza e montagem', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CameraFichaScreen(
+          previaTeste: Container(color: const Color(0xFF3A3428)),
+          etapasGuiadas: EtapaGuiada.values,
+          conferirEtapa: (etapa, bytes, cantos) async =>
+              const DecisaoEtapa(repetir: false, mensagem: 'Guardei'),
+          etapaTeste: EtapaGuiada.colunaEsquerda,
+          clarezasTeste: const {
+            EtapaGuiada.cabecalho: 0.92,
+            EtapaGuiada.colunaEsquerda: 0.4,
+          },
+          recadoTeste: 'Aproxime da coluna esquerda',
+          parcialTeste: const FichaDigital(
+            titulo: 'CANTO DE EXEMPLO',
+            colunas: [
+              [
+                BlocoDigital(
+                  indicacao: 'S.',
+                  linhas: [LinhaDigital(texto: 'Verso um da ficha')],
+                ),
+              ],
+              [],
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('3/4 · Coluna esquerda'), findsOneWidget);
+    expect(find.text('Título'), findsOneWidget);
+    expect(find.text('Direita'), findsOneWidget);
+    expect(find.text('Aproxime da coluna esquerda'), findsOneWidget);
+    expect(find.text('Terminar aqui'), findsOneWidget);
+  });
+}

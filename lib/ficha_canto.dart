@@ -3,22 +3,22 @@
 /// A ficha dele, escaneada na câmera do próprio Shemá
 /// (`camera_ficha.dart`, reconhecimento contínuo com captura
 /// automática) ou vinda da galeria, é recortada no formato exato
-/// da ficha (detecção das bordas com ajuste manual dos cantos),
-/// reconstruída como ficha digital limpa (papel branco, texto
-/// forte, sem sombra, COM as notas/acordes vermelhos — pedido
-/// dele em 2026-12-20: as notas ficam na ficha, só não entram
-/// na transcrição, que traz só os versos, sem notas e sem as
-/// indicações S./A.) e transcrita por OCR no aparelho
-/// (ML Kit, sem servidor), sobre uma versão interna sem
-/// vermelho (só para o OCR, nunca mostrada nem guardada) e na
-/// ordem de leitura das colunas. A detecção dos cantos usa a
+/// da ficha (detecção das bordas com ajuste manual dos cantos) e
+/// passa por análise visual no aparelho (ML Kit, sem servidor):
+/// uma leitura sem o vermelho traz título, referência e versos;
+/// outra só com o vermelho traz as notas nas posições. Daí nasce
+/// a ficha digital de verdade (`ficha_digital.dart`) — título,
+/// referência, duas colunas, versos, indicações S./A. e notas
+/// vermelhas redesenhados em código, nunca a foto tratada. A
+/// transcrição separada traz só os versos, sem notas e sem as
+/// indicações, como um poema. A detecção dos cantos usa a
 /// saturação (papel branco é dessaturado; tecido claro, não),
 /// porque só a luminância cola a ficha no fundo claro — validado
-/// na foto real da ficha dele em 2026-12-20. Imagem e transcrição
-/// ficam SÓ no celular, ligadas ao canto — nada disso entra no
-/// repositório nem é partilhado
-/// pela sala. A transcrição é sempre revisável: o app não promete
-/// perfeição, quem confere é ele.
+/// na foto real da ficha dele em 2026-12-20. Ficha digital e
+/// transcrição ficam SÓ no celular, ligadas ao canto — nada disso
+/// entra no repositório nem é partilhado pela sala. Tudo é
+/// revisável antes de guardar: o app não promete perfeição, quem
+/// confere é ele.
 library;
 
 import 'dart:io';
@@ -34,7 +34,11 @@ import 'package:path_provider/path_provider.dart';
 
 import 'camera_ficha.dart';
 import 'cantos_caminho.dart';
+import 'ficha_digital.dart';
+import 'ficha_fusao.dart';
 import 'theme.dart';
+
+export 'ficha_digital.dart';
 
 // ---------------------------------------------------------------------------
 // Guardado só no aparelho
@@ -79,9 +83,13 @@ String slugFicha(String nomeCanto) {
 }
 
 class FichaGuardada {
-  const FichaGuardada({required this.imagem, required this.texto});
-  final File imagem;
+  const FichaGuardada({this.imagem, required this.texto, this.digital});
+
+  /// Foto tratada de versões antigas, só como reserva de exibição.
+  /// Ficha nova guarda a versão digital redesenhada, não a foto.
+  final File? imagem;
   final String texto;
+  final FichaDigital? digital;
 }
 
 /// Pasta das fichas no aparelho; [base] só para teste e print.
@@ -99,32 +107,50 @@ Future<FichaGuardada?> carregarFicha(
   final pasta = await pastaFichas(base);
   final slug = slugFicha(nomeCanto);
   final imagem = File('${pasta.path}/$slug.jpg');
-  if (!await imagem.exists()) return null;
+  final digitalArquivo = File('${pasta.path}/$slug.json');
+  final temImagem = await imagem.exists();
+  final digital = await digitalArquivo.exists()
+      ? FichaDigital.fromJsonString(await digitalArquivo.readAsString())
+      : null;
+  if (!temImagem && digital == null) return null;
   final textoArquivo = File('${pasta.path}/$slug.txt');
   return FichaGuardada(
-    imagem: imagem,
+    imagem: temImagem ? imagem : null,
     texto: await textoArquivo.exists() ? await textoArquivo.readAsString() : '',
+    digital: digital,
   );
 }
 
+/// Guarda a ficha digital redesenhada (JSON) e a transcrição-poema.
+/// [imagemTratada] só é gravada quando não há versão digital —
+/// caminho antigo/reserva; com digital, a foto não é guardada.
 Future<FichaGuardada> guardarFicha(
   String nomeCanto,
-  Uint8List imagemTratada,
+  Uint8List? imagemTratada,
   String texto, [
   Directory? base,
+  FichaDigital? digital,
 ]) async {
   final pasta = await pastaFichas(base);
   final slug = slugFicha(nomeCanto);
-  final imagem = File('${pasta.path}/$slug.jpg');
-  await imagem.writeAsBytes(imagemTratada, flush: true);
+  File? imagem;
+  if (digital != null) {
+    await File('${pasta.path}/$slug.json')
+        .writeAsString(digital.toJsonString(), flush: true);
+    final fotoAntiga = File('${pasta.path}/$slug.jpg');
+    if (await fotoAntiga.exists()) await fotoAntiga.delete();
+  } else if (imagemTratada != null) {
+    imagem = File('${pasta.path}/$slug.jpg');
+    await imagem.writeAsBytes(imagemTratada, flush: true);
+  }
   await File('${pasta.path}/$slug.txt').writeAsString(texto, flush: true);
-  return FichaGuardada(imagem: imagem, texto: texto);
+  return FichaGuardada(imagem: imagem, texto: texto, digital: digital);
 }
 
 Future<void> apagarFicha(String nomeCanto, [Directory? base]) async {
   final pasta = await pastaFichas(base);
   final slug = slugFicha(nomeCanto);
-  for (final extensao in ['jpg', 'txt']) {
+  for (final extensao in ['jpg', 'txt', 'json']) {
     final arquivo = File('${pasta.path}/$slug.$extensao');
     if (await arquivo.exists()) await arquivo.delete();
   }
@@ -1217,45 +1243,22 @@ img.Image ampliarParaOcr(img.Image imagem) {
 /// reconstruída quando houver (é a caixa que permite ordenar as
 /// duas colunas e juntar linhas quebradas).
 class LinhaFichaOcr {
-  const LinhaFichaOcr(this.texto, {this.caixa});
+  const LinhaFichaOcr(this.texto, {this.caixa, this.confianca});
   final String texto;
   final Rect? caixa;
+
+  /// Confiança do OCR (0..1) quando o aparelho informa: é ela
+  /// que alimenta a clareza por região e a fusão de leituras.
+  final double? confianca;
 }
 
-final _regexAcorde = RegExp(
-  r'^(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)'
-  r'((#|b)(-|m|menor|men|maj7|maj|dim|aum|aug|sus4|sus2|sus|7|9|11|13|6|4|2|\+|°|ø)*'
-  r'|(-|m|menor|men|maj7|maj|dim|aum|aug|sus4|sus2|sus|7|9|11|13|6|4|2|\+|°|ø)+'
-  r'|\/(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)(#|b)?(-|m)?)'
-  r'(\/(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)(#|b)?(-|m)?)?$',
-  caseSensitive: false,
-);
-final _regexAcordeNu = RegExp(
-  r'^(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)$',
-  caseSensitive: false,
-);
-
-String _tokenLimpo(String token) => token
-    .replaceAll('—', '-')
-    .replaceAll('–', '-')
-    .replaceAll('♯', '#')
-    .replaceAll('♭', 'b')
-    .replaceAll(RegExp(r'^[\s\.,:;!?\(\)\[\]\{\}"«»|·]+'), '')
-    .replaceAll(RegExp(r'[\s\.,:;!?\(\)\[\]\{\}"«»|·]+$'), '');
+String _tokenLimpo(String token) => tokenAcordeLimpo(token);
 
 /// O token é um acorde da ficha (Mi-, La-, Do, Si7, Ré, Sol, Fá#,
-/// Dó/Sol…)? Com [exigirSufixo], só acordes inconfundíveis (com
-/// -, 7, #, m…): "do", "lá", "sol" nus também são palavras da
-/// letra e não podem sumir do meio de uma frase.
-bool ehTokenAcorde(String token, {bool exigirSufixo = false}) {
-  final limpo = _tokenLimpo(token);
-  if (limpo.isEmpty) return false;
-  // Palavras da letra que parecem acorde com "m": ficam.
-  if (const {'mim', 'dom'}.contains(limpo.toLowerCase())) return false;
-  if (_regexAcorde.hasMatch(limpo)) return true;
-  if (exigirSufixo) return false;
-  return _regexAcordeNu.hasMatch(limpo);
-}
+/// Dó/Sol…)? A regra mora em `ficha_digital.dart`, compartilhada
+/// entre a ficha digital e a transcrição-poema.
+bool ehTokenAcorde(String token, {bool exigirSufixo = false}) =>
+    ehTokenAcordeDigital(token, exigirSufixo: exigirSufixo);
 
 bool _ehSeparador(String token) =>
     RegExp(r'^[\|\-—–/·•]+$').hasMatch(token.trim());
@@ -1643,26 +1646,51 @@ String limparTranscricaoFicha(
   return saida.join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
 }
 
-/// Prepara as regiões do OCR fora da thread da tela: tira o
-/// vermelho (limiar 16, dilatação 1), mede a divisória das
-/// colunas e o fim do cabeçalho e, havendo os dois com
-/// confiança, recorta cabeçalho + coluna esquerda + coluna
-/// direita — OCR por coluna, sem partir o título e sem a ordem
-/// de leitura depender do ML Kit. Sem confiança, uma região só
-/// (a ficha inteira) e a ordem sai das caixas + divisória.
-/// Cada região é ampliada até 2× com teto de memória.
-/// Devolve (PNGs, regiões achatadas [l,t,w,h,...] em frações,
+/// Isola o vermelho da ficha (título e notas) como tinta preta
+/// sobre branco, para o OCR ler os acordes que a leitura dos
+/// versos apaga. Vermelhidade `R - max(G,B) > 16`, dilatada 1px
+/// para o traço fino do acorde não quebrar na ampliação.
+img.Image isolarVermelhoImagem(img.Image imagem) {
+  final saida = img.Image(width: imagem.width, height: imagem.height);
+  img.fill(saida, color: img.ColorRgb8(255, 255, 255));
+  for (var y = 0; y < imagem.height; y++) {
+    for (var x = 0; x < imagem.width; x++) {
+      final p = imagem.getPixel(x, y);
+      if (p.r - math.max(p.g, p.b) <= 16) continue;
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          final nx = x + dx;
+          final ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= imagem.width || ny >= imagem.height) {
+            continue;
+          }
+          saida.setPixelRgb(nx, ny, 10, 10, 10);
+        }
+      }
+    }
+  }
+  return saida;
+}
+
+/// Prepara as regiões das duas leituras fora da thread da tela:
+/// sem vermelho (título, referência e versos) e só vermelho
+/// (notas), recortadas por cabeçalho + coluna esquerda + coluna
+/// direita quando a divisória e o fim do cabeçalho são medidos
+/// com confiança — OCR por coluna, sem partir o título e sem a
+/// ordem de leitura depender do ML Kit. Cada região é ampliada
+/// até 2× com teto de memória. Devolve (PNGs sem vermelho, PNGs
+/// só vermelho, regiões achatadas [l,t,w,h,...] em frações,
 /// tamanhos achatados [w,h,...] de cada PNG, divisória).
-(List<Uint8List>, List<double>, List<int>, double?) _prepararRegioesOcr(
-  Uint8List bytes,
-) {
+(List<Uint8List>, List<Uint8List>, List<double>, List<int>, double?)
+_prepararAnaliseFicha(Uint8List bytes) {
   final imagem = img.decodeImage(bytes);
-  if (imagem == null) return (const [], const [], const [], null);
+  if (imagem == null) return (const [], const [], const [], const [], null);
   final semVermelho = removerAcordesImagem(
     imagem,
     limiarVermelhidade: 16,
     dilatacao: 1,
   );
+  final soVermelho = isolarVermelhoImagem(imagem);
   final divisoria = detectarDivisoriaColunas(semVermelho);
   final fimCabecalho = divisoria == null
       ? null
@@ -1675,99 +1703,584 @@ String limparTranscricaoFicha(
     ] else
       (0, 0, 1, 1),
   ];
-  final pngs = <Uint8List>[];
+  List<Uint8List> recortar(img.Image fonte) {
+    final pngs = <Uint8List>[];
+    for (final (left, top, width, height) in regioes) {
+      final x = (left * fonte.width).round();
+      final y = (top * fonte.height).round();
+      final recorte = img.copyCrop(
+        fonte,
+        x: x,
+        y: y,
+        width: math.min(
+          fonte.width - x,
+          math.max(1, (width * fonte.width).round()),
+        ),
+        height: math.min(
+          fonte.height - y,
+          math.max(1, (height * fonte.height).round()),
+        ),
+      );
+      pngs.add(Uint8List.fromList(img.encodePng(ampliarParaOcr(recorte))));
+    }
+    return pngs;
+  }
+
+  final pngsSem = recortar(semVermelho);
+  final pngsVermelho = recortar(soVermelho);
   final fracoes = <double>[];
   final tamanhos = <int>[];
-  for (final (left, top, width, height) in regioes) {
-    final x = (left * semVermelho.width).round();
-    final y = (top * semVermelho.height).round();
-    final recorte = img.copyCrop(
-      semVermelho,
-      x: x,
-      y: y,
-      width: math.min(
-        semVermelho.width - x,
-        math.max(1, (width * semVermelho.width).round()),
-      ),
-      height: math.min(
-        semVermelho.height - y,
-        math.max(1, (height * semVermelho.height).round()),
-      ),
-    );
-    final ampliado = ampliarParaOcr(recorte);
-    pngs.add(Uint8List.fromList(img.encodePng(ampliado)));
+  for (var r = 0; r < regioes.length; r++) {
+    final (left, top, width, height) = regioes[r];
     fracoes.addAll([left, top, width, height]);
-    tamanhos.addAll([ampliado.width, ampliado.height]);
+    final decodificado = img.decodeImage(pngsSem[r])!;
+    tamanhos.addAll([decodificado.width, decodificado.height]);
   }
-  return (pngs, fracoes, tamanhos, divisoria);
+  return (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria);
 }
 
-/// Transcrição no aparelho, ML Kit latino, já limpa: OCR sobre a
-/// versão sem vermelho (acordes fora da imagem, não só do
-/// texto), por coluna quando a divisória e o cabeçalho são
-/// medidos com confiança, ampliado até 2× com teto, e limpeza
-/// de acordes, indicações S./A. e página sobre o texto como
-/// segunda rede. Continua revisável na tela — OCR erra, e quem
-/// confere é ele.
-Future<String> transcreverFicha(String caminhoImagem) async {
-  final bytes = await File(caminhoImagem).readAsBytes();
-  final (pngs, fracoes, tamanhos, divisoria) = await compute(
-    _prepararRegioesOcr,
-    bytes,
-  );
-  final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
-  try {
-    final linhas = <LinhaFichaOcr>[];
-    if (pngs.isEmpty) {
-      // Imagem que o decodificador não leu: tenta o caminho
-      // direto do ML Kit, sem preparação.
+/// OCR de um conjunto de regiões: linhas (para a transcrição) e
+/// elementos/palavras com caixa e confiança (para a ficha
+/// digital e a posição das notas).
+Future<(List<LinhaFichaOcr>, List<ElementoVisualFicha>)> _ocrRegioes(
+  TextRecognizer reconhecedor,
+  List<Uint8List> pngs,
+  List<double> fracoes,
+  List<int> tamanhos, {
+  required bool vermelho,
+  required String rotulo,
+}) async {
+  final linhas = <LinhaFichaOcr>[];
+  final elementos = <ElementoVisualFicha>[];
+  Rect caixaNaFicha(Rect b, int r) {
+    final left = fracoes[r * 4];
+    final top = fracoes[r * 4 + 1];
+    final width = fracoes[r * 4 + 2];
+    final height = fracoes[r * 4 + 3];
+    final pngLargura = tamanhos[r * 2];
+    final pngAltura = tamanhos[r * 2 + 1];
+    return Rect.fromLTRB(
+      (left + b.left / pngLargura * width).clamp(0.0, 1.0),
+      (top + b.top / pngAltura * height).clamp(0.0, 1.0),
+      (left + b.right / pngLargura * width).clamp(0.0, 1.0),
+      (top + b.bottom / pngAltura * height).clamp(0.0, 1.0),
+    );
+  }
+
+  for (var r = 0; r < pngs.length; r++) {
+    final temporario = File(
+      '${Directory.systemTemp.path}/shema_ocr_${rotulo}_$r.png',
+    );
+    try {
+      temporario.writeAsBytesSync(pngs[r], flush: true);
       final resultado = await reconhecedor.processImage(
-        InputImage.fromFilePath(caminhoImagem),
+        InputImage.fromFilePath(temporario.path),
       );
       for (final bloco in resultado.blocks) {
         for (final linha in bloco.lines) {
-          if (linha.text.trim().isNotEmpty) {
-            linhas.add(LinhaFichaOcr(linha.text.trim()));
-          }
-        }
-      }
-      return limparTranscricaoFicha(linhas);
-    }
-    for (var r = 0; r < pngs.length; r++) {
-      final temporario = File('${Directory.systemTemp.path}/shema_ocr_$r.png');
-      try {
-        temporario.writeAsBytesSync(pngs[r], flush: true);
-        final resultado = await reconhecedor.processImage(
-          InputImage.fromFilePath(temporario.path),
-        );
-        final left = fracoes[r * 4];
-        final top = fracoes[r * 4 + 1];
-        final width = fracoes[r * 4 + 2];
-        final height = fracoes[r * 4 + 3];
-        final pngLargura = tamanhos[r * 2];
-        final pngAltura = tamanhos[r * 2 + 1];
-        for (final bloco in resultado.blocks) {
-          for (final linha in bloco.lines) {
-            if (linha.text.trim().isEmpty) continue;
-            final b = linha.boundingBox;
-            // Caixa do recorte ampliado de volta para frações da
-            // ficha inteira: é ela que ordena as colunas.
-            final caixa = Rect.fromLTRB(
-              (left + b.left / pngLargura * width).clamp(0.0, 1.0),
-              (top + b.top / pngAltura * height).clamp(0.0, 1.0),
-              (left + b.right / pngLargura * width).clamp(0.0, 1.0),
-              (top + b.bottom / pngAltura * height).clamp(0.0, 1.0),
+          if (linha.text.trim().isEmpty) continue;
+          linhas.add(
+            LinhaFichaOcr(
+              linha.text.trim(),
+              caixa: caixaNaFicha(linha.boundingBox, r),
+              confianca: linha.confidence,
+            ),
+          );
+          if (linha.elements.isEmpty) {
+            elementos.add(
+              ElementoVisualFicha(
+                linha.text.trim(),
+                caixa: caixaNaFicha(linha.boundingBox, r),
+                vermelho: vermelho,
+                confianca: linha.confidence,
+              ),
             );
-            linhas.add(LinhaFichaOcr(linha.text.trim(), caixa: caixa));
+          } else {
+            for (final elemento in linha.elements) {
+              if (elemento.text.trim().isEmpty) continue;
+              elementos.add(
+                ElementoVisualFicha(
+                  elemento.text.trim(),
+                  caixa: caixaNaFicha(elemento.boundingBox, r),
+                  vermelho: vermelho,
+                  confianca: elemento.confidence ?? linha.confidence,
+                ),
+              );
+            }
           }
         }
-      } finally {
-        if (temporario.existsSync()) temporario.deleteSync();
       }
+    } finally {
+      if (temporario.existsSync()) temporario.deleteSync();
     }
-    return limparTranscricaoFicha(linhas, divisoriaColunas: divisoria);
+  }
+  return (linhas, elementos);
+}
+
+/// Resultado da análise visual: a ficha digital redesenhada e a
+/// transcrição separada, só com os versos como um poema.
+class ResultadoAnaliseFicha {
+  const ResultadoAnaliseFicha({
+    required this.digital,
+    required this.transcricao,
+  });
+  final FichaDigital digital;
+  final String transcricao;
+}
+
+/// Análise visual completa da ficha endireitada, no aparelho:
+/// leitura sem vermelho (versos) + leitura só do vermelho
+/// (notas nas posições) viram a ficha digital estruturada; a
+/// transcrição-poema sai da leitura dos versos, sem notas e sem
+/// S./A. Continua revisável na tela — OCR erra, quem confere é ele.
+Future<ResultadoAnaliseFicha> analisarFichaDigitalBytes(
+  Uint8List imagemTratada, {
+  String tituloFallback = '',
+}) async {
+  final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria) = await compute(
+    _prepararAnaliseFicha,
+    imagemTratada,
+  );
+  final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
+  try {
+    if (pngsSem.isEmpty) {
+      throw const FormatException('imagem ilegível');
+    }
+    final (linhas, elementosPretos) = await _ocrRegioes(
+      reconhecedor,
+      pngsSem,
+      fracoes,
+      tamanhos,
+      vermelho: false,
+      rotulo: 'versos',
+    );
+    final (_, elementosVermelhos) = await _ocrRegioes(
+      reconhecedor,
+      pngsVermelho,
+      fracoes,
+      tamanhos,
+      vermelho: true,
+      rotulo: 'notas',
+    );
+    final transcricao = limparTranscricaoFicha(
+      linhas,
+      divisoriaColunas: divisoria,
+    );
+    var digital = analisarElementosFichaDigital(
+      [...elementosPretos, ...elementosVermelhos],
+      divisoria: divisoria,
+      tituloFallback: tituloFallback,
+    );
+    if (digital.vazia && transcricao.isNotEmpty) {
+      digital = fichaDigitalDaTranscricao(
+        transcricao,
+        tituloFallback: tituloFallback,
+      );
+    }
+    return ResultadoAnaliseFicha(digital: digital, transcricao: transcricao);
   } finally {
     await reconhecedor.close();
+  }
+}
+
+/// Transcrição no aparelho, ML Kit latino, já limpa: só os
+/// versos como um poema, sem notas e sem S./A.
+Future<String> transcreverFicha(String caminhoImagem) async {
+  final bytes = await File(caminhoImagem).readAsBytes();
+  final resultado = await analisarFichaDigitalBytes(bytes);
+  return resultado.transcricao;
+}
+
+// ---------------------------------------------------------------------------
+// Escaneamento guiado: coleta por região, fusão e conferência
+// ---------------------------------------------------------------------------
+
+/// Leitura bruta de uma captura: linhas e elementos com caixa na
+/// ficha e confiança, mais a geometria medida (divisória e fim
+/// do cabeçalho) quando a captura é a ficha inteira.
+class LeituraCapturaFicha {
+  const LeituraCapturaFicha({
+    required this.linhas,
+    required this.elementos,
+    this.divisoria,
+    this.fimCabecalho,
+  });
+  final List<LinhaFichaOcr> linhas;
+  final List<ElementoVisualFicha> elementos;
+  final double? divisoria;
+  final double? fimCabecalho;
+}
+
+/// Lê uma imagem já tratada (ficha endireitada ou região
+/// aproximada reconstruída) nas duas versões: sem vermelho
+/// (versos) e só vermelho (notas), por região quando a
+/// geometria é medida. [fracaoNaFicha] mapeia as caixas de uma
+/// captura de região para o lugar dela na ficha inteira.
+Future<LeituraCapturaFicha> lerCapturaFicha(
+  Uint8List imagemTratada, {
+  Rect? fracaoNaFicha,
+}) async {
+  final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria) = await compute(
+    _prepararAnaliseFicha,
+    imagemTratada,
+  );
+  if (pngsSem.isEmpty) throw const FormatException('imagem ilegível');
+  final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
+  try {
+    final (linhas, pretos) = await _ocrRegioes(
+      reconhecedor,
+      pngsSem,
+      fracoes,
+      tamanhos,
+      vermelho: false,
+      rotulo: 'versos',
+    );
+    final (_, vermelhos) = await _ocrRegioes(
+      reconhecedor,
+      pngsVermelho,
+      fracoes,
+      tamanhos,
+      vermelho: true,
+      rotulo: 'notas',
+    );
+    Rect? mapear(Rect? caixa) {
+      if (caixa == null || fracaoNaFicha == null) return caixa;
+      return Rect.fromLTRB(
+        fracaoNaFicha.left + caixa.left * fracaoNaFicha.width,
+        fracaoNaFicha.top + caixa.top * fracaoNaFicha.height,
+        fracaoNaFicha.left + caixa.right * fracaoNaFicha.width,
+        fracaoNaFicha.top + caixa.bottom * fracaoNaFicha.height,
+      );
+    }
+
+    return LeituraCapturaFicha(
+      linhas: [
+        for (final l in linhas)
+          LinhaFichaOcr(l.texto, caixa: mapear(l.caixa), confianca: l.confianca),
+      ],
+      elementos: [
+        for (final e in [...pretos, ...vermelhos])
+          ElementoVisualFicha(
+            e.texto,
+            caixa: mapear(e.caixa),
+            vermelho: e.vermelho,
+            confianca: e.confianca,
+          ),
+      ],
+      divisoria: divisoria,
+      fimCabecalho: fracoes.length >= 12 ? fracoes[3] : null,
+    );
+  } finally {
+    await reconhecedor.close();
+  }
+}
+
+RegiaoFicha _regiaoDaEtapa(EtapaGuiada etapa) => switch (etapa) {
+  EtapaGuiada.fichaInteira => RegiaoFicha.fichaInteira,
+  EtapaGuiada.cabecalho => RegiaoFicha.cabecalho,
+  EtapaGuiada.colunaEsquerda => RegiaoFicha.colunaEsquerda,
+  EtapaGuiada.colunaDireita => RegiaoFicha.colunaDireita,
+};
+
+EtapaGuiada _etapaDaRegiao(RegiaoFicha regiao) => switch (regiao) {
+  RegiaoFicha.fichaInteira => EtapaGuiada.fichaInteira,
+  RegiaoFicha.cabecalho => EtapaGuiada.cabecalho,
+  RegiaoFicha.colunaEsquerda => EtapaGuiada.colunaEsquerda,
+  RegiaoFicha.colunaDireita => EtapaGuiada.colunaDireita,
+};
+
+/// Sessão do escaneamento guiado: ele aproxima a câmera e passa
+/// coluna por coluna; a sessão coleta cada captura, funde as
+/// leituras por votação, monta a ficha digital progressivamente,
+/// confere a estrutura e indica onde falta clareza — pedindo
+/// repassar só aquela região. O editor continua como reserva
+/// na revisão, não como caminho principal. Tudo no aparelho.
+class SessaoEscaneamentoFicha {
+  SessaoEscaneamentoFicha({required this.tituloFallback, this.lerCaptura});
+
+  final String tituloFallback;
+
+  /// Só para teste: leitura de captura injetada (sem ML Kit).
+  final Future<LeituraCapturaFicha> Function(
+    EtapaGuiada etapa,
+    Uint8List bytesFoto,
+    CantosFicha? cantos,
+  )?
+  lerCaptura;
+
+  final List<LeituraRegiao> _leituras = [];
+  double _divisoria = 0.46;
+  double _fimCabecalho = 0.12;
+  Uint8List? imagemInteiraTratada;
+  FichaDigital? _digitalBase;
+
+  List<LeituraRegiao> get leituras => List.unmodifiable(_leituras);
+  Map<RegiaoFicha, ClarezaRegiao> get clarezas => avaliarClarezas(_leituras);
+  ConferenciaFicha get conferencia => conferirDeLeituras(_leituras);
+
+  Rect _fracaoRegiao(RegiaoFicha regiao) => switch (regiao) {
+    RegiaoFicha.cabecalho => Rect.fromLTWH(0, 0, 1, _fimCabecalho),
+    RegiaoFicha.colunaEsquerda => Rect.fromLTWH(
+      0,
+      _fimCabecalho,
+      _divisoria,
+      1 - _fimCabecalho,
+    ),
+    RegiaoFicha.colunaDireita => Rect.fromLTWH(
+      _divisoria,
+      _fimCabecalho,
+      1 - _divisoria,
+      1 - _fimCabecalho,
+    ),
+    RegiaoFicha.fichaInteira => const Rect.fromLTWH(0, 0, 1, 1),
+  };
+
+  CaixaNormalizada? _caixa(Rect? caixa) => caixa == null
+      ? null
+      : CaixaNormalizada(
+          esquerda: caixa.left,
+          topo: caixa.top,
+          direita: caixa.right,
+          base: caixa.bottom,
+        );
+
+  /// Converte uma leitura bruta em votos por região. Na ficha
+  /// inteira, as linhas são repartidas pela geometria medida —
+  /// já é o primeiro voto de cada região; na aproximação, a
+  /// captura inteira vota na sua região.
+  void _registrar(EtapaGuiada etapa, LeituraCapturaFicha leitura) {
+    if (leitura.divisoria != null) _divisoria = leitura.divisoria!;
+    if (leitura.fimCabecalho != null && leitura.fimCabecalho! > 0) {
+      _fimCabecalho = leitura.fimCabecalho!;
+    }
+    RegiaoFicha regiaoDaCaixa(Rect? caixa) {
+      if (etapa != EtapaGuiada.fichaInteira) return _regiaoDaEtapa(etapa);
+      if (caixa == null) return RegiaoFicha.colunaEsquerda;
+      if (caixa.center.dy < _fimCabecalho) return RegiaoFicha.cabecalho;
+      return caixa.center.dx < _divisoria
+          ? RegiaoFicha.colunaEsquerda
+          : RegiaoFicha.colunaDireita;
+    }
+
+    final agora = DateTime.now();
+    for (final regiao in [
+      RegiaoFicha.cabecalho,
+      RegiaoFicha.colunaEsquerda,
+      RegiaoFicha.colunaDireita,
+    ]) {
+      if (etapa != EtapaGuiada.fichaInteira &&
+          regiao != _regiaoDaEtapa(etapa)) {
+        continue;
+      }
+      final linhas = <LinhaLeitura>[];
+      final acordes = <AcordeLeitura>[];
+      for (final linha in leitura.linhas) {
+        if (regiaoDaCaixa(linha.caixa) != regiao) continue;
+        linhas.add(
+          LinhaLeitura(
+            linha.texto,
+            confianca: linha.confianca ?? 0.75,
+            caixa: _caixa(linha.caixa),
+          ),
+        );
+      }
+      for (final elemento in leitura.elementos) {
+        if (!elemento.vermelho) continue;
+        if (regiaoDaCaixa(elemento.caixa) != regiao) continue;
+        if (regiao == RegiaoFicha.cabecalho &&
+            !ehTokenAcordeDigital(elemento.texto, exigirSufixo: true)) {
+          // Título vermelho do cabeçalho vota como linha.
+          linhas.add(
+            LinhaLeitura(
+              elemento.texto,
+              confianca: elemento.confianca ?? 0.75,
+              caixa: _caixa(elemento.caixa),
+              vermelho: true,
+            ),
+          );
+        } else if (ehTokenAcordeDigital(elemento.texto)) {
+          acordes.add(
+            AcordeLeitura(
+              normalizarAcorde(elemento.texto),
+              confianca: elemento.confianca ?? 0.75,
+              caixa: _caixa(elemento.caixa),
+            ),
+          );
+        }
+      }
+      if (linhas.isEmpty && acordes.isEmpty) continue;
+      _leituras.add(
+        LeituraRegiao(
+          regiao: regiao,
+          linhas: linhas,
+          acordes: acordes,
+          timestamp: agora,
+        ),
+      );
+    }
+  }
+
+  /// Ficha digital montada do que já foi coletado, fundindo as
+  /// leituras: é a montagem progressiva mostrada na câmera e o
+  /// resultado final da sessão.
+  FichaDigital montarDigital() {
+    final fusoes = fundirLeituras(_leituras);
+    final elementos = <ElementoVisualFicha>[];
+    for (final fusao in fusoes.values) {
+      for (final linha in fusao.linhas) {
+        final caixa = linha.caixa;
+        final palavras = linha.texto.split(RegExp(r'\s+'));
+        for (var i = 0; i < palavras.length; i++) {
+          if (palavras[i].isEmpty) continue;
+          Rect? caixaPalavra;
+          if (caixa != null) {
+            final largura = caixa.largura / palavras.length;
+            caixaPalavra = Rect.fromLTRB(
+              caixa.esquerda + largura * i,
+              caixa.topo,
+              caixa.esquerda + largura * (i + 1),
+              caixa.base,
+            );
+          }
+          elementos.add(
+            ElementoVisualFicha(
+              palavras[i],
+              caixa: caixaPalavra,
+              vermelho: linha.vermelho,
+              confianca: linha.confiancaFundida,
+            ),
+          );
+        }
+      }
+      for (final acorde in fusao.acordes) {
+        final caixa = acorde.caixa;
+        elementos.add(
+          ElementoVisualFicha(
+            acorde.texto,
+            caixa: caixa == null
+                ? null
+                : Rect.fromLTRB(
+                    caixa.esquerda,
+                    caixa.topo,
+                    caixa.direita,
+                    caixa.base,
+                  ),
+            vermelho: true,
+            confianca: acorde.confiancaFundida,
+          ),
+        );
+      }
+    }
+    final digital = analisarElementosFichaDigital(
+      elementos,
+      divisoria: _divisoria,
+      tituloFallback: tituloFallback,
+    );
+    if (!digital.vazia) return digital;
+    return _digitalBase ??
+        FichaDigital(titulo: tituloFallback.toUpperCase(), colunas: const [[]]);
+  }
+
+  String montarTranscricao() {
+    final fusoes = fundirLeituras(_leituras);
+    final linhas = <LinhaFichaOcr>[
+      for (final fusao in fusoes.values)
+        for (final linha in fusao.linhas)
+          LinhaFichaOcr(
+            linha.texto,
+            caixa: linha.caixa == null
+                ? null
+                : Rect.fromLTRB(
+                    linha.caixa!.esquerda,
+                    linha.caixa!.topo,
+                    linha.caixa!.direita,
+                    linha.caixa!.base,
+                  ),
+            confianca: linha.confiancaFundida,
+          ),
+    ];
+    final poema = limparTranscricaoFicha(
+      linhas,
+      divisoriaColunas: _divisoria,
+    );
+    if (poema.isNotEmpty) return poema;
+    return transcricaoDaFichaDigital(montarDigital());
+  }
+
+  ResultadoAnaliseFicha resultadoFinal() => ResultadoAnaliseFicha(
+    digital: montarDigital(),
+    transcricao: montarTranscricao(),
+  );
+
+  Map<EtapaGuiada, double> get clarezasPorEtapa => {
+    for (final entrada in clarezas.entries)
+      _etapaDaRegiao(entrada.key): entrada.value.pontuacao,
+  };
+
+  /// Conferência de uma captura da câmera guiada: lê, registra
+  /// os votos, funde, monta e decide — clara avança; falta
+  /// clareza repassa só aquela região, dizendo o motivo.
+  Future<DecisaoEtapa> conferir(
+    EtapaGuiada etapa,
+    Uint8List bytesFoto,
+    CantosFicha? cantos,
+  ) async {
+    try {
+      final LeituraCapturaFicha leitura;
+      if (lerCaptura != null) {
+        leitura = await lerCaptura!(etapa, bytesFoto, cantos);
+      } else if (etapa == EtapaGuiada.fichaInteira) {
+        final processada = await processarFichaCompletaEmIsolate(
+          bytesFoto,
+          cantos ?? detectarCantosBytes(bytesFoto),
+        );
+        imagemInteiraTratada = processada.imagem;
+        leitura = await lerCapturaFicha(processada.imagem);
+        _digitalBase = analisarElementosFichaDigital(
+          leitura.elementos,
+          divisoria: leitura.divisoria,
+          tituloFallback: tituloFallback,
+        );
+      } else {
+        // Aproximação: reconstrução da região e leitura com as
+        // caixas mapeadas para o lugar dela na ficha.
+        final foto = img.decodeImage(bytesFoto);
+        if (foto == null) throw const FormatException('imagem ilegível');
+        final tratada = reconstruirFicha(img.bakeOrientation(foto));
+        leitura = await lerCapturaFicha(
+          Uint8List.fromList(img.encodeJpg(tratada, quality: 92)),
+          fracaoNaFicha: _fracaoRegiao(_regiaoDaEtapa(etapa)),
+        );
+      }
+      _registrar(etapa, leitura);
+    } catch (_) {
+      return DecisaoEtapa(
+        repetir: true,
+        mensagem: 'Não li essa parte. ${etapa.instrucao}',
+        clarezas: clarezasPorEtapa,
+        parcial: _leituras.isEmpty ? null : montarDigital(),
+      );
+    }
+    final mapa = clarezas;
+    final parcial = montarDigital();
+    if (etapa == EtapaGuiada.fichaInteira) {
+      return DecisaoEtapa(
+        repetir: false,
+        mensagem: 'Guardei a ficha. Agora aproxime do título',
+        clarezas: clarezasPorEtapa,
+        parcial: parcial,
+      );
+    }
+    final clareza = mapa[_regiaoDaEtapa(etapa)]!;
+    final repetir = clareza.estado == EstadoClareza.faltaClareza;
+    return DecisaoEtapa(
+      repetir: repetir,
+      mensagem: repetir
+          ? clareza.motivo
+          : 'Guardei ${etapa.rotulo.toLowerCase()}',
+      clarezas: clarezasPorEtapa,
+      parcial: parcial,
+    );
   }
 }
 
@@ -1777,6 +2290,11 @@ Future<String> transcreverFicha(String caminhoImagem) async {
 
 typedef SeletorFotoFicha = Future<Uint8List?> Function(bool camera);
 typedef TranscritorFicha = Future<String> Function(String caminho);
+
+/// Só para teste e print: análise visual injetada.
+typedef AnalisadorFicha = Future<ResultadoAnaliseFicha> Function(
+  Uint8List imagemTratada,
+);
 
 /// Galeria, opção secundária. Fotografar é na câmera do próprio
 /// Shemá — nunca no app de câmera do celular.
@@ -1789,6 +2307,11 @@ Future<Uint8List?> _escolherFoto(bool camera) async {
   return escolhida?.readAsBytes();
 }
 
+/// Papel da ficha digital na cor do cartão da etapa, clareado
+/// para o vermelho das notas manter contraste.
+Color _corPapelFicha(CantoCaminho canto) =>
+    Color.lerp(Color(corFundoCanto(canto.cor)), Colors.white, 0.55)!;
+
 class FichaCantoScreen extends StatefulWidget {
   const FichaCantoScreen({
     super.key,
@@ -1796,6 +2319,7 @@ class FichaCantoScreen extends StatefulWidget {
     this.base,
     this.seletorFoto,
     this.transcritor,
+    this.analisador,
   });
   final CantoCaminho canto;
 
@@ -1803,6 +2327,7 @@ class FichaCantoScreen extends StatefulWidget {
   final Directory? base;
   final SeletorFotoFicha? seletorFoto;
   final TranscritorFicha? transcritor;
+  final AnalisadorFicha? analisador;
 
   @override
   State<FichaCantoScreen> createState() => _FichaCantoScreenState();
@@ -1836,17 +2361,46 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
       Uint8List? bytes;
       CantosFicha? cantosAoVivo;
       if (camera && widget.seletorFoto == null) {
-        // Câmera do próprio Shemá: prévia, moldura e captura dentro
-        // do app, sem abrir o app de câmera do celular.
+        // Câmera do próprio Shemá, guiada por regiões: ficha
+        // inteira, depois ele aproxima e passa cabeçalho e
+        // coluna por coluna enquanto a sessão coleta, funde,
+        // monta e confere, pedindo repassar só onde falta
+        // clareza. Sem abrir o app de câmera do celular.
+        final sessao = SessaoEscaneamentoFicha(
+          tituloFallback: widget.canto.nome,
+        );
         final resultado = await Navigator.of(context)
             .push<ResultadoCameraFicha>(
               MaterialPageRoute<ResultadoCameraFicha>(
-                builder: (_) => const CameraFichaScreen(),
+                builder: (_) => CameraFichaScreen(
+                  etapasGuiadas: EtapaGuiada.values,
+                  conferirEtapa: sessao.conferir,
+                ),
               ),
             );
         if (!mounted) return;
         if (resultado?.usarGaleria ?? false) {
           bytes = await _escolherFoto(false);
+        } else if (resultado?.guiadoConcluido ?? false) {
+          final guardada = await Navigator.of(context).push<FichaGuardada>(
+            MaterialPageRoute<FichaGuardada>(
+              builder: (_) => _RevisaoFichaScreen(
+                canto: widget.canto,
+                imagemTratada:
+                    sessao.imagemInteiraTratada ??
+                    resultado!.bytesFoto ??
+                    Uint8List(0),
+                base: widget.base,
+                resultadoPronto: sessao.resultadoFinal(),
+                clarezasGuiadas: sessao.clarezasPorEtapa,
+                conferencia: sessao.conferencia,
+              ),
+            ),
+          );
+          if (guardada != null && mounted) {
+            setState(() => _ficha = guardada);
+          }
+          return;
         } else {
           bytes = resultado?.bytesFoto;
           cantosAoVivo = resultado?.cantos;
@@ -1863,6 +2417,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
             cantosIniciais: cantosAoVivo,
             base: widget.base,
             transcritor: widget.transcritor,
+            analisador: widget.analisador,
           ),
         ),
       );
@@ -1881,97 +2436,164 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
   @override
   Widget build(BuildContext context) {
     final ficha = _ficha;
+    final deitado = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final areaFicha = _carregando
+        ? const Center(child: CircularProgressIndicator())
+        : ficha == null
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.document_scanner,
+                size: 84,
+                color: ShemaColors.douradoClaro,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Escaneia a tua ficha',
+                textAlign: TextAlign.center,
+                style: estiloTitulo(28),
+              ),
+            ],
+          )
+        : ficha.digital != null
+        ? Center(
+            child: FichaDigitalView(
+              ficha: ficha.digital!,
+              zoom: true,
+              corPapel: _corPapelFicha(widget.canto),
+            ),
+          )
+        : ficha.imagem != null
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: Image.file(
+              ficha.imagem!,
+              fit: BoxFit.contain,
+              width: double.infinity,
+            ),
+          )
+        : const SizedBox.shrink();
+    final botoes = <Widget>[
+      if (ficha != null) ...[
+        Row(
+          children: [
+            Expanded(
+              child: BotaoPrincipal(
+                texto: 'Ler o texto',
+                icone: Icons.menu_book,
+                altura: 56,
+                cor: ShemaColors.dourado,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _TextoFichaScreen(
+                      canto: widget.canto,
+                      texto: ficha.texto,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (ficha.digital != null) ...[
+              const SizedBox(width: 9),
+              Expanded(
+                child: BotaoPrincipal(
+                  texto: 'Editar ficha',
+                  icone: Icons.edit_note,
+                  altura: 56,
+                  cor: ShemaColors.oliva,
+                  onPressed: () async {
+                    final editada = await Navigator.of(context)
+                        .push<FichaDigital>(
+                          MaterialPageRoute<FichaDigital>(
+                            builder: (_) => _EditorFichaDigitalScreen(
+                              ficha: ficha.digital!,
+                            ),
+                          ),
+                        );
+                    if (editada == null || !mounted) return;
+                    final guardada = await guardarFicha(
+                      widget.canto.nome,
+                      null,
+                      transcricaoDaFichaDigital(editada),
+                      widget.base,
+                      editada,
+                    );
+                    if (mounted) setState(() => _ficha = guardada);
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 9),
+      ],
+      Row(
+        children: [
+          Expanded(
+            child: BotaoPrincipal(
+              texto: ficha == null ? 'Escanear' : 'Escanear de novo',
+              icone: Icons.photo_camera,
+              altura: 56,
+              cor: ShemaColors.oliva,
+              onPressed: _ocupado ? null : () => _escanear(true),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: BotaoPrincipal(
+              texto: 'Galeria',
+              icone: Icons.photo_library,
+              altura: 56,
+              cor: ShemaColors.azul,
+              onPressed: _ocupado ? null : () => _escanear(false),
+            ),
+          ),
+        ],
+      ),
+      if (ficha != null) ...[
+        const SizedBox(height: 9),
+        TextButton.icon(
+          onPressed: () async {
+            await apagarFicha(widget.canto.nome, widget.base);
+            if (mounted) setState(() => _ficha = null);
+          },
+          icon: const Icon(Icons.delete_outline),
+          label: const Text('Apagar minha ficha'),
+        ),
+      ],
+    ];
     return Scaffold(
       body: FundoShema(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: Column(
-            children: [
-              Cabecalho(titulo: widget.canto.nome),
-              const SizedBox(height: 10),
-              Expanded(
-                child: _carregando
-                    ? const Center(child: CircularProgressIndicator())
-                    : ficha == null
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+          child: deitado
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: areaFicha),
+                    const SizedBox(width: 16),
+                    SizedBox(
+                      width: 330,
+                      child: Column(
                         children: [
-                          const Icon(
-                            Icons.document_scanner,
-                            size: 84,
-                            color: ShemaColors.douradoClaro,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Escaneia a tua ficha',
-                            textAlign: TextAlign.center,
-                            style: estiloTitulo(28),
-                          ),
+                          Cabecalho(titulo: widget.canto.nome),
+                          const Spacer(),
+                          ...botoes,
                         ],
-                      )
-                    : ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: Image.file(
-                          ficha.imagem,
-                          fit: BoxFit.contain,
-                          width: double.infinity,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 14),
-              if (ficha != null) ...[
-                BotaoPrincipal(
-                  texto: 'Ler o texto',
-                  icone: Icons.menu_book,
-                  altura: 56,
-                  cor: ShemaColors.dourado,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _TextoFichaScreen(
-                        canto: widget.canto,
-                        texto: ficha.texto,
                       ),
                     ),
-                  ),
+                  ],
+                )
+              : Column(
+                  children: [
+                    Cabecalho(titulo: widget.canto.nome),
+                    const SizedBox(height: 10),
+                    Expanded(child: areaFicha),
+                    const SizedBox(height: 14),
+                    ...botoes,
+                  ],
                 ),
-                const SizedBox(height: 9),
-              ],
-              Row(
-                children: [
-                  Expanded(
-                    child: BotaoPrincipal(
-                      texto: ficha == null ? 'Escanear' : 'Escanear de novo',
-                      icone: Icons.photo_camera,
-                      altura: 56,
-                      cor: ShemaColors.oliva,
-                      onPressed: _ocupado ? null : () => _escanear(true),
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: BotaoPrincipal(
-                      texto: 'Galeria',
-                      icone: Icons.photo_library,
-                      altura: 56,
-                      cor: ShemaColors.azul,
-                      onPressed: _ocupado ? null : () => _escanear(false),
-                    ),
-                  ),
-                ],
-              ),
-              if (ficha != null) ...[
-                const SizedBox(height: 9),
-                TextButton.icon(
-                  onPressed: () async {
-                    await apagarFicha(widget.canto.nome, widget.base);
-                    if (mounted) setState(() => _ficha = null);
-                  },
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Apagar minha ficha'),
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );
@@ -1987,6 +2609,7 @@ class _RecorteFichaScreen extends StatefulWidget {
     this.cantosIniciais,
     this.base,
     this.transcritor,
+    this.analisador,
   });
   final CantoCaminho canto;
   final Uint8List bytesFoto;
@@ -1995,6 +2618,7 @@ class _RecorteFichaScreen extends StatefulWidget {
   final CantosFicha? cantosIniciais;
   final Directory? base;
   final TranscritorFicha? transcritor;
+  final AnalisadorFicha? analisador;
 
   @override
   State<_RecorteFichaScreen> createState() => _RecorteFichaScreenState();
@@ -2050,9 +2674,9 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
           builder: (_) => _RevisaoFichaScreen(
             canto: widget.canto,
             imagemTratada: processada.imagem,
-            imagemOcr: processada.imagemOcr,
             base: widget.base,
             transcritor: widget.transcritor,
+            analisador: widget.analisador,
           ),
         ),
       );
@@ -2145,7 +2769,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
               ),
               const SizedBox(height: 14),
               BotaoPrincipal(
-                texto: _processando ? 'Reconstruindo…' : 'Reconstruir a ficha',
+                texto: _processando ? 'Analisando…' : 'Analisar a ficha',
                 icone: Icons.crop,
                 altura: 58,
                 cor: ShemaColors.dourado,
@@ -2198,24 +2822,35 @@ class _QuadPainter extends CustomPainter {
       antigo.cantos != cantos || antigo.retangulo != retangulo;
 }
 
-/// Revisão: ficha tratada em cima, transcrição editável embaixo.
+/// Revisão antes de guardar: a ficha digital redesenhada em
+/// cima (a foto só aparece para comparar), editor estruturado e
+/// transcrição-poema editável embaixo.
 class _RevisaoFichaScreen extends StatefulWidget {
   const _RevisaoFichaScreen({
     required this.canto,
     required this.imagemTratada,
-    this.imagemOcr,
     this.base,
     this.transcritor,
+    this.analisador,
+    this.resultadoPronto,
+    this.clarezasGuiadas,
+    this.conferencia,
   });
   final CantoCaminho canto;
 
-  /// Ficha digital limpa, a que é mostrada e guardada.
+  /// Ficha endireitada, fonte da análise visual. Não é guardada:
+  /// o que fica é a versão digital redesenhada.
   final Uint8List imagemTratada;
-
-  /// Versão sem vermelho para o OCR (remoção mais gentil).
-  final Uint8List? imagemOcr;
   final Directory? base;
   final TranscritorFicha? transcritor;
+  final AnalisadorFicha? analisador;
+
+  /// Escaneamento guiado já coletou, fundiu e conferiu: a
+  /// revisão abre com a ficha pronta e o mapa de clareza, sem
+  /// ele precisar analisar texto. Editor é só reserva.
+  final ResultadoAnaliseFicha? resultadoPronto;
+  final Map<EtapaGuiada, double>? clarezasGuiadas;
+  final ConferenciaFicha? conferencia;
 
   @override
   State<_RevisaoFichaScreen> createState() => _RevisaoFichaScreenState();
@@ -2223,13 +2858,15 @@ class _RevisaoFichaScreen extends StatefulWidget {
 
 class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
   final _controlador = TextEditingController();
-  bool _transcrevendo = true;
+  FichaDigital? _digital;
+  bool _analisando = true;
   bool _salvando = false;
+  bool _mostrarFoto = false;
 
   @override
   void initState() {
     super.initState();
-    _transcrever();
+    _analisar();
   }
 
   @override
@@ -2238,44 +2875,335 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
     super.dispose();
   }
 
-  Future<void> _transcrever() async {
+  Future<void> _analisar() async {
     try {
-      final temporario = File(
-        '${Directory.systemTemp.path}/shema_transcricao.jpg',
-      );
-      temporario.writeAsBytesSync(
-        widget.imagemOcr ?? widget.imagemTratada,
-        flush: true,
-      );
-      final texto = await (widget.transcritor ?? transcreverFicha)(
-        temporario.path,
-      );
-      if (temporario.existsSync()) temporario.deleteSync();
-      if (mounted) _controlador.text = texto;
-    } catch (_) {
-      // Sem transcrição automática, a pessoa escreve ou cola o texto.
+      final ResultadoAnaliseFicha resultado;
+      if (widget.resultadoPronto != null) {
+        resultado = widget.resultadoPronto!;
+        if (mounted) {
+          setState(() {
+            _digital = resultado.digital;
+            _controlador.text = resultado.transcricao;
+          });
+        }
+        return;
+      }
+      if (widget.analisador != null) {
+        resultado = await widget.analisador!(widget.imagemTratada);
+      } else if (widget.transcritor != null) {
+        // Caminho injetado de teste: só poema, estrutura derivada.
+        final temporario = File(
+          '${Directory.systemTemp.path}/shema_transcricao.jpg',
+        );
+        temporario.writeAsBytesSync(widget.imagemTratada, flush: true);
+        final texto = await widget.transcritor!(temporario.path);
+        if (temporario.existsSync()) temporario.deleteSync();
+        resultado = ResultadoAnaliseFicha(
+          digital: fichaDigitalDaTranscricao(
+            texto,
+            tituloFallback: widget.canto.nome,
+          ),
+          transcricao: texto,
+        );
+      } else {
+        resultado = await analisarFichaDigitalBytes(
+          widget.imagemTratada,
+          tituloFallback: widget.canto.nome,
+        );
+      }
       if (mounted) {
+        setState(() {
+          _digital = resultado.digital;
+          _controlador.text = resultado.transcricao;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _digital = FichaDigital(
+            titulo: widget.canto.nome.toUpperCase(),
+            colunas: const [[]],
+          );
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Não deu para transcrever. Escreve o texto aqui.'),
+            content: Text('Não deu para analisar. Edita a ficha aqui.'),
           ),
         );
       }
     } finally {
-      if (mounted) setState(() => _transcrevendo = false);
+      if (mounted) setState(() => _analisando = false);
+    }
+  }
+
+  Future<void> _editar() async {
+    final digital = _digital;
+    if (digital == null) return;
+    // O poema editado entra na ficha antes de abrir o editor.
+    final atual = aplicarTranscricaoEditada(digital, _controlador.text);
+    final editada = await Navigator.of(context).push<FichaDigital>(
+      MaterialPageRoute<FichaDigital>(
+        builder: (_) => _EditorFichaDigitalScreen(ficha: atual),
+      ),
+    );
+    if (editada != null && mounted) {
+      setState(() {
+        _digital = editada;
+        _controlador.text = transcricaoDaFichaDigital(editada);
+      });
     }
   }
 
   Future<void> _salvar() async {
-    if (_salvando) return;
+    final digital = _digital;
+    if (_salvando || digital == null) return;
     setState(() => _salvando = true);
+    final poema = _controlador.text.trim();
+    final digitalFinal = aplicarTranscricaoEditada(digital, poema);
     final guardada = await guardarFicha(
       widget.canto.nome,
-      widget.imagemTratada,
-      _controlador.text.trim(),
+      null,
+      poema,
       widget.base,
+      digitalFinal,
     );
     if (mounted) Navigator.of(context).pop(guardada);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final digital = _digital;
+    return Scaffold(
+      body: FundoShema(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            children: [
+              const Cabecalho(titulo: 'Confere a ficha'),
+              if (widget.clarezasGuiadas != null) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: [
+                    for (final etapa in EtapaGuiada.values.skip(1))
+                      Builder(
+                        builder: (_) {
+                          final clareza =
+                              widget.clarezasGuiadas![etapa] ?? 0;
+                          final cor = clareza >= 0.75
+                              ? const Color(0xFF2E7D46)
+                              : clareza >= 0.5
+                              ? ShemaColors.dourado
+                              : const Color(0xFFB3261E);
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ShemaColors.marfim,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: cor, width: 2),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  clareza >= 0.75
+                                      ? Icons.check_circle
+                                      : Icons.visibility_off,
+                                  color: cor,
+                                  size: 17,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  etapa.rotuloCurto,
+                                  style: const TextStyle(
+                                    color: ShemaColors.tinta,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 10),
+              Expanded(
+                flex: 6,
+                child: _analisando || digital == null
+                    ? const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 12),
+                            Text('Analisando a ficha…'),
+                          ],
+                        ),
+                      )
+                    : _mostrarFoto
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: Image.memory(
+                          widget.imagemTratada,
+                          fit: BoxFit.contain,
+                          width: double.infinity,
+                        ),
+                      )
+                    : Center(
+                        child: FichaDigitalView(
+                          ficha: digital,
+                          zoom: true,
+                          corPapel: _corPapelFicha(widget.canto),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: _mostrarFoto ? 'Ficha digital' : 'Ver foto',
+                      icone: _mostrarFoto
+                          ? Icons.description
+                          : Icons.photo_camera,
+                      altura: 50,
+                      cor: ShemaColors.azul,
+                      onPressed: _analisando
+                          ? null
+                          : () => setState(() => _mostrarFoto = !_mostrarFoto),
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: 'Editar ficha',
+                      icone: Icons.edit_note,
+                      altura: 50,
+                      cor: ShemaColors.oliva,
+                      onPressed: _analisando ? null : _editar,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                flex: 4,
+                child: TextField(
+                  controller: _controlador,
+                  expands: true,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    height: 1.45,
+                    color: ShemaColors.tinta,
+                  ),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: ShemaColors.marfim,
+                    hintText: 'Texto da ficha',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(4),
+                      borderSide: const BorderSide(
+                        color: ShemaColors.dourado,
+                        width: 2.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              BotaoPrincipal(
+                texto: 'Salvar minha ficha',
+                icone: Icons.check,
+                altura: 58,
+                cor: ShemaColors.dourado,
+                onPressed: _analisando || _salvando ? null : _salvar,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Editor estruturado da ficha digital: título, referência e as
+/// duas colunas, com notas entre colchetes e S./A. no começo do
+/// bloco. É a revisão de verdade antes de guardar.
+class _EditorFichaDigitalScreen extends StatefulWidget {
+  const _EditorFichaDigitalScreen({required this.ficha});
+  final FichaDigital ficha;
+
+  @override
+  State<_EditorFichaDigitalScreen> createState() =>
+      _EditorFichaDigitalScreenState();
+}
+
+class _EditorFichaDigitalScreenState extends State<_EditorFichaDigitalScreen> {
+  late final _titulo = TextEditingController(text: widget.ficha.titulo);
+  late final _referencia = TextEditingController(
+    text: widget.ficha.referencia ?? '',
+  );
+  late final _coluna1 = TextEditingController(
+    text: widget.ficha.colunas.isNotEmpty
+        ? colunaParaRevisao(widget.ficha.colunas[0])
+        : '',
+  );
+  late final _coluna2 = TextEditingController(
+    text: widget.ficha.colunas.length > 1
+        ? colunaParaRevisao(widget.ficha.colunas[1])
+        : '',
+  );
+
+  @override
+  void dispose() {
+    _titulo.dispose();
+    _referencia.dispose();
+    _coluna1.dispose();
+    _coluna2.dispose();
+    super.dispose();
+  }
+
+  Widget _campo(
+    TextEditingController controlador,
+    String rotulo, {
+    bool expandir = false,
+  }) {
+    return TextField(
+      controller: controlador,
+      expands: expandir,
+      maxLines: expandir ? null : 1,
+      textAlignVertical: TextAlignVertical.top,
+      style: const TextStyle(
+        fontSize: 16,
+        height: 1.4,
+        color: ShemaColors.tinta,
+      ),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: ShemaColors.marfim,
+        labelText: rotulo,
+        labelStyle: const TextStyle(
+          color: ShemaColors.tinta,
+          fontWeight: FontWeight.w700,
+        ),
+        floatingLabelStyle: const TextStyle(
+          color: ShemaColors.tinta,
+          fontWeight: FontWeight.w800,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: ShemaColors.dourado, width: 2.4),
+        ),
+      ),
+    );
   }
 
   @override
@@ -2286,64 +3214,55 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child: Column(
             children: [
-              const Cabecalho(titulo: 'Confere o texto'),
+              const Cabecalho(titulo: 'Editar ficha'),
               const SizedBox(height: 10),
+              _campo(_titulo, 'Título'),
+              const SizedBox(height: 9),
+              _campo(_referencia, 'Referência'),
+              const SizedBox(height: 9),
               Expanded(
-                flex: 5,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: Image.memory(
-                    widget.imagemTratada,
-                    fit: BoxFit.contain,
-                    width: double.infinity,
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _campo(
+                        _coluna1,
+                        'Coluna 1 · [nota] verso',
+                        expandir: true,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: _campo(
+                        _coluna2,
+                        'Coluna 2 · [nota] verso',
+                        expandir: true,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
-              Expanded(
-                flex: 4,
-                child: _transcrevendo
-                    ? const Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(),
-                            SizedBox(height: 12),
-                            Text('Transcrevendo…'),
-                          ],
-                        ),
-                      )
-                    : TextField(
-                        controller: _controlador,
-                        expands: true,
-                        maxLines: null,
-                        textAlignVertical: TextAlignVertical.top,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          height: 1.45,
-                          color: ShemaColors.tinta,
-                        ),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: ShemaColors.marfim,
-                          hintText: 'Texto da ficha',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(4),
-                            borderSide: const BorderSide(
-                              color: ShemaColors.dourado,
-                              width: 2.4,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 14),
               BotaoPrincipal(
-                texto: 'Salvar minha ficha',
+                texto: 'Pronto',
                 icone: Icons.check,
                 altura: 58,
                 cor: ShemaColors.dourado,
-                onPressed: _transcrevendo || _salvando ? null : _salvar,
+                onPressed: () {
+                  final colunas = [
+                    colunaDaRevisao(_coluna1.text),
+                    colunaDaRevisao(_coluna2.text),
+                  ].where((coluna) => coluna.isNotEmpty).toList();
+                  Navigator.of(context).pop(
+                    widget.ficha.copyWith(
+                      titulo: _titulo.text.trim(),
+                      referencia: _referencia.text.trim().isEmpty
+                          ? null
+                          : _referencia.text.trim(),
+                      colunas: colunas.isEmpty ? const [[]] : colunas,
+                    ),
+                  );
+                },
               ),
             ],
           ),

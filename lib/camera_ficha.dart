@@ -6,8 +6,9 @@
 /// (bordas pela saturação do papel nos planos de cor, área,
 /// estabilidade, nitidez, brilho), estado claro na
 /// tela e captura AUTOMÁTICA do melhor quadro quando a ficha está
-/// estável e nítida, sem apertar botão. Daí recorte, reconstrução
-/// digital (com as notas) e transcrição só com os versos, sem notas e sem S./A. (ver
+/// estável e nítida, sem apertar botão. Daí recorte, análise
+/// visual e ficha digital redesenhada em código, com as notas;
+/// transcrição separada só com os versos, sem notas e sem S./A. (ver
 /// `ficha_canto.dart`). O botão manual fica só como reserva
 /// discreta, e a galeria como opção secundária na tela da ficha.
 library;
@@ -385,17 +386,205 @@ Rect molduraFicha(Size tela) {
   );
 }
 
+/// Etapa do escaneamento guiado: ficha inteira primeiro, depois
+/// ele aproxima a câmera e passa região por região (cabeçalho,
+/// coluna esquerda, coluna direita) enquanto o app coleta,
+/// monta e confere — pedido do Cainã em 2026-12-20, para não
+/// precisar analisar e corrigir texto na mão.
+enum EtapaGuiada {
+  fichaInteira('Ficha inteira', 'Enquadra a ficha inteira'),
+  cabecalho('Cabeçalho', 'Aproxime do título'),
+  colunaEsquerda('Coluna esquerda', 'Aproxime da coluna esquerda'),
+  colunaDireita('Coluna direita', 'Aproxime da coluna direita');
+
+  const EtapaGuiada(this.rotulo, this.instrucao);
+  final String rotulo;
+  final String instrucao;
+
+  String get rotuloCurto => switch (this) {
+    EtapaGuiada.fichaInteira => 'Ficha',
+    EtapaGuiada.cabecalho => 'Título',
+    EtapaGuiada.colunaEsquerda => 'Esquerda',
+    EtapaGuiada.colunaDireita => 'Direita',
+  };
+
+  /// Moldura guia da região na tela (fração 0..1): na aproximação
+  /// a região tem de encher a moldura, não a ficha inteira.
+  Rect get molduraFracao => switch (this) {
+    EtapaGuiada.fichaInteira => const Rect.fromLTWH(0.06, 0.14, 0.88, 0.72),
+    EtapaGuiada.cabecalho => const Rect.fromLTWH(0.05, 0.20, 0.90, 0.34),
+    EtapaGuiada.colunaEsquerda ||
+    EtapaGuiada.colunaDireita => const Rect.fromLTWH(0.10, 0.17, 0.80, 0.58),
+  };
+}
+
+/// Decisão depois de conferir uma captura de etapa: aceita e
+/// avança, ou pede para repassar só aquela região, dizendo onde
+/// falta clareza. [clarezas] traz 0..1 por região já coletada e
+/// [parcial] a ficha digital montando, para mostrar o progresso.
+class DecisaoEtapa {
+  const DecisaoEtapa({
+    required this.repetir,
+    required this.mensagem,
+    this.clarezas = const {},
+    this.parcial,
+  });
+  final bool repetir;
+  final String mensagem;
+  final Map<EtapaGuiada, double> clarezas;
+  final FichaDigital? parcial;
+}
+
+typedef ConferirEtapaGuiada =
+    Future<DecisaoEtapa> Function(
+      EtapaGuiada etapa,
+      Uint8List bytesFoto,
+      CantosFicha? cantos,
+    );
+
+/// Qualidade ao vivo de uma região aproximada (cabeçalho ou
+/// coluna enchendo a moldura). Aqui os cantos da ficha saem do
+/// quadro de propósito, então quem manda é papel enchendo a
+/// moldura, tinta presente, nitidez, brilho e estabilidade por
+/// diferença entre quadros. Função de estado pura, testável.
+class AnalisadorRegiao {
+  AnalisadorRegiao({this.quadrosNecessarios = 5});
+
+  final int quadrosNecessarios;
+  Uint8List? _anterior;
+  int _sequencia = 0;
+
+  int get sequencia => _sequencia;
+  void reiniciar() {
+    _anterior = null;
+    _sequencia = 0;
+  }
+
+  QualidadeQuadro analisar(
+    Uint8List luminancia,
+    int largura,
+    int altura,
+    EtapaGuiada etapa, {
+    bool girar90 = true,
+  }) {
+    if (largura < 40 || altura < 40 || luminancia.length < largura * altura) {
+      reiniciar();
+      return QualidadeQuadro(
+        estado: EstadoEscaneamento.procurando,
+        mensagem: etapa.instrucao,
+        progresso: 0,
+      );
+    }
+    final emPe = endireitarLuminancia(
+      luminancia,
+      largura,
+      altura,
+      girar90: girar90,
+    );
+    final larguraPe = girar90 ? altura : largura;
+    final alturaPe = girar90 ? largura : altura;
+    final fracao = etapa.molduraFracao;
+    final x0 = (fracao.left * larguraPe).floor().clamp(1, larguraPe - 2);
+    final x1 = (fracao.right * larguraPe).ceil().clamp(x0 + 1, larguraPe - 1);
+    final y0 = (fracao.top * alturaPe).floor().clamp(1, alturaPe - 2);
+    final y1 = (fracao.bottom * alturaPe).ceil().clamp(y0 + 1, alturaPe - 1);
+
+    var soma = 0.0;
+    var papel = 0;
+    var tinta = 0;
+    var somaGradiente2 = 0.0;
+    var conta = 0;
+    for (var y = y0; y < y1; y++) {
+      final linha = y * larguraPe;
+      for (var x = x0; x < x1; x++) {
+        final v = emPe[linha + x];
+        soma += v;
+        if (v > 150) papel++;
+        if (v < 110) tinta++;
+        final gx = v - emPe[linha + x - 1];
+        final gy = v - emPe[linha - larguraPe + x];
+        somaGradiente2 += gx * gx + gy * gy;
+        conta++;
+      }
+    }
+    final brilho = conta == 0 ? 0.0 : soma / conta;
+    final fracaoPapel = conta == 0 ? 0.0 : papel / conta;
+    final fracaoTinta = conta == 0 ? 0.0 : tinta / conta;
+    final rms = conta == 0 ? 0.0 : math.sqrt(somaGradiente2 / (2 * conta));
+    final nitidez = ((rms - 5) / 20).clamp(0.0, 1.0);
+
+    // Estabilidade: diferença média contra o quadro anterior.
+    var movimento = 0.0;
+    final anterior = _anterior;
+    if (anterior != null && anterior.length == emPe.length) {
+      var diferenca = 0.0;
+      var amostras = 0;
+      for (var i = 0; i < emPe.length; i += 7) {
+        diferenca += (emPe[i] - anterior[i]).abs();
+        amostras++;
+      }
+      movimento = amostras == 0 ? 0 : diferenca / amostras / 255;
+    }
+    _anterior = Uint8List.fromList(emPe);
+
+    String? problema;
+    if (fracaoPapel < 0.45) {
+      problema = etapa.instrucao;
+    } else if (fracaoTinta < 0.004) {
+      problema = 'Enquadra o texto da região';
+    } else if (brilho < 78) {
+      problema = 'Mais luz aqui';
+    } else if (brilho > 248) {
+      problema = 'Luz demais aqui';
+    } else if (anterior != null && movimento > 0.035) {
+      problema = 'Passa devagar';
+    } else if (nitidez < 0.35) {
+      problema = 'Segura firme para focar';
+    }
+
+    if (problema == null && anterior != null) {
+      _sequencia++;
+    } else if (problema != null) {
+      _sequencia = math.max(0, _sequencia - 2);
+    }
+    final pronto = _sequencia >= quadrosNecessarios;
+    return QualidadeQuadro(
+      estado: pronto
+          ? EstadoEscaneamento.escaneando
+          : _sequencia >= 2
+          ? EstadoEscaneamento.quase
+          : EstadoEscaneamento.seguraFirme,
+      mensagem: pronto
+          ? 'Coletando…'
+          : problema ?? (_sequencia >= 2 ? 'Quase…' : 'Segura firme'),
+      progresso: pronto
+          ? 1
+          : (0.12 + 0.88 * _sequencia / quadrosNecessarios).clamp(0.0, 1.0),
+      area: fracaoPapel,
+      nitidez: nitidez,
+      brilho: brilho,
+      movimento: movimento,
+      pronto: pronto,
+    );
+  }
+}
+
 class ResultadoCameraFicha {
   const ResultadoCameraFicha({
     this.bytesFoto,
     this.cantos,
     this.usarGaleria = false,
+    this.guiadoConcluido = false,
   });
   final Uint8List? bytesFoto;
 
   /// Cantos vistos ao vivo no momento da captura, quando houver.
   final CantosFicha? cantos;
   final bool usarGaleria;
+
+  /// Escaneamento guiado terminou todas as etapas e a sessão já
+  /// montou/conferiu a ficha: quem chamou vai direto à revisão.
+  final bool guiadoConcluido;
 }
 
 // ---------------------------------------------------------------------------
@@ -409,7 +598,26 @@ class CameraFichaScreen extends StatefulWidget {
     this.cantosTeste,
     this.capturarTeste,
     this.quadrosTeste,
+    this.etapasGuiadas,
+    this.conferirEtapa,
+    this.etapaTeste,
+    this.clarezasTeste,
+    this.parcialTeste,
+    this.recadoTeste,
   });
+
+  /// Só para teste e print: etapa/clarezas/montagem já postas.
+  final EtapaGuiada? etapaTeste;
+  final Map<EtapaGuiada, double>? clarezasTeste;
+  final FichaDigital? parcialTeste;
+  final String? recadoTeste;
+
+  /// Escaneamento guiado por regiões: etapas na ordem e a
+  /// conferência de cada captura (coleta, monta, indica onde
+  /// falta clareza e pede repassar só ali). Sem isto, o fluxo
+  /// antigo de uma captura só continua valendo.
+  final List<EtapaGuiada>? etapasGuiadas;
+  final ConferirEtapaGuiada? conferirEtapa;
 
   /// Só para teste e print: prévia falsa no lugar da câmera real.
   final Widget? previaTeste;
@@ -432,6 +640,18 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   CameraController? _controlador;
   _EstadoCamera _estado = _EstadoCamera.abrindo;
   final _analisador = AnalisadorEscaneamento();
+  final _analisadorRegiao = AnalisadorRegiao();
+  int _etapaAtual = 0;
+  int _tentativasEtapa = 0;
+  bool _conferindo = false;
+  String? _recadoEtapa;
+  Map<EtapaGuiada, double> _clarezas = const {};
+  FichaDigital? _parcial;
+
+  List<EtapaGuiada> get _etapas =>
+      widget.etapasGuiadas ?? const [EtapaGuiada.fichaInteira];
+  EtapaGuiada get _etapa => _etapas[_etapaAtual.clamp(0, _etapas.length - 1)];
+  bool get _guiado => widget.conferirEtapa != null && _etapas.length > 1;
   QualidadeQuadro _qualidade = const QualidadeQuadro(
     estado: EstadoEscaneamento.procurando,
     mensagem: 'Procurando a ficha',
@@ -455,6 +675,20 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     if (_modoTeste) {
       _estado = _EstadoCamera.pronta;
       _cantosAoVivo = widget.cantosTeste;
+      if (widget.etapaTeste != null) {
+        final indice = _etapas.indexOf(widget.etapaTeste!);
+        if (indice >= 0) _etapaAtual = indice;
+      }
+      _clarezas = widget.clarezasTeste ?? const {};
+      _parcial = widget.parcialTeste;
+      _recadoEtapa = widget.recadoTeste;
+      if (_guiado || widget.etapaTeste != null) {
+        _qualidade = QualidadeQuadro(
+          estado: EstadoEscaneamento.seguraFirme,
+          mensagem: _recadoEtapa ?? _etapa.instrucao,
+          progresso: 0.35,
+        );
+      }
       final quadros = widget.quadrosTeste;
       if (quadros != null && quadros.isNotEmpty) {
         var indice = 0;
@@ -464,9 +698,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
             return;
           }
           final quadro = quadros[indice++];
-          _aplicarQualidade(
-            _analisador.analisar(quadro.$1, quadro.$2, quadro.$3),
-          );
+          _aplicarQualidade(_analisarAoVivo(quadro.$1, quadro.$2, quadro.$3));
         });
       }
     } else {
@@ -549,16 +781,25 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       final reduzido = _quadroReduzido(quadro);
       if (reduzido == null) return;
       _aplicarQualidade(
-        _analisador.analisar(
-          reduzido.$1,
-          reduzido.$3,
-          reduzido.$4,
-          rgb: reduzido.$2,
-        ),
+        _analisarAoVivo(reduzido.$1, reduzido.$3, reduzido.$4, rgb: reduzido.$2),
       );
     } finally {
       _analisando = false;
     }
+  }
+
+  /// Ficha inteira usa a detecção de cantos; região aproximada
+  /// usa papel/tinta/nitidez dentro da moldura da etapa.
+  QualidadeQuadro _analisarAoVivo(
+    Uint8List luminancia,
+    int largura,
+    int altura, {
+    Uint8List? rgb,
+  }) {
+    if (_etapa == EtapaGuiada.fichaInteira) {
+      return _analisador.analisar(luminancia, largura, altura, rgb: rgb);
+    }
+    return _analisadorRegiao.analisar(luminancia, largura, altura, _etapa);
   }
 
   void _aplicarQualidade(QualidadeQuadro qualidade) {
@@ -686,8 +927,13 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
         bytes = await foto.readAsBytes();
       }
       if (!mounted || bytes == null) return;
-      Navigator.of(context)
-          .pop(ResultadoCameraFicha(bytesFoto: bytes, cantos: _cantosAoVivo));
+      if (!_guiado) {
+        Navigator.of(context).pop(
+          ResultadoCameraFicha(bytesFoto: bytes, cantos: _cantosAoVivo),
+        );
+        return;
+      }
+      await _conferirCaptura(bytes);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -695,23 +941,92 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
           content: Text('Não consegui escanear. Segura firme de novo.'),
         ),
       );
-      // Zera a sequência e volta o fluxo: o reconhecimento recomeça
-      // e só captura de novo depois de estabilizar outra vez.
-      _analisador.reiniciar();
-      final controlador = _controlador;
-      if (controlador != null &&
-          controlador.value.isInitialized &&
-          !controlador.value.isStreamingImages) {
-        try {
-          await controlador.setFocusMode(FocusMode.auto);
-          await controlador.setExposureMode(ExposureMode.auto);
-        } catch (_) {
-          // Segue sem destravar.
-        }
-        unawaited(controlador.startImageStream(_analisarQuadro));
-      }
+      await _retomarFluxo();
     } finally {
-      if (mounted) setState(() => _capturando = false);
+      if (mounted) {
+        setState(() {
+          _capturando = false;
+          _conferindo = false;
+        });
+      }
+    }
+  }
+
+  /// Conferência automática da etapa: a sessão lê a captura,
+  /// funde com as leituras anteriores, monta a ficha e diz se
+  /// aquela região já está clara ou se é para repassar só ali.
+  /// Repassa no máximo duas vezes por região — depois aceita a
+  /// melhor leitura e segue, sem prender ele num loop.
+  Future<void> _conferirCaptura(Uint8List bytes) async {
+    setState(() {
+      _conferindo = true;
+      _qualidade = QualidadeQuadro(
+        estado: EstadoEscaneamento.escaneando,
+        mensagem: 'Conferindo ${_etapa.rotulo.toLowerCase()}…',
+        progresso: 1,
+        cantos: _cantosAoVivo,
+      );
+    });
+    final decisao = await widget.conferirEtapa!(
+      _etapa,
+      bytes,
+      _cantosAoVivo,
+    );
+    if (!mounted) return;
+    _tentativasEtapa++;
+    final repetir = decisao.repetir && _tentativasEtapa < 3;
+    setState(() {
+      _clarezas = decisao.clarezas;
+      _parcial = decisao.parcial ?? _parcial;
+      _recadoEtapa = decisao.mensagem;
+    });
+    if (repetir) {
+      await _retomarFluxo();
+      return;
+    }
+    if (_etapaAtual >= _etapas.length - 1) {
+      Navigator.of(context).pop(
+        ResultadoCameraFicha(
+          bytesFoto: bytes,
+          cantos: _cantosAoVivo,
+          guiadoConcluido: true,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _etapaAtual++;
+      _tentativasEtapa = 0;
+    });
+    unawaited(HapticFeedback.selectionClick());
+    await _retomarFluxo();
+  }
+
+  /// Zera as sequências e volta o fluxo: o reconhecimento
+  /// recomeça e só captura de novo depois de estabilizar.
+  Future<void> _retomarFluxo() async {
+    _analisador.reiniciar();
+    _analisadorRegiao.reiniciar();
+    if (mounted) {
+      setState(() {
+        _qualidade = QualidadeQuadro(
+          estado: EstadoEscaneamento.procurando,
+          mensagem: _recadoEtapa ?? _etapa.instrucao,
+          progresso: 0,
+        );
+      });
+    }
+    final controlador = _controlador;
+    if (controlador != null &&
+        controlador.value.isInitialized &&
+        !controlador.value.isStreamingImages) {
+      try {
+        await controlador.setFocusMode(FocusMode.auto);
+        await controlador.setExposureMode(ExposureMode.auto);
+      } catch (_) {
+        // Segue sem destravar.
+      }
+      unawaited(controlador.startImageStream(_analisarQuadro));
     }
   }
 
@@ -843,7 +1158,14 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       builder: (context, limites) {
         final tela = Size(limites.maxWidth, limites.maxHeight);
         final previa = retanguloPrevia(tela, _proporcaoPrevia);
-        final moldura = molduraFicha(tela);
+        final moldura = _etapa == EtapaGuiada.fichaInteira
+            ? molduraFicha(tela)
+            : Rect.fromLTWH(
+                _etapa.molduraFracao.left * tela.width,
+                _etapa.molduraFracao.top * tela.height,
+                _etapa.molduraFracao.width * tela.width,
+                _etapa.molduraFracao.height * tela.height,
+              );
         final qualidade = _qualidade;
         final corEstado = switch (qualidade.estado) {
           EstadoEscaneamento.procurando => ShemaColors.marfim,
@@ -865,7 +1187,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
               child: CustomPaint(
                 painter: _MolduraPainter(
                   moldura: moldura,
-                  cantos: _cantosAoVivo,
+                  cantos: _etapa == EtapaGuiada.fichaInteira
+                      ? _cantosAoVivo
+                      : null,
                   retanguloPrevia: previa,
                   cor: corEstado,
                 ),
@@ -910,7 +1234,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'Escaneando a ficha',
+                            _guiado
+                                ? '${_etapaAtual + 1}/${_etapas.length} · ${_etapa.rotulo}'
+                                : 'Escaneando a ficha',
                             textAlign: TextAlign.center,
                             style: estiloTitulo(24),
                           ),
@@ -927,6 +1253,57 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                 ),
               ),
             ),
+            // Clareza por região: o que já coletou, onde falta
+            // clareza e a ficha digital montando ao vivo.
+            if (_guiado)
+              Positioned(
+                top: 76,
+                left: 14,
+                right: 14,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _chipsClareza()),
+                    if (_parcial != null && !_parcial!.vazia) ...[
+                      const SizedBox(width: 10),
+                      Container(
+                        width: 104,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: ShemaColors.douradoClaro,
+                            width: 1.6,
+                          ),
+                        ),
+                        child: FichaDigitalView(
+                          ficha: _parcial!,
+                          corPapel: ShemaColors.marfim,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            if (_guiado && _etapaAtual > 0 && !_conferindo)
+              Positioned(
+                left: 14,
+                bottom: 196,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(
+                    const ResultadoCameraFicha(guiadoConcluido: true),
+                  ),
+                  child: const Text(
+                    'Terminar aqui',
+                    style: TextStyle(
+                      color: ShemaColors.marfim,
+                      fontWeight: FontWeight.w700,
+                      shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                    ),
+                  ),
+                ),
+              ),
             // Flash curto no instante da captura automática.
             if (_capturando)
               Positioned.fill(
@@ -1007,7 +1384,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   // Reserva discreta: capturar na mão, se quiser. O
                   // normal é o app capturar sozinho.
                   GestureDetector(
-                    onTap: _capturando ? null : () => _capturar(),
+                    onTap: _capturando || _conferindo
+                        ? null
+                        : () => _capturar(),
                     child: Container(
                       width: 58,
                       height: 58,
@@ -1048,6 +1427,66 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
           ],
         );
       },
+    );
+  }
+
+  /// Um selo por região: verde clara, dourada quase, vermelha
+  /// falta clareza, apagada ainda não coletada. É onde ele vê,
+  /// sem ler texto, o que o app já conferiu e o que falta.
+  Widget _chipsClareza() {
+    return Wrap(
+      spacing: 7,
+      runSpacing: 7,
+      children: [
+        for (final etapa in _etapas.skip(1))
+          Builder(
+            builder: (_) {
+              final clareza = _clarezas[etapa];
+              final atual = etapa == _etapa;
+              final cor = clareza == null
+                  ? ShemaColors.marfim.withValues(alpha: 0.55)
+                  : clareza >= 0.75
+                  ? const Color(0xFF7ED491)
+                  : clareza >= 0.5
+                  ? ShemaColors.douradoClaro
+                  : const Color(0xFFFF8A7A);
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.58),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: cor, width: atual ? 2.6 : 1.6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      clareza == null
+                          ? Icons.hourglass_empty
+                          : clareza >= 0.75
+                          ? Icons.check_circle
+                          : Icons.visibility_off,
+                      color: cor,
+                      size: 17,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      etapa.rotuloCurto,
+                      style: TextStyle(
+                        color: ShemaColors.marfim,
+                        fontSize: 14.5,
+                        fontWeight: atual ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+      ],
     );
   }
 

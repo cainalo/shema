@@ -76,7 +76,7 @@ void main() {
     );
     final ficha = await carregarFicha('Shemá Israel', base);
     expect(ficha?.texto, 'texto da ficha');
-    expect(await ficha!.imagem.exists(), isTrue);
+    expect(await ficha!.imagem!.exists(), isTrue);
     await apagarFicha('Shemá Israel', base);
     expect(await carregarFicha('Shemá Israel', base), isNull);
   });
@@ -130,16 +130,18 @@ void main() {
     });
     await espera('Ajusta os cantos');
     expect(find.text('Ajusta os cantos'), findsOneWidget);
-    expect(find.text('Reconstruir a ficha'), findsOneWidget);
+    expect(find.text('Analisar a ficha'), findsOneWidget);
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Reconstruir a ficha'));
+      await tester.tap(find.text('Analisar a ficha'));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
-    await espera('Confere o texto');
-    expect(find.text('Confere o texto'), findsOneWidget);
+    await espera('Confere a ficha');
+    expect(find.text('Confere a ficha'), findsOneWidget);
+    expect(find.text('Editar ficha'), findsOneWidget);
+    expect(find.text('Ver foto'), findsOneWidget);
     await espera('CANTO DE TESTE\nlinha dois');
-    expect(find.textContaining('CANTO DE TESTE'), findsOneWidget);
+    expect(find.textContaining('CANTO DE TESTE'), findsWidgets);
 
     await tester.runAsync(() async {
       await tester.tap(find.text('Salvar minha ficha'));
@@ -147,10 +149,13 @@ void main() {
     });
     await espera('Ler o texto');
     expect(find.text('Ler o texto'), findsOneWidget);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
     await tester.tap(find.text('Ler o texto'));
     await espera('linha dois', contendo: true);
-    expect(find.textContaining('linha dois'), findsOneWidget);
+    expect(find.textContaining('linha dois'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -405,104 +410,329 @@ void main() {
     expect(erroLuminancia, greaterThan(0.08));
   });
 
-  test('ficha reconstruída mantém as notas; só o OCR sai sem elas', () {
-    final recorte = img.Image(width: 600, height: 800);
-    img.fill(recorte, color: img.ColorRgb8(248, 248, 246));
-    // Título na faixa do cabeçalho (y < 10% de 800).
+  test(
+    'fonte da análise mantém as notas; só o OCR dos versos sai sem elas',
+    () {
+      final recorte = img.Image(width: 600, height: 800);
+      img.fill(recorte, color: img.ColorRgb8(248, 248, 246));
+      // Título na faixa do cabeçalho (y < 10% de 800).
+      img.fillRect(
+        recorte,
+        x1: 150,
+        y1: 30,
+        x2: 450,
+        y2: 60,
+        color: img.ColorRgb8(190, 30, 30),
+      );
+      // Acorde vermelho escuro e texto preto logo abaixo.
+      img.fillRect(
+        recorte,
+        x1: 80,
+        y1: 300,
+        x2: 220,
+        y2: 322,
+        color: img.ColorRgb8(150, 35, 30),
+      );
+      img.fillRect(
+        recorte,
+        x1: 80,
+        y1: 340,
+        x2: 520,
+        y2: 356,
+        color: img.ColorRgb8(30, 30, 30),
+      );
+      // Vermelho bem fraquinho: vermelhidade 14, entre os limiares.
+      img.fillRect(
+        recorte,
+        x1: 400,
+        y1: 300,
+        x2: 430,
+        y2: 322,
+        color: img.ColorRgb8(214, 200, 200),
+      );
+
+      // Exibição/guardar: título E notas vermelhas ficam.
+      final reconstruida = reconstruirFicha(recorte);
+      final titulo = reconstruida.getPixel(300, 45);
+      expect(titulo.r, greaterThan(170));
+      expect(titulo.g, lessThan(90));
+      final acorde = reconstruida.getPixel(150, 311);
+      expect(acorde.r - acorde.g, greaterThan(80));
+      expect(reconstruida.getPixel(300, 348).r, lessThan(70));
+      final fraquinhoExibicao = reconstruida.getPixel(415, 311);
+      expect(fraquinhoExibicao.r - fraquinhoExibicao.g, greaterThan(8));
+
+      // OCR (limiar 16, dilatação 1): acorde some, fraquinho fica,
+      // título fica.
+      final paraOcr = removerAcordesImagem(
+        recorte,
+        limiarVermelhidade: 16,
+        dilatacao: 1,
+      );
+      expect(paraOcr.getPixel(150, 311).r, greaterThan(245));
+      final fraquinho = paraOcr.getPixel(415, 311);
+      expect(fraquinho.r - fraquinho.g, greaterThan(8));
+      expect(paraOcr.getPixel(300, 45).r, greaterThan(170));
+
+      // Dilatação da remoção (só OCR): padrão apaga a 2px do
+      // vermelho, a gentil do OCR só a 1px.
+      final ponto = img.Image(width: 200, height: 200);
+      img.fill(ponto, color: img.ColorRgb8(255, 255, 255));
+      ponto.setPixelRgb(100, 150, 180, 30, 30);
+      ponto.setPixelRgb(102, 150, 20, 20, 20);
+      ponto.setPixelRgb(103, 150, 20, 20, 20);
+      final exibicao = removerAcordesImagem(ponto);
+      expect(exibicao.getPixel(102, 150).r, greaterThan(245));
+      expect(exibicao.getPixel(103, 150).r, lessThan(70));
+      final ocr = removerAcordesImagem(
+        ponto,
+        limiarVermelhidade: 16,
+        dilatacao: 1,
+      );
+      expect(ocr.getPixel(102, 150).r, lessThan(70));
+
+      // Ponta a ponta da fonte: a imagem endireitada mantém a nota
+      // vermelha e a versão interna do OCR sai sem ela. A foto não
+      // é o que se guarda — quem fica é a ficha digital.
+      final processada = processarFichaCompleta(
+        Uint8List.fromList(img.encodeJpg(recorte, quality: 95)),
+        const [Offset(0, 0), Offset(1, 0), Offset(1, 1), Offset(0, 1)],
+      );
+      final guardada = img.decodeImage(processada.imagem)!;
+      final notaGuardada = guardada.getPixel(
+        guardada.width ~/ 4,
+        guardada.height * 311 ~/ 800,
+      );
+      expect(notaGuardada.r - notaGuardada.g, greaterThan(60));
+      final ocrImagem = img.decodeImage(processada.imagemOcr)!;
+      final notaOcr = ocrImagem.getPixel(
+        ocrImagem.width ~/ 4,
+        ocrImagem.height * 311 ~/ 800,
+      );
+      expect(notaOcr.r, greaterThan(235));
+      expect(notaOcr.g, greaterThan(235));
+    },
+  );
+
+  test('análise visual vira ficha digital com notas nas posições', () {
+    ElementoVisualFicha el(
+      String texto,
+      double x,
+      double y,
+      double w, {
+      bool vermelho = false,
+    }) => ElementoVisualFicha(
+      texto,
+      caixa: Rect.fromLTWH(x, y, w, 0.028),
+      vermelho: vermelho,
+      confianca: 0.9,
+    );
+    // Estrutura da ficha dele com texto genérico: título e notas
+    // vermelhos, referência, página, S./A., refrão em caixa alta
+    // e duas colunas fora do meio.
+    final digital = analisarElementosFichaDigital(
+      [
+        el('23', 0.90, 0.03, 0.05),
+        el('CANTO', 0.34, 0.04, 0.14, vermelho: true),
+        el('DE', 0.49, 0.04, 0.07, vermelho: true),
+        el('TESTE', 0.57, 0.04, 0.14, vermelho: true),
+        el('(Ap', 0.42, 0.095, 0.06),
+        el('5,', 0.49, 0.095, 0.04),
+        el('6-14)', 0.54, 0.095, 0.08),
+        // Direita primeiro: a ordem sai das caixas.
+        el('Mi-', 0.54, 0.16, 0.06, vermelho: true),
+        el('A.', 0.54, 0.20, 0.03),
+        el('Cantai', 0.58, 0.20, 0.10),
+        el('novo,', 0.69, 0.20, 0.08),
+        el('Do', 0.54, 0.245, 0.05, vermelho: true),
+        el('Si7', 0.78, 0.245, 0.06, vermelho: true),
+        el('CANTAI', 0.58, 0.285, 0.12),
+        el('COM', 0.71, 0.285, 0.07),
+        el('ALEGRIA', 0.79, 0.285, 0.13),
+        el('Mi-', 0.08, 0.16, 0.06, vermelho: true),
+        el('La-', 0.30, 0.16, 0.06, vermelho: true),
+        el('S.', 0.08, 0.20, 0.03),
+        el('Louvai', 0.12, 0.20, 0.10),
+        el('Senhor,', 0.30, 0.20, 0.11),
+        el('Do', 0.08, 0.245, 0.05, vermelho: true),
+        el('louvai', 0.12, 0.285, 0.09),
+        el('alegria.', 0.22, 0.285, 0.11),
+      ],
+      divisoria: 0.459,
+      tituloFallback: 'Outro nome',
+    );
+    expect(digital.titulo, 'CANTO DE TESTE');
+    expect(digital.referencia, '(Ap 5, 6-14)');
+    expect(digital.pagina, '23');
+    expect(digital.colunas, hasLength(2));
+    final esquerda = digital.colunas[0].single;
+    expect(esquerda.indicacao, 'S.');
+    expect(esquerda.linhas.first.texto, 'Louvai Senhor,');
+    expect(esquerda.linhas.first.acordes.map((a) => a.texto), ['Mi-', 'La-']);
+    // La- estava sobre a segunda palavra: âncora no meio do verso.
+    expect(esquerda.linhas.first.acordes.last.posicao, greaterThan(0.45));
+    expect(esquerda.linhas.last.acordes.single.texto, 'Do');
+    final direita = digital.colunas[1].single;
+    expect(direita.indicacao, 'A.');
+    expect(direita.linhas.last.destaque, isTrue);
+    expect(direita.linhas.last.acordes.map((a) => a.texto), ['Do', 'Si7']);
+    expect(digital.confianca, closeTo(0.9, 0.001));
+
+    // JSON, revisão estruturada e poema derivado, ida e volta.
+    final relida = FichaDigital.fromJsonString(digital.toJsonString())!;
+    expect(relida.titulo, digital.titulo);
+    expect(relida.colunas[0].single.linhas.first.acordes, hasLength(2));
+    final revisao = colunaParaRevisao(digital.colunas[0]);
+    expect(revisao, contains('[Mi-]'));
+    expect(revisao, contains('S.'));
+    final colunaEditada = colunaDaRevisao(revisao);
+    expect(colunaEditada.single.indicacao, 'S.');
+    expect(colunaEditada.single.linhas.first.texto, 'Louvai Senhor,');
+    expect(colunaEditada.single.linhas.first.acordes.map((a) => a.texto), [
+      'Mi-',
+      'La-',
+    ]);
+    final poema = transcricaoDaFichaDigital(digital);
+    expect(poema, isNot(contains('Mi-')));
+    expect(poema, isNot(contains('S. Louvai')));
+    expect(poema, startsWith('CANTO DE TESTE\n(Ap 5, 6-14)\n\nLouvai'));
+
+    // Poema editado troca o verso e preserva nota e indicação.
+    final corrigida = aplicarTranscricaoEditada(
+      digital,
+      poema.replaceAll('Louvai Senhor,', 'Louvai ao Senhor,'),
+    );
+    expect(corrigida.colunas[0].single.linhas.first.texto, 'Louvai ao Senhor,');
+    expect(corrigida.colunas[0].single.indicacao, 'S.');
+    expect(corrigida.colunas[0].single.linhas.first.acordes, hasLength(2));
+  });
+
+  test('isolar vermelho deixa só título e notas para o OCR', () {
+    final ficha = img.Image(width: 300, height: 300);
+    img.fill(ficha, color: img.ColorRgb8(250, 250, 248));
     img.fillRect(
-      recorte,
-      x1: 150,
+      ficha,
+      x1: 100,
       y1: 30,
-      x2: 450,
-      y2: 60,
-      color: img.ColorRgb8(190, 30, 30),
-    );
-    // Acorde vermelho escuro e texto preto logo abaixo.
-    img.fillRect(
-      recorte,
-      x1: 80,
-      y1: 300,
-      x2: 220,
-      y2: 322,
-      color: img.ColorRgb8(150, 35, 30),
+      x2: 200,
+      y2: 50,
+      color: img.ColorRgb8(170, 35, 32),
     );
     img.fillRect(
-      recorte,
-      x1: 80,
-      y1: 340,
-      x2: 520,
-      y2: 356,
-      color: img.ColorRgb8(30, 30, 30),
+      ficha,
+      x1: 40,
+      y1: 120,
+      x2: 260,
+      y2: 136,
+      color: img.ColorRgb8(25, 25, 25),
     );
-    // Vermelho bem fraquinho: vermelhidade 14, entre os limiares.
-    img.fillRect(
-      recorte,
-      x1: 400,
-      y1: 300,
-      x2: 430,
-      y2: 322,
-      color: img.ColorRgb8(214, 200, 200),
-    );
+    final isolada = isolarVermelhoImagem(ficha);
+    expect(isolada.getPixel(150, 40).r, lessThan(60));
+    expect(isolada.getPixel(150, 128).r, greaterThan(245));
+    expect(isolada.getPixel(20, 280).r, greaterThan(245));
+  });
 
-    // Exibição/guardar: título E notas vermelhas ficam.
-    final reconstruida = reconstruirFicha(recorte);
-    final titulo = reconstruida.getPixel(300, 45);
-    expect(titulo.r, greaterThan(170));
-    expect(titulo.g, lessThan(90));
-    final acorde = reconstruida.getPixel(150, 311);
-    expect(acorde.r - acorde.g, greaterThan(80));
-    expect(reconstruida.getPixel(300, 348).r, lessThan(70));
-    final fraquinhoExibicao = reconstruida.getPixel(415, 311);
-    expect(fraquinhoExibicao.r - fraquinhoExibicao.g, greaterThan(8));
+  test('ficha digital guardada sem foto, carregada e apagada', () async {
+    final base = Directory.systemTemp.createTempSync('shema-digital');
+    addTearDown(() => base.deleteSync(recursive: true));
+    const digital = FichaDigital(
+      titulo: 'CANTO DE TESTE',
+      colunas: [
+        [
+          BlocoDigital(
+            indicacao: 'S.',
+            linhas: [
+              LinhaDigital(
+                texto: 'Louvai ao Senhor,',
+                acordes: [AcordeDigital(texto: 'Mi-')],
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+    final guardada = await guardarFicha(
+      'Canto de Teste',
+      Uint8List.fromList([1, 2, 3]),
+      'CANTO DE TESTE\n\nLouvai ao Senhor,',
+      base,
+      digital,
+    );
+    expect(guardada.imagem, isNull);
+    expect(guardada.digital?.titulo, 'CANTO DE TESTE');
+    final pasta = Directory('${base.path}/fichas_canto');
+    expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isTrue);
+    expect(File('${pasta.path}/canto-de-teste.jpg').existsSync(), isFalse);
+    final carregada = await carregarFicha('Canto de Teste', base);
+    expect(carregada?.digital?.colunas.single.single.indicacao, 'S.');
+    await apagarFicha('Canto de Teste', base);
+    expect(await carregarFicha('Canto de Teste', base), isNull);
+    expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isFalse);
+  });
 
-    // OCR (limiar 16, dilatação 1): acorde some, fraquinho fica,
-    // título fica.
-    final paraOcr = removerAcordesImagem(
-      recorte,
-      limiarVermelhidade: 16,
-      dilatacao: 1,
+  testWidgets('folha digital inteira sem corte em vários tamanhos', (
+    tester,
+  ) async {
+    LinhaDigital verso(int i) => LinhaDigital(
+      texto: 'verso genérico número $i da coluna',
+      acordes: const [
+        AcordeDigital(texto: 'Mi-'),
+        AcordeDigital(texto: 'Si7', posicao: 0.62),
+      ],
     );
-    expect(paraOcr.getPixel(150, 311).r, greaterThan(245));
-    final fraquinho = paraOcr.getPixel(415, 311);
-    expect(fraquinho.r - fraquinho.g, greaterThan(8));
-    expect(paraOcr.getPixel(300, 45).r, greaterThan(170));
-
-    // Dilatação da remoção (só OCR): padrão apaga a 2px do
-    // vermelho, a gentil do OCR só a 1px.
-    final ponto = img.Image(width: 200, height: 200);
-    img.fill(ponto, color: img.ColorRgb8(255, 255, 255));
-    ponto.setPixelRgb(100, 150, 180, 30, 30);
-    ponto.setPixelRgb(102, 150, 20, 20, 20);
-    ponto.setPixelRgb(103, 150, 20, 20, 20);
-    final exibicao = removerAcordesImagem(ponto);
-    expect(exibicao.getPixel(102, 150).r, greaterThan(245));
-    expect(exibicao.getPixel(103, 150).r, lessThan(70));
-    final ocr = removerAcordesImagem(
-      ponto,
-      limiarVermelhidade: 16,
-      dilatacao: 1,
+    final ficha = FichaDigital(
+      titulo: 'CANTO DE TESTE',
+      referencia: '(Ap 5, 6-14)',
+      pagina: '23',
+      colunas: [
+        [
+          BlocoDigital(
+            indicacao: 'S.',
+            linhas: [for (var i = 0; i < 9; i++) verso(i)],
+          ),
+          BlocoDigital(
+            indicacao: 'A.',
+            linhas: [for (var i = 9; i < 14; i++) verso(i)],
+          ),
+        ],
+        [
+          BlocoDigital(
+            indicacao: 'S.',
+            linhas: [for (var i = 14; i < 23; i++) verso(i)],
+          ),
+          BlocoDigital(
+            indicacao: 'A.',
+            linhas: [for (var i = 23; i < 28; i++) verso(i)],
+          ),
+        ],
+      ],
     );
-    expect(ocr.getPixel(102, 150).r, lessThan(70));
-
-    // Ponta a ponta: a ficha guardada mantém a nota vermelha e
-    // a versão interna do OCR sai sem ela.
-    final processada = processarFichaCompleta(
-      Uint8List.fromList(img.encodeJpg(recorte, quality: 95)),
-      const [Offset(0, 0), Offset(1, 0), Offset(1, 1), Offset(0, 1)],
-    );
-    final guardada = img.decodeImage(processada.imagem)!;
-    final notaGuardada = guardada.getPixel(
-      guardada.width ~/ 4,
-      guardada.height * 311 ~/ 800,
-    );
-    expect(notaGuardada.r - notaGuardada.g, greaterThan(60));
-    final ocrImagem = img.decodeImage(processada.imagemOcr)!;
-    final notaOcr = ocrImagem.getPixel(
-      ocrImagem.width ~/ 4,
-      ocrImagem.height * 311 ~/ 800,
-    );
-    expect(notaOcr.r, greaterThan(235));
-    expect(notaOcr.g, greaterThan(235));
+    for (final tamanho in [
+      const Size(390, 844),
+      const Size(360, 640),
+      const Size(844, 390),
+    ]) {
+      tester.view.physicalSize = tamanho;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: FichaDigitalView(ficha: ficha, zoom: true),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('CANTO DE TESTE'), findsOneWidget);
+      expect(find.text('23'), findsOneWidget);
+      expect(find.text('Mi-'), findsWidgets);
+      expect(tester.takeException(), isNull, reason: '$tamanho');
+    }
+    addTearDown(tester.view.reset);
   });
 
   test('divisória no vale fora do meio e fim do cabeçalho', () {

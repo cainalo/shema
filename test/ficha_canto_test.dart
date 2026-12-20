@@ -845,4 +845,44 @@ void main() {
     ]);
     expect(recorte.width / recorte.height, closeTo(1.02, 0.02));
   });
+  test('luz quente não apaga os versos junto com as notas', () {
+    // Papel sob luz quente como na foto real: RGB ~196,176,161
+    // (vermelhidade do papel ~29, acima do limiar fixo antigo).
+    final foto = img.Image(width: 400, height: 400);
+    img.fill(foto, color: img.ColorRgb8(196, 176, 161));
+    // Verso em tinta preta e nota em vermelho escuro.
+    img.fillRect(
+      foto,
+      x1: 40,
+      y1: 200,
+      x2: 300,
+      y2: 214,
+      color: img.ColorRgb8(35, 32, 30),
+    );
+    img.fillRect(
+      foto,
+      x1: 40,
+      y1: 170,
+      x2: 90,
+      y2: 182,
+      color: img.ColorRgb8(140, 35, 30),
+    );
+    final reconstruida = reconstruirFicha(foto);
+    final papel = reconstruida.getPixel(350, 350);
+    // Papel neutralizado: canais quase iguais, claro.
+    expect((papel.r - papel.g).abs(), lessThan(18));
+    expect(papel.r, greaterThan(200));
+    final semNotas = removerAcordesImagem(
+      reconstruida,
+      limiarVermelhidade: 16,
+      dilatacao: 1,
+    );
+    // Tinta preta continua; nota vermelha some.
+    expect(semNotas.getPixel(150, 207).r, lessThan(90));
+    expect(semNotas.getPixel(60, 176).r, greaterThan(200));
+    // E o isolamento do vermelho não vira página preta.
+    final soVermelho = isolarVermelhoImagem(reconstruida);
+    expect(soVermelho.getPixel(350, 350).r, greaterThan(200));
+    expect(soVermelho.getPixel(60, 176).r, lessThan(90));
+  });
 }

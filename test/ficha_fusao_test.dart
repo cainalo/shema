@@ -14,6 +14,7 @@ LeituraRegiao leitura(
   List<AcordeLeitura> acordes = const [],
   double yInicio = 0.22,
   double yPasso = 0.094,
+  bool aproximacao = false,
 }) {
   final centroX = switch (regiao) {
     RegiaoFicha.cabecalho => 0.5,
@@ -37,6 +38,7 @@ LeituraRegiao leitura(
     acordes: acordes,
     nitidez: nitidez,
     brilho: brilho,
+    aproximacao: aproximacao,
     timestamp: _agora,
   );
 }
@@ -264,8 +266,8 @@ void main() {
         for (var i = 0; i < 8; i++) 'Verso número ${'abcdefgh'[i]} da coluna',
       ];
       final resultado = avaliarClarezaRegiao(RegiaoFicha.colunaDireita, [
-        leitura(RegiaoFicha.colunaDireita, versos),
-        leitura(RegiaoFicha.colunaDireita, versos),
+        leitura(RegiaoFicha.colunaDireita, versos, aproximacao: true),
+        leitura(RegiaoFicha.colunaDireita, versos, aproximacao: true),
       ]);
       expect(resultado.estado, EstadoClareza.clara);
       expect(resultado.acao, AcaoEscaneamento.nenhuma);
@@ -277,7 +279,12 @@ void main() {
         for (var i = 0; i < 8; i++) 'Verso número ${'abcdefgh'[i]} da coluna',
       ];
       final resultado = avaliarClarezaRegiao(RegiaoFicha.colunaEsquerda, [
-        leitura(RegiaoFicha.colunaEsquerda, versos, confianca: 0.85),
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          versos,
+          confianca: 0.85,
+          aproximacao: true,
+        ),
       ]);
       expect(resultado.estado, EstadoClareza.quase);
     });
@@ -292,12 +299,14 @@ void main() {
           versos,
           brilho: 0.15,
           confianca: 0.6,
+          aproximacao: true,
         ),
         leitura(
           RegiaoFicha.colunaEsquerda,
           versos,
           brilho: 0.18,
           confianca: 0.62,
+          aproximacao: true,
         ),
       ]);
       expect(escura.motivo, 'Mais luz aqui');
@@ -309,12 +318,14 @@ void main() {
           versos,
           nitidez: 0.3,
           confianca: 0.7,
+          aproximacao: true,
         ),
         leitura(
           RegiaoFicha.colunaEsquerda,
           versos,
           nitidez: 0.35,
           confianca: 0.72,
+          aproximacao: true,
         ),
       ]);
       expect(borrada.motivo, 'Passe de novo devagar');
@@ -327,14 +338,273 @@ void main() {
         leitura(RegiaoFicha.colunaDireita, [
           'Um verso só aqui',
           'Outro verso aqui',
-        ]),
+        ], aproximacao: true),
         leitura(RegiaoFicha.colunaDireita, [
           'Um verso só aqui',
           'Outro verso aqui',
-        ]),
+        ], aproximacao: true),
       ]);
       expect(resultado.acao, AcaoEscaneamento.enquadrar);
       expect(resultado.motivo, 'Enquadre a coluna direita inteira');
+    });
+  });
+
+  group('clareza honesta (regressão do aparelho)', () {
+    // Texto sintético, sem letra de canto: frases distintas o
+    // bastante para a fusão não casar uma com a outra.
+    const colunaA = [
+      'Rio calmo atravessa a planície verde',
+      'Pedra firme sustenta a ponte antiga',
+      'Vento leve balança as folhas do quintal',
+      'Barco pequeno cruza o lago tranquilo',
+      'Trilha estreita sobe a colina alta',
+      'Fonte clara corre entre as pedras',
+      'Campo aberto recebe a chuva mansa',
+      'Estrada longa corta o vale seco',
+    ];
+    const colunaB = [
+      'Torre alta vigia a praça central',
+      'Janela aberta mostra o jardim florido',
+      'Sino distante marca a hora calma',
+      'Mercado cheio vende fruta madura',
+      'Ponte de madeira liga as margens',
+      'Farol aceso guia quem navega',
+      'Quintal grande guarda a mangueira velha',
+      'Rua quieta termina na capela branca',
+    ];
+
+    test('excesso de linhas não clareia: contaminação não é cobertura', () {
+      // 15 linhas fundidas para 8 esperadas (> 1,8x): teto 0,50.
+      final muitas = [...colunaA, ...colunaB.take(7)];
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.colunaEsquerda, [
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          muitas,
+          yInicio: 0.08,
+          yPasso: 0.055,
+          aproximacao: true,
+        ),
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          muitas,
+          yInicio: 0.08,
+          yPasso: 0.055,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 8);
+      expect(resultado.estado, isNot(EstadoClareza.clara));
+      expect(resultado.pontuacao, lessThanOrEqualTo(0.50));
+      expect(resultado.motivo, 'Apareceu texto demais: aproxime mais');
+      expect(resultado.acao, AcaoEscaneamento.aproximar);
+
+      // 12 para 8 esperadas (> 1,4x, sem passar de 1,8x): teto 0,68.
+      final algumas = [...colunaA, ...colunaB.take(4)];
+      final intermediario = avaliarClarezaRegiao(RegiaoFicha.colunaEsquerda, [
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          algumas,
+          yInicio: 0.08,
+          yPasso: 0.07,
+          aproximacao: true,
+        ),
+        leitura(
+          RegiaoFicha.colunaEsquerda,
+          algumas,
+          yInicio: 0.08,
+          yPasso: 0.07,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 8);
+      expect(intermediario.estado, isNot(EstadoClareza.clara));
+      expect(intermediario.pontuacao, lessThanOrEqualTo(0.68));
+      expect(intermediario.motivo, 'Apareceu texto demais: aproxime mais');
+    });
+
+    test('cabeçalho com versos infiltrados não clareia', () {
+      final misturado = [
+        'TÍTULO SINTÉTICO',
+        'Sl 1, 1',
+        'verso infiltrado começa em minúscula',
+        'outro verso infiltrado também minúsculo',
+      ];
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.cabecalho, [
+        leitura(
+          RegiaoFicha.cabecalho,
+          misturado,
+          yInicio: 0.06,
+          yPasso: 0.05,
+          aproximacao: true,
+        ),
+        leitura(
+          RegiaoFicha.cabecalho,
+          misturado,
+          yInicio: 0.06,
+          yPasso: 0.05,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 2);
+      expect(resultado.estado, isNot(EstadoClareza.clara));
+      expect(resultado.pontuacao, lessThanOrEqualTo(0.55));
+      expect(resultado.motivo, 'Aproxime só do título, sem os versos');
+      expect(resultado.acao, AcaoEscaneamento.aproximar);
+
+      // Marcador S./A. sozinho já invalida, mesmo sem excesso.
+      final comMarcador = ['TÍTULO SINTÉTICO', 'S. verso infiltrado aqui'];
+      final marcador = avaliarClarezaRegiao(RegiaoFicha.cabecalho, [
+        leitura(
+          RegiaoFicha.cabecalho,
+          comMarcador,
+          yInicio: 0.06,
+          yPasso: 0.05,
+          aproximacao: true,
+        ),
+        leitura(
+          RegiaoFicha.cabecalho,
+          comMarcador,
+          yInicio: 0.06,
+          yPasso: 0.05,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 2);
+      expect(marcador.estado, isNot(EstadoClareza.clara));
+      expect(marcador.pontuacao, lessThanOrEqualTo(0.55));
+      expect(marcador.motivo, 'Aproxime só do título, sem os versos');
+
+      // Cabeçalho bom: título + referência curta ("Sl 1, 1" tem
+      // 2 letras e não é fragmento) com aproximação clareia.
+      final bom = ['TÍTULO SINTÉTICO', 'Sl 1, 1'];
+      final cabecalhoBom = avaliarClarezaRegiao(RegiaoFicha.cabecalho, [
+        leitura(
+          RegiaoFicha.cabecalho,
+          bom,
+          yInicio: 0.06,
+          yPasso: 0.05,
+          aproximacao: true,
+        ),
+        leitura(
+          RegiaoFicha.cabecalho,
+          bom,
+          yInicio: 0.06,
+          yPasso: 0.05,
+          aproximacao: true,
+        ),
+      ], linhasEsperadas: 2);
+      expect(cabecalhoBom.linhasUteis, 2);
+      expect(cabecalhoBom.estado, EstadoClareza.clara);
+    });
+
+    test('sem aproximação não clareia; com aproximação + ficha inteira, '
+        'clareia', () {
+      // Só votos derivados da ficha inteira (aproximacao=false,
+      // o padrão): por mais nítidos, no máximo "quase".
+      final derivada = leitura(RegiaoFicha.colunaDireita, colunaB);
+      expect(derivada.aproximacao, isFalse);
+      final semAproximacao = avaliarClarezaRegiao(RegiaoFicha.colunaDireita, [
+        derivada,
+        leitura(RegiaoFicha.colunaDireita, colunaB),
+      ], linhasEsperadas: 8);
+      expect(semAproximacao.estado, EstadoClareza.quase);
+      expect(semAproximacao.pontuacao, lessThan(0.82));
+      expect(semAproximacao.motivo, 'Aproxime da coluna direita');
+      expect(semAproximacao.acao, AcaoEscaneamento.aproximar);
+
+      // Um voto derivado + uma captura aproximada boa: clara.
+      final comAproximacao = avaliarClarezaRegiao(RegiaoFicha.colunaDireita, [
+        derivada,
+        leitura(RegiaoFicha.colunaDireita, colunaB, aproximacao: true),
+      ], linhasEsperadas: 8);
+      expect(comAproximacao.estado, EstadoClareza.clara);
+      expect(comAproximacao.pontuacao, greaterThanOrEqualTo(0.82));
+      expect(comAproximacao.acao, AcaoEscaneamento.nenhuma);
+    });
+
+    test('ficha inteira é isenta de aproximação', () {
+      final inteira = [...colunaA, ...colunaB];
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.fichaInteira, [
+        leitura(
+          RegiaoFicha.fichaInteira,
+          inteira,
+          yInicio: 0.05,
+          yPasso: 0.055,
+        ),
+        leitura(
+          RegiaoFicha.fichaInteira,
+          inteira,
+          yInicio: 0.05,
+          yPasso: 0.055,
+        ),
+      ], linhasEsperadas: 16);
+      expect(resultado.estado, EstadoClareza.clara);
+    });
+
+    test('colunas espelhadas não clareiam; refrão pouco repetido, sim', () {
+      List<LeituraRegiao> leiturasColunas(List<String> direita) => [
+        leitura(RegiaoFicha.colunaEsquerda, colunaA, aproximacao: true),
+        leitura(RegiaoFicha.colunaEsquerda, colunaA, aproximacao: true),
+        leitura(RegiaoFicha.colunaDireita, direita, aproximacao: true),
+        leitura(RegiaoFicha.colunaDireita, direita, aproximacao: true),
+      ];
+      const esperadas = {
+        RegiaoFicha.colunaEsquerda: 8,
+        RegiaoFicha.colunaDireita: 8,
+      };
+
+      // Direita é cópia da esquerda: contaminação total.
+      final espelhadas = avaliarClarezas(
+        leiturasColunas(colunaA),
+        linhasEsperadas: esperadas,
+      );
+      for (final regiao in const [
+        RegiaoFicha.colunaEsquerda,
+        RegiaoFicha.colunaDireita,
+      ]) {
+        expect(
+          espelhadas[regiao]!.estado,
+          isNot(EstadoClareza.clara),
+          reason: regiao.rotulo,
+        );
+        expect(espelhadas[regiao]!.pontuacao, lessThanOrEqualTo(0.55));
+        expect(
+          espelhadas[regiao]!.motivo,
+          'As colunas se misturaram: passe uma de cada vez',
+        );
+      }
+
+      // Uma linha compartilhada em 8 (refrão) não segura ninguém.
+      final comRefrao = avaliarClarezas(
+        leiturasColunas([colunaA.first, ...colunaB.skip(1)]),
+        linhasEsperadas: esperadas,
+      );
+      expect(
+        comRefrao[RegiaoFicha.colunaEsquerda]!.estado,
+        EstadoClareza.clara,
+      );
+      expect(comRefrao[RegiaoFicha.colunaDireita]!.estado, EstadoClareza.clara);
+    });
+
+    test('fragmentos não inflam cobertura e seguram a região', () {
+      final quebrada = [...colunaA.take(5), 'a', 'b.', '—'];
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.colunaEsquerda, [
+        leitura(RegiaoFicha.colunaEsquerda, quebrada, aproximacao: true),
+        leitura(RegiaoFicha.colunaEsquerda, quebrada, aproximacao: true),
+      ], linhasEsperadas: 8);
+      expect(resultado.linhasUteis, 5);
+      expect(resultado.cobertura, lessThan(0.65));
+      expect(resultado.estado, isNot(EstadoClareza.clara));
+      expect(resultado.pontuacao, lessThanOrEqualTo(0.55));
+      expect(resultado.motivo, 'Texto quebrado: passe de novo devagar');
+      expect(resultado.acao, AcaoEscaneamento.passarDeNovoDevagar);
+    });
+
+    test('linhas suspeitas em proporção alta seguram a região', () {
+      final estranha = [...colunaA.take(6), 'bcdfg hjklmnp', 'qrstv wxzbcdf'];
+      final resultado = avaliarClarezaRegiao(RegiaoFicha.colunaEsquerda, [
+        leitura(RegiaoFicha.colunaEsquerda, estranha, aproximacao: true),
+        leitura(RegiaoFicha.colunaEsquerda, estranha, aproximacao: true),
+      ], linhasEsperadas: 8);
+      expect(resultado.estado, isNot(EstadoClareza.clara));
+      expect(resultado.pontuacao, lessThanOrEqualTo(0.60));
+      expect(resultado.motivo, 'Texto estranho: passe de novo devagar');
     });
   });
 
@@ -654,6 +924,7 @@ void main() {
         confianca: 0.9,
         yInicio: 0.06,
         yPasso: 0.05,
+        aproximacao: true,
       ),
       leitura(
         RegiaoFicha.colunaEsquerda,
@@ -665,6 +936,7 @@ void main() {
               ]
             : esquerda,
         confianca: comErros ? 0.78 : 0.92,
+        aproximacao: true,
         acordes: const [
           AcordeLeitura('Mi-', confianca: 0.9, posicao: 0),
           AcordeLeitura('La-', confianca: 0.9, posicao: 0.5),
@@ -680,6 +952,7 @@ void main() {
               ]
             : direita,
         confianca: comErros ? 0.8 : 0.92,
+        aproximacao: true,
         acordes: const [
           AcordeLeitura('Do', confianca: 0.9, posicao: 0),
           AcordeLeitura('Si7', confianca: 0.88, posicao: 0.6),

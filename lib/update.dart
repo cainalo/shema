@@ -636,6 +636,7 @@ class _TourDialogState extends State<_TourDialog> {
     ('Marcar a Bíblia', Icons.bookmark),
     ('Ficha digital redesenhada', Icons.description),
     ('Escaneamento guiado', Icons.document_scanner),
+    ('Ficha sem misturar', Icons.fact_check),
   ];
 
   @override

@@ -218,17 +218,26 @@ CantosFicha detectarCantosFicha(img.Image original) {
 CantosFicha? detectarCantosSaturacao(Uint8List rgb, int largura, int altura) {
   if (largura < 40 || altura < 40) return null;
   if (rgb.length < largura * altura * 3) return null;
-  final mascara = Uint8List(largura * altura);
-  for (var i = 0; i < largura * altura; i++) {
-    final r = rgb[i * 3];
-    final g = rgb[i * 3 + 1];
-    final b = rgb[i * 3 + 2];
-    final vmax = math.max(r, math.max(g, b));
-    final vmin = math.min(r, math.min(g, b));
-    // S = (vmax-vmin)/vmax < 0,10, sem divisão por pixel.
-    if (vmax > 125 && (vmax - vmin) * 10 < vmax) mascara[i] = 1;
+  // Duas tentativas: papel dessaturado (S<0,10, tecido claro da
+  // primeira foto) e papel sob luz quente (S até 0,30 — na foto
+  // do aparelho real o papel tinha S mediano 0,174 e a máscara
+  // estrita pegava só 2% dele; o fundo escuro continua fora
+  // pelo V>125). A estrita manda quando funciona.
+  for (final denominador in [10, 3]) {
+    final mascara = Uint8List(largura * altura);
+    for (var i = 0; i < largura * altura; i++) {
+      final r = rgb[i * 3];
+      final g = rgb[i * 3 + 1];
+      final b = rgb[i * 3 + 2];
+      final vmax = math.max(r, math.max(g, b));
+      final vmin = math.min(r, math.min(g, b));
+      // S = (vmax-vmin)/vmax < 1/denominador, sem divisão.
+      if (vmax > 125 && (vmax - vmin) * denominador < vmax) mascara[i] = 1;
+    }
+    final cantos = _quadDaMascara(mascara, largura, altura);
+    if (cantos != null) return cantos;
   }
-  return _quadDaMascara(mascara, largura, altura);
+  return null;
 }
 
 /// Detecção só por luminância (Otsu): reserva da foto capturada
@@ -873,19 +882,69 @@ img.Image reconstruirFicha(img.Image recorte) => _reconstruirComRealce(recorte);
 /// abaixo de 1% na foto real dele). O título também é vermelho
 /// e sumiria junto: a faixa do cabeçalho (`y < 10%` da altura)
 /// é isenta, para o título entrar na transcrição.
+/// Limiar de vermelhidade adaptativo: sob luz quente o papel
+/// inteiro fica avermelhado (na foto real, vermelhidade mediana
+/// do papel 29 e 86% do corpo acima do limiar fixo 16 — apagar
+/// por ele apagaria os versos junto). O limiar sobe para acima
+/// do papel medido e, se mesmo assim a máscara cobrir mais de
+/// 8% do corpo, sobe até caber; sem caber, devolve null e quem
+/// chama não apaga nada (filtro de token de acorde segura).
+int? _limiarVermelhidadeAdaptativo(img.Image imagem, int base) {
+  final vermelhidadesPapel = <int>[];
+  var corpo = 0;
+  final histograma = List<int>.filled(256, 0);
+  for (var y = 0; y < imagem.height; y += 2) {
+    for (var x = 0; x < imagem.width; x += 2) {
+      final p = imagem.getPixel(x, y);
+      final vermelhidade = (p.r - math.max(p.g, p.b)).round();
+      if (y > imagem.height * 0.10) {
+        corpo++;
+        if (vermelhidade > 0) {
+          histograma[vermelhidade.clamp(0, 255)]++;
+        }
+      }
+      if (_lum(p) > 140) vermelhidadesPapel.add(vermelhidade);
+    }
+  }
+  if (corpo == 0) return base;
+  vermelhidadesPapel.sort();
+  final medianaPapel = vermelhidadesPapel.isEmpty
+      ? 0
+      : vermelhidadesPapel[vermelhidadesPapel.length ~/ 2];
+  var limiar = math.max(base, medianaPapel + 14);
+  double fracaoAcima(int limiar) {
+    var acima = 0;
+    for (var v = limiar + 1; v < 256; v++) {
+      acima += histograma[v];
+    }
+    return acima / corpo;
+  }
+
+  while (limiar < 90 && fracaoAcima(limiar) > 0.08) {
+    limiar += 6;
+  }
+  if (fracaoAcima(limiar) > 0.08) return null;
+  return limiar;
+}
+
 img.Image removerAcordesImagem(
   img.Image imagem, {
   int limiarVermelhidade = 12,
   int dilatacao = 2,
   double fracaoCabecalho = 0.10,
 }) {
+  final limiarEfetivo = _limiarVermelhidadeAdaptativo(
+    imagem,
+    limiarVermelhidade,
+  );
+  if (limiarEfetivo == null) return img.Image.from(imagem);
   final saida = img.Image.from(imagem);
   final limiteCabecalho = (imagem.height * fracaoCabecalho).round();
   for (var y = limiteCabecalho; y < imagem.height; y++) {
     for (var x = 0; x < imagem.width; x++) {
       final p = imagem.getPixel(x, y);
       final vermelhidade = p.r - math.max(p.g, p.b);
-      if (vermelhidade <= limiarVermelhidade) continue;
+      if (vermelhidade <= limiarEfetivo) continue;
       for (var dy = -dilatacao; dy <= dilatacao; dy++) {
         final ny = y + dy;
         if (ny < limiteCabecalho || ny >= imagem.height) continue;
@@ -909,43 +968,62 @@ img.Image _reconstruirComRealce(img.Image recorte) {
   final altura = recorte.height;
   if (largura < 8 || altura < 8) return recorte;
 
-  // Grade de iluminação: máximo de luminância por bloco.
+  // Grade de iluminação POR CANAL: máximo de cada canal por
+  // bloco. Dividir cada canal pelo seu papel neutraliza o tom
+  // da luz — sob luz quente o papel saía avermelhado inteiro e
+  // a remoção de vermelho apagava os versos junto (foto real:
+  // vermelhidade mediana do papel 29, 86% do corpo acima do
+  // limiar fixo). Papel vira branco neutro, tinta continua
+  // preta e o vermelho das notas continua vermelho.
   final bloco = math.max(16, math.min(72, largura ~/ 16));
   final blocosX = (largura + bloco - 1) ~/ bloco;
   final blocosY = (altura + bloco - 1) ~/ bloco;
-  var grade = List<double>.filled(blocosX * blocosY, 0);
+  var grades = List.generate(
+    3,
+    (_) => List<double>.filled(blocosX * blocosY, 0),
+  );
   for (var y = 0; y < altura; y++) {
     final by = y ~/ bloco;
     for (var x = 0; x < largura; x++) {
-      final lum = _lum(recorte.getPixel(x, y)).toDouble();
+      final p = recorte.getPixel(x, y);
       final indice = by * blocosX + (x ~/ bloco);
-      if (lum > grade[indice]) grade[indice] = lum;
+      if (p.r > grades[0][indice]) grades[0][indice] = p.r.toDouble();
+      if (p.g > grades[1][indice]) grades[1][indice] = p.g.toDouble();
+      if (p.b > grades[2][indice]) grades[2][indice] = p.b.toDouble();
     }
   }
-  // Suaviza a grade (média 3×3, duas passadas): a sombra é lenta,
-  // o texto não pode vazar para a estimativa do papel.
+  // Suaviza as grades (média 3×3, duas passadas): a sombra é
+  // lenta, o texto não pode vazar para a estimativa do papel.
   for (var passada = 0; passada < 2; passada++) {
-    final suave = List<double>.filled(grade.length, 0);
-    for (var by = 0; by < blocosY; by++) {
-      for (var bx = 0; bx < blocosX; bx++) {
-        var soma = 0.0;
-        var conta = 0;
-        for (var dy = -1; dy <= 1; dy++) {
-          for (var dx = -1; dx <= 1; dx++) {
-            final nx = bx + dx;
-            final ny = by + dy;
-            if (nx < 0 || ny < 0 || nx >= blocosX || ny >= blocosY) continue;
-            soma += grade[ny * blocosX + nx];
-            conta++;
+    grades = [
+      for (final grade in grades)
+        () {
+          final suave = List<double>.filled(grade.length, 0);
+          for (var by = 0; by < blocosY; by++) {
+            for (var bx = 0; bx < blocosX; bx++) {
+              var soma = 0.0;
+              var conta = 0;
+              for (var dy = -1; dy <= 1; dy++) {
+                for (var dx = -1; dx <= 1; dx++) {
+                  final nx = bx + dx;
+                  final ny = by + dy;
+                  if (nx < 0 || ny < 0 || nx >= blocosX || ny >= blocosY) {
+                    continue;
+                  }
+                  soma += grade[ny * blocosX + nx];
+                  conta++;
+                }
+              }
+              suave[by * blocosX + bx] = soma / conta;
+            }
           }
-        }
-        suave[by * blocosX + bx] = soma / conta;
-      }
-    }
-    grade = suave;
+          return suave;
+        }(),
+    ];
   }
 
-  double iluminacao(int x, int y) {
+  double iluminacao(int canal, int x, int y) {
+    final grade = grades[canal];
     // Bilinear entre os centros dos blocos.
     final fx = ((x + 0.5) / bloco - 0.5).clamp(0.0, blocosX - 1.0);
     final fy = ((y + 0.5) / bloco - 0.5).clamp(0.0, blocosY - 1.0);
@@ -969,15 +1047,15 @@ img.Image _reconstruirComRealce(img.Image recorte) {
       // Divide pela iluminação do papel (com piso, para não
       // amplificar ruído onde a sombra é funda) e aplica a curva:
       // papel -> branco, tinta -> preto, cor saturada continua cor.
-      final fundo = iluminacao(x, y).clamp(72.0, 255.0);
-      int canal(num valor) {
+      int canal(int indice, num valor) {
+        final fundo = iluminacao(indice, x, y).clamp(72.0, 255.0);
         final normalizado = valor * 255 / fundo;
         return (((normalizado - 30) * 255) / (234 - 30))
             .clamp(0.0, 255.0)
             .round();
       }
 
-      saida.setPixelRgb(x, y, canal(p.r), canal(p.g), canal(p.b));
+      saida.setPixelRgb(x, y, canal(0, p.r), canal(1, p.g), canal(2, p.b));
     }
   }
   // Realce leve dos traços, sem halo forte.
@@ -1653,10 +1731,12 @@ String limparTranscricaoFicha(
 img.Image isolarVermelhoImagem(img.Image imagem) {
   final saida = img.Image(width: imagem.width, height: imagem.height);
   img.fill(saida, color: img.ColorRgb8(255, 255, 255));
+  final limiar = _limiarVermelhidadeAdaptativo(imagem, 16);
+  if (limiar == null) return saida;
   for (var y = 0; y < imagem.height; y++) {
     for (var x = 0; x < imagem.width; x++) {
       final p = imagem.getPixel(x, y);
-      if (p.r - math.max(p.g, p.b) <= 16) continue;
+      if (p.r - math.max(p.g, p.b) <= limiar) continue;
       for (var dy = -1; dy <= 1; dy++) {
         for (var dx = -1; dx <= 1; dx++) {
           final nx = x + dx;
@@ -1682,7 +1762,8 @@ img.Image isolarVermelhoImagem(img.Image imagem) {
 /// só vermelho, regiões achatadas [l,t,w,h,...] em frações,
 /// tamanhos achatados [w,h,...] de cada PNG, divisória).
 (List<Uint8List>, List<Uint8List>, List<double>, List<int>, double?)
-_prepararAnaliseFicha(Uint8List bytes) {
+_prepararAnaliseFicha((Uint8List, bool) entrada) {
+  final (bytes, regiaoUnica) = entrada;
   final imagem = img.decodeImage(bytes);
   if (imagem == null) return (const [], const [], const [], const [], null);
   final semVermelho = removerAcordesImagem(
@@ -1691,12 +1772,17 @@ _prepararAnaliseFicha(Uint8List bytes) {
     dilatacao: 1,
   );
   final soVermelho = isolarVermelhoImagem(imagem);
-  final divisoria = detectarDivisoriaColunas(semVermelho);
+  // Captura aproximada de uma região só: NÃO redividir o recorte
+  // em cabeçalho+colunas como se fosse a ficha inteira — era isso
+  // que misturava versos das duas colunas no título e uma coluna
+  // na outra. O recorte é lido como região única, com caixas
+  // locais 0..1 do próprio recorte.
+  final divisoria = regiaoUnica ? null : detectarDivisoriaColunas(semVermelho);
   final fimCabecalho = divisoria == null
       ? null
       : detectarFimCabecalho(semVermelho);
   final regioes = <(double, double, double, double)>[
-    if (divisoria != null && fimCabecalho != null) ...[
+    if (!regiaoUnica && divisoria != null && fimCabecalho != null) ...[
       (0, 0, 1, fimCabecalho),
       (0, fimCabecalho, divisoria, 1 - fimCabecalho),
       (divisoria, fimCabecalho, 1 - divisoria, 1 - fimCabecalho),
@@ -1839,7 +1925,7 @@ Future<ResultadoAnaliseFicha> analisarFichaDigitalBytes(
 }) async {
   final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria) = await compute(
     _prepararAnaliseFicha,
-    imagemTratada,
+    (imagemTratada, false),
   );
   final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
   try {
@@ -1911,18 +1997,19 @@ class LeituraCapturaFicha {
   final double? fimCabecalho;
 }
 
-/// Lê uma imagem já tratada (ficha endireitada ou região
-/// aproximada reconstruída) nas duas versões: sem vermelho
-/// (versos) e só vermelho (notas), por região quando a
-/// geometria é medida. [fracaoNaFicha] mapeia as caixas de uma
-/// captura de região para o lugar dela na ficha inteira.
+/// Lê uma imagem já tratada nas duas versões: sem vermelho
+/// (versos) e só vermelho (notas). Ficha inteira é lida por
+/// região quando a geometria é medida, com caixas na ficha.
+/// Captura aproximada ([regiaoUnica]) é lida como região única,
+/// com caixas LOCAIS do recorte — quem chama valida se o recorte
+/// contém só aquela região antes de mapear e registrar o voto.
 Future<LeituraCapturaFicha> lerCapturaFicha(
   Uint8List imagemTratada, {
-  Rect? fracaoNaFicha,
+  bool regiaoUnica = false,
 }) async {
   final (pngsSem, pngsVermelho, fracoes, tamanhos, divisoria) = await compute(
     _prepararAnaliseFicha,
-    imagemTratada,
+    (imagemTratada, regiaoUnica),
   );
   if (pngsSem.isEmpty) throw const FormatException('imagem ilegível');
   final reconhecedor = TextRecognizer(script: TextRecognitionScript.latin);
@@ -1943,30 +2030,9 @@ Future<LeituraCapturaFicha> lerCapturaFicha(
       vermelho: true,
       rotulo: 'notas',
     );
-    Rect? mapear(Rect? caixa) {
-      if (caixa == null || fracaoNaFicha == null) return caixa;
-      return Rect.fromLTRB(
-        fracaoNaFicha.left + caixa.left * fracaoNaFicha.width,
-        fracaoNaFicha.top + caixa.top * fracaoNaFicha.height,
-        fracaoNaFicha.left + caixa.right * fracaoNaFicha.width,
-        fracaoNaFicha.top + caixa.bottom * fracaoNaFicha.height,
-      );
-    }
-
     return LeituraCapturaFicha(
-      linhas: [
-        for (final l in linhas)
-          LinhaFichaOcr(l.texto, caixa: mapear(l.caixa), confianca: l.confianca),
-      ],
-      elementos: [
-        for (final e in [...pretos, ...vermelhos])
-          ElementoVisualFicha(
-            e.texto,
-            caixa: mapear(e.caixa),
-            vermelho: e.vermelho,
-            confianca: e.confianca,
-          ),
-      ],
+      linhas: linhas,
+      elementos: [...pretos, ...vermelhos],
       divisoria: divisoria,
       fimCabecalho: fracoes.length >= 12 ? fracoes[3] : null,
     );
@@ -2014,8 +2080,20 @@ class SessaoEscaneamentoFicha {
   Uint8List? imagemInteiraTratada;
   FichaDigital? _digitalBase;
 
+  /// Referência da ficha inteira: linhas de cada região como a
+  /// primeira captura as viu. É contra ela que uma aproximação
+  /// é conferida — linha da outra coluna ou verso no título
+  /// denuncia contaminação antes de o voto entrar na fusão.
+  final Map<RegiaoFicha, List<String>> _referencia = {};
+
+  /// Quantas linhas cada região tem na ficha inteira: cobertura
+  /// e excesso da clareza se medem contra a ficha real, não
+  /// contra um palpite fixo.
+  final Map<RegiaoFicha, int> _esperadas = {};
+
   List<LeituraRegiao> get leituras => List.unmodifiable(_leituras);
-  Map<RegiaoFicha, ClarezaRegiao> get clarezas => avaliarClarezas(_leituras);
+  Map<RegiaoFicha, ClarezaRegiao> get clarezas =>
+      avaliarClarezas(_leituras, linhasEsperadas: _esperadas);
   ConferenciaFicha get conferencia => conferirDeLeituras(_leituras);
 
   Rect _fracaoRegiao(RegiaoFicha regiao) => switch (regiao) {
@@ -2046,12 +2124,18 @@ class SessaoEscaneamentoFicha {
 
   /// Converte uma leitura bruta em votos por região. Na ficha
   /// inteira, as linhas são repartidas pela geometria medida —
-  /// já é o primeiro voto de cada região; na aproximação, a
-  /// captura inteira vota na sua região.
+  /// já é o primeiro voto de cada região e a referência contra
+  /// a qual as aproximações são conferidas. Na aproximação, a
+  /// leitura já foi validada como sendo só daquela região e as
+  /// caixas já vêm mapeadas para o lugar dela na ficha.
+  /// Geometria global só a ficha inteira atualiza: divisória
+  /// detectada dentro de um close-up não desloca o resto.
   void _registrar(EtapaGuiada etapa, LeituraCapturaFicha leitura) {
-    if (leitura.divisoria != null) _divisoria = leitura.divisoria!;
-    if (leitura.fimCabecalho != null && leitura.fimCabecalho! > 0) {
-      _fimCabecalho = leitura.fimCabecalho!;
+    if (etapa == EtapaGuiada.fichaInteira) {
+      if (leitura.divisoria != null) _divisoria = leitura.divisoria!;
+      if (leitura.fimCabecalho != null && leitura.fimCabecalho! > 0) {
+        _fimCabecalho = leitura.fimCabecalho!;
+      }
     }
     RegiaoFicha regiaoDaCaixa(Rect? caixa) {
       if (etapa != EtapaGuiada.fichaInteira) return _regiaoDaEtapa(etapa);
@@ -2079,98 +2163,424 @@ class SessaoEscaneamentoFicha {
         linhas.add(
           LinhaLeitura(
             linha.texto,
-            confianca: linha.confianca ?? 0.75,
+            confianca: linha.confianca ?? 0.55,
             caixa: _caixa(linha.caixa),
           ),
         );
       }
+      // Título vermelho vem palavra a palavra do OCR: agrupar
+      // por altura numa linha só antes de votar, senão cada
+      // palavra vira uma "linha" do cabeçalho e fragmenta a
+      // fusão (a linha preta cheia do título casa com a
+      // agrupada e as duas viram um voto só).
+      final palavrasTitulo = <ElementoVisualFicha>[];
       for (final elemento in leitura.elementos) {
         if (!elemento.vermelho) continue;
         if (regiaoDaCaixa(elemento.caixa) != regiao) continue;
         if (regiao == RegiaoFicha.cabecalho &&
             !ehTokenAcordeDigital(elemento.texto, exigirSufixo: true)) {
-          // Título vermelho do cabeçalho vota como linha.
-          linhas.add(
-            LinhaLeitura(
-              elemento.texto,
-              confianca: elemento.confianca ?? 0.75,
-              caixa: _caixa(elemento.caixa),
-              vermelho: true,
-            ),
-          );
+          palavrasTitulo.add(elemento);
         } else if (ehTokenAcordeDigital(elemento.texto)) {
           acordes.add(
             AcordeLeitura(
               normalizarAcorde(elemento.texto),
-              confianca: elemento.confianca ?? 0.75,
+              confianca: elemento.confianca ?? 0.55,
               caixa: _caixa(elemento.caixa),
             ),
           );
         }
       }
+      if (palavrasTitulo.isNotEmpty) {
+        palavrasTitulo.sort((a, b) {
+          final porY = (a.caixa?.center.dy ?? 0).compareTo(
+            b.caixa?.center.dy ?? 0,
+          );
+          return porY != 0
+              ? porY
+              : (a.caixa?.left ?? 0).compareTo(b.caixa?.left ?? 0);
+        });
+        var grupo = <ElementoVisualFicha>[palavrasTitulo.first];
+        void fecharGrupo() {
+          if (grupo.isEmpty) return;
+          final ordenado = [
+            ...grupo,
+          ]..sort((a, b) => (a.caixa?.left ?? 0).compareTo(b.caixa?.left ?? 0));
+          Rect? uniao;
+          for (final e in ordenado) {
+            if (e.caixa != null) {
+              uniao = uniao == null ? e.caixa : uniao.expandToInclude(e.caixa!);
+            }
+          }
+          linhas.add(
+            LinhaLeitura(
+              ordenado.map((e) => e.texto.trim()).join(' '),
+              confianca: ordenado
+                  .map((e) => e.confianca ?? 0.55)
+                  .reduce(math.max),
+              caixa: _caixa(uniao),
+              vermelho: true,
+            ),
+          );
+          grupo = [];
+        }
+
+        for (final palavra in palavrasTitulo.skip(1)) {
+          final yGrupo = grupo.first.caixa?.center.dy ?? 0;
+          final yPalavra = palavra.caixa?.center.dy ?? 0;
+          if ((yPalavra - yGrupo).abs() > 0.025) fecharGrupo();
+          grupo.add(palavra);
+        }
+        fecharGrupo();
+      }
       if (linhas.isEmpty && acordes.isEmpty) continue;
+      if (etapa == EtapaGuiada.fichaInteira) {
+        _referencia[regiao] = [for (final l in linhas) l.texto];
+        final uteis = linhas
+            .where((l) => limparLinhaFicha(l.texto) != null)
+            .length;
+        _esperadas[regiao] = regiao == RegiaoFicha.cabecalho
+            ? 2
+            : (uteis < 6 ? 6 : uteis);
+      }
       _leituras.add(
         LeituraRegiao(
           regiao: regiao,
           linhas: linhas,
           acordes: acordes,
+          aproximacao: etapa != EtapaGuiada.fichaInteira,
           timestamp: agora,
         ),
       );
     }
   }
 
+  bool _pareceVerso(String texto) {
+    final limpo = texto.trim();
+    if (RegExp(r'^[a-zà-ú]').hasMatch(limpo)) return true;
+    if (limpo.length <= 45) return false;
+    final minusculas = RegExp(r'[a-zà-ú]').allMatches(limpo).length;
+    final maiusculas = RegExp(r'[A-ZÀ-Ú]').allMatches(limpo).length;
+    return minusculas > maiusculas * 2;
+  }
+
+  bool _semelhanteAAlguma(String texto, List<String> referencia) =>
+      referencia.any((r) => semelhancaTextos(texto, r) >= 0.72);
+
+  /// Portão de contaminação da aproximação, com as caixas ainda
+  /// LOCAIS do recorte: devolve a instrução para repassar quando
+  /// o recorte contém mais que a região pedida, ou `null` quando
+  /// ele é só daquela região. Captura rejeitada NÃO vota — era o
+  /// voto contaminado, acumulado a cada repasse, que montava o
+  /// título com versos e misturava as colunas no aparelho real.
+  String? _validarCapturaRegiao(
+    EtapaGuiada etapa,
+    LeituraCapturaFicha leitura,
+  ) {
+    final regiao = _regiaoDaEtapa(etapa);
+    final conteudo = [
+      for (final linha in leitura.linhas)
+        if (limparLinhaFicha(linha.texto) != null) linha,
+    ];
+    if (conteudo.isEmpty) return 'Não li texto aqui. ${etapa.instrucao}';
+    final fragmentos = conteudo
+        .where((l) => RegExp(r'[A-Za-zÀ-ú]').allMatches(l.texto).length < 3)
+        .length;
+    if (fragmentos / conteudo.length > 0.3) {
+      return 'Texto quebrado aqui. Passe de novo devagar';
+    }
+
+    if (regiao == RegiaoFicha.cabecalho) {
+      const recado = 'Aproxime só do título, sem os versos';
+      if (conteudo.length > 4) return recado;
+      if (leitura.linhas.any((l) => _comecaComMarcador(l.texto))) {
+        return recado;
+      }
+      final versos = conteudo.where((l) => _pareceVerso(l.texto)).length;
+      if (versos >= 2) return recado;
+      final versosConhecidos = [
+        ...?_referencia[RegiaoFicha.colunaEsquerda],
+        ...?_referencia[RegiaoFicha.colunaDireita],
+      ];
+      final contaminadas = conteudo.where(
+        (l) =>
+            !_pareceTitulo(l.texto) &&
+            !_pareceReferencia(l.texto) &&
+            _semelhanteAAlguma(l.texto, versosConhecidos),
+      );
+      if (contaminadas.isNotEmpty) return recado;
+      final temTitulo =
+          conteudo.any(
+            (l) => _pareceTitulo(l.texto) || _pareceReferencia(l.texto),
+          ) ||
+          leitura.elementos.any(
+            (e) =>
+                e.vermelho &&
+                !ehTokenAcordeDigital(e.texto, exigirSufixo: true),
+          );
+      if (!temTitulo) return 'Aproxime só do título';
+      return null;
+    }
+
+    final recado = 'Aproxime mais: só a ${regiao.rotulo}';
+    // Duas colunas dentro do recorte: centros de linha dos dois
+    // lados. Numa coluna só aproximada, as linhas enchem a
+    // largura e os centros ficam no meio.
+    final centros = [
+      for (final l in conteudo)
+        if (l.caixa != null) l.caixa!.center.dx,
+    ];
+    final aEsquerda = centros.where((c) => c < 0.42).length;
+    final aDireita = centros.where((c) => c > 0.58).length;
+    if (aEsquerda >= 3 && aDireita >= 3) return recado;
+    // Título + referência dentro da coluna: é a ficha inteira
+    // (ou o topo dela) no quadro, não a coluna aproximada.
+    final temTituloCentrado = conteudo.any(
+      (l) =>
+          _pareceTitulo(l.texto) &&
+          l.caixa != null &&
+          (l.caixa!.center.dx - 0.5).abs() < 0.18,
+    );
+    final temReferencia = conteudo.any((l) => _pareceReferencia(l.texto));
+    if (temTituloCentrado && temReferencia) return recado;
+    // Linhas que a ficha inteira viu na OUTRA coluna (e não
+    // nesta — refrão repetido nas duas não conta).
+    final outra = regiao == RegiaoFicha.colunaEsquerda
+        ? RegiaoFicha.colunaDireita
+        : RegiaoFicha.colunaEsquerda;
+    final referenciaOutra = _referencia[outra] ?? const <String>[];
+    final referenciaPropria = _referencia[regiao] ?? const <String>[];
+    if (referenciaOutra.isNotEmpty) {
+      final contaminadas = conteudo
+          .where(
+            (l) =>
+                _semelhanteAAlguma(l.texto, referenciaOutra) &&
+                !_semelhanteAAlguma(l.texto, referenciaPropria),
+          )
+          .length;
+      if (contaminadas >= 2 && contaminadas / conteudo.length > 0.2) {
+        return recado;
+      }
+    }
+    final esperadas = _esperadas[regiao];
+    if (esperadas != null && conteudo.length > esperadas * 1.5 + 2) {
+      return 'Apareceu texto demais. $recado';
+    }
+    // Coluna cortada: linhas só num pedaço do recorte.
+    final tops = [
+      for (final l in conteudo)
+        if (l.caixa != null) l.caixa!.top,
+    ];
+    final bases = [
+      for (final l in conteudo)
+        if (l.caixa != null) l.caixa!.bottom,
+    ];
+    if (tops.length >= 4) {
+      final alcance = bases.reduce(math.max) - tops.reduce(math.min);
+      if (alcance < 0.32) {
+        return 'Enquadra a ${regiao.rotulo} inteira, de cima a baixo';
+      }
+    }
+    return null;
+  }
+
+  /// Ficha inteira precisa mostrar as duas colunas para virar
+  /// referência; sem isso, repassa a ficha inteira em vez de
+  /// avançar com geometria inventada.
+  String? _validarFichaInteira(LeituraCapturaFicha leitura) {
+    final divisoria = leitura.divisoria ?? _divisoria;
+    final fimCabecalho = leitura.fimCabecalho ?? _fimCabecalho;
+    var esquerda = 0;
+    var direita = 0;
+    for (final linha in leitura.linhas) {
+      if (limparLinhaFicha(linha.texto) == null) continue;
+      final caixa = linha.caixa;
+      if (caixa == null || caixa.center.dy < fimCabecalho) continue;
+      if (caixa.center.dx < divisoria) {
+        esquerda++;
+      } else {
+        direita++;
+      }
+    }
+    if (esquerda < 3 || direita < 3) {
+      return 'Enquadra a ficha inteira, com as duas colunas';
+    }
+    return null;
+  }
+
+  /// Caixas locais do recorte validado -> lugar da região na
+  /// ficha, para a fusão ordenar e ancorar notas.
+  LeituraCapturaFicha _mapearParaFicha(
+    EtapaGuiada etapa,
+    LeituraCapturaFicha leitura,
+  ) {
+    final fracao = _fracaoRegiao(_regiaoDaEtapa(etapa));
+    Rect? mapear(Rect? caixa) => caixa == null
+        ? null
+        : Rect.fromLTRB(
+            fracao.left + caixa.left * fracao.width,
+            fracao.top + caixa.top * fracao.height,
+            fracao.left + caixa.right * fracao.width,
+            fracao.top + caixa.bottom * fracao.height,
+          );
+    return LeituraCapturaFicha(
+      linhas: [
+        for (final l in leitura.linhas)
+          LinhaFichaOcr(
+            l.texto,
+            caixa: mapear(l.caixa),
+            confianca: l.confianca,
+          ),
+      ],
+      elementos: [
+        for (final e in leitura.elementos)
+          ElementoVisualFicha(
+            e.texto,
+            caixa: mapear(e.caixa),
+            vermelho: e.vermelho,
+            confianca: e.confianca,
+          ),
+      ],
+    );
+  }
+
   /// Ficha digital montada do que já foi coletado, fundindo as
   /// leituras: é a montagem progressiva mostrada na câmera e o
   /// resultado final da sessão.
+  ///
+  /// A ORIGEM de cada linha manda: cabeçalho fundido só fornece
+  /// título/referência/página, coluna esquerda só entra na
+  /// esquerda, direita só na direita. Antes, tudo era jogado
+  /// num bolo e redividido pela posição presumida das caixas —
+  /// foi assim que verso virou título e coluna contaminou
+  /// coluna no aparelho real. Aqui as caixas são sintéticas,
+  /// dentro da região de origem, só para o montador de blocos
+  /// ordenar versos, indicações e notas.
   FichaDigital montarDigital() {
     final fusoes = fundirLeituras(_leituras);
     final elementos = <ElementoVisualFicha>[];
-    for (final fusao in fusoes.values) {
-      for (final linha in fusao.linhas) {
-        final caixa = linha.caixa;
-        final palavras = linha.texto.split(RegExp(r'\s+'));
-        for (var i = 0; i < palavras.length; i++) {
-          if (palavras[i].isEmpty) continue;
-          Rect? caixaPalavra;
-          if (caixa != null) {
-            final largura = caixa.largura / palavras.length;
-            caixaPalavra = Rect.fromLTRB(
-              caixa.esquerda + largura * i,
-              caixa.topo,
-              caixa.esquerda + largura * (i + 1),
-              caixa.base,
-            );
-          }
-          elementos.add(
-            ElementoVisualFicha(
-              palavras[i],
-              caixa: caixaPalavra,
-              vermelho: linha.vermelho,
-              confianca: linha.confiancaFundida,
-            ),
-          );
+
+    // Cabeçalho: um título, uma referência, uma página. Linha
+    // de cabeçalho que não é nenhum dos três não vira verso.
+    final cabecalho = fusoes[RegiaoFicha.cabecalho];
+    String? titulo;
+    String? referencia;
+    String? pagina;
+    if (cabecalho != null) {
+      final candidatos = [
+        for (final linha in cabecalho.linhas)
+          if (_pareceTitulo(linha.texto) ||
+              linha.vermelho ||
+              semelhancaTextos(linha.texto, tituloFallback) >= 0.6)
+            linha,
+      ]..sort((a, b) => b.confiancaFundida.compareTo(a.confiancaFundida));
+      if (candidatos.isNotEmpty) titulo = candidatos.first.texto.trim();
+      for (final linha in cabecalho.linhas) {
+        if (referencia == null && _pareceReferencia(linha.texto)) {
+          referencia = linha.texto.trim();
+        }
+        if (pagina == null &&
+            RegExp(r'^\d{1,3}$').hasMatch(linha.texto.trim())) {
+          pagina = linha.texto.trim();
         }
       }
+    }
+    elementos.add(
+      ElementoVisualFicha(
+        titulo ?? tituloFallback.toUpperCase(),
+        caixa: const Rect.fromLTWH(0.25, 0.03, 0.5, 0.035),
+        vermelho: true,
+      ),
+    );
+    if (referencia != null) {
+      elementos.add(
+        ElementoVisualFicha(
+          referencia,
+          caixa: const Rect.fromLTWH(0.35, 0.075, 0.3, 0.025),
+        ),
+      );
+    }
+    if (pagina != null) {
+      elementos.add(
+        ElementoVisualFicha(
+          pagina,
+          caixa: const Rect.fromLTWH(0.92, 0.03, 0.05, 0.03),
+        ),
+      );
+    }
+
+    // Colunas: versos na ordem fundida, com respiro antes de
+    // indicação nova; notas ancoradas na linha mais próxima.
+    final colunas = [
+      (RegiaoFicha.colunaEsquerda, 0.04, _divisoria - 0.03),
+      (RegiaoFicha.colunaDireita, _divisoria + 0.03, 0.96),
+    ];
+    var maiorColuna = 0;
+    for (final (regiao, _, _) in colunas) {
+      maiorColuna = math.max(maiorColuna, fusoes[regiao]?.linhas.length ?? 0);
+    }
+    final passo = maiorColuna == 0 ? 0.04 : math.min(0.042, 0.78 / maiorColuna);
+    for (final (regiao, x0, x1) in colunas) {
+      final fusao = fusoes[regiao];
+      if (fusao == null) continue;
+      final largura = x1 - x0;
+      final topos = <double>[];
+      var y = 0.16;
+      for (final linha in fusao.linhas) {
+        if (_comecaComMarcador(linha.texto) && topos.isNotEmpty) {
+          y += passo * 0.7;
+        }
+        topos.add(y);
+        elementos.add(
+          ElementoVisualFicha(
+            linha.texto,
+            caixa: Rect.fromLTWH(x0, y, largura * 0.94, passo * 0.62),
+            vermelho: linha.vermelho,
+            confianca: linha.confiancaFundida,
+          ),
+        );
+        y += passo;
+      }
       for (final acorde in fusao.acordes) {
-        final caixa = acorde.caixa;
+        if (topos.isEmpty) continue;
+        var indice = 0;
+        final centroAcorde = acorde.caixa?.centroY;
+        if (centroAcorde != null) {
+          var melhorDistancia = double.infinity;
+          for (var i = 0; i < fusao.linhas.length; i++) {
+            final centroLinha = fusao.linhas[i].caixa?.centroY;
+            if (centroLinha == null) continue;
+            final distancia = (centroAcorde - centroLinha).abs();
+            if (distancia < melhorDistancia) {
+              melhorDistancia = distancia;
+              indice = i;
+            }
+          }
+        }
+        final fracao = _fracaoRegiao(regiao);
+        final posicao =
+            acorde.posicao ??
+            (acorde.caixa == null
+                ? 0.0
+                : ((acorde.caixa!.esquerda - fracao.left) / fracao.width).clamp(
+                    0.0,
+                    0.9,
+                  ));
         elementos.add(
           ElementoVisualFicha(
             acorde.texto,
-            caixa: caixa == null
-                ? null
-                : Rect.fromLTRB(
-                    caixa.esquerda,
-                    caixa.topo,
-                    caixa.direita,
-                    caixa.base,
-                  ),
+            caixa: Rect.fromLTWH(
+              x0 + posicao * largura * 0.94,
+              topos[indice] - passo * 0.34,
+              largura * 0.12,
+              passo * 0.3,
+            ),
             vermelho: true,
             confianca: acorde.confiancaFundida,
           ),
         );
       }
     }
+
     final digital = analisarElementosFichaDigital(
       elementos,
       divisoria: _divisoria,
@@ -2181,31 +2591,10 @@ class SessaoEscaneamentoFicha {
         FichaDigital(titulo: tituloFallback.toUpperCase(), colunas: const [[]]);
   }
 
-  String montarTranscricao() {
-    final fusoes = fundirLeituras(_leituras);
-    final linhas = <LinhaFichaOcr>[
-      for (final fusao in fusoes.values)
-        for (final linha in fusao.linhas)
-          LinhaFichaOcr(
-            linha.texto,
-            caixa: linha.caixa == null
-                ? null
-                : Rect.fromLTRB(
-                    linha.caixa!.esquerda,
-                    linha.caixa!.topo,
-                    linha.caixa!.direita,
-                    linha.caixa!.base,
-                  ),
-            confianca: linha.confiancaFundida,
-          ),
-    ];
-    final poema = limparTranscricaoFicha(
-      linhas,
-      divisoriaColunas: _divisoria,
-    );
-    if (poema.isNotEmpty) return poema;
-    return transcricaoDaFichaDigital(montarDigital());
-  }
+  /// Transcrição-poema derivada da ficha digital montada por
+  /// origem: título e referência como cabeçalho, versos da
+  /// esquerda e depois da direita, sem notas e sem S./A.
+  String montarTranscricao() => transcricaoDaFichaDigital(montarDigital());
 
   ResultadoAnaliseFicha resultadoFinal() => ResultadoAnaliseFicha(
     digital: montarDigital(),
@@ -2217,14 +2606,25 @@ class SessaoEscaneamentoFicha {
       _etapaDaRegiao(entrada.key): entrada.value.pontuacao,
   };
 
-  /// Conferência de uma captura da câmera guiada: lê, registra
-  /// os votos, funde, monta e decide — clara avança; falta
-  /// clareza repassa só aquela região, dizendo o motivo.
+  /// Conferência de uma captura da câmera guiada: lê, valida,
+  /// registra os votos, funde, monta e decide — só região
+  /// CLARA avança; qualquer outra coisa repassa só aquela
+  /// região, dizendo o motivo. Captura contaminada ou ilegível
+  /// não vota, para o repasse não acumular lixo na fusão.
+  /// [recorte] é a fração da foto dentro da moldura da etapa,
+  /// calculada pela câmera: fora da moldura não entra no OCR.
   Future<DecisaoEtapa> conferir(
     EtapaGuiada etapa,
     Uint8List bytesFoto,
-    CantosFicha? cantos,
-  ) async {
+    CantosFicha? cantos, {
+    Rect? recorte,
+  }) async {
+    DecisaoEtapa rejeitar(String mensagem) => DecisaoEtapa(
+      repetir: true,
+      mensagem: mensagem,
+      clarezas: clarezasPorEtapa,
+      parcial: _leituras.isEmpty ? null : montarDigital(),
+    );
     try {
       final LeituraCapturaFicha leitura;
       if (lerCaptura != null) {
@@ -2242,44 +2642,67 @@ class SessaoEscaneamentoFicha {
           tituloFallback: tituloFallback,
         );
       } else {
-        // Aproximação: reconstrução da região e leitura com as
-        // caixas mapeadas para o lugar dela na ficha.
+        // Aproximação: recorta a moldura da foto, reconstrói o
+        // recorte e lê como região única, caixas locais.
         final foto = img.decodeImage(bytesFoto);
         if (foto == null) throw const FormatException('imagem ilegível');
-        final tratada = reconstruirFicha(img.bakeOrientation(foto));
+        var orientada = img.bakeOrientation(foto);
+        if (recorte != null) {
+          final margem = 0.015;
+          final esquerda = ((recorte.left - margem) * orientada.width)
+              .round()
+              .clamp(0, orientada.width - 1);
+          final topo = ((recorte.top - margem) * orientada.height)
+              .round()
+              .clamp(0, orientada.height - 1);
+          final largura = ((recorte.width + margem * 2) * orientada.width)
+              .round()
+              .clamp(1, orientada.width - esquerda);
+          final altura = ((recorte.height + margem * 2) * orientada.height)
+              .round()
+              .clamp(1, orientada.height - topo);
+          orientada = img.copyCrop(
+            orientada,
+            x: esquerda,
+            y: topo,
+            width: largura,
+            height: altura,
+          );
+        }
+        final tratada = reconstruirFicha(orientada);
         leitura = await lerCapturaFicha(
           Uint8List.fromList(img.encodeJpg(tratada, quality: 92)),
-          fracaoNaFicha: _fracaoRegiao(_regiaoDaEtapa(etapa)),
+          regiaoUnica: true,
         );
       }
-      _registrar(etapa, leitura);
+
+      if (etapa == EtapaGuiada.fichaInteira) {
+        final problema = _validarFichaInteira(leitura);
+        if (problema != null) return rejeitar(problema);
+        _registrar(etapa, leitura);
+        return DecisaoEtapa(
+          repetir: false,
+          mensagem: 'Guardei a ficha. Agora aproxime do título',
+          clarezas: clarezasPorEtapa,
+          parcial: montarDigital(),
+        );
+      }
+
+      final problema = _validarCapturaRegiao(etapa, leitura);
+      if (problema != null) return rejeitar(problema);
+      _registrar(etapa, _mapearParaFicha(etapa, leitura));
     } catch (_) {
-      return DecisaoEtapa(
-        repetir: true,
-        mensagem: 'Não li essa parte. ${etapa.instrucao}',
-        clarezas: clarezasPorEtapa,
-        parcial: _leituras.isEmpty ? null : montarDigital(),
-      );
+      return rejeitar('Não li essa parte. ${etapa.instrucao}');
     }
-    final mapa = clarezas;
-    final parcial = montarDigital();
-    if (etapa == EtapaGuiada.fichaInteira) {
-      return DecisaoEtapa(
-        repetir: false,
-        mensagem: 'Guardei a ficha. Agora aproxime do título',
-        clarezas: clarezasPorEtapa,
-        parcial: parcial,
-      );
-    }
-    final clareza = mapa[_regiaoDaEtapa(etapa)]!;
-    final repetir = clareza.estado == EstadoClareza.faltaClareza;
+    final clareza = clarezas[_regiaoDaEtapa(etapa)]!;
+    final repetir = clareza.estado != EstadoClareza.clara;
     return DecisaoEtapa(
       repetir: repetir,
       mensagem: repetir
           ? clareza.motivo
           : 'Guardei ${etapa.rotulo.toLowerCase()}',
       clarezas: clarezasPorEtapa,
-      parcial: parcial,
+      parcial: montarDigital(),
     );
   }
 }
@@ -2989,9 +3412,8 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
                     for (final etapa in EtapaGuiada.values.skip(1))
                       Builder(
                         builder: (_) {
-                          final clareza =
-                              widget.clarezasGuiadas![etapa] ?? 0;
-                          final cor = clareza >= 0.75
+                          final clareza = widget.clarezasGuiadas![etapa] ?? 0;
+                          final cor = clareza >= 0.80
                               ? const Color(0xFF2E7D46)
                               : clareza >= 0.5
                               ? ShemaColors.dourado
@@ -3010,7 +3432,7 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  clareza >= 0.75
+                                  clareza >= 0.80
                                       ? Icons.check_circle
                                       : Icons.visibility_off,
                                   color: cor,

@@ -28,6 +28,41 @@ LinhaFichaOcr linha(String texto, double x, double y, {double conf = 0.95}) =>
       confianca: conf,
     );
 
+/// Aproximação honesta: só as linhas daquela região, com
+/// caixas locais do recorte (coluna enche a largura).
+LeituraCapturaFicha leituraRegiao(EtapaGuiada etapa) => switch (etapa) {
+  EtapaGuiada.cabecalho => LeituraCapturaFicha(
+    linhas: [
+      linha('CANTO DE EXEMPLO', 0.25, 0.30),
+      linha('Mateus 1, 18ss', 0.35, 0.55),
+    ],
+    elementos: const [],
+  ),
+  EtapaGuiada.colunaEsquerda => LeituraCapturaFicha(
+    linhas: [
+      for (var i = 0; i < 8; i++)
+        LinhaFichaOcr(
+          'Verso esquerdo numero $i da ficha',
+          caixa: Rect.fromLTWH(0.06, 0.06 + i * 0.11, 0.84, 0.05),
+          confianca: 0.95,
+        ),
+    ],
+    elementos: const [],
+  ),
+  EtapaGuiada.colunaDireita => LeituraCapturaFicha(
+    linhas: [
+      for (var i = 0; i < 8; i++)
+        LinhaFichaOcr(
+          'Verso direito numero $i da ficha',
+          caixa: Rect.fromLTWH(0.06, 0.06 + i * 0.11, 0.84, 0.05),
+          confianca: 0.95,
+        ),
+    ],
+    elementos: const [],
+  ),
+  EtapaGuiada.fichaInteira => leituraInteira(),
+};
+
 LeituraCapturaFicha leituraInteira() => LeituraCapturaFicha(
   divisoria: 0.46,
   fimCabecalho: 0.12,
@@ -92,12 +127,8 @@ void main() {
       lerCaptura: (etapa, bytes, cantos) async {
         chamadas++;
         if (etapa == EtapaGuiada.fichaInteira) return leituraInteira();
-        // Aproximação confirma as mesmas linhas: segundo voto.
-        final inteira = leituraInteira();
-        return LeituraCapturaFicha(
-          linhas: inteira.linhas,
-          elementos: inteira.elementos,
-        );
+        // Aproximação confirma só as linhas da sua região.
+        return leituraRegiao(etapa);
       },
     );
     final bytes = Uint8List(0);
@@ -111,10 +142,68 @@ void main() {
     }
     expect(chamadas, 4);
     final resultado = sessao.resultadoFinal();
-    expect(resultado.digital.titulo, contains('CANTO'));
-    expect(resultado.digital.totalVersos, greaterThanOrEqualTo(8));
+    expect(resultado.digital.titulo, 'CANTO DE EXEMPLO');
+    expect(resultado.digital.totalVersos, 16);
+    // Origem manda: esquerdo só na esquerda, direito só na direita.
+    final esquerda = resultado.digital.colunas[0]
+        .expand((b) => b.linhas)
+        .map((l) => l.texto)
+        .join(' ');
+    final direita = resultado.digital.colunas[1]
+        .expand((b) => b.linhas)
+        .map((l) => l.texto)
+        .join(' ');
+    expect(esquerda, contains('esquerdo'));
+    expect(esquerda, isNot(contains('direito')));
+    expect(direita, contains('direito'));
+    expect(direita, isNot(contains('esquerdo')));
     expect(resultado.transcricao, contains('Verso esquerdo'));
+    expect(
+      resultado.transcricao.indexOf('Verso esquerdo numero 7'),
+      lessThan(resultado.transcricao.indexOf('Verso direito numero 0')),
+    );
     expect(resultado.transcricao, isNot(contains('Mi-')));
+  });
+
+  test('captura contaminada é rejeitada e não vota', () async {
+    final sessao = SessaoEscaneamentoFicha(
+      tituloFallback: 'Canto de exemplo',
+      lerCaptura: (etapa, bytes, cantos) async {
+        if (etapa == EtapaGuiada.fichaInteira) return leituraInteira();
+        // O bug do aparelho real: a aproximação devolve a ficha
+        // inteira (título + as duas colunas) para qualquer etapa.
+        return leituraInteira();
+      },
+    );
+    final bytes = Uint8List(0);
+    await sessao.conferir(EtapaGuiada.fichaInteira, bytes, null);
+    final votosAntes = sessao.leituras.length;
+    for (final etapa in EtapaGuiada.values.skip(1)) {
+      final decisao = await sessao.conferir(etapa, bytes, null);
+      expect(decisao.repetir, isTrue, reason: etapa.rotulo);
+      expect(decisao.mensagem, contains('Aproxime'), reason: etapa.rotulo);
+    }
+    // Nenhum voto contaminado entrou na fusão.
+    expect(sessao.leituras.length, votosAntes);
+    // E o título montado continua sendo só o título.
+    expect(sessao.montarDigital().titulo, 'CANTO DE EXEMPLO');
+  });
+
+  test('ficha inteira sem as duas colunas repassa', () async {
+    final sessao = SessaoEscaneamentoFicha(
+      tituloFallback: 'Canto',
+      lerCaptura: (etapa, bytes, cantos) async => LeituraCapturaFicha(
+        linhas: [linha('CANTO DE EXEMPLO', 0.3, 0.03)],
+        elementos: const [],
+      ),
+    );
+    final decisao = await sessao.conferir(
+      EtapaGuiada.fichaInteira,
+      Uint8List(0),
+      null,
+    );
+    expect(decisao.repetir, isTrue);
+    expect(sessao.leituras, isEmpty);
   });
 
   test('sessão pede repassar onde falta clareza', () async {
@@ -145,7 +234,7 @@ void main() {
         home: CameraFichaScreen(
           previaTeste: Container(color: const Color(0xFF3A3428)),
           etapasGuiadas: EtapaGuiada.values,
-          conferirEtapa: (etapa, bytes, cantos) async =>
+          conferirEtapa: (etapa, bytes, cantos, {recorte}) async =>
               const DecisaoEtapa(repetir: false, mensagem: 'Guardei'),
           etapaTeste: EtapaGuiada.colunaEsquerda,
           clarezasTeste: const {

@@ -126,7 +126,7 @@ void main() {
           home: CameraFichaScreen(
             previaTeste: _previa(),
             etapasGuiadas: EtapaGuiada.values,
-            conferirEtapa: (e, b, c) async =>
+            conferirEtapa: (e, b, c, {recorte}) async =>
                 const DecisaoEtapa(repetir: false, mensagem: 'Guardei'),
             etapaTeste: etapa,
             clarezasTeste: clarezas,

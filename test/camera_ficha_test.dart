@@ -82,6 +82,47 @@ Uint8List quadroComFicha({
   return (luminancia, rgb);
 }
 
+/// Quadro em pé já (girar90: false), 360×640, papel claro com
+/// faixas de tinta (linhas de texto sintéticas, só retângulos
+/// em fração do quadro) e falhas de glifo como letra.
+Uint8List quadroRegiao(List<Rect> faixas) {
+  const largura = 360;
+  const altura = 640;
+  final quadro = Uint8List(largura * altura)
+    ..fillRange(0, largura * altura, 240);
+  for (final faixa in faixas) {
+    final x0 = (faixa.left * largura).round();
+    final x1 = (faixa.right * largura).round();
+    final y0 = (faixa.top * altura).round();
+    final y1 = (faixa.bottom * altura).round();
+    for (var y = y0; y < y1; y++) {
+      for (var x = x0; x < x1; x++) {
+        if (x % 9 < 6) quadro[y * largura + x] = 35;
+      }
+    }
+  }
+  return quadro;
+}
+
+/// Linhas de uma coluna de versos entre [x0] e [x1] do quadro.
+List<Rect> linhasColuna(double x0, double x1) => [
+  for (var i = 0; i < 12; i++)
+    Rect.fromLTWH(x0, 0.18 + i * 0.045, x1 - x0, 0.016),
+];
+
+/// Alimenta o mesmo quadro estável até o analisador decidir.
+QualidadeQuadro alimentar(
+  AnalisadorRegiao analisador,
+  Uint8List quadro,
+  EtapaGuiada etapa,
+) {
+  late QualidadeQuadro qualidade;
+  for (var i = 0; i < 8; i++) {
+    qualidade = analisador.analisar(quadro, 360, 640, etapa, girar90: false);
+  }
+  return qualidade;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -322,5 +363,237 @@ void main() {
     }
     expect(qualidade!.pronto, isTrue);
     expect(qualidade.cantos, isNotNull);
+  });
+
+  test('recorte da moldura na foto com prévia transbordando (cover)', () {
+    const tela = Size(390, 844);
+    // Prévia 3:4 cobrindo a tela: transborda dos dois lados.
+    final previa = retanguloPrevia(tela, 3 / 4);
+    expect(previa.left, lessThan(0));
+    expect(previa.right, greaterThan(tela.width));
+    final fracao = EtapaGuiada.colunaEsquerda.molduraFracao;
+    final moldura = Rect.fromLTWH(
+      fracao.left * tela.width,
+      fracao.top * tela.height,
+      fracao.width * tela.width,
+      fracao.height * tela.height,
+    );
+    final recorte = recorteMolduraNaFoto(moldura, previa);
+    // A moldura ocupa 12%..88% da tela, mas só o miolo da foto:
+    // o que transborda da prévia não aparece — nem entra no OCR.
+    expect(recorte.left, closeTo(0.266, 0.001));
+    expect(recorte.right, closeTo(0.734, 0.001));
+    expect(recorte.top, closeTo(0.14, 0.001));
+    expect(recorte.bottom, closeTo(0.78, 0.001));
+  });
+
+  test('recorte prende em 0..1 e aguenta transbordo vertical', () {
+    final preso = recorteMolduraNaFoto(
+      const Rect.fromLTWH(-50, -20, 500, 900),
+      const Rect.fromLTWH(0, 0, 390, 844),
+    );
+    expect(preso, const Rect.fromLTRB(0, 0, 1, 1));
+    final vertical = recorteMolduraNaFoto(
+      const Rect.fromLTWH(100, 100, 200, 200),
+      const Rect.fromLTWH(0, -300, 400, 1000),
+    );
+    expect(vertical.left, closeTo(0.25, 0.0001));
+    expect(vertical.right, closeTo(0.75, 0.0001));
+    expect(vertical.top, closeTo(0.4, 0.0001));
+    expect(vertical.bottom, closeTo(0.6, 0.0001));
+    expect(
+      recorteMolduraNaFoto(const Rect.fromLTWH(0, 0, 10, 10), Rect.zero),
+      Rect.zero,
+    );
+  });
+
+  test('identidade: coluna única aproximada passa', () {
+    final qualidade = alimentar(
+      AnalisadorRegiao(),
+      quadroRegiao(linhasColuna(0.17, 0.83)),
+      EtapaGuiada.colunaEsquerda,
+    );
+    expect(qualidade.pronto, isTrue);
+    expect(qualidade.mensagem, 'Coletando…');
+    // Linhas de comprimentos variados (verso curto, verso
+    // longo) não inventam calha: nada de reprovar coluna boa.
+    final irregular = alimentar(
+      AnalisadorRegiao(),
+      quadroRegiao([
+        for (var i = 0; i < 12; i++)
+          Rect.fromLTWH(0.17, 0.18 + i * 0.045, i.isEven ? 0.38 : 0.66, 0.016),
+      ]),
+      EtapaGuiada.colunaDireita,
+    );
+    expect(irregular.pronto, isTrue);
+  });
+
+  test('identidade: duas colunas no quadro reprova e orienta', () {
+    // Ficha inteira de longe na moldura da coluna: tinta dos
+    // dois lados, calha vazia no meio.
+    final duasColunas = quadroRegiao([
+      ...linhasColuna(0.16, 0.455),
+      ...linhasColuna(0.545, 0.84),
+    ]);
+    final esquerda = alimentar(
+      AnalisadorRegiao(),
+      duasColunas,
+      EtapaGuiada.colunaEsquerda,
+    );
+    expect(esquerda.pronto, isFalse);
+    expect(esquerda.mensagem, 'Aproxime mais: só a coluna esquerda');
+    final direita = alimentar(
+      AnalisadorRegiao(),
+      duasColunas,
+      EtapaGuiada.colunaDireita,
+    );
+    expect(direita.pronto, isFalse);
+    expect(direita.mensagem, 'Aproxime mais: só a coluna direita');
+    // Calha estreita (2,5% da largura do quadro) também é
+    // duas colunas: a vizinha encostando já contamina.
+    final calhaEstreita = alimentar(
+      AnalisadorRegiao(),
+      quadroRegiao([
+        ...linhasColuna(0.16, 0.4875),
+        ...linhasColuna(0.5125, 0.84),
+      ]),
+      EtapaGuiada.colunaEsquerda,
+    );
+    expect(calhaEstreita.pronto, isFalse);
+    expect(calhaEstreita.mensagem, 'Aproxime mais: só a coluna esquerda');
+  });
+
+  test('identidade: título e referência passam no cabeçalho', () {
+    final qualidade = alimentar(
+      AnalisadorRegiao(),
+      quadroRegiao(const [
+        // Título grande e referência embaixo, resto vazio.
+        Rect.fromLTWH(0.22, 0.26, 0.56, 0.045),
+        Rect.fromLTWH(0.34, 0.335, 0.32, 0.022),
+      ]),
+      EtapaGuiada.cabecalho,
+    );
+    expect(qualidade.pronto, isTrue);
+    expect(qualidade.mensagem, 'Coletando…');
+  });
+
+  test('identidade: título com versos entrando reprova', () {
+    final qualidade = alimentar(
+      AnalisadorRegiao(),
+      quadroRegiao([
+        const Rect.fromLTWH(0.22, 0.225, 0.56, 0.04),
+        const Rect.fromLTWH(0.34, 0.28, 0.32, 0.02),
+        // Versos das duas colunas enchendo a moldura.
+        for (var i = 0; i < 7; i++) ...[
+          Rect.fromLTWH(0.10, 0.32 + i * 0.032, 0.36, 0.014),
+          Rect.fromLTWH(0.54, 0.32 + i * 0.032, 0.36, 0.014),
+        ],
+      ]),
+      EtapaGuiada.cabecalho,
+    );
+    expect(qualidade.pronto, isFalse);
+    expect(qualidade.mensagem, 'Aproxime só do título, sem os versos');
+  });
+
+  testWidgets('conferir recebe o recorte e repetir não tem teto', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final recortes = <Rect?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CameraFichaScreen(
+          previaTeste: Container(color: const Color(0xFF3A3428)),
+          etapasGuiadas: EtapaGuiada.values,
+          capturarTeste: () async => Uint8List.fromList([1]),
+          etapaTeste: EtapaGuiada.colunaEsquerda,
+          conferirEtapa: (etapa, bytes, cantos, {recorte}) async {
+            recortes.add(recorte);
+            return const DecisaoEtapa(
+              repetir: true,
+              mensagem: 'Repasse a coluna',
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    // Quatro capturas pedindo repasse: continua na mesma etapa
+    // (antes, na terceira aceitava sem clareza e avançava).
+    for (var i = 0; i < 4; i++) {
+      await tester.tapAt(const Offset(195, 844 - 26 - 29));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(recortes, hasLength(4));
+    expect(find.text('3/4 · Coluna esquerda'), findsOneWidget);
+    // Recorte da moldura na foto: prévia de teste 9:16
+    // transborda dos lados, então a moldura é o miolo da foto.
+    for (final recorte in recortes) {
+      expect(recorte, isNotNull);
+      expect(recorte!.left, closeTo(0.188, 0.001));
+      expect(recorte.right, closeTo(0.812, 0.001));
+      expect(recorte.top, closeTo(0.14, 0.001));
+      expect(recorte.bottom, closeTo(0.78, 0.001));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ficha inteira confere sem recorte e avança', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final recortes = <Rect?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CameraFichaScreen(
+          previaTeste: Container(color: const Color(0xFF3A3428)),
+          etapasGuiadas: EtapaGuiada.values,
+          capturarTeste: () async => Uint8List.fromList([1]),
+          etapaTeste: EtapaGuiada.fichaInteira,
+          conferirEtapa: (etapa, bytes, cantos, {recorte}) async {
+            recortes.add(recorte);
+            return const DecisaoEtapa(repetir: false, mensagem: 'Guardei');
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tapAt(const Offset(195, 844 - 26 - 29));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(recortes, [null]);
+    expect(find.text('2/4 · Cabeçalho'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('selo verde de clareza só a partir de 0,80', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CameraFichaScreen(
+          previaTeste: Container(color: const Color(0xFF3A3428)),
+          etapasGuiadas: EtapaGuiada.values,
+          etapaTeste: EtapaGuiada.colunaEsquerda,
+          clarezasTeste: const {
+            EtapaGuiada.cabecalho: 0.77,
+            EtapaGuiada.colunaEsquerda: 0.80,
+          },
+          conferirEtapa: (etapa, bytes, cantos, {recorte}) async =>
+              const DecisaoEtapa(repetir: false, mensagem: 'Guardei'),
+        ),
+      ),
+    );
+    await tester.pump();
+    // 0,80 ganha o selo; 0,77 (antes verde) fica sem; a que
+    // falta coletar continua na ampulheta.
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

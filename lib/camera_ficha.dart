@@ -373,6 +373,28 @@ Rect retanguloPrevia(Size tela, double proporcaoPrevia) {
   );
 }
 
+/// Recorte da moldura na foto: converte a moldura (coordenadas
+/// de tela) para fração 0..1 da prévia — e portanto da foto já
+/// orientada em pé, que cobre a tela do mesmo jeito (cover,
+/// prévia transbordando). É esse recorte que a sessão corta da
+/// captura antes do OCR: sem ele, a foto inteira era lida e
+/// tudo (título, outra coluna) era atribuído à região pedida.
+Rect recorteMolduraNaFoto(Rect moldura, Rect previa) {
+  if (previa.width <= 0 || previa.height <= 0) return Rect.zero;
+  double fracaoX(double x) =>
+      ((x - previa.left) / previa.width).clamp(0.0, 1.0);
+  double fracaoY(double y) =>
+      ((y - previa.top) / previa.height).clamp(0.0, 1.0);
+  final esquerda = fracaoX(moldura.left);
+  final topo = fracaoY(moldura.top);
+  return Rect.fromLTRB(
+    esquerda,
+    topo,
+    math.max(esquerda, fracaoX(moldura.right)),
+    math.max(topo, fracaoY(moldura.bottom)),
+  );
+}
+
 /// Moldura guia da ficha: quase quadrada, como a ficha de
 /// verdade (largura/altura ~1,02, não A4 em pé), centrada e com
 /// respiro.
@@ -414,7 +436,7 @@ enum EtapaGuiada {
     EtapaGuiada.fichaInteira => const Rect.fromLTWH(0.06, 0.14, 0.88, 0.72),
     EtapaGuiada.cabecalho => const Rect.fromLTWH(0.05, 0.20, 0.90, 0.34),
     EtapaGuiada.colunaEsquerda ||
-    EtapaGuiada.colunaDireita => const Rect.fromLTWH(0.10, 0.17, 0.80, 0.58),
+    EtapaGuiada.colunaDireita => const Rect.fromLTWH(0.12, 0.14, 0.76, 0.64),
   };
 }
 
@@ -435,12 +457,16 @@ class DecisaoEtapa {
   final FichaDigital? parcial;
 }
 
-typedef ConferirEtapaGuiada =
-    Future<DecisaoEtapa> Function(
-      EtapaGuiada etapa,
-      Uint8List bytesFoto,
-      CantosFicha? cantos,
-    );
+/// [recorte] é a fração 0..1 da foto (já orientada em pé)
+/// correspondente à moldura da etapa — a sessão corta só essa
+/// parte antes de ler. `null` na ficha inteira (lê a foto toda,
+/// guiada pelos cantos).
+typedef ConferirEtapaGuiada = Future<DecisaoEtapa> Function(
+  EtapaGuiada etapa,
+  Uint8List bytesFoto,
+  CantosFicha? cantos, {
+  Rect? recorte,
+});
 
 /// Qualidade ao vivo de uma região aproximada (cabeçalho ou
 /// coluna enchendo a moldura). Aqui os cantos da ficha saem do
@@ -494,13 +520,22 @@ class AnalisadorRegiao {
     var tinta = 0;
     var somaGradiente2 = 0.0;
     var conta = 0;
+    // Projeções de tinta dentro da moldura: é nelas que a
+    // identidade da região aparece (calha entre colunas,
+    // faixas de verso embaixo do título).
+    final tintaPorColuna = List<int>.filled(x1 - x0, 0);
+    final tintaPorLinha = List<int>.filled(y1 - y0, 0);
     for (var y = y0; y < y1; y++) {
       final linha = y * larguraPe;
       for (var x = x0; x < x1; x++) {
         final v = emPe[linha + x];
         soma += v;
         if (v > 150) papel++;
-        if (v < 110) tinta++;
+        if (v < 110) {
+          tinta++;
+          tintaPorColuna[x - x0]++;
+          tintaPorLinha[y - y0]++;
+        }
         final gx = v - emPe[linha + x - 1];
         final gy = v - emPe[linha - larguraPe + x];
         somaGradiente2 += gx * gx + gy * gy;
@@ -527,6 +562,12 @@ class AnalisadorRegiao {
     }
     _anterior = Uint8List.fromList(emPe);
 
+    final identidade = _problemaIdentidade(
+      etapa,
+      tintaPorColuna,
+      tintaPorLinha,
+      tinta,
+    );
     String? problema;
     if (fracaoPapel < 0.45) {
       problema = etapa.instrucao;
@@ -536,6 +577,11 @@ class AnalisadorRegiao {
       problema = 'Mais luz aqui';
     } else if (brilho > 248) {
       problema = 'Luz demais aqui';
+    } else if (identidade != null) {
+      // Região errada no quadro (ficha inteira de longe passa
+      // em papel/tinta/nitidez): orienta antes de capturar,
+      // senão a outra coluna contamina a leitura.
+      problema = identidade;
     } else if (anterior != null && movimento > 0.035) {
       problema = 'Passa devagar';
     } else if (nitidez < 0.35) {
@@ -566,6 +612,118 @@ class AnalisadorRegiao {
       movimento: movimento,
       pronto: pronto,
     );
+  }
+
+  /// A região pedida é mesmo a que está na moldura?
+  ///
+  /// Coluna: duas colunas no quadro deixam uma calha vertical
+  /// vazia no meio, com tinta substancial dos dois lados — é
+  /// a ficha inteira (ou a coluna vizinha) entrando. Uma
+  /// coluna só, aproximada, não tem calha: as linhas cruzam a
+  /// moldura e os vãos entre palavras nunca se alinham na
+  /// altura toda. Calibração: calha de pelo menos ~2,8% da
+  /// largura da moldura (as faixas de tinta dos testes
+  /// antigos deixam vãos de 3px, ~1%), cada lado com >= 15%
+  /// da tinta e densidade >= 1%.
+  ///
+  /// Cabeçalho: título + referência são 2–3 faixas de texto e
+  /// a parte de baixo da moldura fica vazia. Versos entrando
+  /// viram muitas faixas e tinta substancial embaixo.
+  String? _problemaIdentidade(
+    EtapaGuiada etapa,
+    List<int> tintaPorColuna,
+    List<int> tintaPorLinha,
+    int tinta,
+  ) {
+    if (tinta == 0) return null;
+    final largura = tintaPorColuna.length;
+    final altura = tintaPorLinha.length;
+    if (largura < 20 || altura < 20) return null;
+    switch (etapa) {
+      case EtapaGuiada.colunaEsquerda:
+      case EtapaGuiada.colunaDireita:
+        // Somas prefixadas para tinta de cada lado da calha.
+        final prefixo = List<int>.filled(largura + 1, 0);
+        for (var x = 0; x < largura; x++) {
+          prefixo[x + 1] = prefixo[x] + tintaPorColuna[x];
+        }
+        final calhaMinima = math.max(5, (largura * 0.028).round());
+        var x = 0;
+        while (x < largura) {
+          // Coluna "vazia": tinta em no máximo 1% das linhas
+          // (um traço ou ruído isolado não fecha a calha).
+          if (tintaPorColuna[x] > altura * 0.01) {
+            x++;
+            continue;
+          }
+          final inicio = x;
+          while (x < largura && tintaPorColuna[x] <= altura * 0.01) {
+            x++;
+          }
+          final fim = x;
+          if (fim - inicio < calhaMinima) continue;
+          final centro = (inicio + fim) / 2 / largura;
+          if (centro < 0.28 || centro > 0.72) continue;
+          final esquerda = prefixo[inicio];
+          final direita = tinta - prefixo[fim];
+          if (esquerda < tinta * 0.15 || direita < tinta * 0.15) continue;
+          if (inicio == 0 || fim >= largura) continue;
+          if (esquerda / (inicio * altura) < 0.01) continue;
+          if (direita / ((largura - fim) * altura) < 0.01) continue;
+          return etapa == EtapaGuiada.colunaEsquerda
+              ? 'Aproxime mais: só a coluna esquerda'
+              : 'Aproxime mais: só a coluna direita';
+        }
+        return null;
+      case EtapaGuiada.cabecalho:
+        // Faixas de texto: linhas com tinta em >= 1% da largura,
+        // fundindo vãos curtos (acento separado da letra).
+        final vaoMaximo = math.max(2, (altura * 0.015).round());
+        var faixas = 0;
+        var inicioFaixa = -1;
+        var ultimaLinhaTexto = -1;
+        var tintaFaixa = 0;
+        void fecharFaixa() {
+          if (inicioFaixa < 0) return;
+          if (ultimaLinhaTexto - inicioFaixa + 1 >= 2 &&
+              tintaFaixa >= largura * altura * 0.0005) {
+            faixas++;
+          }
+          inicioFaixa = -1;
+          tintaFaixa = 0;
+        }
+
+        for (var y = 0; y < altura; y++) {
+          if (tintaPorLinha[y] < largura * 0.01) continue;
+          if (inicioFaixa >= 0 && y - ultimaLinhaTexto - 1 > vaoMaximo) {
+            fecharFaixa();
+          }
+          if (inicioFaixa < 0) inicioFaixa = y;
+          // Tinta do vão curto entra na faixa também.
+          for (
+            var yy = math.max(inicioFaixa, ultimaLinhaTexto + 1);
+            yy <= y;
+            yy++
+          ) {
+            tintaFaixa += tintaPorLinha[yy];
+          }
+          ultimaLinhaTexto = y;
+        }
+        fecharFaixa();
+        // Tinta na parte de baixo da moldura: verso entrando.
+        final inicioBaixo = (altura * 0.72).floor();
+        var tintaBaixo = 0;
+        for (var y = inicioBaixo; y < altura; y++) {
+          tintaBaixo += tintaPorLinha[y];
+        }
+        final fracaoBaixo = tintaBaixo / ((altura - inicioBaixo) * largura);
+        if (faixas >= 6 || (faixas >= 4 && fracaoBaixo >= 0.015)) {
+          return 'Aproxime só do título, sem os versos';
+        }
+        return null;
+      case EtapaGuiada.fichaInteira:
+        return null;
+    }
   }
 }
 
@@ -642,7 +800,10 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   final _analisador = AnalisadorEscaneamento();
   final _analisadorRegiao = AnalisadorRegiao();
   int _etapaAtual = 0;
-  int _tentativasEtapa = 0;
+  // Última tela/prévia do build: é delas que sai o recorte
+  // da moldura na foto conferida.
+  Size? _ultimaTela;
+  Rect? _ultimaPrevia;
   bool _conferindo = false;
   String? _recadoEtapa;
   Map<EtapaGuiada, double> _clarezas = const {};
@@ -672,6 +833,12 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Retrato travado enquanto a câmera vive: o analisador
+    // endireita o sensor girando 90° fixo, então deitar o
+    // aparelho no meio do escaneamento viraria a leitura.
+    unawaited(
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+    );
     if (_modoTeste) {
       _estado = _EstadoCamera.pronta;
       _cantosAoVivo = widget.cantosTeste;
@@ -709,6 +876,14 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Restaura o que o main.dart permite: retrato e paisagem.
+    unawaited(
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]),
+    );
     _timerFoco?.cancel();
     _timerTeste?.cancel();
     _controlador?.dispose();
@@ -781,7 +956,12 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       final reduzido = _quadroReduzido(quadro);
       if (reduzido == null) return;
       _aplicarQualidade(
-        _analisarAoVivo(reduzido.$1, reduzido.$3, reduzido.$4, rgb: reduzido.$2),
+        _analisarAoVivo(
+          reduzido.$1,
+          reduzido.$3,
+          reduzido.$4,
+          rgb: reduzido.$2,
+        ),
       );
     } finally {
       _analisando = false;
@@ -928,9 +1108,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       }
       if (!mounted || bytes == null) return;
       if (!_guiado) {
-        Navigator.of(context).pop(
-          ResultadoCameraFicha(bytesFoto: bytes, cantos: _cantosAoVivo),
-        );
+        Navigator.of(context)
+            .pop(ResultadoCameraFicha(bytesFoto: bytes, cantos: _cantosAoVivo));
         return;
       }
       await _conferirCaptura(bytes);
@@ -952,11 +1131,13 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     }
   }
 
-  /// Conferência automática da etapa: a sessão lê a captura,
-  /// funde com as leituras anteriores, monta a ficha e diz se
-  /// aquela região já está clara ou se é para repassar só ali.
-  /// Repassa no máximo duas vezes por região — depois aceita a
-  /// melhor leitura e segue, sem prender ele num loop.
+  /// Conferência automática da etapa: a sessão lê a captura
+  /// (cortada na moldura da etapa), funde com as leituras
+  /// anteriores, monta a ficha e diz se aquela região já está
+  /// clara ou se é para repassar só ali. Sem teto de
+  /// tentativas: repetir é repetir, sempre — quem sai é o
+  /// 'Terminar aqui' ou o voltar. Aceitar sem clareza depois
+  /// de N tentativas foi o que misturou título e colunas.
   Future<void> _conferirCaptura(Uint8List bytes) async {
     setState(() {
       _conferindo = true;
@@ -971,10 +1152,10 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       _etapa,
       bytes,
       _cantosAoVivo,
+      recorte: _recorteEtapa(),
     );
     if (!mounted) return;
-    _tentativasEtapa++;
-    final repetir = decisao.repetir && _tentativasEtapa < 3;
+    final repetir = decisao.repetir;
     setState(() {
       _clarezas = decisao.clarezas;
       _parcial = decisao.parcial ?? _parcial;
@@ -996,10 +1177,30 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     }
     setState(() {
       _etapaAtual++;
-      _tentativasEtapa = 0;
     });
     unawaited(HapticFeedback.selectionClick());
     await _retomarFluxo();
+  }
+
+  /// Fração da foto correspondente à moldura da etapa atual,
+  /// da última tela/prévia desenhada. `null` na ficha inteira.
+  Rect? _recorteEtapa() {
+    if (_etapa == EtapaGuiada.fichaInteira) return null;
+    final tela = _ultimaTela;
+    final previa = _ultimaPrevia;
+    if (tela == null || previa == null) {
+      // Sem build ainda (não deveria acontecer numa captura):
+      // a fração da moldura na tela é melhor que foto inteira.
+      return _etapa.molduraFracao;
+    }
+    final fracao = _etapa.molduraFracao;
+    final moldura = Rect.fromLTWH(
+      fracao.left * tela.width,
+      fracao.top * tela.height,
+      fracao.width * tela.width,
+      fracao.height * tela.height,
+    );
+    return recorteMolduraNaFoto(moldura, previa);
   }
 
   /// Zera as sequências e volta o fluxo: o reconhecimento
@@ -1158,6 +1359,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
       builder: (context, limites) {
         final tela = Size(limites.maxWidth, limites.maxHeight);
         final previa = retanguloPrevia(tela, _proporcaoPrevia);
+        _ultimaTela = tela;
+        _ultimaPrevia = previa;
         final moldura = _etapa == EtapaGuiada.fichaInteira
             ? molduraFicha(tela)
             : Rect.fromLTWH(
@@ -1291,9 +1494,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                 left: 14,
                 bottom: 196,
                 child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(
-                    const ResultadoCameraFicha(guiadoConcluido: true),
-                  ),
+                  onPressed: () => Navigator.of(context)
+                      .pop(const ResultadoCameraFicha(guiadoConcluido: true)),
                   child: const Text(
                     'Terminar aqui',
                     style: TextStyle(
@@ -1445,7 +1647,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
               final atual = etapa == _etapa;
               final cor = clareza == null
                   ? ShemaColors.marfim.withValues(alpha: 0.55)
-                  : clareza >= 0.75
+                  : clareza >= 0.80
                   ? const Color(0xFF7ED491)
                   : clareza >= 0.5
                   ? ShemaColors.douradoClaro
@@ -1466,7 +1668,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                     Icon(
                       clareza == null
                           ? Icons.hourglass_empty
-                          : clareza >= 0.75
+                          : clareza >= 0.80
                           ? Icons.check_circle
                           : Icons.visibility_off,
                       color: cor,

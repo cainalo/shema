@@ -162,12 +162,22 @@ class LeituraRegiao {
     this.acordes = const [],
     this.nitidez,
     this.brilho,
+    this.aproximacao = false,
     required this.timestamp,
   });
 
   final RegiaoFicha regiao;
   final List<LinhaLeitura> linhas;
   final List<AcordeLeitura> acordes;
+
+  /// `true` = captura aproximada da própria região (a pessoa
+  /// aproximou o celular daquela parte da ficha); `false` =
+  /// voto derivado da ficha inteira, recortado para a região.
+  /// Cabeçalho e colunas só clareiam com pelo menos uma leitura
+  /// de aproximação: voto derivado, por mais nítido, pode vir
+  /// contaminado da região vizinha sem ninguém ter olhado a
+  /// região de perto.
+  final bool aproximacao;
 
   /// Nitidez estimada da captura, 0..1 (1 = perfeitamente
   /// focada). `null` quando quem captura não mede.
@@ -613,8 +623,10 @@ ResultadoFusaoRegiao fundirLeiturasRegiao(
     final melhorConfianca = agrupamento.votos
         .map((v) => v.linha.confiancaEfetiva)
         .fold(0.0, math.max);
-    // Ruído de uma leitura só não vira verso.
-    if (total >= 3 && suporte == 1 && melhorConfianca < 0.75) continue;
+    // Ruído de uma leitura só não vira verso: com 2+ leituras,
+    // linha vista uma vez só entra com confiança altíssima
+    // (verso que a ficha inteira perdeu e o close-up leu bem).
+    if (total >= 2 && suporte == 1 && melhorConfianca < 0.85) continue;
 
     // Votação por forma normalizada; dentro da forma, a grafia
     // original mais confiável e bem acentuada.
@@ -759,7 +771,7 @@ List<AcordeConsensual> _fundirAcordes(
     final melhorConfianca = votos
         .map((v) => v.$2.confiancaEfetiva)
         .fold(0.0, math.max);
-    if (total >= 3 && suporte == 1 && melhorConfianca < 0.75) continue;
+    if (total >= 2 && suporte == 1 && melhorConfianca < 0.85) continue;
     final base =
         votos.fold(0.0, (s, v) => s + v.$2.confiancaEfetiva) / votos.length;
     final posicoes = [
@@ -855,8 +867,11 @@ class ClarezaRegiao {
 
   final RegiaoFicha regiao;
 
-  /// 0..1. A partir de ~0,80 (com confirmação de mais de uma
-  /// leitura, ou pontuação altíssima) a região está clara.
+  /// 0..1. Clara só a partir de 0,82 e com todos os requisitos
+  /// de [avaliarClarezaDaFusao] (concordância, confiança,
+  /// cobertura, 2+ leituras e aproximação); fora disso a
+  /// pontuação é segurada abaixo de 0,82 para o número nunca
+  /// dizer "clara" quando o estado diz "quase".
   final double pontuacao;
   final EstadoClareza estado;
 
@@ -871,10 +886,50 @@ class ClarezaRegiao {
   final double nitidez;
   final double cobertura;
   final int totalLeituras;
+
+  /// Linhas fundidas com pelo menos 3 letras (fragmento não
+  /// conta como linha útil nem infla a cobertura).
   final int linhasUteis;
 
   bool get clara => estado == EstadoClareza.clara;
+
+  ClarezaRegiao copyWith({
+    double? pontuacao,
+    EstadoClareza? estado,
+    String? motivo,
+    AcaoEscaneamento? acao,
+    double? confiancaOcr,
+    double? concordancia,
+    double? nitidez,
+    double? cobertura,
+    int? totalLeituras,
+    int? linhasUteis,
+  }) => ClarezaRegiao(
+    regiao: regiao,
+    pontuacao: pontuacao ?? this.pontuacao,
+    estado: estado ?? this.estado,
+    motivo: motivo ?? this.motivo,
+    acao: acao ?? this.acao,
+    confiancaOcr: confiancaOcr ?? this.confiancaOcr,
+    concordancia: concordancia ?? this.concordancia,
+    nitidez: nitidez ?? this.nitidez,
+    cobertura: cobertura ?? this.cobertura,
+    totalLeituras: totalLeituras ?? this.totalLeituras,
+    linhasUteis: linhasUteis ?? this.linhasUteis,
+  );
 }
+
+/// Quantas letras a linha tem (fragmento de OCR tem 0–2).
+int _quantidadeLetras(String texto) =>
+    RegExp(r'[A-Za-zÀ-ÖØ-öø-ÿ]').allMatches(texto).length;
+
+/// Linha útil para cobertura: pelo menos 3 letras. Fragmento
+/// ("a", "—", "S.") não é verso e não pode inflar cobertura.
+/// Referência bíblica curta ("Sl 148, 1-2" tem 2 letras) é
+/// linha útil do cabeçalho, não fragmento — sem a exceção o
+/// cabeçalho com referência nunca clarearia.
+bool _linhaUtil(String texto) =>
+    _quantidadeLetras(texto) >= 3 || _pareceReferencia(texto);
 
 /// Linhas esperadas por região para estimar cobertura quando
 /// quem chama não informa. É estimativa de ficha típica (duas
@@ -958,16 +1013,106 @@ ClarezaRegiao avaliarClarezaDaFusao(
     1,
     linhasEsperadas ?? _linhasEsperadasPadrao(regiao),
   );
-  var cobertura = math.min(1.0, fusao.linhas.length / esperadas);
+  // Cobertura conta só linha útil (>= 3 letras): fragmento de
+  // OCR não é verso e contaminação não pode saturar a cobertura.
+  final linhasUteis = fusao.linhas.where((l) => _linhaUtil(l.texto)).length;
+  var cobertura = math.min(1.0, linhasUteis / esperadas);
   // Cobertura também é alcance vertical: linhas só no topo da
   // coluna sugerem enquadramento cortado embaixo.
   final centrosY = [
     for (final linha in fusao.linhas)
-      if (linha.caixa != null) linha.caixa!.centroY,
+      if (linha.caixa != null && _linhaUtil(linha.texto)) linha.caixa!.centroY,
   ];
   if (centrosY.length >= 3 && regiao != RegiaoFicha.cabecalho) {
     final alcance = centrosY.reduce(math.max) - centrosY.reduce(math.min);
     cobertura *= (0.55 + 0.45 * math.min(1.0, alcance / 0.55));
+  }
+
+  // Tetos por contaminação/lixo. Todos os tetos seguram a
+  // pontuação; o motivo mostrado é o do primeiro teto na ordem
+  // de especificidade abaixo (cabeçalho misturado com versos
+  // também é excesso, mas o pedido certo é o do cabeçalho).
+  // Sem isto, texto errado mas nítido e concordante — título
+  // misturado com versos, coluna contaminada — clareava.
+  var tetoVigente = 1.0;
+  String? motivoTeto;
+  var acaoTeto = AcaoEscaneamento.passarDeNovoDevagar;
+  void aplicarTeto(double teto, String motivo, AcaoEscaneamento acao) {
+    tetoVigente = math.min(tetoVigente, teto);
+    if (motivoTeto == null) {
+      motivoTeto = motivo;
+      acaoTeto = acao;
+    }
+  }
+
+  final totalLinhas = fusao.linhas.length;
+  // Cabeçalho inválido: marcador de verso (S./A.) ou 2+ linhas
+  // com cara de verso (começa em minúscula ou frase longa) —
+  // o título veio misturado com os versos.
+  if (regiao == RegiaoFicha.cabecalho && totalLinhas > 0) {
+    final temMarcador = fusao.linhas.any(
+      (l) => RegExp(r'^\s*[SA]\s*[.)]').hasMatch(l.texto),
+    );
+    final comCaraDeVerso = fusao.linhas.where((l) {
+      final texto = l.texto.trim();
+      if (_pareceReferencia(texto)) return false;
+      return RegExp(r'^[a-zà-öø-ÿ]').hasMatch(texto) || texto.length > 45;
+    }).length;
+    if (temMarcador || comCaraDeVerso >= 2) {
+      aplicarTeto(
+        0.55,
+        'Aproxime só do título, sem os versos',
+        AcaoEscaneamento.aproximar,
+      );
+    }
+  }
+  // Excesso de linhas é contaminação, não cobertura: muito mais
+  // linha fundida que o esperado da região segura a pontuação.
+  // Cabeçalho com mais de 4 linhas cai direto no teto forte.
+  if (totalLinhas > esperadas * 1.8 ||
+      (regiao == RegiaoFicha.cabecalho && totalLinhas > 4)) {
+    aplicarTeto(
+      0.50,
+      'Apareceu texto demais: aproxime mais',
+      AcaoEscaneamento.aproximar,
+    );
+  } else if (totalLinhas > esperadas * 1.4) {
+    aplicarTeto(
+      0.68,
+      'Apareceu texto demais: aproxime mais',
+      AcaoEscaneamento.aproximar,
+    );
+  }
+  // Fragmentos (<= 2 letras ou só pontuação/símbolos) e linhas
+  // suspeitas em proporção alta são OCR tropeçando, não ficha.
+  if (totalLinhas > 0) {
+    // Referência curta não é fragmento nem linha suspeita.
+    final fragmentos = fusao.linhas
+        .where(
+          (l) => _quantidadeLetras(l.texto) <= 2 && !_pareceReferencia(l.texto),
+        )
+        .length;
+    if (fragmentos / totalLinhas > 0.25) {
+      aplicarTeto(
+        0.55,
+        'Texto quebrado: passe de novo devagar',
+        AcaoEscaneamento.passarDeNovoDevagar,
+      );
+    }
+    final suspeitas = fusao.linhas
+        .where(
+          (l) =>
+              _motivoLinhaSuspeita(l.texto) != null &&
+              !_pareceReferencia(l.texto),
+        )
+        .length;
+    if (suspeitas / totalLinhas > 0.20) {
+      aplicarTeto(
+        0.60,
+        'Texto estranho: passe de novo devagar',
+        AcaoEscaneamento.passarDeNovoDevagar,
+      );
+    }
   }
 
   var pontuacao = _clamp01(
@@ -986,16 +1131,36 @@ ClarezaRegiao avaliarClarezaDaFusao(
   if (brilhoMedio != null && (brilhoMedio < 0.32 || brilhoMedio > 0.93)) {
     pontuacao = math.min(pontuacao, 0.68);
   }
+  pontuacao = math.min(pontuacao, tetoVigente);
 
-  final estado =
-      (pontuacao >= 0.80 && (fusao.totalLeituras >= 2 || pontuacao >= 0.92))
+  // Clara só com TODOS os requisitos: pontuação, concordância,
+  // confiança, cobertura, 2+ leituras e — para cabeçalho e
+  // colunas — pelo menos uma captura aproximada da própria
+  // região (a ficha inteira é isenta). Voto derivado da ficha
+  // inteira, por mais nítido, fica no máximo em "quase".
+  final semAproximacao =
+      regiao != RegiaoFicha.fichaInteira && !leituras.any((l) => l.aproximacao);
+  final clara =
+      pontuacao >= 0.82 &&
+      concordancia >= 0.65 &&
+      confianca >= 0.72 &&
+      cobertura >= 0.65 &&
+      fusao.totalLeituras >= 2 &&
+      !semAproximacao;
+  if (!clara) {
+    // O número acompanha o estado: nada de pontuação de
+    // "clara" com estado "quase" para a tela pintar verde.
+    pontuacao = math.min(pontuacao, 0.81);
+  }
+  final estado = clara
       ? EstadoClareza.clara
       : pontuacao >= 0.58
       ? EstadoClareza.quase
       : EstadoClareza.faltaClareza;
 
-  // Motivo/ação pelo componente mais fraco, na ordem do que a
-  // pessoa consegue corrigir segurando o celular.
+  // Motivo/ação: primeiro o teto que segurou a região (o mais
+  // específico), depois a falta de aproximação, depois o
+  // componente mais fraco que a pessoa consegue corrigir.
   final String motivo;
   final AcaoEscaneamento acao;
   if (estado == EstadoClareza.clara) {
@@ -1003,6 +1168,12 @@ ClarezaRegiao avaliarClarezaDaFusao(
         '${regiao.rotulo[0].toUpperCase()}${regiao.rotulo.substring(1)} clara';
     acao = AcaoEscaneamento.nenhuma;
   } else if (fusao.linhas.isEmpty) {
+    motivo = 'Aproxime ${regiao.rotuloComPreposicao}';
+    acao = AcaoEscaneamento.aproximar;
+  } else if (motivoTeto != null) {
+    motivo = motivoTeto!;
+    acao = acaoTeto;
+  } else if (semAproximacao) {
     motivo = 'Aproxime ${regiao.rotuloComPreposicao}';
     acao = AcaoEscaneamento.aproximar;
   } else if (brilhoMedio != null && brilhoMedio < 0.32) {
@@ -1044,12 +1215,18 @@ ClarezaRegiao avaliarClarezaDaFusao(
     nitidez: nitidez,
     cobertura: cobertura,
     totalLeituras: fusao.totalLeituras,
-    linhasUteis: fusao.linhas.length,
+    linhasUteis: linhasUteis,
   );
 }
 
 /// Mapa de clareza das quatro regiões (região sem leitura entra
 /// com pontuação zero, para a tela pintar o mapa inteiro).
+///
+/// Além da clareza de cada região, confere a contaminação entre
+/// as colunas: linhas úteis normalizadas compartilhadas entre
+/// esquerda e direita acima de 35% da menor coluna (refrão
+/// legítimo repete pouco) seguram as duas em 0,55 — as colunas
+/// se misturaram e nenhuma das duas pode clarear assim.
 Map<RegiaoFicha, ClarezaRegiao> avaliarClarezas(
   List<LeituraRegiao> leituras, {
   Map<RegiaoFicha, int> linhasEsperadas = const {},
@@ -1058,14 +1235,64 @@ Map<RegiaoFicha, ClarezaRegiao> avaliarClarezas(
   for (final leitura in leituras) {
     porRegiao.putIfAbsent(leitura.regiao, () => []).add(leitura);
   }
-  return {
-    for (final regiao in RegiaoFicha.values)
-      regiao: avaliarClarezaRegiao(
-        regiao,
-        porRegiao[regiao] ?? const [],
-        linhasEsperadas: linhasEsperadas[regiao],
-      ),
+  final fusoes = <RegiaoFicha, ResultadoFusaoRegiao>{
+    for (final entrada in porRegiao.entries)
+      entrada.key: fundirLeiturasRegiao(entrada.key, entrada.value),
   };
+  final clarezas = <RegiaoFicha, ClarezaRegiao>{
+    for (final regiao in RegiaoFicha.values)
+      regiao: fusoes[regiao] == null
+          ? avaliarClarezaRegiao(regiao, const [])
+          : avaliarClarezaDaFusao(
+              fusoes[regiao]!,
+              porRegiao[regiao]!,
+              linhasEsperadas: linhasEsperadas[regiao],
+            ),
+  };
+
+  // Contaminação entre colunas (multiconjunto de linhas úteis
+  // normalizadas: refrão repetido conta pelas repetições, mas
+  // marcador/fragmento compartilhado não entra).
+  Map<String, int> contagemUteis(RegiaoFicha regiao) {
+    final contagem = <String, int>{};
+    for (final linha in fusoes[regiao]?.linhas ?? const <LinhaConsensual>[]) {
+      if (!_linhaUtil(linha.texto)) continue;
+      final chave = normalizarTextoComparacao(linha.texto);
+      if (chave.isEmpty) continue;
+      contagem[chave] = (contagem[chave] ?? 0) + 1;
+    }
+    return contagem;
+  }
+
+  final esquerda = contagemUteis(RegiaoFicha.colunaEsquerda);
+  final direita = contagemUteis(RegiaoFicha.colunaDireita);
+  final totalEsquerda = esquerda.values.fold(0, (s, n) => s + n);
+  final totalDireita = direita.values.fold(0, (s, n) => s + n);
+  final menorColuna = math.min(totalEsquerda, totalDireita);
+  if (menorColuna > 0) {
+    var compartilhadas = 0;
+    for (final entrada in esquerda.entries) {
+      compartilhadas += math.min(entrada.value, direita[entrada.key] ?? 0);
+    }
+    if (compartilhadas / menorColuna > 0.35) {
+      for (final regiao in const [
+        RegiaoFicha.colunaEsquerda,
+        RegiaoFicha.colunaDireita,
+      ]) {
+        final clareza = clarezas[regiao]!;
+        final pontuacao = math.min(clareza.pontuacao, 0.55);
+        clarezas[regiao] = clareza.copyWith(
+          pontuacao: pontuacao,
+          estado: pontuacao >= 0.58
+              ? EstadoClareza.quase
+              : EstadoClareza.faltaClareza,
+          motivo: 'As colunas se misturaram: passe uma de cada vez',
+          acao: AcaoEscaneamento.enquadrar,
+        );
+      }
+    }
+  }
+  return clarezas;
 }
 
 // ---------------------------------------------------------------------------

@@ -219,7 +219,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Advento · Roxo'), findsOneWidget);
+      expect(find.text('Advento'), findsOneWidget);
+      expect(find.text('Cor Roxo'), findsOneWidget);
       expect(find.textContaining('Urbano'), findsOneWidget);
       addTearDown(tester.view.reset);
     });

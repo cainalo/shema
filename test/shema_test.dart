@@ -7,6 +7,7 @@ import 'package:shema/cantos_caminho.dart';
 import 'package:shema/liturgia.dart';
 import 'package:shema/models.dart';
 import 'package:shema/room.dart';
+import 'package:shema/icones_principais.dart';
 import 'package:shema/screens.dart';
 import 'package:shema/store.dart';
 import 'package:shema/update.dart';
@@ -328,7 +329,9 @@ void main() {
       expect(l.proposito, isNotEmpty);
     });
 
-    testWidgets('navega dias, páginas e prepara a celebração', (tester) async {
+    testWidgets('navega dias, entra na liturgia e prepara a celebração', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -349,15 +352,14 @@ void main() {
       expect(find.text('4º Domingo do Advento'), findsOneWidget);
       await tester.tap(find.byTooltip('Dia anterior'));
       await tester.pump();
-      await tester.tap(find.text('Próxima'));
-      await tester.pump();
+      // Sem as 4 páginas antigas: tocar entra na liturgia em si,
+      // com leituras, salmo e reflexão numa página só.
+      expect(find.text('Próxima'), findsNothing);
+      await tester.tap(find.text('Entrar na liturgia'));
+      await tester.pumpAndSettle();
       expect(find.text('Leituras'), findsOneWidget);
       expect(find.textContaining('Lc 1,5-25'), findsOneWidget);
-      await tester.tap(find.text('Próxima'));
-      await tester.pump();
       expect(find.text('Salmo e antífonas'), findsOneWidget);
-      await tester.tap(find.text('Próxima'));
-      await tester.pump();
       expect(find.text('Reflexão e propósito'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Preparar a celebração'));
@@ -390,20 +392,30 @@ void main() {
       return store;
     }
 
-    testWidgets('home mostra sala, áreas e rodapé', (tester) async {
+    testWidgets('home abre na Liturgia, sem página Início', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final store = await storePronta();
       await tester.pumpWidget(MaterialApp(home: HomeScreen(store: store)));
       await tester.pump();
-      expect(find.text('SHEMÁ'), findsOneWidget);
+      // Wordmark novo em minúsculas e Liturgia como primeira página.
+      expect(find.text('shemá', findRichText: true), findsOneWidget);
+      expect(find.text('Entrar na liturgia'), findsOneWidget);
+      expect(find.text('Início'), findsNothing);
+      expect(find.text('Paz, Cainã!'), findsNothing);
+      // Barra inferior fina só com ícones exclusivos (rótulo só no
+      // Semantics/tooltip, sem texto visível).
+      expect(find.byType(IconePrincipalDesenho), findsNWidgets(4));
+      expect(find.text('Preparação'), findsNothing);
+      expect(find.text('Cantos'), findsNothing);
+      // Sala continua acessível pelo elemento flutuante do topo.
+      await tester.tap(find.bySemanticsLabel('Sala com a turma'));
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Criar sala'), findsOneWidget);
       expect(find.text('Entrar com QR'), findsOneWidget);
-      expect(find.text('Liturgia'), findsOneWidget);
-      expect(find.text('Preparação'), findsOneWidget);
-      expect(find.text('Cantos'), findsOneWidget);
-      expect(find.text('Bíblia completa'), findsOneWidget);
+      await tester.tapAt(const Offset(195, 120));
+      await tester.pump(const Duration(milliseconds: 600));
       // Fora por enquanto (decisão do Cainã): sem mural, festival,
       // desafio, álbum nem ranking na navegação.
       expect(find.text('Mural'), findsNothing);
@@ -415,6 +427,27 @@ void main() {
       expect(find.text('a vida do Caminho, partilhada'), findsNothing);
       expect(find.text('fotos e vídeos partilhados'), findsNothing);
       // Card é gráfico: nenhuma ilustração miniatura na home.
+      expect(find.byType(Image), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('gesto lateral troca de página principal', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = await storePronta();
+      await tester.pumpWidget(MaterialApp(home: HomeScreen(store: store)));
+      await tester.pump();
+      expect(find.text('Entrar na liturgia'), findsOneWidget);
+      await tester.drag(find.byType(PageView), const Offset(-360, 0));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final pagina = tester
+          .widget<PageView>(find.byType(PageView))
+          .controller!
+          .page;
+      expect(pagina, closeTo(1, 0.1));
       expect(find.byType(Image), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -640,9 +673,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('SHEMÁ'), findsOneWidget);
+      expect(find.text('shemá', findRichText: true), findsOneWidget);
       expect(find.text('Advento · Roxo'), findsOneWidget);
-      expect(find.byType(Image), findsOneWidget);
+      // Sem imagem de fundo: abertura é vetor em código.
+      expect(find.byType(Image), findsNothing);
       await tester.tap(find.text('Entrar'));
       expect(entrou, isTrue);
       expect(tester.takeException(), isNull);

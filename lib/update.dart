@@ -627,7 +627,7 @@ class _TourDialog extends StatefulWidget {
 class _TourDialogState extends State<_TourDialog> {
   int _pagina = 0;
   static const _paginas = [
-    ('Índice da casa', Icons.menu_book),
+    ('Barras flutuantes', Icons.swap_horiz),
     ('A cor do tempo', Icons.circle),
     ('Festas decoradas', Icons.church),
     ('Santo do dia', Icons.wb_sunny),

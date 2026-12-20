@@ -1,7 +1,10 @@
 part of 'screens.dart';
 
 // ---------------------------------------------------------------------------
-// Liturgia Diária
+// Liturgia Diária — página inicial do app (decisão do Cainã, 2026-12-20).
+// A primeira página é o dia: título, tempo, cor, santo e frase. Tocando
+// nela (ou no botão), entra na liturgia em si: leituras, salmo,
+// antífonas, reflexão e ações numa página só, sem as 4 páginas antigas.
 // ---------------------------------------------------------------------------
 
 class LiturgiaScreen extends StatefulWidget {
@@ -27,7 +30,6 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     (widget.data ?? DateTime.now()).month,
     (widget.data ?? DateTime.now()).day,
   );
-  int _pagina = 0;
 
   LiturgiaDia get _liturgia => liturgiaDoDia(_data);
   bool get _ehHoje {
@@ -37,10 +39,8 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         _data.day == hoje.day;
   }
 
-  void _mudarDia(int dias) => setState(() {
-    _data = _data.add(Duration(days: dias));
-    _pagina = 0;
-  });
+  void _mudarDia(int dias) =>
+      setState(() => _data = _data.add(Duration(days: dias)));
 
   Color _corLiturgica(String cor) => paletaLiturgica(
     cor: cor,
@@ -48,181 +48,64 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     titulo: _liturgia.titulo,
   ).acento;
 
-  Future<void> _abrirCnbb() async {
-    final ok = await launchUrl(
-      Uri.parse(urlLiturgiaCnbb),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não consegui abrir a fonte oficial.')),
-      );
-    }
-  }
-
-  Future<void> _partilharIntencao(LiturgiaDia liturgia) async {
-    final controlador = TextEditingController(text: liturgia.proposito);
-    final texto = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: ShemaColors.superficie,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
-        ),
-        title: Text('Intenção do dia', style: estiloTitulo(22)),
-        content: TextField(
-          controller: controlador,
-          autofocus: true,
-          maxLines: 4,
-          maxLength: 280,
-          decoration: _decoracaoCampo('Escreva sua intenção para o mural'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Voltar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ShemaColors.dourado,
-              foregroundColor: ShemaColors.tinta,
-            ),
-            onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
-            child: const Text('Partilhar'),
-          ),
-        ],
-      ),
-    );
-    if (texto == null || texto.isEmpty || !mounted) return;
-    final partilha = Partilha(
-      id: novoId(),
-      tipo: 'texto',
-      autor: widget.store.perfil.nome.isEmpty
-          ? 'Irmão'
-          : widget.store.perfil.nome,
-      estiloAutor: widget.store.perfil.estilo.codificar(),
-      legenda: '${liturgia.titulo}\n$texto',
-      categoria: 'Liturgia',
-      consentimento: true,
-    );
-    if (widget.sessao != null) {
-      widget.sessao!.agir({
-        'tipo': 'partilhar_mural',
-        'partilha': partilha.toJson(),
-      });
-      widget.store.album = [partilha, ...widget.store.album];
-      widget.store.perfil.ganhar(pontosGanhos: 10, area: 'liturgia');
-      widget.store.atualizar();
-    } else {
-      widget.store.partilharNoMural(partilha);
-      widget.store.perfil.ganhar(pontosGanhos: 0, area: 'liturgia');
-    }
-    ShemaSom.instancia.tocar('vitoria');
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Intenção partilhada no mural.')),
-      );
-    }
-  }
-
-  void _preparar(LiturgiaDia liturgia) {
-    final membros = widget.sessao != null
-        ? [
-            for (final jogador in widget.sessao!.engine.jogadores.values)
-              if (!jogador.bot && jogador.nome.isNotEmpty) jogador.nome,
-          ]
-        : [if (widget.store.perfil.nome.isNotEmpty) widget.store.perfil.nome];
-    final preparacao = Preparacao.teminha(
-      id: novoId(),
-      nome: 'Liturgia — ${liturgia.titulo}',
-      tema: liturgia.titulo,
-      membros: membros,
-    );
-    preparacao.data = liturgia.dataFormatada;
-    var leitura = 0;
-    for (final parte in preparacao.partes) {
-      if (parte.categoria == 'leitura' && leitura < liturgia.leituras.length) {
-        parte.referencia = liturgia.leituras[leitura].referencia;
-        leitura++;
-      }
-      if (parte.categoria == 'evangelho') {
-        final evangelho = liturgia.leituras
-            .where((l) => l.rotulo.contains('Evangelho'))
-            .firstOrNull;
-        if (evangelho != null) parte.referencia = evangelho.referencia;
-      }
-    }
-    if (widget.sessao != null) {
-      widget.sessao!.agir({
-        'tipo': 'preparacao_substituir',
-        'preparacao': preparacao.toJson(),
-      });
-    } else {
-      widget.store.preparacoes = [preparacao, ...widget.store.preparacoes];
-      widget.store.atualizar();
-    }
+  void _entrar(LiturgiaDia liturgia) {
+    ShemaSom.instancia.tocar('abrir_area');
+    ShemaSom.instancia.vibrarLeve();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PreparacaoScreen(store: widget.store, sessao: widget.sessao),
+        builder: (_) => _LiturgiaDetalheScreen(
+          store: widget.store,
+          sessao: widget.sessao,
+          liturgia: liturgia,
+        ),
       ),
     );
   }
 
-  Widget _linha(String rotulo, String valor, IconData icone) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icone, size: 21, color: ShemaColors.douradoClaro),
-          const SizedBox(width: 10),
-          Expanded(
-            child: RichText(
-              text: TextSpan(
-                style: const TextStyle(
-                  fontFamily: 'Roboto',
-                  color: ShemaColors.marfim,
-                  fontSize: 15.5,
-                  height: 1.3,
-                ),
-                children: [
-                  TextSpan(
-                    text: '$rotulo: ',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      color: ShemaColors.douradoClaro,
-                    ),
-                  ),
-                  TextSpan(text: valor),
-                ],
-              ),
-            ),
+  Widget _chipDia(Widget child, {VoidCallback? onTap, String? tooltip}) {
+    final caixa = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: ShemaColors.superficie.withValues(alpha: 0.90),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: TemaLiturgicoScope.de(context).borda,
+          width: 1.6,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x4D000000),
+            offset: Offset(0, 4),
+            blurRadius: 10,
           ),
         ],
       ),
+      child: child,
+    );
+    if (onTap == null) return caixa;
+    return Tooltip(
+      message: tooltip ?? '',
+      child: GestureDetector(onTap: onTap, child: caixa),
     );
   }
 
-  Widget _paginaDia(LiturgiaDia l, bool deitado) {
+  Widget _conteudoDia(LiturgiaDia l, bool deitado) {
     final cor = _corLiturgica(l.cor);
-    final conteudo = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Align(
-          child: MedallhaoArea(
-            icone: Icons.menu_book,
-            cor: cor,
-            tamanho: deitado ? 48 : 64,
+          child: SimboloShema(
+            tamanho: deitado ? 74 : 104,
+            corSol: TemaLiturgicoScope.de(context).acento,
           ),
         ),
-        SizedBox(height: deitado ? 8 : 14),
+        SizedBox(height: deitado ? 6 : 12),
         Text(
           l.titulo,
           textAlign: TextAlign.center,
-          style: estiloTitulo(deitado ? 25 : 30, cor: ShemaColors.douradoClaro),
+          style: estiloTitulo(deitado ? 24 : 31, cor: ShemaColors.douradoClaro),
         ),
         const SizedBox(height: 6),
         Text(
@@ -247,7 +130,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: deitado ? 8 : 14),
         Text(
           decoracaoDoDia(l.data).frase,
           textAlign: TextAlign.center,
@@ -301,28 +184,124 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         ],
       ],
     );
-    if (!deitado) return conteudo;
-    return Row(
-      children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
-              decoracaoDoDia(l.data).imagem,
-              fit: BoxFit.cover,
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = _liturgia;
+    final deitado = MediaQuery.sizeOf(context).height < 520;
+    return TemaLiturgicoScope(
+      paleta: decoracaoDoDia(_data).paleta,
+      child: Scaffold(
+        body: FundoShema(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18, 6, 18, deitado ? 10 : 16),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _chipDia(
+                      const Icon(Icons.chevron_left, size: 24),
+                      tooltip: 'Dia anterior',
+                      onTap: () => _mudarDia(-1),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: _chipDia(
+                        Text(
+                          _ehHoje ? 'Hoje' : l.dataFormatada,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            color: ShemaColors.douradoClaro,
+                          ),
+                        ),
+                        tooltip: 'Voltar a hoje',
+                        onTap: _ehHoje
+                            ? null
+                            : () => setState(() {
+                                final hoje = DateTime.now();
+                                _data = DateTime(
+                                  hoje.year,
+                                  hoje.month,
+                                  hoje.day,
+                                );
+                              }),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    _chipDia(
+                      const Icon(Icons.chevron_right, size: 24),
+                      tooltip: 'Dia seguinte',
+                      onTap: () => _mudarDia(1),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _entrar(l),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: deitado ? 700 : 354,
+                        child: _conteudoDia(l, deitado),
+                      ),
+                    ),
+                  ),
+                ),
+                BotaoPrincipal(
+                  texto: 'Entrar na liturgia',
+                  icone: Icons.menu_book,
+                  cor: _corLiturgica(l.cor),
+                  altura: deitado ? 48 : 58,
+                  onPressed: () => _entrar(l),
+                ),
+              ],
             ),
           ),
         ),
-        const SizedBox(width: 16),
-        Expanded(flex: 2, child: conteudo),
-      ],
+      ),
     );
   }
+}
 
-  Future<void> _lerReferencia(String titulo, String referencia) async {
+/// A liturgia em si, numa página só: leituras, salmo e antífonas,
+/// reflexão e propósito, e as ações do dia.
+class _LiturgiaDetalheScreen extends StatelessWidget {
+  const _LiturgiaDetalheScreen({
+    required this.store,
+    required this.sessao,
+    required this.liturgia,
+  });
+
+  final ShemaStore store;
+  final SalaSessao? sessao;
+  final LiturgiaDia liturgia;
+
+  Future<void> _abrirCnbb(BuildContext context) async {
+    final ok = await launchUrl(
+      Uri.parse(urlLiturgiaCnbb),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não consegui abrir a fonte oficial.')),
+      );
+    }
+  }
+
+  Future<void> _lerReferencia(
+    BuildContext context,
+    String titulo,
+    String referencia,
+  ) async {
     final biblia = await Biblia.carregar();
     final versiculos = biblia.resolver(referencia);
-    if (!mounted) return;
+    if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -331,38 +310,280 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     );
   }
 
-  Widget _paginaLeituras(LiturgiaDia l) {
+  Future<void> _partilharIntencao(BuildContext context) async {
+    final controlador = TextEditingController(text: liturgia.proposito);
+    final texto = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: ShemaColors.superficie,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: ShemaColors.dourado, width: 2.4),
+        ),
+        title: Text('Intenção do dia', style: estiloTitulo(22)),
+        content: TextField(
+          controller: controlador,
+          autofocus: true,
+          maxLines: 4,
+          maxLength: 280,
+          decoration: _decoracaoCampo('Escreva sua intenção'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Voltar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ShemaColors.dourado,
+              foregroundColor: ShemaColors.tinta,
+            ),
+            onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
+            child: const Text('Partilhar'),
+          ),
+        ],
+      ),
+    );
+    if (texto == null || texto.isEmpty || !context.mounted) return;
+    final partilha = Partilha(
+      id: novoId(),
+      tipo: 'texto',
+      autor: store.perfil.nome.isEmpty ? 'Irmão' : store.perfil.nome,
+      estiloAutor: store.perfil.estilo.codificar(),
+      legenda: '${liturgia.titulo}\n$texto',
+      categoria: 'Liturgia',
+      consentimento: true,
+    );
+    if (sessao != null) {
+      sessao!.agir({'tipo': 'partilhar_mural', 'partilha': partilha.toJson()});
+      store.album = [partilha, ...store.album];
+      store.perfil.ganhar(pontosGanhos: 10, area: 'liturgia');
+      store.atualizar();
+    } else {
+      store.partilharNoMural(partilha);
+      store.perfil.ganhar(pontosGanhos: 0, area: 'liturgia');
+    }
+    ShemaSom.instancia.tocar('vitoria');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Intenção partilhada.')));
+    }
+  }
+
+  void _preparar(BuildContext context) {
+    final membros = sessao != null
+        ? [
+            for (final jogador in sessao!.engine.jogadores.values)
+              if (!jogador.bot && jogador.nome.isNotEmpty) jogador.nome,
+          ]
+        : [if (store.perfil.nome.isNotEmpty) store.perfil.nome];
+    final preparacao = Preparacao.teminha(
+      id: novoId(),
+      nome: 'Liturgia — ${liturgia.titulo}',
+      tema: liturgia.titulo,
+      membros: membros,
+    );
+    preparacao.data = liturgia.dataFormatada;
+    var leitura = 0;
+    for (final parte in preparacao.partes) {
+      if (parte.categoria == 'leitura' && leitura < liturgia.leituras.length) {
+        parte.referencia = liturgia.leituras[leitura].referencia;
+        leitura++;
+      }
+      if (parte.categoria == 'evangelho') {
+        final evangelho = liturgia.leituras
+            .where((l) => l.rotulo.contains('Evangelho'))
+            .firstOrNull;
+        if (evangelho != null) parte.referencia = evangelho.referencia;
+      }
+    }
+    if (sessao != null) {
+      sessao!.agir({
+        'tipo': 'preparacao_substituir',
+        'preparacao': preparacao.toJson(),
+      });
+    } else {
+      store.preparacoes = [preparacao, ...store.preparacoes];
+      store.atualizar();
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PreparacaoScreen(store: store, sessao: sessao),
+      ),
+    );
+  }
+
+  Widget _linha(String rotulo, String valor, IconData icone) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icone, size: 20, color: ShemaColors.douradoClaro),
+          const SizedBox(width: 10),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: const TextStyle(
+                  fontFamily: 'Roboto',
+                  color: ShemaColors.marfim,
+                  fontSize: 15,
+                  height: 1.3,
+                ),
+                children: [
+                  TextSpan(
+                    text: '$rotulo: ',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: ShemaColors.douradoClaro,
+                    ),
+                  ),
+                  TextSpan(text: valor),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _leituras(BuildContext context) {
+    final l = liturgia;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'Leituras',
-          textAlign: TextAlign.center,
-          style: estiloTitulo(28, cor: ShemaColors.douradoClaro),
+          style: estiloTitulo(24, cor: ShemaColors.douradoClaro),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         for (final leitura in l.leituras) ...[
           BotaoPrincipal(
             texto: '${leitura.rotulo} · ${leitura.referencia}',
             icone: Icons.menu_book,
-            altura: 58,
+            altura: 52,
             cor: ShemaColors.azul,
             onPressed: () => _lerReferencia(
+              context,
               '${leitura.rotulo} · ${leitura.referencia}',
               leitura.referencia,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
         ],
         BotaoPrincipal(
           texto: 'Salmo · ${l.salmo}',
           icone: Icons.music_note,
-          altura: 58,
+          altura: 52,
           cor: ShemaColors.vinho,
-          onPressed: () => _lerReferencia('Salmo ${l.salmo}', 'Sl ${l.salmo}'),
+          onPressed: () =>
+              _lerReferencia(context, 'Salmo ${l.salmo}', 'Sl ${l.salmo}'),
         ),
-        const SizedBox(height: 14),
+      ],
+    );
+  }
+
+  Widget _salmoAntifonas() {
+    final l = liturgia;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Salmo e antífonas',
+          style: estiloTitulo(24, cor: ShemaColors.douradoClaro),
+        ),
+        const SizedBox(height: 10),
+        ShemaCard(
+          cor: ShemaColors.pastelVinho,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Column(
+            children: [
+              if (l.refraoSalmo.isNotEmpty)
+                _linha('Refrão', l.refraoSalmo, Icons.repeat),
+              if (l.aclamacao.isNotEmpty)
+                _linha('Aclamação', l.aclamacao, Icons.campaign),
+              _linha(
+                'Entrada',
+                l.antifonaEntrada.replaceFirst('Entrada: ', ''),
+                Icons.meeting_room,
+              ),
+              _linha(
+                'Comunhão',
+                l.antifonaComunhao.replaceFirst('Comunhão: ', ''),
+                Icons.favorite,
+              ),
+              if (l.antifonaEspecial.isNotEmpty)
+                _linha('Antífona do Ó', l.antifonaEspecial, Icons.nightlight),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _reflexao() {
+    final l = liturgia;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Reflexão e propósito',
+          style: estiloTitulo(24, cor: ShemaColors.douradoClaro),
+        ),
+        const SizedBox(height: 10),
+        ShemaCard(
+          cor: ShemaColors.pastelOliva,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.reflexao,
+                maxLines: 5,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 15.5, height: 1.35),
+              ),
+              const SizedBox(height: 8),
+              _linha('Propósito de hoje', l.proposito, Icons.flag),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _acoes(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: BotaoPrincipal(
+                texto: 'Intenção',
+                icone: Icons.favorite,
+                altura: 52,
+                cor: ShemaColors.tijolo,
+                onPressed: () => _partilharIntencao(context),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: BotaoPrincipal(
+                texto: 'Preparar a celebração',
+                icone: Icons.checklist,
+                altura: 52,
+                cor: ShemaColors.oliva,
+                onPressed: () => _preparar(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -378,7 +599,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: _abrirCnbb,
+                onPressed: () => _abrirCnbb(context),
                 icon: const Icon(Icons.open_in_new),
                 label: const Text('CNBB'),
                 style: _estiloOutline(),
@@ -390,246 +611,117 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     );
   }
 
-  Widget _paginaSalmo(LiturgiaDia l) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          'Salmo e antífonas',
-          textAlign: TextAlign.center,
-          style: estiloTitulo(26, cor: ShemaColors.douradoClaro),
-        ),
-        const SizedBox(height: 12),
-        ShemaCard(
-          cor: ShemaColors.pastelVinho,
-          child: Column(
-            children: [
-              _linha('Salmo', l.salmo, Icons.music_note),
-              _linha('Refrão', l.refraoSalmo, Icons.repeat),
-              _linha('Aclamação', l.aclamacao, Icons.campaign),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        ShemaCard(
-          cor: ShemaColors.pastelDourado,
-          child: Column(
-            children: [
-              _linha('Antífona', l.antifonaEntrada, Icons.meeting_room),
-              _linha('Antífona', l.antifonaComunhao, Icons.favorite),
-              if (l.antifonaEspecial.isNotEmpty)
-                _linha('Antífona do Ó', l.antifonaEspecial, Icons.nightlight),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _paginaReflexao(LiturgiaDia l, bool deitado) {
-    final textos = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          'Reflexão e propósito',
-          textAlign: TextAlign.center,
-          style: estiloTitulo(deitado ? 23 : 26, cor: ShemaColors.douradoClaro),
-        ),
-        const SizedBox(height: 12),
-        ShemaCard(
-          cor: ShemaColors.pastelOliva,
-          child: Text(
-            l.reflexao,
-            maxLines: 7,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 16, height: 1.4),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ShemaCard(
-          cor: ShemaColors.pastelDourado,
-          child: _linha('Propósito de hoje', l.proposito, Icons.flag),
-        ),
-        const SizedBox(height: 10),
-      ],
-    );
-    final acoes = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        BotaoPrincipal(
-          texto: 'Partilhar intenção',
-          icone: Icons.favorite,
-          cor: ShemaColors.tijolo,
-          onPressed: () => _partilharIntencao(l),
-        ),
-        const SizedBox(height: 10),
-        BotaoPrincipal(
-          texto: 'Foto do dia no mural',
-          icone: Icons.add_a_photo,
-          cor: ShemaColors.azul,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => PartilharScreen(
-                store: widget.store,
-                sessao: widget.sessao,
-                categoriaInicial: 'Liturgia',
-                legendaInicial: l.titulo,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        BotaoPrincipal(
-          texto: 'Preparar a celebração',
-          icone: Icons.checklist,
-          cor: ShemaColors.oliva,
-          onPressed: () => _preparar(l),
-        ),
-      ],
-    );
-    if (deitado) {
-      return Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.center,
-              child: SizedBox(
-                width: 430,
-                height: 430,
-                child: Center(child: textos),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(flex: 2, child: acoes),
-        ],
-      );
-    }
-    return Column(
-      children: [
-        Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: 354,
-              height: 600,
-              child: Center(child: textos),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        acoes,
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l = _liturgia;
+    final l = liturgia;
     final deitado = MediaQuery.sizeOf(context).height < 520;
-    final paginas = [
-      _paginaDia(l, deitado),
-      _paginaLeituras(l),
-      _paginaSalmo(l),
-      _paginaReflexao(l, deitado),
-    ];
+    final paleta = decoracaoDoDia(l.data).paleta;
     return TemaLiturgicoScope(
-      paleta: decoracaoDoDia(_data).paleta,
+      paleta: paleta,
       child: Scaffold(
         body: FundoShema(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 12 : 20),
-            child: Column(
-              children: [
-                Cabecalho(
-                  titulo: 'Liturgia Diária',
-                  acao: IconButton(
-                    icon: const Icon(Icons.today, size: 28),
-                    tooltip: 'Voltar a hoje',
-                    onPressed: _ehHoje
-                        ? null
-                        : () => setState(() {
-                            final hoje = DateTime.now();
-                            _data = DateTime(hoje.year, hoje.month, hoje.day);
-                            _pagina = 0;
-                          }),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left, size: 32),
-                      tooltip: 'Dia anterior',
-                      onPressed: () => _mudarDia(-1),
-                    ),
-                    Flexible(
-                      child: Text(
-                        _ehHoje ? 'Hoje' : l.dataFormatada,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: ShemaColors.douradoClaro,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(18, 10, 18, deitado ? 10 : 16),
+              child: Column(
+                children: [
+                  // Voltar e título flutuando separados, sem barra.
+                  Row(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: ShemaColors.superficie.withValues(alpha: 0.90),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: paleta.borda, width: 1.6),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x4D000000),
+                              offset: Offset(0, 4),
+                              blurRadius: 10,
+                            ),
+                          ],
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back, size: 24),
+                          tooltip: 'Voltar',
+                          onPressed: () => Navigator.of(context).maybePop(),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right, size: 32),
-                      tooltip: 'Dia seguinte',
-                      onPressed: () => _mudarDia(1),
-                    ),
-                  ],
-                ),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: deitado ? 760 : 354,
-                      height: deitado ? 360 : 760,
-                      child: paginas[_pagina],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _pagina == 0
-                            ? null
-                            : () => setState(() => _pagina--),
-                        icon: const Icon(Icons.arrow_back),
-                        label: const Text('Anterior'),
-                        style: _estiloOutline(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text('${_pagina + 1} de ${paginas.length}'),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: _pagina == paginas.length - 1
-                            ? 'Recomeçar'
-                            : 'Próxima',
-                        icone: Icons.arrow_forward,
-                        onPressed: () => setState(
-                          () => _pagina = _pagina == paginas.length - 1
-                              ? 0
-                              : _pagina + 1,
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ShemaColors.superficie.withValues(
+                              alpha: 0.90,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: paleta.borda, width: 1.6),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x4D000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            l.titulo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: estiloTitulo(20),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: deitado ? 780 : 354,
+                        child: deitado
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(child: _leituras(context)),
+                                  const SizedBox(width: 18),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        _salmoAntifonas(),
+                                        const SizedBox(height: 14),
+                                        _acoes(context),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _leituras(context),
+                                  const SizedBox(height: 16),
+                                  _salmoAntifonas(),
+                                  const SizedBox(height: 16),
+                                  _reflexao(),
+                                  const SizedBox(height: 16),
+                                  _acoes(context),
+                                ],
+                              ),
+                      ),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

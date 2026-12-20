@@ -8,8 +8,12 @@ class ShemaSom {
   ShemaSom._();
   static final ShemaSom instancia = ShemaSom._();
 
-  final AudioPlayer _efeitos = AudioPlayer();
-  final AudioPlayer _trilha = AudioPlayer();
+  // Preguiçosos: só nascem no primeiro som de verdade (com o som
+  // desligado, nenhum player é criado).
+  AudioPlayer? _efeitosPlayer;
+  AudioPlayer? _trilhaPlayer;
+  AudioPlayer get _efeitos => _efeitosPlayer ??= AudioPlayer();
+  AudioPlayer get _trilha => _trilhaPlayer ??= AudioPlayer();
   bool ligado = true;
   bool _contextoPronto = false;
 
@@ -54,7 +58,7 @@ class ShemaSom {
 
   Future<void> pararTrilha() async {
     try {
-      await _trilha.stop();
+      await _trilhaPlayer?.stop();
     } catch (_) {}
   }
 

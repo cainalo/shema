@@ -141,8 +141,14 @@ void main() {
         VozDoAparelho(nome: 'pt', idioma: 'pt-BR'),
         VozDoAparelho(nome: 'la', idioma: 'la'),
       ]);
-      expect(escolhidas.map((v) => v.nome), ['pt', 'la', 'it']);
-      expect(perfisVoz.map((p) => p.id), ['serena', 'forte', 'clara', 'jovem']);
+      expect(escolhidas.map((v) => v.nome), ['pt', 'la']);
+      expect(perfisVoz.map((p) => p.id), ['serena', 'forte']);
+      // Perfil antigo estranho cai na Serena, sem distorcer o tom.
+      expect(perfilVozPorId('clara').id, 'serena');
+      expect(perfilVozPorId('jovem').id, 'serena');
+      for (final perfil in perfisVoz) {
+        expect(perfil.tom, inInclusiveRange(0.85, 1.05), reason: perfil.id);
+      }
     });
 
     test('perfil guarda voz e progresso do terço', () {
@@ -297,10 +303,11 @@ void main() {
     testWidgets('vozes escolhe perfil e voz do aparelho', (tester) async {
       await aparelho(tester, const Size(390, 844));
       final store = ShemaStore();
+      final vozFalsa = _VozFalsa();
       await tester.pumpWidget(
         MaterialApp(
           theme: shemaTheme(),
-          home: VozesScreen(store: store, voz: _VozFalsa()),
+          home: VozesScreen(store: store, voz: vozFalsa),
         ),
       );
       await tester.pump();
@@ -311,7 +318,26 @@ void main() {
       await tester.pump();
       expect(store.perfil.vozPerfil, 'forte');
       expect(find.text('Português 1'), findsOneWidget);
-      expect(find.text('Italiano 1'), findsOneWidget);
+      expect(find.text('Clara'), findsNothing);
+      expect(find.text('Jovem'), findsNothing);
+      expect(find.text('Italiano 1'), findsNothing);
+      // Ouvir e depois Parar chama parar de verdade.
+      await tester.tap(find.text('Ouvir Ave Maria'));
+      await tester.pump();
+      expect(find.text('Parar'), findsOneWidget);
+      final paradasAntes = vozFalsa.paradas;
+      await tester.tap(find.text('Parar'));
+      await tester.pump();
+      expect(vozFalsa.paradas, paradasAntes + 1);
+      expect(find.text('Ouvir Ave Maria'), findsOneWidget);
+      // Trocar de perfil falando também para a voz anterior.
+      await tester.tap(find.text('Ouvir Ave Maria'));
+      await tester.pump();
+      expect(find.text('Parar'), findsOneWidget);
+      await tester.tap(find.text('Serena'));
+      await tester.pump();
+      expect(find.text('Ouvir Ave Maria'), findsOneWidget);
+      expect(store.perfil.vozPerfil, 'serena');
       expect(tester.takeException(), isNull);
     });
   });

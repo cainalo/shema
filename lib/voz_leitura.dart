@@ -41,23 +41,9 @@ const perfisVoz = <PerfilVoz>[
   PerfilVoz(
     id: 'forte',
     nome: 'Forte',
-    tom: 0.76,
-    ritmo: 0.86,
+    tom: 0.90,
+    ritmo: 0.88,
     personagem: 'profeta',
-  ),
-  PerfilVoz(
-    id: 'clara',
-    nome: 'Clara',
-    tom: 1.14,
-    ritmo: 0.94,
-    personagem: 'nova-eva',
-  ),
-  PerfilVoz(
-    id: 'jovem',
-    nome: 'Jovem',
-    tom: 1.28,
-    ritmo: 0.99,
-    personagem: 'guardiao',
   ),
 ];
 
@@ -98,7 +84,7 @@ abstract interface class VozLeitura {
 }
 
 /// Perfis com voz gravada embutida (português): Serena e Forte.
-/// Clara e Jovem, e todo o latim, usam a voz do aparelho.
+/// O latim usa a voz do aparelho, sem distorcer o tom.
 const perfisComVozGravada = {'serena', 'forte'};
 
 String? caminhoVozGravada({
@@ -116,7 +102,15 @@ class VozLeituraAparelho implements VozLeitura {
     : _canal = canal ?? const MethodChannel('br.com.cainalo.shema/voz');
 
   final MethodChannel _canal;
-  final AudioPlayer _gravada = AudioPlayer();
+
+  /// Um único tocador para o app inteiro: cada tela criava a sua
+  /// instância e o "Parar" parava um tocador diferente do que estava
+  /// falando (bug relatado no aparelho em 2026-12-21).
+  static final AudioPlayer _gravada = AudioPlayer();
+
+  /// Geração da leitura: parar (ou começar outra) invalida qualquer
+  /// "falar" ainda em andamento, para nada começar depois do Parar.
+  static int _geracao = 0;
 
   @override
   Future<List<VozDoAparelho>> vozes() async {
@@ -153,6 +147,9 @@ class VozLeituraAparelho implements VozLeitura {
     String vozAparelho = '',
     String? oracaoId,
   }) async {
+    final geracao = ++_geracao;
+    await _pararTudo();
+    if (geracao != _geracao) return false;
     final gravada = caminhoVozGravada(
       perfil: perfil,
       idioma: idioma,
@@ -160,8 +157,11 @@ class VozLeituraAparelho implements VozLeitura {
     );
     if (gravada != null) {
       try {
-        await _gravada.stop();
         await _gravada.play(AssetSource(gravada));
+        if (geracao != _geracao) {
+          await _gravada.stop();
+          return false;
+        }
         return true;
       } catch (e) {
         debugPrint('Shemá voz gravada: $e');
@@ -186,8 +186,7 @@ class VozLeituraAparelho implements VozLeitura {
     }
   }
 
-  @override
-  Future<void> parar() async {
+  Future<void> _pararTudo() async {
     try {
       await _gravada.stop();
     } catch (_) {
@@ -201,6 +200,12 @@ class VozLeituraAparelho implements VozLeitura {
       // Parar nunca quebra a oração.
     }
   }
+
+  @override
+  Future<void> parar() async {
+    _geracao++;
+    await _pararTudo();
+  }
 }
 
 /// Limpa marcas de leitura (versículo/resposta, quebras) para a voz
@@ -211,20 +216,20 @@ String textoParaVoz(String texto) => texto
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
-/// Vozes úteis para a tela de escolha: português primeiro, depois
-/// latim e línguas próximas que pronunciam bem o latim.
+/// Vozes úteis para a tela de escolha: só português e latim.
+/// Voz de outra língua lendo português soa estranha (relato de
+/// 2026-12-21), então italiano/espanhol não aparecem mais aqui.
 List<VozDoAparelho> vozesParaEscolha(List<VozDoAparelho> todas) {
   int prioridade(VozDoAparelho v) {
     final idioma = v.idioma.toLowerCase();
     if (idioma.startsWith('pt')) return 0;
     if (idioma.startsWith('la')) return 1;
-    if (idioma.startsWith('it') || idioma.startsWith('es')) return 2;
-    return 3;
+    return 2;
   }
 
   final filtradas = [
     for (final v in todas)
-      if (prioridade(v) < 3) v,
+      if (prioridade(v) < 2) v,
   ];
   filtradas.sort((a, b) {
     final p = prioridade(a).compareTo(prioridade(b));

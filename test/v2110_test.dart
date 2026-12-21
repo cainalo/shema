@@ -42,19 +42,11 @@ void main() {
       }
     });
 
-    test('latim e outros perfis usam a voz do aparelho', () {
+    test('latim usa a voz do aparelho', () {
       expect(
         caminhoVozGravada(
           perfil: perfilVozPorId('serena'),
           idioma: IdiomaOracao.latim,
-          oracaoId: 'ave-maria',
-        ),
-        isNull,
-      );
-      expect(
-        caminhoVozGravada(
-          perfil: perfilVozPorId('clara'),
-          idioma: IdiomaOracao.portugues,
           oracaoId: 'ave-maria',
         ),
         isNull,

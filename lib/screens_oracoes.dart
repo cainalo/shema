@@ -819,7 +819,15 @@ class _OracaoScreenState extends State<OracaoScreen> {
               if (!deitado) ...[
                 _SegmentoIdioma(
                   idioma: _idioma,
-                  aoMudar: (idioma) => setState(() => _idioma = idioma),
+                  aoMudar: (idioma) async {
+                    await _voz.parar();
+                    if (mounted) {
+                      setState(() {
+                        _idioma = idioma;
+                        _falando = false;
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 12),
               ],
@@ -966,10 +974,12 @@ class _VozesScreenState extends State<VozesScreen> {
                   )!
                 : ShemaColors.superficie,
             padding: const EdgeInsets.all(8),
-            onTap: () {
+            onTap: () async {
+              await _voz.parar();
+              if (!mounted) return;
               widget.store.perfil.vozPerfil = perfil.id;
               widget.store.atualizar();
-              setState(() {});
+              setState(() => _falando = false);
             },
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -980,7 +990,7 @@ class _VozesScreenState extends State<VozesScreen> {
                     acessorio: 'terco',
                     moldura: 'arco',
                   ),
-                  tamanho: deitado ? 42 : 62,
+                  tamanho: deitado ? 64 : 104,
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -1071,10 +1081,12 @@ class _VozesScreenState extends State<VozesScreen> {
                     elevation: 3,
                     shadowColor: const Color(0x66000000),
                     labelStyle: const TextStyle(fontWeight: FontWeight.w800),
-                    onSelected: (_) {
+                    onSelected: (_) async {
+                      await _voz.parar();
+                      if (!mounted) return;
                       widget.store.perfil.vozAparelho = voz.nome;
                       widget.store.atualizar();
-                      setState(() {});
+                      setState(() => _falando = false);
                     },
                   ),
               ],
@@ -1112,7 +1124,15 @@ class _VozesScreenState extends State<VozesScreen> {
       children: [
         _SegmentoIdioma(
           idioma: _idioma,
-          aoMudar: (idioma) => setState(() => _idioma = idioma),
+          aoMudar: (idioma) async {
+            await _voz.parar();
+            if (mounted) {
+              setState(() {
+                _idioma = idioma;
+                _falando = false;
+              });
+            }
+          },
         ),
         SizedBox(height: deitado ? 8 : 12),
         BotaoPrincipal(
@@ -1313,7 +1333,14 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
           children: [
             _SegmentoIdioma(
               idioma: _idioma,
-              aoMudar: (idioma) => setState(() => _idioma = idioma),
+              aoMudar: (idioma) async {
+                await _voz.parar();
+                if (mounted) {
+                  setState(() {
+                    _idioma = idioma;
+                  });
+                }
+              },
             ),
             const SizedBox(width: 10),
             Vidro(

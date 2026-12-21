@@ -847,14 +847,16 @@ class _HomeScreenState extends State<HomeScreen> {
         // Respiro via SafeArea das páginas: o fundo vetorial pinta a
         // tela inteira e os elementos flutuam sobre ele, sem faixa.
         // Somar os insets reais do aparelho: substituir o padding do
-        // MediaQuery apagava a barra de navegação do Android e o
-        // botão da página nascia sob a barra inferior (captura do
-        // Cainã, 2026-12-20). Topo flutuante + folga e barra fina +
-        // folga ficam fora da área útil de cada página principal.
+        // MediaQuery apagava a barra de navegação do Android.
+        // Embaixo, decisão do Cainã (2026-12-21): a barra inferior é
+        // flutuante e translúcida, então o conteúdo das páginas —
+        // listas de Cantos e de livros da Bíblia — passa por baixo
+        // dela; cada página reserva folgaBarraInferior dentro da
+        // própria lista/coluna para o último item parar acima dela.
         final inset = MediaQuery.paddingOf(context);
         final respiro = EdgeInsets.only(
           top: inset.top + (deitado ? 56 : 70),
-          bottom: inset.bottom + (deitado ? 58 : 66),
+          bottom: inset.bottom,
           left: inset.left,
           right: inset.right,
         );
@@ -879,7 +881,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: _paginas,
                   ),
                 ),
-                // Topo: cada elemento flutuante por si só, sem barra.
+                // Topo sem barra (decisão do Cainã, 2026-12-21):
+                // logo ao meio e elementos flutuantes distribuídos
+                // simetricamente nas duas extremidades — avatar e
+                // cor do tempo à esquerda, sala e som à direita.
                 Positioned(
                   top: 0,
                   left: 14,
@@ -888,110 +893,122 @@ class _HomeScreenState extends State<HomeScreen> {
                     bottom: false,
                     child: Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Row(
+                      child: Stack(
+                        alignment: Alignment.center,
                         children: [
-                          _flutuante(
-                            rotulo: 'Meu perfil',
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => PerfilScreen(store: store),
-                              ),
-                            ),
-                            child: AvatarJogador(
-                              estilo: store.perfil.estilo,
-                              tamanho: tamanhoTopo - 10,
-                              animado: true,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: _flutuante(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _flutuante(
+                                  rotulo: 'Meu perfil',
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          PerfilScreen(store: store),
+                                    ),
                                   ),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: MarcaLogoHorizontal(
-                                      altura: tamanhoTopo - 14,
-                                      corSol: paleta.acento,
+                                  child: AvatarJogador(
+                                    estilo: store.perfil.estilo,
+                                    tamanho: tamanhoTopo - 10,
+                                    animado: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _flutuante(
+                                  rotulo:
+                                      'Tempo litúrgico: ${decoracao.nomeTempo}, cor ${decoracao.nomeCor}',
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => TempoScreen(
+                                        store: store,
+                                        agora: widget.agora,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Container(
+                                    width: tamanhoTopo - 10,
+                                    height: tamanhoTopo - 10,
+                                    decoration: decoracaoVidro(
+                                      cor: paleta.acento,
+                                      raio: BorderRadius.circular(999),
+                                      alphaTopo: .98,
+                                      alphaBase: .88,
+                                      elevacao: .5,
+                                    ),
+                                    child: Icon(
+                                      Icons.circle,
+                                      size: 12,
+                                      color: corTextoSobre(paleta.acento),
                                     ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 8),
                           _flutuante(
-                            rotulo:
-                                'Tempo litúrgico: ${decoracao.nomeTempo}, cor ${decoracao.nomeCor}',
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => TempoScreen(
-                                  store: store,
-                                  agora: widget.agora,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: MarcaLogoHorizontal(
+                                  altura: tamanhoTopo - 14,
+                                  corSol: paleta.acento,
                                 ),
                               ),
                             ),
-                            child: Container(
-                              width: tamanhoTopo - 10,
-                              height: tamanhoTopo - 10,
-                              decoration: decoracaoVidro(
-                                cor: paleta.acento,
-                                raio: BorderRadius.circular(999),
-                                alphaTopo: .98,
-                                alphaBase: .88,
-                                elevacao: .5,
-                              ),
-                              child: Icon(
-                                Icons.circle,
-                                size: 12,
-                                color: corTextoSobre(paleta.acento),
-                              ),
-                            ),
                           ),
-                          const SizedBox(width: 8),
-                          _flutuante(
-                            rotulo: 'Sala com a turma',
-                            onTap: _abrirSala,
-                            child: SizedBox(
-                              width: tamanhoTopo - 10,
-                              height: tamanhoTopo - 10,
-                              child: Icon(
-                                Icons.qr_code_2,
-                                size: tamanhoTopo - 22,
-                                color: paleta.acentoClaro,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          _flutuante(
-                            rotulo: store.perfil.somLigado
-                                ? 'Desligar o som'
-                                : 'Ligar o som',
-                            onTap: () {
-                              store.perfil.somLigado = !store.perfil.somLigado;
-                              ShemaSom.instancia.ligado =
-                                  store.perfil.somLigado;
-                              if (store.perfil.somLigado) {
-                                ShemaSom.instancia.trilhaHome();
-                              } else {
-                                ShemaSom.instancia.pararTrilha();
-                              }
-                              store.atualizar();
-                            },
-                            child: SizedBox(
-                              width: tamanhoTopo - 10,
-                              height: tamanhoTopo - 10,
-                              child: Icon(
-                                store.perfil.somLigado
-                                    ? Icons.volume_up
-                                    : Icons.volume_off,
-                                size: tamanhoTopo - 22,
-                                color: paleta.acentoClaro,
-                              ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _flutuante(
+                                  rotulo: 'Sala com a turma',
+                                  onTap: _abrirSala,
+                                  child: SizedBox(
+                                    width: tamanhoTopo - 10,
+                                    height: tamanhoTopo - 10,
+                                    child: Icon(
+                                      Icons.qr_code_2,
+                                      size: tamanhoTopo - 22,
+                                      color: paleta.acentoClaro,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _flutuante(
+                                  rotulo: store.perfil.somLigado
+                                      ? 'Desligar o som'
+                                      : 'Ligar o som',
+                                  onTap: () {
+                                    store.perfil.somLigado =
+                                        !store.perfil.somLigado;
+                                    ShemaSom.instancia.ligado =
+                                        store.perfil.somLigado;
+                                    if (store.perfil.somLigado) {
+                                      ShemaSom.instancia.trilhaHome();
+                                    } else {
+                                      ShemaSom.instancia.pararTrilha();
+                                    }
+                                    store.atualizar();
+                                  },
+                                  child: SizedBox(
+                                    width: tamanhoTopo - 10,
+                                    height: tamanhoTopo - 10,
+                                    child: Icon(
+                                      store.perfil.somLigado
+                                          ? Icons.volume_up
+                                          : Icons.volume_off,
+                                      size: tamanhoTopo - 22,
+                                      color: paleta.acentoClaro,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -1636,7 +1653,7 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
                           padding: EdgeInsets.only(bottom: baixa ? 6 : 12),
                           child: Text(
                             texto,
-                            textAlign: TextAlign.center,
+                            textAlign: TextAlign.justify,
                             style: TextStyle(
                               fontSize: baixa ? 15 : 18,
                               height: baixa ? 1.3 : 1.45,

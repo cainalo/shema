@@ -117,7 +117,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
           child: Column(
             children: [
               const Cabecalho(titulo: 'Bíblia'),
@@ -212,7 +212,9 @@ class _BibliaScreenState extends State<BibliaScreen> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-                              child: Text(titulo, style: estiloTitulo(21)),
+                              child: Center(
+                                child: Text(titulo, style: estiloTitulo(21)),
+                              ),
                             ),
                             for (final livro in lista)
                               Padding(
@@ -262,6 +264,12 @@ class _BibliaScreenState extends State<BibliaScreen> {
                           ],
                         );
                     return ListView(
+                      // Livros rolam por baixo da barra inferior
+                      // flutuante translúcida; folga no fim para o
+                      // último livro parar acima dela.
+                      padding: const EdgeInsets.only(
+                        bottom: folgaBarraInferior,
+                      ),
                       children: [
                         secao('Antigo Testamento', antigo),
                         secao('Novo Testamento', novo),
@@ -522,6 +530,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 RichText(
+                  textAlign: TextAlign.justify,
                   text: TextSpan(
                     style: TextStyle(
                       fontFamily: 'ShemaSerif',
@@ -1002,6 +1011,7 @@ class _CardComentario extends StatelessWidget {
           const SizedBox(height: 9),
           Text(
             comentario.texto,
+            textAlign: TextAlign.justify,
             style: const TextStyle(
               fontSize: 16.5,
               height: 1.48,
@@ -2521,6 +2531,7 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                 child: RichText(
+                                  textAlign: TextAlign.justify,
                                   text: TextSpan(
                                     style: const TextStyle(
                                       fontFamily: 'Roboto',

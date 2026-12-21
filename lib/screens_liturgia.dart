@@ -187,7 +187,13 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       child: Scaffold(
         body: FundoShema(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(18, 6, 18, deitado ? 10 : 16),
+            padding: EdgeInsets.fromLTRB(
+              18,
+              6,
+              18,
+              // Barra inferior flutuante: o botão para acima dela.
+              deitado ? 66 : folgaBarraInferior,
+            ),
             child: Column(
               children: [
                 Row(
@@ -452,6 +458,7 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: RichText(
+              textAlign: TextAlign.justify,
               text: TextSpan(
                 style: const TextStyle(
                   fontFamily: 'Roboto',
@@ -483,9 +490,11 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          'Leituras',
-          style: estiloTitulo(24, cor: ShemaColors.douradoClaro),
+        Center(
+          child: Text(
+            'Leituras',
+            style: estiloTitulo(24, cor: ShemaColors.douradoClaro),
+          ),
         ),
         const SizedBox(height: 10),
         for (final leitura in l.leituras) ...[

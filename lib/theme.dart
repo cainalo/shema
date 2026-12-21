@@ -63,7 +63,30 @@ class ShemaColors {
   static const pastelOliva = Color(0xFF2A3A22);
   static const pastelVinho = Color(0xFF3E2230);
   static const pastelTerracota = Color(0xFF3E2A1D);
+
+  // Teste de estilo limpo (pedido do Cainã, 2026-12-21): fundo
+  // chapado quase preto, superfície neutra um degrau acima e fio
+  // de borda discreto, como as interfaces limpas que ele citou
+  // (Muse, ChatGPT, Instagram). As cores vivas da casa continuam.
+  static const fundoLimpo = Color(0xFF0A0A0B);
+  static const superficieLimpa = Color(0xFF17171A);
+  static const bordaLimpa = Color(0x14FFFFFF);
 }
+
+/// Estilo limpo e minimalista aprovado pelo Cainã (2026-12-21),
+/// com os ajustes dele: a textura de caverna continua, mas bem
+/// mais suave e escura, nessa tonalidade quase preta; superfícies
+/// planas neutras com fio de borda, sem degradê nem brilho —
+/// mantendo estrutura, elementos, cores vivas e personalidade.
+///
+/// Ligado por padrão: é o visual do app. A chave fica para o
+/// harness de prints poder comparar com a caverna antiga.
+bool estiloLimpoAtivo = true;
+
+/// Folga que as páginas principais reservam embaixo para a barra
+/// inferior flutuante: o conteúdo rola por baixo dela (translúcida)
+/// e o último item para acima dela com esta folga dentro da lista.
+const folgaBarraInferior = 84.0;
 
 /// Motivo gráfico vetorial que decora o fundo conforme o tempo.
 /// Decoração cristã, nunca mascote de festa comercial.
@@ -285,13 +308,17 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: ShemaColors.noite,
+    scaffoldBackgroundColor: estiloLimpoAtivo
+        ? ShemaColors.fundoLimpo
+        : ShemaColors.noite,
     colorScheme: ColorScheme.dark(
       primary: paleta.acento,
       onPrimary: corTextoSobre(paleta.acento),
       secondary: ShemaColors.tijolo,
       onSecondary: ShemaColors.marfim,
-      surface: Color.lerp(ShemaColors.superficie, paleta.ceu, 0.35)!,
+      surface: estiloLimpoAtivo
+          ? ShemaColors.superficieLimpa
+          : Color.lerp(ShemaColors.superficie, paleta.ceu, 0.35)!,
       onSurface: ShemaColors.marfim,
       error: ShemaColors.tijolo,
       onError: ShemaColors.marfim,
@@ -315,7 +342,9 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: ShemaColors.superficie.withValues(alpha: .55),
+      fillColor: estiloLimpoAtivo
+          ? ShemaColors.superficieLimpa
+          : ShemaColors.superficie.withValues(alpha: .55),
       hintStyle: const TextStyle(color: ShemaColors.areia),
       labelStyle: const TextStyle(color: ShemaColors.areia),
       // Campo de vidro: sem borda, só o preenchimento translúcido.
@@ -333,7 +362,9 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: ShemaColors.superficie.withValues(alpha: .92),
+      backgroundColor: estiloLimpoAtivo
+          ? ShemaColors.superficieLimpa
+          : ShemaColors.superficie.withValues(alpha: .92),
       surfaceTintColor: Colors.transparent,
       elevation: 18,
       shadowColor: const Color(0x99000000),
@@ -347,7 +378,9 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: ShemaColors.superficieAlta,
+      backgroundColor: estiloLimpoAtivo
+          ? ShemaColors.superficieLimpa
+          : ShemaColors.superficieAlta,
       contentTextStyle: const TextStyle(
         fontFamily: 'Roboto',
         color: ShemaColors.marfim,
@@ -371,9 +404,15 @@ TextStyle estiloTitulo(double tamanho, {Color cor = ShemaColors.marfim}) =>
       letterSpacing: 0.2,
       color: cor,
       height: 1.08,
-      shadows: const [
-        Shadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 4),
-      ],
+      shadows: estiloLimpoAtivo
+          ? null
+          : const [
+              Shadow(
+                color: Color(0x66000000),
+                offset: Offset(0, 2),
+                blurRadius: 4,
+              ),
+            ],
     );
 
 /// Rótulo curto de seção: caixa alta espaçada com filete, como cabeçalho
@@ -388,20 +427,31 @@ TextStyle estiloRotulo({Color cor = ShemaColors.areia}) => TextStyle(
 /// Sombras de quem flutua sobre a caverna: uma escura e macia que
 /// descola a peça do fundo e um halo curto na cor da peça. Nada de
 /// sombra dura deslocada — é ela que fazia o card parecer colado.
-List<BoxShadow> sombrasFlutuantes(Color cor, {double elevacao = 1}) => [
-  BoxShadow(
-    color: const Color(0x73000000),
-    offset: Offset(0, 10 * elevacao),
-    blurRadius: 24 * elevacao,
-    spreadRadius: -4,
-  ),
-  BoxShadow(
-    color: cor.withValues(alpha: .20),
-    offset: Offset(0, 5 * elevacao),
-    blurRadius: 28 * elevacao,
-    spreadRadius: -8,
-  ),
-];
+List<BoxShadow> sombrasFlutuantes(Color cor, {double elevacao = 1}) =>
+    estiloLimpoAtivo
+    ? [
+        // Limpo: uma sombra neutra e curta, sem halo colorido.
+        BoxShadow(
+          color: const Color(0x40000000),
+          offset: Offset(0, 4 * elevacao),
+          blurRadius: 16 * elevacao,
+          spreadRadius: -6,
+        ),
+      ]
+    : [
+        BoxShadow(
+          color: const Color(0x73000000),
+          offset: Offset(0, 10 * elevacao),
+          blurRadius: 24 * elevacao,
+          spreadRadius: -4,
+        ),
+        BoxShadow(
+          color: cor.withValues(alpha: .20),
+          offset: Offset(0, 5 * elevacao),
+          blurRadius: 28 * elevacao,
+          spreadRadius: -8,
+        ),
+      ];
 
 /// Decoração de vidro: degradê translúcido com brilho no canto
 /// superior esquerdo, aprofundando para a base, sem borda nenhuma.
@@ -415,6 +465,14 @@ BoxDecoration decoracaoVidro({
   bool sombra = true,
   double elevacao = 1,
 }) {
+  if (estiloLimpoAtivo) {
+    return decoracaoLimpa(
+      cor: cor,
+      raio: raio,
+      sombra: sombra,
+      elevacao: elevacao,
+    );
+  }
   final clara = cor.computeLuminance() > 0.32;
   final topo = alphaTopo ?? (clara ? .90 : .66);
   final base = alphaBase ?? (clara ? .82 : .50);
@@ -430,6 +488,32 @@ BoxDecoration decoracaoVidro({
       ],
       stops: const [0, .45, 1],
     ),
+    boxShadow: sombra ? sombrasFlutuantes(cor, elevacao: elevacao) : null,
+  );
+}
+
+/// Decoração do teste limpo: superfície plana, sem degradê.
+/// Peça de cor viva ou clara fica chapada na própria cor (a
+/// personalidade continua); peça escura e apagada vira a superfície
+/// neutra com um fio de borda e só um respiro da cor original.
+BoxDecoration decoracaoLimpa({
+  required Color cor,
+  BorderRadius raio = const BorderRadius.all(Radius.circular(24)),
+  bool sombra = true,
+  double elevacao = 1,
+  double? alpha,
+}) {
+  final hsl = HSLColor.fromColor(cor);
+  final viva =
+      cor.computeLuminance() > 0.32 ||
+      (hsl.saturation > 0.45 && hsl.lightness > 0.25);
+  final fundo = viva
+      ? cor
+      : Color.lerp(ShemaColors.superficieLimpa, cor, 0.22)!;
+  return BoxDecoration(
+    borderRadius: raio,
+    color: alpha == null ? fundo : fundo.withValues(alpha: alpha),
+    border: viva ? null : Border.all(color: ShemaColors.bordaLimpa, width: 1),
     boxShadow: sombra ? sombrasFlutuantes(cor, elevacao: elevacao) : null,
   );
 }
@@ -474,6 +558,46 @@ class Vidro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (estiloLimpoAtivo) {
+      // Limpo: plano e neutro; o vidro leve fica só onde o
+      // conteúdo passa por trás (topo, barra inferior, cabeçalho),
+      // como superfície translúcida sobre desfoque curto.
+      Widget conteudoLimpo = Container(
+        padding: padding,
+        decoration: decoracaoLimpa(
+          cor: cor,
+          raio: raio,
+          sombra: false,
+          alpha: desfoque > 0 ? 0.72 : null,
+        ),
+        child: child,
+      );
+      if (onTap != null) {
+        conteudoLimpo = Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: raio,
+            child: conteudoLimpo,
+          ),
+        );
+      }
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: raio,
+          boxShadow: sombrasFlutuantes(cor, elevacao: elevacao),
+        ),
+        child: ClipRRect(
+          borderRadius: raio,
+          child: desfoque <= 0
+              ? conteudoLimpo
+              : BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: conteudoLimpo,
+                ),
+        ),
+      );
+    }
     Widget conteudo = Container(
       padding: padding,
       decoration: decoracaoVidro(
@@ -533,7 +657,11 @@ class ShemaCard extends StatelessWidget {
     final paleta = TemaLiturgicoScope.de(context);
     final raio = BorderRadius.circular(24);
     // Cor viva da área, temperada pela cor do tempo sem apagar.
-    final fundo = Color.lerp(cor, paleta.acento, 0.14)!;
+    final fundo = Color.lerp(
+      cor,
+      paleta.acento,
+      estiloLimpoAtivo ? 0.05 : 0.14,
+    )!;
     final card = LayoutBuilder(
       builder: (context, limites) {
         final vidro = Vidro(
@@ -711,7 +839,9 @@ class FundoShema extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _FundoPainter(ceu, paleta)),
+          child: CustomPaint(
+            painter: _FundoPainter(ceu, paleta, suave: estiloLimpoAtivo),
+          ),
         ),
         SafeArea(child: child),
       ],
@@ -720,9 +850,15 @@ class FundoShema extends StatelessWidget {
 }
 
 class _FundoPainter extends CustomPainter {
-  _FundoPainter(this.corCeu, this.paleta);
+  _FundoPainter(this.corCeu, this.paleta, {this.suave = false});
   final Color corCeu;
   final PaletaLiturgica paleta;
+
+  /// Estilo limpo aprovado: a mesma caverna, bem mais suave e
+  /// escura, sobre a tonalidade quase preta do fundo limpo.
+  final bool suave;
+
+  double get _forca => suave ? 0.32 : 1.0;
 
   // Ruído determinístico: a mesma caverna em toda página e print,
   // sem depender de Random a cada pintura.
@@ -735,10 +871,18 @@ class _FundoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final pedraClara = Color.lerp(paleta.colina, paleta.acento, .34)!;
-    final pedra = Color.lerp(paleta.colina, paleta.acento, .18)!;
-    final pedraFunda = Color.lerp(ShemaColors.noite, paleta.colina, .58)!;
-    final luz = Color.lerp(corCeu, paleta.acento, .42)!;
+    var pedraClara = Color.lerp(paleta.colina, paleta.acento, .34)!;
+    var pedra = Color.lerp(paleta.colina, paleta.acento, .18)!;
+    var pedraFunda = Color.lerp(ShemaColors.noite, paleta.colina, .58)!;
+    var luz = Color.lerp(corCeu, paleta.acento, .42)!;
+    if (suave) {
+      // Pedra e luz puxadas para o quase preto: textura presente,
+      // sem competir com o conteúdo.
+      pedraClara = Color.lerp(pedraClara, ShemaColors.fundoLimpo, .62)!;
+      pedra = Color.lerp(pedra, ShemaColors.fundoLimpo, .68)!;
+      pedraFunda = Color.lerp(pedraFunda, ShemaColors.fundoLimpo, .55)!;
+      luz = Color.lerp(luz, ShemaColors.fundoLimpo, .78)!;
+    }
 
     // Profundidade da gruta: luz do tempo no alto/centro, pedra
     // escurecendo para as bordas e para o chão.
@@ -748,11 +892,17 @@ class _FundoPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(0, -.48),
           radius: 1.28,
-          colors: [
-            Color.lerp(luz, paleta.acentoClaro, .14)!,
-            Color.lerp(corCeu, ShemaColors.noite, .42)!,
-            ShemaColors.noite,
-          ],
+          colors: suave
+              ? [
+                  luz,
+                  Color.lerp(corCeu, ShemaColors.fundoLimpo, .88)!,
+                  ShemaColors.fundoLimpo,
+                ]
+              : [
+                  Color.lerp(luz, paleta.acentoClaro, .14)!,
+                  Color.lerp(corCeu, ShemaColors.noite, .42)!,
+                  ShemaColors.noite,
+                ],
           stops: const [0, .52, 1],
         ).createShader(rect),
     );
@@ -768,28 +918,28 @@ class _FundoPainter extends CustomPainter {
       canvas,
       size,
       recuo: .105,
-      cor: pedraFunda.withValues(alpha: .42),
-      contorno: paleta.acentoClaro.withValues(alpha: .20),
+      cor: pedraFunda.withValues(alpha: .42 * _forca),
+      contorno: paleta.acentoClaro.withValues(alpha: .20 * _forca),
       sal: 3,
     );
     _bocaCaverna(
       canvas,
       size,
       recuo: .062,
-      cor: pedra.withValues(alpha: .72),
-      contorno: pedraClara.withValues(alpha: .34),
+      cor: pedra.withValues(alpha: .72 * _forca),
+      contorno: pedraClara.withValues(alpha: .34 * _forca),
       sal: 11,
     );
     _bocaCaverna(
       canvas,
       size,
       recuo: .026,
-      cor: pedraFunda.withValues(alpha: .96),
+      cor: pedraFunda.withValues(alpha: suave ? .55 : .96),
       contorno: Color.lerp(
         pedraClara,
         paleta.acentoClaro,
         .28,
-      )!.withValues(alpha: .46),
+      )!.withValues(alpha: .46 * _forca),
       sal: 23,
     );
 
@@ -922,7 +1072,7 @@ class _FundoPainter extends CustomPainter {
     canvas.drawPath(
       fios,
       Paint()
-        ..color = pedraClara.withValues(alpha: .34)
+        ..color = pedraClara.withValues(alpha: .34 * _forca)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2
         ..strokeCap = StrokeCap.round,
@@ -951,7 +1101,7 @@ class _FundoPainter extends CustomPainter {
     canvas.drawPath(
       chao,
       Paint()
-        ..color = pedraClara.withValues(alpha: .28)
+        ..color = pedraClara.withValues(alpha: .28 * _forca)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.3,
     );
@@ -994,7 +1144,7 @@ class _FundoPainter extends CustomPainter {
         math.min(x, size.width - x) / size.width,
         math.min(y, size.height - y) / size.height,
       );
-      final alpha = .025 + math.max(0, .16 - distanciaParede) * .65;
+      final alpha = (.025 + math.max(0, .16 - distanciaParede) * .65) * _forca;
       grao.color = pedraClara.withValues(alpha: alpha);
       canvas.drawCircle(Offset(x, y), .55 + _ruido(i, 83) * 1.25, grao);
     }
@@ -1011,13 +1161,13 @@ class _FundoPainter extends CustomPainter {
     }
     canvas.drawPath(
       brilhos,
-      Paint()..color = paleta.acentoClaro.withValues(alpha: .20),
+      Paint()..color = paleta.acentoClaro.withValues(alpha: .20 * _forca),
     );
   }
 
   void _fissuras(Canvas canvas, Size size, Color pedraClara) {
     final paint = Paint()
-      ..color = pedraClara.withValues(alpha: .17)
+      ..color = pedraClara.withValues(alpha: .17 * _forca)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
@@ -1066,7 +1216,7 @@ class _FundoPainter extends CustomPainter {
         forma,
         Paint()
           ..color = (i.isEven ? pedraClara : ShemaColors.noite).withValues(
-            alpha: i.isEven ? .055 : .10,
+            alpha: (i.isEven ? .055 : .10) * _forca,
           ),
       );
     }
@@ -1095,13 +1245,13 @@ class _FundoPainter extends CustomPainter {
         forma,
         Paint()
           ..color = (claro ? pedraClara : ShemaColors.noite).withValues(
-            alpha: claro ? .16 : .20,
+            alpha: (claro ? .16 : .20) * _forca,
           ),
       );
       canvas.drawPath(
         forma,
         Paint()
-          ..color = pedraClara.withValues(alpha: .13)
+          ..color = pedraClara.withValues(alpha: .13 * _forca)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1,
       );
@@ -1133,7 +1283,7 @@ class _FundoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FundoPainter old) =>
-      old.corCeu != corCeu || old.paleta != paleta;
+      old.corCeu != corCeu || old.paleta != paleta || old.suave != suave;
 }
 
 /// Tela inteira vetorizada: fundo em código na cor do tempo, símbolo
@@ -1221,6 +1371,8 @@ class ListaCardsAjustada extends StatelessWidget {
 }
 
 /// Cabeçalho flutuante: barra translúcida arredondada sobre o fundo.
+/// Simétrico (decisão do Cainã, 2026-12-21): título ao centro,
+/// voltar à esquerda e ação à direita com a mesma largura reservada.
 /// Nas páginas principais da casca não há voltar — quem navega é a
 /// barra inferior e o gesto lateral.
 class Cabecalho extends StatelessWidget {
@@ -1240,30 +1392,45 @@ class Cabecalho extends StatelessWidget {
         // Cabeçalho flutua sobre o conteúdo: aqui o desfoque se vê.
         desfoque: 10,
         padding: EdgeInsets.symmetric(horizontal: 8, vertical: baixa ? 2 : 6),
-        child: Row(
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            if (podeVoltar)
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints.tightFor(
-                  width: 40,
-                  height: 40,
+            Row(
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48),
+                  child: podeVoltar
+                      ? IconButton(
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 40,
+                            height: 40,
+                          ),
+                          icon: const Icon(Icons.arrow_back, size: 26),
+                          color: paleta.acentoClaro,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        )
+                      : null,
                 ),
-                icon: const Icon(Icons.arrow_back, size: 26),
-                color: paleta.acentoClaro,
-                onPressed: () => Navigator.of(context).maybePop(),
-              )
-            else
-              const SizedBox(width: 14),
-            Expanded(
+                const Spacer(),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48),
+                  child: acao == null
+                      ? null
+                      : Align(alignment: Alignment.centerRight, child: acao),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 56),
               child: Text(
                 titulo,
+                textAlign: TextAlign.center,
                 style: estiloTitulo(baixa ? 20 : 23),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            ?acao,
           ],
         ),
       ),

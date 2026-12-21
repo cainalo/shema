@@ -16,11 +16,15 @@ import 'package:shema/theme.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('comentários dos Evangelhos', () {
-    test('primeira leva cobre os quatro Evangelhos', () {
-      expect(livrosComComentario, ['MAT', 'MRK', 'LUK', 'JHN']);
-      expect(comentariosBiblia.length, greaterThanOrEqualTo(140));
-      expect(versiculosComComentario, greaterThan(700));
+  group('comentários da Bíblia', () {
+    test('segunda leva cobre 30 livros além dos Evangelhos', () {
+      expect(livrosComComentario.length, 30);
+      expect(
+        livrosComComentario,
+        containsAll(['GEN', 'EXO', 'PSA', 'MAT', 'ACT', 'ROM', 'HEB', 'REV']),
+      );
+      expect(comentariosBiblia.length, greaterThanOrEqualTo(490));
+      expect(versiculosComComentario, greaterThan(3800));
       for (final livro in ['MAT', 'MRK', 'LUK', 'JHN']) {
         expect(
           comentariosBiblia.where((c) => c.livro == livro).length,
@@ -74,7 +78,11 @@ void main() {
       expect(versiculoTemComentario('MAT', 5, 3), isTrue);
       expect(comentariosDoVersiculo('LUK', 1, 46).single.titulo, isNotEmpty);
       expect(versiculoTemComentario('MAT', 1, 1), isFalse);
-      expect(versiculoTemComentario('GEN', 1, 1), isFalse);
+      expect(versiculoTemComentario('GEN', 1, 1), isTrue);
+      expect(versiculoTemComentario('ACT', 2, 42), isTrue);
+      expect(versiculoTemComentario('PSA', 23, 1), isTrue);
+      expect(versiculoTemComentario('REV', 21, 1), isTrue);
+      expect(versiculoTemComentario('ISA', 1, 1), isFalse);
       expect(comentariosDoVersiculo('JHN', 8, 12).single.referencia, 'Jo 8,12');
     });
   });

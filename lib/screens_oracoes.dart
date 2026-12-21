@@ -127,7 +127,12 @@ class _OracoesScreenState extends State<OracoesScreen> {
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 18),
+          padding: EdgeInsets.fromLTRB(
+            18,
+            8,
+            18,
+            deitado ? 66 : folgaBarraInferior,
+          ),
           child: Column(
             children: [
               Cabecalho(
@@ -771,7 +776,7 @@ class _OracaoScreenState extends State<OracaoScreen> {
                 return Center(
                   child: Text(
                     texto,
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.justify,
                     style: TextStyle(
                       fontSize: fonte,
                       height: 1.42,

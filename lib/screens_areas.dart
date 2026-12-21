@@ -143,19 +143,24 @@ class _Vazio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SimboloShema(tamanho: 120),
-          const SizedBox(height: 14),
-          Icon(icone, size: 40, color: ShemaColors.terracota),
-          const SizedBox(height: 10),
-          Text(
-            texto,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-          ),
-        ],
+      // Deitado, a área útil encolhe: o conjunto escala para caber
+      // inteiro em vez de estourar a página vizinha pré-construída.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SimboloShema(tamanho: 120),
+            const SizedBox(height: 14),
+            Icon(icone, size: 40, color: ShemaColors.terracota),
+            const SizedBox(height: 10),
+            Text(
+              texto,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
       ),
     );
   }

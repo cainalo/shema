@@ -235,7 +235,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
           body: FundoShema(
             corCeu: ShemaColors.pastelOliva,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, folgaBarraInferior),
               child: Column(
                 children: [
                   Cabecalho(
@@ -1325,7 +1325,12 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 8, 18, baixa ? 10 : 18),
+          padding: EdgeInsets.fromLTRB(
+            18,
+            8,
+            18,
+            widget.escolher ? (baixa ? 10 : 18) : 0,
+          ),
           child: Column(
             children: [
               Cabecalho(titulo: widget.titulo),
@@ -1357,10 +1362,29 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                         texto: 'Sem cantos',
                       )
                     : ListView.separated(
-                        itemCount: cantos.length,
+                        // A lista rola por baixo da barra inferior
+                        // flutuante translúcida; a folga no fim faz
+                        // o último canto parar acima dela.
+                        padding: const EdgeInsets.only(
+                          bottom: folgaBarraInferior,
+                        ),
+                        itemCount: cantos.length + 1,
                         separatorBuilder: (_, _) =>
                             SizedBox(height: baixa ? 6 : 9),
                         itemBuilder: (context, i) {
+                          if (i == cantos.length) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                '${cantos.length} cantos',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: ShemaColors.areia,
+                                ),
+                              ),
+                            );
+                          }
                           final canto = cantos[i];
                           return SizedBox(
                             height: baixa ? 52 : 72,
@@ -1431,16 +1455,6 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                           );
                         },
                       ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Text(
-                  '${cantos.length} cantos',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: ShemaColors.areia,
-                  ),
-                ),
               ),
               if (widget.escolher)
                 FilledButton.icon(

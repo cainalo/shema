@@ -659,6 +659,7 @@ class _TourDialogState extends State<_TourDialog> {
     ('Vozes de leitura', Icons.record_voice_over),
     ('Avatares vivos', Icons.face),
     ('Comentários e cantos na Bíblia', Icons.local_fire_department),
+    ('Selecionar a leitura inteira', Icons.select_all),
   ];
 
   @override

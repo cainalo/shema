@@ -402,7 +402,10 @@ class _CapitulosScreenState extends State<_CapitulosScreen> {
 
 /// Leitura com rolagem: cada capítulo numa página. Tocar num versículo seleciona
 /// e abre as ferramentas: cores, sublinhar, favorito, nota, copiar e
-/// partilhar a citação. Serve o capítulo, a Liturgia e a preparação.
+/// partilhar a citação. Segurar num versículo começa a seleção de uma
+/// faixa (uma leitura completa, por exemplo): tocar noutro versículo
+/// estende a faixa até ele e a barra de baixo abre os comentários de
+/// todos juntos, em ordem. Serve o capítulo, a Liturgia e a preparação.
 class LeituraBibliaScreen extends StatefulWidget {
   const LeituraBibliaScreen({
     super.key,
@@ -436,6 +439,18 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
   bool _registrado = false;
   final _chaveInicial = GlobalKey();
 
+  /// Seleção de faixa: índice onde começou (segurar) e chaves dos
+  /// versículos acesos. Tocar noutro versículo estende até ele.
+  int? _ancoraFaixa;
+  final _faixa = <String>{};
+
+  bool get _selecionandoFaixa => _ancoraFaixa != null;
+
+  List<Versiculo> get _versiculosDaFaixa => [
+    for (final versiculo in widget.versiculos)
+      if (_faixa.contains(versiculo.chave)) versiculo,
+  ];
+
   BibliaMarcacoes get _marcacoes => BibliaMarcacoes.instancia;
 
   @override
@@ -463,8 +478,133 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
   }
 
   Future<void> _tocarVersiculo(Versiculo versiculo) async {
+    if (_selecionandoFaixa) {
+      _estenderFaixa(versiculo);
+      return;
+    }
     setState(() => _selecionado = versiculo.chave);
     await _mostrarAcoesVersiculo(context, versiculo, store: widget.store);
+  }
+
+  /// Segurar começa a faixa neste versículo.
+  void _comecarFaixa(Versiculo versiculo) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _ancoraFaixa = widget.versiculos.indexOf(versiculo);
+      _faixa
+        ..clear()
+        ..add(versiculo.chave);
+      _selecionado = null;
+    });
+  }
+
+  /// Tocar durante a seleção estende a faixa da âncora até aqui,
+  /// para cima ou para baixo, sempre contínua.
+  void _estenderFaixa(Versiculo versiculo) {
+    final ancora = _ancoraFaixa;
+    if (ancora == null) return;
+    final alvo = widget.versiculos.indexOf(versiculo);
+    final inicio = math.min(ancora, alvo);
+    final fim = math.max(ancora, alvo);
+    setState(() {
+      _faixa
+        ..clear()
+        ..addAll([
+          for (var i = inicio; i <= fim; i++) widget.versiculos[i].chave,
+        ]);
+    });
+  }
+
+  /// A leitura inteira de uma vez: capítulo ou leitura da Liturgia.
+  void _selecionarTudo() {
+    setState(() {
+      _ancoraFaixa = 0;
+      _faixa
+        ..clear()
+        ..addAll([for (final versiculo in widget.versiculos) versiculo.chave]);
+    });
+  }
+
+  void _cancelarFaixa() {
+    setState(() {
+      _ancoraFaixa = null;
+      _faixa.clear();
+    });
+  }
+
+  Future<void> _verComentariosDaFaixa() async {
+    final selecionados = _versiculosDaFaixa;
+    if (selecionados.isEmpty) return;
+    await _mostrarComentariosDaFaixa(
+      context,
+      selecionados,
+      store: widget.store,
+    );
+  }
+
+  /// Barra da seleção: cancelar e Tudo nas extremidades, a faixa ao
+  /// centro e Comentários como ação — simétrica, sem letrinha.
+  Widget _barraDaFaixa() {
+    final selecionados = _versiculosDaFaixa;
+    final comentarios = comentariosDaSelecao([
+      for (final versiculo in selecionados)
+        if (versiculo.temLivro)
+          (
+            livro: versiculo.livroCodigo,
+            capitulo: versiculo.capitulo,
+            numero: versiculo.numero,
+          ),
+    ]);
+    return Vidro(
+      cor: Color.lerp(ShemaColors.superficie, ShemaColors.dourado, 0.14)!,
+      raio: BorderRadius.circular(24),
+      alphaTopo: 0.97,
+      alphaBase: 0.92,
+      elevacao: 1.2,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${referenciaDaFaixa(selecionados)} · '
+            '${comentarios.length == 1 ? '1 comentário' : '${comentarios.length} comentários'}',
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: estiloTitulo(17, cor: ShemaColors.douradoClaro),
+          ),
+          const SizedBox(height: 9),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.close, size: 28),
+                tooltip: 'Cancelar seleção',
+                onPressed: _cancelarFaixa,
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: _BotaoAcao(
+                  texto: 'Tudo',
+                  icone: Icons.select_all,
+                  onPressed: _selecionarTudo,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: BotaoPrincipal(
+                  texto: 'Comentários',
+                  icone: Icons.local_fire_department,
+                  altura: 54,
+                  cor: ShemaColors.dourado,
+                  onPressed: _verComentariosDaFaixa,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _blocoVersiculo(Versiculo versiculo) {
@@ -474,6 +614,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
         ? Colors.transparent
         : Color.lerp(corDaMarcacao(cor), ShemaColors.noite, 0.52)!;
     final selecionado = _selecionado == versiculo.chave;
+    final naFaixa = _faixa.contains(versiculo.chave);
     // Chama dourada: há comentário da passagem. Nota azul: há canto
     // nascido dela. Dá para ver enquanto lê; tocar abre a folha.
     final temComentario =
@@ -497,13 +638,24 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => _tocarVersiculo(versiculo),
+          onLongPress: () => _comecarFaixa(versiculo),
           borderRadius: BorderRadius.circular(16),
           child: Container(
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             // Sem anel: o selecionado acende em vidro vivo com halo
             // na cor da marcação (ou dourado); o só marcado fica um
             // véu tingido, sem sombra para não pesar na leitura.
-            decoration: selecionado
+            // Na faixa, todos acendem dourados juntos.
+            decoration: naFaixa
+                ? decoracaoVidro(
+                    cor: ShemaColors.pastelDourado,
+                    raio: BorderRadius.circular(16),
+                    alphaTopo: 0.92,
+                    alphaBase: 0.80,
+                    elevacao: 1.15,
+                  )
+                : selecionado
                 ? decoracaoVidro(
                     cor: cor == null
                         ? ShemaColors.pastelDourado
@@ -684,7 +836,10 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                         ),
                 ),
               ),
-              if (livro != null && capitulo != null) ...[
+              if (_selecionandoFaixa) ...[
+                const SizedBox(height: 10),
+                _barraDaFaixa(),
+              ] else if (livro != null && capitulo != null) ...[
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -963,6 +1118,151 @@ Future<void> _mostrarAcoesVersiculo(
               ),
             );
           },
+        ),
+      ),
+    ),
+  );
+}
+
+/// Referência de uma faixa selecionada: "Lucas 1,46-55" no mesmo
+/// capítulo, "Lucas 1,46–2,7" atravessando capítulos e, entre
+/// livros, a primeira e a última referência.
+String referenciaDaFaixa(List<Versiculo> versiculos) {
+  if (versiculos.isEmpty) return '';
+  final primeiro = versiculos.first;
+  final ultimo = versiculos.last;
+  if (primeiro.chave == ultimo.chave) return primeiro.referencia;
+  if (primeiro.livroCodigo == ultimo.livroCodigo &&
+      primeiro.livroNome.isNotEmpty) {
+    if (primeiro.capitulo == ultimo.capitulo) {
+      return '${primeiro.livroNome} ${primeiro.capitulo},'
+          '${primeiro.numero}-${ultimo.numero}';
+    }
+    return '${primeiro.livroNome} ${primeiro.capitulo},${primeiro.numero}'
+        '–${ultimo.capitulo},${ultimo.numero}';
+  }
+  return '${primeiro.referencia} – ${ultimo.referencia}';
+}
+
+/// Folha da faixa selecionada: os comentários de todos os versículos
+/// juntos, na ordem da leitura, e os cantos nascidos dela.
+Future<void> _mostrarComentariosDaFaixa(
+  BuildContext context,
+  List<Versiculo> selecionados, {
+  ShemaStore? store,
+}) async {
+  final faixa = [
+    for (final versiculo in selecionados)
+      if (versiculo.temLivro)
+        (
+          livro: versiculo.livroCodigo,
+          capitulo: versiculo.capitulo,
+          numero: versiculo.numero,
+        ),
+  ];
+  final comentarios = comentariosDaSelecao(faixa);
+  final cantos = cantosDaSelecao(faixa);
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (folha) => Vidro(
+      cor: Color.lerp(ShemaColors.superficie, ShemaColors.dourado, 0.14)!,
+      raio: const BorderRadius.vertical(top: Radius.circular(28)),
+      alphaTopo: 0.97,
+      alphaBase: 0.92,
+      elevacao: 1.4,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: MediaQuery.sizeOf(context).width - 36,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const SizedBox(width: 48),
+                      Expanded(
+                        child: Text(
+                          referenciaDaFaixa(selecionados),
+                          textAlign: TextAlign.center,
+                          style: estiloTitulo(
+                            23,
+                            cor: ShemaColors.douradoClaro,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 28),
+                        tooltip: 'Fechar',
+                        onPressed: () => Navigator.of(folha).pop(),
+                      ),
+                    ],
+                  ),
+                  if (comentarios.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 22),
+                      child: Text(
+                        'Ainda sem comentário nesta passagem',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16.5, height: 1.4),
+                      ),
+                    ),
+                  for (final comentario in comentarios) ...[
+                    const SizedBox(height: 14),
+                    _CardComentario(comentario: comentario),
+                  ],
+                  if (cantos.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const IconeCantoVersiculo(tamanho: 24),
+                        const SizedBox(width: 8),
+                        Text(
+                          cantos.length == 1
+                              ? 'Canto desta passagem'
+                              : 'Cantos desta passagem',
+                          style: estiloTitulo(19, cor: ShemaColors.ceu),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 9),
+                    for (final passagem in cantos) ...[
+                      _CardCantoDaPassagem(
+                        passagem: passagem,
+                        aoTocar: () {
+                          final canto = cantoDoCatalogo(passagem.canto);
+                          if (canto == null) return;
+                          Navigator.of(folha).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => _CantoCaminhoScreen(
+                                canto: canto,
+                                store: store,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     ),

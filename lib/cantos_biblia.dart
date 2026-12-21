@@ -995,6 +995,23 @@ List<PassagemCanto> cantosDaPassagem(
 bool versiculoTemCanto(String livroCodigo, int capitulo, int versiculo) =>
     cantosDaPassagem(livroCodigo, capitulo, versiculo).isNotEmpty;
 
+/// Cantos de uma seleção de versículos, na ordem da leitura e um
+/// card por canto, mesmo se ele cobrir vários versículos dela.
+List<PassagemCanto> cantosDaSelecao(
+  Iterable<({String livro, int capitulo, int numero})> versiculos,
+) {
+  final vistos = <String>{};
+  return [
+    for (final versiculo in versiculos)
+      for (final passagem in cantosDaPassagem(
+        versiculo.livro,
+        versiculo.capitulo,
+        versiculo.numero,
+      ))
+        if (vistos.add(passagem.canto)) passagem,
+  ];
+}
+
 /// Quantos cantos do catálogo já têm passagem ligada.
 int get cantosComPassagem =>
     passagensDosCantos.map((passagem) => passagem.canto).toSet().length;

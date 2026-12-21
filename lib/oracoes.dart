@@ -353,6 +353,11 @@ class Misterio {
     required this.referencia,
     required this.fruto,
     required this.frutoLatim,
+    required this.leituraReferencia,
+    required this.leitura,
+    required this.leituraLatim,
+    required this.explicacao,
+    required this.explicacaoLatim,
   });
 
   final String titulo;
@@ -361,11 +366,29 @@ class Misterio {
   final String fruto;
   final String frutoLatim;
 
+  /// Leitura que abre o mistério: versículo(s) central(is) da
+  /// passagem, no texto da Bíblia embutida (domínio público).
+  final String leituraReferencia;
+  final String leitura;
+
+  /// O mesmo versículo na Vulgata (domínio público), para o latim.
+  final String leituraLatim;
+
+  /// Explicação curta para meditar antes das Ave Marias.
+  final String explicacao;
+  final String explicacaoLatim;
+
   String tituloEm(IdiomaOracao idioma) =>
       idioma == IdiomaOracao.latim ? tituloLatim : titulo;
 
   String frutoEm(IdiomaOracao idioma) =>
       idioma == IdiomaOracao.latim ? frutoLatim : fruto;
+
+  String leituraEm(IdiomaOracao idioma) =>
+      idioma == IdiomaOracao.latim ? leituraLatim : leitura;
+
+  String explicacaoEm(IdiomaOracao idioma) =>
+      idioma == IdiomaOracao.latim ? explicacaoLatim : explicacao;
 }
 
 const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
@@ -376,6 +399,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 1,26-38',
       fruto: 'Humildade',
       frutoLatim: 'Humilitas',
+      leituraReferencia: 'Lc 1,38',
+      leitura: 'Maria disse: “Eis aqui a serva do Senhor; que se cumpra em mim segundo a sua palavra.” Então o anjo retirou-se dela.',
+      leituraLatim: 'Ecce ancilla Domini; fiat mihi secundum verbum tuum.',
+      explicacao: 'Maria escuta, acredita e diz sim; Deus se faz homem no seu ventre. Rezamos para acolher a vontade de Deus com humildade.',
+      explicacaoLatim: 'Maria audit, credit et consentit; Deus in utero eius homo fit. Petimus ut voluntatem Dei humiliter accipiamus.',
     ),
     Misterio(
       titulo: 'A Visitação de Maria a Isabel',
@@ -383,6 +411,12 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 1,39-56',
       fruto: 'Caridade',
       frutoLatim: 'Caritas',
+      leituraReferencia: 'Lc 1,42-43',
+      leitura: 'Ela exclamou em alta voz e disse: “Bendita é você entre as mulheres, e bendito é o fruto do seu ventre! Por que sou tão favorecida, para que a mãe do meu Senhor venha a mim?',
+      leituraLatim:
+          'Benedicta tu inter mulieres, et benedictus fructus ventris tui.',
+      explicacao: 'Maria leva Jesus a Isabel e serve com alegria; João exulta no ventre. Quem recebe Cristo corre a partilhá-lo.',
+      explicacaoLatim: 'Maria Iesum ad Elisabeth fert et cum gaudio ministrat. Qui Christum accipit, eum cum aliis communicat.',
     ),
     Misterio(
       titulo: 'O Nascimento de Jesus em Belém',
@@ -390,6 +424,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 2,1-20',
       fruto: 'Pobreza de espírito',
       frutoLatim: 'Paupertas spiritus',
+      leituraReferencia: 'Lc 2,10-11',
+      leitura: 'O anjo lhes disse: “Não tenham medo, pois eis que lhes trago uma boa notícia de grande alegria, que será para todo o povo. Pois hoje lhes nasceu, na cidade de Davi, um Salvador, que é Cristo o Senhor.',
+      leituraLatim: 'Ecce enim evangelizo vobis gaudium magnum: natus est vobis hodie Salvator, qui est Christus Dominus.',
+      explicacao: 'Jesus nasce pobre em Belém, anunciado primeiro aos pastores. Deus se faz pequeno para estar perto de nós.',
+      explicacaoLatim: 'Iesus pauper in Bethlehem nascitur et pastoribus primum annuntiatur. Deus parvus fit ut nobis propinquus sit.',
     ),
     Misterio(
       titulo: 'A Apresentação de Jesus no Templo',
@@ -397,6 +436,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 2,22-38',
       fruto: 'Obediência',
       frutoLatim: 'Oboedientia',
+      leituraReferencia: 'Lc 2,29-30',
+      leitura: '“Agora despedes o teu servo, Soberano, segundo a tua palavra, em paz; pois os meus olhos já viram a tua salvação,',
+      leituraLatim: 'Nunc dimittis servum tuum, Domine, secundum verbum tuum in pace: quia viderunt oculi mei salutare tuum.',
+      explicacao: 'Maria e José oferecem Jesus no Templo; Simeão reconhece nele a salvação. Toda a vida é oferta a Deus.',
+      explicacaoLatim: 'Maria et Ioseph Iesum in Templo offerunt; Simeon in eo salutem agnoscit. Tota vita Deo offerenda est.',
     ),
     Misterio(
       titulo: 'A Perda e o Encontro de Jesus no Templo',
@@ -404,6 +448,12 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 2,41-52',
       fruto: 'Buscar Jesus',
       frutoLatim: 'Quaerere Iesum',
+      leituraReferencia: 'Lc 2,49',
+      leitura: 'Ele lhes disse: “Por que vocês estavam me procurando? Não sabiam que eu devo estar na casa de meu Pai?”',
+      leituraLatim:
+          'Nesciebatis quia in his quae Patris mei sunt oportet me esse?',
+      explicacao: 'Jesus é encontrado no Templo, ocupado nas coisas do Pai. Aprendemos a procurá-lo onde ele se deixa encontrar.',
+      explicacaoLatim: 'Iesus in Templo invenitur, in his quae Patris sunt. Discimus eum quaerere ubi inveniri vult.',
     ),
   ],
   ConjuntoMisterios.luminosos: [
@@ -413,6 +463,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Mt 3,13-17',
       fruto: 'Filhos no Filho',
       frutoLatim: 'Filii in Filio',
+      leituraReferencia: 'Mt 3,17',
+      leitura: 'Eis que uma voz dos céus disse: “Este é o meu Filho amado, em quem muito me agrado.”',
+      leituraLatim: 'Hic est Filius meus dilectus, in quo mihi complacui.',
+      explicacao: 'O Pai revela Jesus como Filho amado e o Espírito desce sobre ele. No Batismo também somos filhos no Filho.',
+      explicacaoLatim: 'Pater Iesum Filium dilectum revelat et Spiritus super eum descendit. In Baptismo et nos filii in Filio sumus.',
     ),
     Misterio(
       titulo: 'As Bodas de Caná',
@@ -420,6 +475,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Jo 2,1-12',
       fruto: 'Confiança em Maria',
       frutoLatim: 'Fiducia in Mariam',
+      leituraReferencia: 'Jo 2,5',
+      leitura: 'Sua mãe disse aos servos: “Tudo o que ele lhes disser, façam.”',
+      leituraLatim: 'Quodcumque dixerit vobis, facite.',
+      explicacao: 'A pedido de Maria, Jesus transforma água em vinho e manifesta a sua glória. Fazemos tudo o que ele nos disser.',
+      explicacaoLatim: 'Maria rogante, Iesus aquam in vinum convertit et gloriam suam manifestat. Faciamus quodcumque dixerit nobis.',
     ),
     Misterio(
       titulo: 'O Anúncio do Reino de Deus',
@@ -427,6 +487,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Mc 1,14-15',
       fruto: 'Conversão',
       frutoLatim: 'Conversio',
+      leituraReferencia: 'Mc 1,14-15',
+      leitura: 'Ora, depois que João foi preso, Jesus foi para a Galileia, pregando o evangelho do Reino de Deus, e dizendo: “O tempo está cumprido, e o Reino de Deus está próximo! Arrependam-se e creiam no evangelho.”',
+      leituraLatim: 'Impletum est tempus, et appropinquavit regnum Dei; poenitemini, et credite Evangelio.',
+      explicacao: 'Jesus anuncia o Reino e chama à conversão e à fé no Evangelho. O Reino começa quando o coração muda.',
+      explicacaoLatim: 'Iesus Regnum annuntiat et ad conversionem fidemque Evangelii vocat. Regnum incipit cum cor mutatur.',
     ),
     Misterio(
       titulo: 'A Transfiguração de Jesus',
@@ -434,6 +499,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 9,28-36',
       fruto: 'Desejo de santidade',
       frutoLatim: 'Desiderium sanctitatis',
+      leituraReferencia: 'Lc 9,35',
+      leitura: 'Uma voz saiu da nuvem, dizendo: “Este é o meu Filho amado. Ouçam-no!”',
+      leituraLatim: 'Hic est Filius meus dilectus: ipsum audite.',
+      explicacao: 'No monte, Jesus resplandece e o Pai manda escutá-lo. A glória entrevista sustenta o caminho da cruz.',
+      explicacaoLatim: 'In monte Iesus resplendet et Pater iubet eum audire. Gloria praevisa viam crucis sustinet.',
     ),
     Misterio(
       titulo: 'A Instituição da Eucaristia',
@@ -441,6 +511,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 22,14-20',
       fruto: 'Amor eucarístico',
       frutoLatim: 'Amor eucharisticus',
+      leituraReferencia: 'Lc 22,19',
+      leitura: 'Ele tomou o pão e, tendo dado graças, o partiu e lhes deu, dizendo: “Este é o meu corpo que é dado por vocês. Façam isto em memória de mim.”',
+      leituraLatim: 'Hoc est corpus meum, quod pro vobis datur: hoc facite in meam commemorationem.',
+      explicacao: 'Na Última Ceia, Jesus dá o seu Corpo e manda fazer isto em sua memória. É o coração da Missa.',
+      explicacaoLatim: 'In Ultima Cena Iesus Corpus suum dat et hoc in suam commemorationem facere iubet. Cor Missae est.',
     ),
   ],
   ConjuntoMisterios.dolorosos: [
@@ -450,6 +525,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 22,39-46',
       fruto: 'Contrição',
       frutoLatim: 'Contritio',
+      leituraReferencia: 'Lc 22,42',
+      leitura: 'dizendo: “Pai, se for da tua vontade, afasta de mim este cálice. Contudo, não seja feita a minha vontade, mas a tua.”',
+      leituraLatim: 'Pater, si vis, transfer calicem istum a me; verumtamen non mea voluntas, sed tua fiat.',
+      explicacao: 'No Horto, Jesus aceita o cálice por amor, em agonia e oração. Com ele aprendemos a dizer: seja feita a tua vontade.',
+      explicacaoLatim: 'In Horto Iesus calicem amore accipit, in agonia et oratione. Cum eo dicere discimus: fiat voluntas tua.',
     ),
     Misterio(
       titulo: 'A Flagelação de Jesus',
@@ -457,6 +537,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Jo 19,1',
       fruto: 'Mortificação',
       frutoLatim: 'Mortificatio',
+      leituraReferencia: 'Jo 19,1',
+      leitura: 'Então Pilatos tomou a Jesus e o açoitou.',
+      leituraLatim: 'Tunc ergo apprehendit Pilatus Iesum, et flagellavit.',
+      explicacao: 'Jesus é açoitado inocente, carregando as nossas feridas. A sua dor nos ensina a mortificar o pecado.',
+      explicacaoLatim: 'Iesus innocens flagellatur, vulnera nostra portans. Dolor eius nos docet peccatum mortificare.',
     ),
     Misterio(
       titulo: 'A Coroação de Espinhos',
@@ -464,6 +549,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Mt 27,27-31',
       fruto: 'Humildade',
       frutoLatim: 'Humilitas',
+      leituraReferencia: 'Mt 27,29',
+      leitura: 'Trançaram uma coroa de espinhos e a colocaram em sua cabeça, e uma cana em sua mão direita; e, ajoelhando-se diante dele, zombavam dele, dizendo: “Salve, Rei dos Judeus!”',
+      leituraLatim: 'Plectentes coronam de spinis posuerunt super caput eius, et illudebant ei dicentes: Ave rex Iudaeorum.',
+      explicacao: 'Zombado como rei com coroa de espinhos, Jesus reina pela humildade. O seu Reino não é de orgulho, mas de amor.',
+      explicacaoLatim: 'Ut rex corona spinarum illusus, Iesus humilitate regnat. Regnum eius non superbiae, sed amoris est.',
     ),
     Misterio(
       titulo: 'Jesus carrega a cruz',
@@ -471,6 +561,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Jo 19,16-17',
       fruto: 'Paciência',
       frutoLatim: 'Patientia',
+      leituraReferencia: 'Jo 19,17',
+      leitura: 'Ele saiu, carregando a sua cruz, para o lugar chamado “Lugar da Caveira”, que em hebraico é chamado “Gólgota”,',
+      leituraLatim: 'Baiulans sibi crucem exivit in eum qui dicitur Calvariae locum, hebraice autem Golgotha.',
+      explicacao: 'Jesus carrega a cruz até o Calvário por nós. Quem o segue aprende a carregar a própria cruz com paciência.',
+      explicacaoLatim: 'Iesus crucem usque ad Calvariam pro nobis portat. Qui eum sequitur, crucem suam patienter portare discit.',
     ),
     Misterio(
       titulo: 'A Crucificação e Morte de Jesus',
@@ -478,6 +573,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 23,33-46',
       fruto: 'Amor até o fim',
       frutoLatim: 'Amor usque in finem',
+      leituraReferencia: 'Lc 23,46',
+      leitura: 'Jesus, clamando em alta voz, disse: “Pai, nas tuas mãos entrego o meu espírito!” Tendo dito isso, ele expirou.',
+      leituraLatim: 'Pater, in manus tuas commendo spiritum meum.',
+      explicacao: 'Na cruz, Jesus entrega o espírito ao Pai e morre por amor. Do seu lado aberto nasce a Igreja.',
+      explicacaoLatim: 'In cruce Iesus spiritum Patri tradit et amore moritur. E latere eius aperto Ecclesia nascitur.',
     ),
   ],
   ConjuntoMisterios.gloriosos: [
@@ -487,6 +587,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Lc 24,1-12',
       fruto: 'Fé viva',
       frutoLatim: 'Fides viva',
+      leituraReferencia: 'Lc 24,6',
+      leitura: 'Ele não está aqui, mas ressuscitou. Lembrem-se do que ele lhes disse quando ainda estava na Galileia,',
+      leituraLatim: 'Non est hic, sed surrexit.',
+      explicacao: 'O túmulo está vazio: Jesus ressuscitou e venceu a morte. A nossa fé não é vã; vivemos na esperança.',
+      explicacaoLatim: 'Sepulcrum vacuum est: Iesus resurrexit et mortem vicit. Fides nostra non est vana; in spe vivimus.',
     ),
     Misterio(
       titulo: 'A Ascensão de Jesus ao céu',
@@ -494,6 +599,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'At 1,6-11',
       fruto: 'Esperança do céu',
       frutoLatim: 'Spes caeli',
+      leituraReferencia: 'At 1,9',
+      leitura: 'Depois de dizer essas coisas, enquanto eles olhavam, ele foi elevado, e uma nuvem o ocultou dos seus olhos.',
+      leituraLatim: 'Videntibus illis, elevatus est, et nubes suscepit eum ab oculis eorum.',
+      explicacao: 'Jesus sobe ao céu e promete o Espírito; seremos suas testemunhas. O céu é a nossa pátria.',
+      explicacaoLatim: 'Iesus in caelum ascendit et Spiritum promittit; testes eius erimus. Caelum patria nostra est.',
     ),
     Misterio(
       titulo: 'A Vinda do Espírito Santo',
@@ -501,6 +611,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'At 2,1-13',
       fruto: 'Dons do Espírito',
       frutoLatim: 'Dona Spiritus',
+      leituraReferencia: 'At 2,4',
+      leitura: 'Todos ficaram cheios do Espírito Santo e começaram a falar em outras línguas, conforme o Espírito lhes concedia que falassem.',
+      leituraLatim: 'Repleti sunt omnes Spiritu Sancto, et coeperunt loqui variis linguis.',
+      explicacao: 'O Espírito Santo desce sobre Maria e os apóstolos e nasce a Igreja missionária. Pedimos os seus dons.',
+      explicacaoLatim: 'Spiritus Sanctus super Mariam et apostolos descendit et Ecclesia missionaria nascitur. Dona eius petimus.',
     ),
     Misterio(
       titulo: 'A Assunção de Maria ao céu',
@@ -508,6 +623,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Ap 12,1',
       fruto: 'Boa morte',
       frutoLatim: 'Bona mors',
+      leituraReferencia: 'Ap 12,1',
+      leitura: 'Viu-se um grande sinal no céu: uma mulher vestida do sol, com a lua debaixo dos pés, e sobre a cabeça uma coroa de doze estrelas.',
+      leituraLatim: 'Mulier amicta sole, et luna sub pedibus eius, et in capite eius corona stellarum duodecim.',
+      explicacao: 'Maria é elevada ao céu em corpo e alma, primeira a colher o fruto da Ressurreição. Ela nos espera junto de Deus.',
+      explicacaoLatim: 'Maria corpore et anima in caelum assumpta est, prima fructum Resurrectionis colligens. Apud Deum nos exspectat.',
     ),
     Misterio(
       titulo: 'A Coroação de Maria como Rainha',
@@ -515,6 +635,11 @@ const misteriosDoTerco = <ConjuntoMisterios, List<Misterio>>{
       referencia: 'Ap 12,1',
       fruto: 'Confiança em Maria',
       frutoLatim: 'Fiducia in Mariam',
+      leituraReferencia: 'Ap 12,1',
+      leitura: 'Viu-se um grande sinal no céu: uma mulher vestida do sol, com a lua debaixo dos pés, e sobre a cabeça uma coroa de doze estrelas.',
+      leituraLatim: 'Mulier amicta sole, et luna sub pedibus eius, et in capite eius corona stellarum duodecim.',
+      explicacao: 'Maria é coroada Rainha do céu e da terra, Mãe que intercede por nós. Confiamos-lhe a nossa vida.',
+      explicacaoLatim: 'Maria Regina caeli et terrae coronatur, Mater pro nobis intercedens. Vitam nostram ei confidimus.',
     ),
   ],
 };
@@ -653,12 +778,15 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
         tipo: TipoPassoTerco.misterio,
         titulo: '$dezenaº mistério',
         tituloLatim: 'Mysterium $dezena',
+        // A voz lê o mistério como ele aparece na tela: título,
+        // reflexão e fruto. A leitura não entra no terço — ela
+        // abre completa no modal, pelo botão da tela do mistério.
         texto:
-            '${misterio.titulo}\n${misterio.referencia}\n'
-            'Fruto: ${misterio.fruto}',
+            '${misterio.titulo}. ${misterio.explicacao} '
+            'Fruto do mistério: ${misterio.fruto}.',
         textoLatim:
-            '${misterio.tituloLatim}\n${misterio.referencia}\n'
-            'Fructus: ${misterio.frutoLatim}',
+            '${misterio.tituloLatim}. ${misterio.explicacaoLatim} '
+            'Fructus mysterii: ${misterio.frutoLatim}.',
         dezena: dezena,
         misterio: misterio,
       ),

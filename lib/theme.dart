@@ -829,14 +829,21 @@ class FundoShema extends StatelessWidget {
     required this.child,
     this.corCeu,
     this.forcaCaverna = 1,
+    this.cavernaRealista = false,
   });
 
   final Widget child;
   final Color? corCeu;
 
-  /// 1 é a caverna suave do estilo limpo; acima disso a pedra,
-  /// as bocas e a luz da gruta aparecem mais (terço: 1.75).
+  /// 1 é a caverna suave do estilo limpo; acima disso a pedra e
+  /// as bocas da gruta aparecem mais.
   final double forcaCaverna;
+
+  /// Caverna de pedra de verdade, preta e acinzentada, sem
+  /// iluminação no centro (terço, decisão do Cainã): textura
+  /// densa de rocha, estratos, fissuras e grão em tons de cinza,
+  /// sem tingir pela cor do tempo litúrgico.
+  final bool cavernaRealista;
 
   @override
   Widget build(BuildContext context) {
@@ -854,6 +861,7 @@ class FundoShema extends StatelessWidget {
               paleta,
               suave: estiloLimpoAtivo,
               forcaCaverna: forcaCaverna,
+              realista: cavernaRealista,
             ),
           ),
         ),
@@ -869,16 +877,20 @@ class _FundoPainter extends CustomPainter {
     this.paleta, {
     this.suave = false,
     this.forcaCaverna = 1,
+    this.realista = false,
   });
   final Color corCeu;
   final PaletaLiturgica paleta;
   final double forcaCaverna;
 
+  /// Pedra preta e acinzentada, sem luz no centro (terço).
+  final bool realista;
+
   /// Estilo limpo aprovado: a mesma caverna, bem mais suave e
   /// escura, sobre a tonalidade quase preta do fundo limpo.
   final bool suave;
 
-  double get _forca => (suave ? 0.32 : 1.0) * forcaCaverna;
+  double get _forca => realista ? 1.0 : (suave ? 0.32 : 1.0) * forcaCaverna;
 
   // Ruído determinístico: a mesma caverna em toda página e print,
   // sem depender de Random a cada pintura.
@@ -895,7 +907,14 @@ class _FundoPainter extends CustomPainter {
     var pedra = Color.lerp(paleta.colina, paleta.acento, .18)!;
     var pedraFunda = Color.lerp(ShemaColors.noite, paleta.colina, .58)!;
     var luz = Color.lerp(corCeu, paleta.acento, .42)!;
-    if (suave) {
+    if (realista) {
+      // Tons de pedra molhada: cinzas frios sobre preto, sem
+      // nenhum tingimento da cor do tempo.
+      pedraClara = const Color(0xFF9A9DA2);
+      pedra = const Color(0xFF43464B);
+      pedraFunda = const Color(0xFF1B1C1F);
+      luz = const Color(0xFF0B0B0C);
+    } else if (suave) {
       // Pedra e luz puxadas para o quase preto: textura presente,
       // sem competir com o conteúdo. Com forcaCaverna maior a
       // mistura recua e a gruta aparece mais.
@@ -906,28 +925,45 @@ class _FundoPainter extends CustomPainter {
       luz = Color.lerp(luz, ShemaColors.fundoLimpo, .78 - recuo)!;
     }
 
-    // Profundidade da gruta: luz do tempo no alto/centro, pedra
-    // escurecendo para as bordas e para o chão.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(0, -.48),
-          radius: 1.28,
-          colors: suave
-              ? [
-                  luz,
-                  Color.lerp(corCeu, ShemaColors.fundoLimpo, .88)!,
-                  ShemaColors.fundoLimpo,
-                ]
-              : [
-                  Color.lerp(luz, paleta.acentoClaro, .14)!,
-                  Color.lerp(corCeu, ShemaColors.noite, .42)!,
-                  ShemaColors.noite,
-                ],
-          stops: const [0, .52, 1],
-        ).createShader(rect),
-    );
+    if (realista) {
+      // Fundo da gruta sem iluminação no centro: preto
+      // acinzentado quase chapado, só um fio mais claro no alto
+      // da abóbada e escurecendo para o chão, como pedra longe
+      // de qualquer luz.
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF141518), Color(0xFF0A0A0B), Color(0xFF050506)],
+            stops: [0, .55, 1],
+          ).createShader(rect),
+      );
+    } else {
+      // Profundidade da gruta: luz do tempo no alto/centro, pedra
+      // escurecendo para as bordas e para o chão.
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(0, -.48),
+            radius: 1.28,
+            colors: suave
+                ? [
+                    luz,
+                    Color.lerp(corCeu, ShemaColors.fundoLimpo, .88)!,
+                    ShemaColors.fundoLimpo,
+                  ]
+                : [
+                    Color.lerp(luz, paleta.acentoClaro, .14)!,
+                    Color.lerp(corCeu, ShemaColors.noite, .42)!,
+                    ShemaColors.noite,
+                  ],
+            stops: const [0, .52, 1],
+          ).createShader(rect),
+      );
+    }
 
     _manchasPedra(canvas, size, pedraClara);
     _graoMineral(canvas, size, pedraClara);
@@ -941,7 +977,9 @@ class _FundoPainter extends CustomPainter {
       size,
       recuo: .105,
       cor: pedraFunda.withValues(alpha: .42 * _forca),
-      contorno: paleta.acentoClaro.withValues(alpha: .20 * _forca),
+      contorno: (realista ? pedraClara : paleta.acentoClaro).withValues(
+        alpha: .20 * _forca,
+      ),
       sal: 3,
     );
     _bocaCaverna(
@@ -957,13 +995,17 @@ class _FundoPainter extends CustomPainter {
       size,
       recuo: .026,
       cor: pedraFunda.withValues(
-        alpha: suave ? (.55 * forcaCaverna).clamp(0.0, .92) : .96,
+        alpha: realista
+            ? .94
+            : suave
+            ? (.55 * forcaCaverna).clamp(0.0, .92)
+            : .96,
       ),
-      contorno: Color.lerp(
-        pedraClara,
-        paleta.acentoClaro,
-        .28,
-      )!.withValues(alpha: .46 * _forca),
+      contorno:
+          (realista
+                  ? pedraClara
+                  : Color.lerp(pedraClara, paleta.acentoClaro, .28)!)
+              .withValues(alpha: .46 * _forca),
       sal: 23,
     );
 
@@ -1030,7 +1072,7 @@ class _FundoPainter extends CustomPainter {
     // Um caminho só com todos os segmentos: mesmo desenho, uma
     // chamada de pintura em vez de dezoito.
     final estratos = Path();
-    for (var i = 0; i < 18; i++) {
+    for (var i = 0; i < (realista ? 44 : 18); i++) {
       final esquerda = i.isEven;
       final y = size.height * (.16 + .72 * _ruido(i, sal + 5));
       final alcance = menor * (.018 + .045 * _ruido(i, sal + 6));
@@ -1161,7 +1203,7 @@ class _FundoPainter extends CustomPainter {
     // Um único Paint reaproveitado (a cor muda por grão) em vez de
     // alocar um objeto por círculo.
     final grao = Paint();
-    for (var i = 0; i < 340; i++) {
+    for (var i = 0; i < (realista ? 900 : 340); i++) {
       final x = _ruido(i, 81) * size.width;
       final y = _ruido(i, 82) * size.height;
       final distanciaParede = math.min(
@@ -1185,7 +1227,10 @@ class _FundoPainter extends CustomPainter {
     }
     canvas.drawPath(
       brilhos,
-      Paint()..color = paleta.acentoClaro.withValues(alpha: .20 * _forca),
+      Paint()
+        ..color = (realista ? pedraClara : paleta.acentoClaro).withValues(
+          alpha: .20 * _forca,
+        ),
     );
   }
 
@@ -1195,7 +1240,7 @@ class _FundoPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < (realista ? 30 : 12); i++) {
       final esquerda = i.isEven;
       var ponto = Offset(
         esquerda
@@ -1218,10 +1263,12 @@ class _FundoPainter extends CustomPainter {
   /// Manchas grandes e irregulares na parede do fundo: quebra o
   /// degradê liso e dá matéria de pedra atrás do conteúdo.
   void _manchasPedra(Canvas canvas, Size size, Color pedraClara) {
-    for (var i = 0; i < 26; i++) {
+    for (var i = 0; i < (realista ? 130 : 26); i++) {
       final cx = _ruido(i, 121) * size.width;
       final cy = _ruido(i, 122) * size.height;
-      final raio = 34 + _ruido(i, 123) * 110;
+      final raio = realista
+          ? 16 + _ruido(i, 123) * 52
+          : 34 + _ruido(i, 123) * 110;
       final forma = Path();
       const vertices = 7;
       for (var j = 0; j < vertices; j++) {
@@ -1240,7 +1287,9 @@ class _FundoPainter extends CustomPainter {
         forma,
         Paint()
           ..color = (i.isEven ? pedraClara : ShemaColors.noite).withValues(
-            alpha: (i.isEven ? .055 : .10) * _forca,
+            alpha:
+                (realista ? (i.isEven ? .085 : .16) : (i.isEven ? .055 : .10)) *
+                _forca,
           ),
       );
     }
@@ -1249,7 +1298,8 @@ class _FundoPainter extends CustomPainter {
   /// Facetas de pedra nas paredes laterais e na abóbada: polígonos
   /// vizinhos com tons alternados, como rocha quebrada.
   void _facetas(Canvas canvas, Size size, Color pedra, Color pedraClara) {
-    void faceta(Offset centro, double raio, int semente) {
+    void faceta(Offset centro, double raioBruto, int semente) {
+      final raio = realista ? raioBruto * .55 : raioBruto;
       final forma = Path();
       const vertices = 6;
       for (var j = 0; j < vertices; j++) {
@@ -1307,7 +1357,11 @@ class _FundoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FundoPainter old) =>
-      old.corCeu != corCeu || old.paleta != paleta || old.suave != suave;
+      old.corCeu != corCeu ||
+      old.paleta != paleta ||
+      old.suave != suave ||
+      old.forcaCaverna != forcaCaverna ||
+      old.realista != realista;
 }
 
 /// Tela inteira vetorizada: fundo em código na cor do tempo, símbolo
@@ -1400,37 +1454,63 @@ class ListaCardsAjustada extends StatelessWidget {
 /// Nas páginas principais da casca não há voltar — quem navega é a
 /// barra inferior e o gesto lateral.
 class Cabecalho extends StatelessWidget {
-  const Cabecalho({super.key, required this.titulo, this.acao});
+  const Cabecalho({
+    super.key,
+    required this.titulo,
+    this.acao,
+    this.compacto = false,
+    this.centro,
+  });
   final String titulo;
   final Widget? acao;
+
+  /// Quando presente, ocupa o centro no lugar do texto do título
+  /// — no terço, só o ícone dourado de Nossa Senhora Aparecida,
+  /// sem "Terço guiado" escrito (pedido do Cainã, 2026-12-21).
+  final Widget? centro;
+
+  /// Versão baixa para telas que precisam devolver o topo ao
+  /// conteúdo — no terço, a volta das contas sobe até o título.
+  final bool compacto;
   @override
   Widget build(BuildContext context) {
     final paleta = TemaLiturgicoScope.de(context);
     final podeVoltar = Navigator.of(context).canPop();
     final baixa = MediaQuery.sizeOf(context).height < 520;
     return Container(
-      margin: EdgeInsets.fromLTRB(2, baixa ? 2 : 6, 2, baixa ? 6 : 12),
+      margin: EdgeInsets.fromLTRB(
+        2,
+        compacto ? 1 : (baixa ? 2 : 6),
+        2,
+        compacto ? 3 : (baixa ? 6 : 12),
+      ),
       child: Vidro(
         cor: Color.lerp(ShemaColors.superficie, paleta.acento, .16)!,
         raio: BorderRadius.circular(999),
         // Cabeçalho flutua sobre o conteúdo: aqui o desfoque se vê.
         desfoque: 10,
-        padding: EdgeInsets.symmetric(horizontal: 8, vertical: baixa ? 2 : 6),
+        padding: EdgeInsets.symmetric(
+          horizontal: compacto ? 5 : 8,
+          vertical: compacto ? 1 : (baixa ? 2 : 6),
+        ),
         child: Stack(
           alignment: Alignment.center,
           children: [
             Row(
               children: [
                 ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 48),
+                  constraints: BoxConstraints(minWidth: compacto ? 40 : 48),
                   child: podeVoltar
                       ? IconButton(
                           visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints.tightFor(
-                            width: 40,
-                            height: 40,
+                          constraints: BoxConstraints.tightFor(
+                            width: compacto ? 34 : 40,
+                            height: compacto ? 34 : 40,
                           ),
-                          icon: const Icon(Icons.arrow_back, size: 26),
+                          icon: Icon(
+                            Icons.arrow_back,
+                            size: compacto ? 22 : 26,
+                          ),
                           color: paleta.acentoClaro,
                           onPressed: () => Navigator.of(context).maybePop(),
                         )
@@ -1438,7 +1518,7 @@ class Cabecalho extends StatelessWidget {
                 ),
                 const Spacer(),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 48),
+                  constraints: BoxConstraints(minWidth: compacto ? 40 : 48),
                   child: acao == null
                       ? null
                       : Align(alignment: Alignment.centerRight, child: acao),
@@ -1446,14 +1526,18 @@ class Cabecalho extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 56),
-              child: Text(
-                titulo,
-                textAlign: TextAlign.center,
-                style: estiloTitulo(baixa ? 20 : 23),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: compacto ? 46 : 56),
+              child:
+                  centro ??
+                  Text(
+                    titulo,
+                    textAlign: TextAlign.center,
+                    style: estiloTitulo(
+                      compacto ? (baixa ? 17 : 19) : (baixa ? 20 : 23),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
             ),
           ],
         ),

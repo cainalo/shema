@@ -22,6 +22,10 @@ import 'icones_principais.dart';
 class MarcaCores {
   static const noite = Color(0xFF0D0F16);
   static const dourado = Color(0xFFFFB81F);
+
+  /// Dourado vivo, saturado e luminoso: o traço da Aparecida
+  /// no terço, que o Cainã pediu mais vivo que o dourado claro.
+  static const douradoVivo = Color(0xFFFFC21F);
   static const douradoClaro = Color(0xFFF6D47C);
   static const marfim = Color(0xFFFFF3DC);
   static const tinta = Color(0xFF17110C);
@@ -189,6 +193,193 @@ class _MarcaPainter extends CustomPainter {
       old.corChama != corChama ||
       old.corLateral != corLateral ||
       old.corCruz != corCruz;
+}
+
+/// Ícone dourado de Nossa Senhora Aparecida, vetor original em
+/// código (pedido do Cainã, 2026-12-21: no topo do terço, só o
+/// ícone, sem o título "Terço guiado", dentro da volta e sem
+/// card atrás). Redesenhado minimalista a pedido dele: uma só
+/// linha fina em dourado vivo sobre a caverna escura — cruz e coroa
+/// simples, cabeça no topo, rosto sereno e vazio, véu
+/// descendo aos ombros, manto numa silhueta só com a abertura
+/// central, mãos postas com o tercinho e uma linha de base.
+/// Sem preenchimento pesado, sem boca, sem bordado: o detalhe
+/// está na proporção e no respiro. Nenhuma imagem ou obra é
+/// copiada; é desenho próprio, simétrico, na linguagem da casa.
+class IconeNossaSenhoraAparecida extends StatelessWidget {
+  const IconeNossaSenhoraAparecida({super.key, this.altura = 36});
+
+  /// Altura do ícone; a largura acompanha a proporção da imagem.
+  final double altura;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Nossa Senhora Aparecida',
+      child: SizedBox(
+        width: altura * 0.72,
+        height: altura,
+        child: const CustomPaint(painter: _AparecidaPainter()),
+      ),
+    );
+  }
+}
+
+class _AparecidaPainter extends CustomPainter {
+  const _AparecidaPainter();
+
+  // Dourado vivo a pedido do Cainã: linha saturada e luminosa
+  // sobre a caverna preta, acento um tom mais fundo para a
+  // coroa e as cruzes se destacarem sem pesar.
+  static const _ouro = Color(0xFFFFAA00);
+  static const _linha = MarcaCores.douradoVivo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Grade 72x100. Linha única, fina e dourada; cabeça no
+    // topo (centro y=27, queixo y=36,5), ombros em y=39 e o
+    // manto abrindo em uma curva só até a barra em y=89.
+    canvas.scale(size.width / 72, size.height / 100);
+
+    Paint traco(Color cor, double largura) => Paint()
+      ..color = cor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = largura
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final principal = traco(_linha, 2.0);
+    final fina = traco(_linha.withValues(alpha: .78), 1.5);
+    final acento = traco(_ouro, 2.0);
+
+    // Manto: silhueta única, dos ombros à barra, com um véu
+    // de ouro quase invisível dentro para assentar no fundo.
+    final manto = Path()
+      ..moveTo(36, 42.5)
+      ..cubicTo(31, 40.5, 27.5, 39.5, 25.5, 41)
+      ..cubicTo(20, 53, 15.8, 70, 12.8, 87)
+      ..quadraticBezierTo(36, 91.5, 59.2, 87)
+      ..cubicTo(56.2, 70, 52, 53, 46.5, 41)
+      ..cubicTo(44.5, 39.5, 41, 40.5, 36, 42.5)
+      ..close();
+    canvas.drawPath(manto, principal);
+
+    // Abertura do manto: duas curvas finas descendo do peito
+    // à barra, marcando a túnica sem preencher nada.
+    for (final lado in [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(36 + lado * 4.8, 44.2)
+          ..cubicTo(
+            36 + lado * 8,
+            58,
+            36 + lado * 9.5,
+            73,
+            36 + lado * 10.5,
+            87.5,
+          ),
+        fina,
+      );
+    }
+
+    // Duas estrelinhas do manto, pequenas e baixas.
+    void estrela(double cx, double cy) {
+      const r = 2.3;
+      final p = Path()
+        ..moveTo(cx, cy - r)
+        ..quadraticBezierTo(cx, cy, cx + r, cy)
+        ..quadraticBezierTo(cx, cy, cx, cy + r)
+        ..quadraticBezierTo(cx, cy, cx - r, cy)
+        ..quadraticBezierTo(cx, cy, cx, cy - r)
+        ..close();
+      canvas.drawPath(p, Paint()..color = _linha);
+    }
+
+    estrela(20.5, 71);
+    estrela(51.5, 71);
+
+    // Mãos postas: uma amêndoa fina no peito, com a linha do
+    // meio, e o tercinho pendendo dela em três contas e cruz.
+    final maos = Path()
+      ..moveTo(36, 47.5)
+      ..cubicTo(38.6, 51, 38.8, 55.5, 36, 59.5)
+      ..cubicTo(33.2, 55.5, 33.4, 51, 36, 47.5)
+      ..close();
+    canvas.drawPath(maos, traco(_linha, 1.5));
+    canvas.drawLine(const Offset(36, 49.8), const Offset(36, 57.2), fina);
+    for (var i = 0; i < 3; i++) {
+      canvas.drawCircle(
+        Offset(36, 63.5 + i * 3.4),
+        1.15,
+        Paint()..color = _linha,
+      );
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(36, 72.5)
+        ..lineTo(36, 77.5)
+        ..moveTo(33.8, 74.6)
+        ..lineTo(38.2, 74.6),
+      acento,
+    );
+
+    // Véu: duas curvas suaves dos lados da coroa descendo
+    // até os ombros do manto, abertas — sem fechar embaixo,
+    // para nenhuma linha atravessar o peito.
+    for (final lado in [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(36 + lado * 8, 17.5)
+          ..cubicTo(
+            36 + lado * 10.4,
+            25,
+            36 + lado * 11,
+            33,
+            36 + lado * 10.6,
+            40.8,
+          ),
+        fina,
+      );
+    }
+
+    // Rosto: oval sereno e vazio no topo, sem olhos nem
+    // boca — o silêncio do ícone, sem traço de desenho.
+    final rosto = Rect.fromCenter(
+      center: const Offset(36, 27),
+      width: 14.5,
+      height: 19,
+    );
+    canvas.drawOval(rosto, principal);
+
+    // Coroa: um arco fino sobre a cabeça e três contas, a do
+    // meio mais alta, com a cruz acima de tudo.
+    canvas.drawPath(
+      Path()
+        ..moveTo(27.5, 17.5)
+        ..quadraticBezierTo(36, 21.5, 44.5, 17.5),
+      acento,
+    );
+    for (final (cx, cy, r) in [
+      (29.5, 15.2, 1.35),
+      (36.0, 13.6, 1.55),
+      (42.5, 15.2, 1.35),
+    ]) {
+      canvas.drawCircle(Offset(cx, cy), r, Paint()..color = _ouro);
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(36, 1.2)
+        ..lineTo(36, 8)
+        ..moveTo(33.2, 4)
+        ..lineTo(38.8, 4),
+      acento,
+    );
+
+    // Base: uma linha só, assentando a imagem.
+    canvas.drawLine(const Offset(25, 95), const Offset(47, 95), fina);
+  }
+
+  @override
+  bool shouldRepaint(_AparecidaPainter old) => false;
 }
 
 /// Wordmark "shemá": minúsculas serifadas, acento do á na cor do tempo.

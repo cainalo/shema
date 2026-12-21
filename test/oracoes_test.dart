@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shema/avatar.dart';
+import 'package:shema/marca.dart';
+import 'package:shema/biblia.dart';
 import 'package:shema/models.dart';
 import 'package:shema/oracoes.dart';
 import 'package:shema/screens.dart';
@@ -146,6 +148,73 @@ void main() {
       }
     });
 
+    test(
+      'mistérios têm reflexão e leitura completa, voz lê a reflexão',
+      () async {
+        final biblia = await Biblia.carregar();
+        var total = 0;
+        for (final conjunto in ConjuntoMisterios.values) {
+          for (final misterio in misteriosDoTerco[conjunto]!) {
+            total++;
+            expect(
+              misterio.leitura.length,
+              greaterThan(20),
+              reason: misterio.titulo,
+            );
+            expect(misterio.leituraLatim, isNotEmpty, reason: misterio.titulo);
+            expect(
+              misterio.explicacao.length,
+              greaterThan(50),
+              reason: misterio.titulo,
+            );
+            expect(
+              misterio.explicacaoLatim,
+              isNotEmpty,
+              reason: misterio.titulo,
+            );
+            // Leitura é o texto da Bíblia embutida, versículo a versículo.
+            final versiculos = biblia.resolver(misterio.leituraReferencia);
+            expect(versiculos, isNotEmpty, reason: misterio.leituraReferencia);
+            expect(
+              misterio.leitura,
+              versiculos.map((v) => v.texto).join(' '),
+              reason: misterio.titulo,
+            );
+            // A referência completa resolve na passagem inteira,
+            // para o modal de leitura do mistério.
+            final passagem = biblia.resolver(misterio.referencia);
+            expect(passagem, isNotEmpty, reason: misterio.referencia);
+            expect(
+              passagem.map((v) => v.texto).join(' '),
+              contains(misterio.leitura.split(' ').take(4).join(' ')),
+              reason: misterio.titulo,
+            );
+          }
+          // Todo passo tem texto para a voz: oração gravada ou TTS.
+          // No mistério a voz lê título, reflexão e fruto — a
+          // leitura não entra no terço, só no modal.
+          for (final passo in passosDoTerco(conjunto)) {
+            expect(passo.texto, isNotEmpty, reason: passo.titulo);
+            expect(passo.textoLatim, isNotEmpty, reason: passo.titulo);
+            if (passo.tipo == TipoPassoTerco.misterio) {
+              expect(passo.texto, contains(passo.misterio!.explicacao));
+              expect(passo.texto, contains(passo.misterio!.fruto));
+              expect(passo.texto, isNot(contains(passo.misterio!.leitura)));
+              expect(
+                passo.textoLatim,
+                contains(passo.misterio!.explicacaoLatim),
+              );
+              expect(
+                passo.textoLatim,
+                isNot(contains(passo.misterio!.leituraLatim)),
+              );
+            }
+          }
+        }
+        expect(total, 20);
+      },
+    );
+
     test('cada passo cai na sua conta do terço em volta da tela', () {
       final passos = passosDoTerco(ConjuntoMisterios.gozosos);
       ContaTerco conta(TipoPassoTerco tipo, {int? dezena, int? conta}) =>
@@ -200,6 +269,95 @@ void main() {
       );
       expect(conta(TipoPassoTerco.salveRainha).lugar, LugarContaTerco.medalha);
       expect(conta(TipoPassoTerco.conclusao).lugar, LugarContaTerco.cruz);
+    });
+
+    test('geometria do terço sobe, quadrada e sem conta sobreposta', () {
+      for (final tamanho in const [
+        Size(390, 768),
+        Size(360, 700),
+        Size(796, 366),
+        Size(740, 340),
+      ]) {
+        final geo = geometriaTerco(tamanho);
+        final deitado = tamanho.height < 520;
+        // Sem card no topo e com ela dentro da volta: a volta
+        // ocupa o espaço superior da tela.
+        expect(geo.topoVolta, deitado ? 12 : 14, reason: '$tamanho');
+        // Bordas quadradas: conta do topo e da lateral encostam
+        // nas bordas da volta, sem o arco desperdiçar os cantos.
+        final topoConta = geo.centrosVolta
+            .map((c) => c.dy)
+            .reduce((a, b) => a < b ? a : b);
+        final esquerdaConta = geo.centrosVolta
+            .map((c) => c.dx)
+            .reduce((a, b) => a < b ? a : b);
+        expect(topoConta - geo.topoVolta, lessThan(14), reason: '$tamanho');
+        expect(esquerdaConta, lessThan(24), reason: '$tamanho');
+
+        void semSobrepor(
+          Offset a,
+          double raioA,
+          Offset b,
+          double raioB,
+          String onde,
+        ) {
+          // Folga de verdade entre as bolinhas — o Cainã viu no
+          // aparelho as do início ainda muito coladas. Além do
+          // crescimento da conta atual (+.9), sobram pelo menos
+          // 4 de respiro entre uma conta e a vizinha.
+          expect(
+            (a - b).distance,
+            greaterThan(raioA + raioB + 4),
+            reason: '$onde em $tamanho',
+          );
+        }
+
+        // Volta inteira, com o entremeio como 55ª conta do laço.
+        for (var i = 0; i < geo.centrosVolta.length - 1; i++) {
+          semSobrepor(
+            geo.centrosVolta[i],
+            geo.raioDaVolta(i),
+            geo.centrosVolta[i + 1],
+            geo.raioDaVolta(i + 1),
+            'volta $i',
+          );
+        }
+        semSobrepor(
+          geo.medalha,
+          geo.raioMedalha,
+          geo.centrosVolta.first,
+          geo.raioDaVolta(0),
+          'antes do entremeio, direita',
+        );
+        semSobrepor(
+          geo.medalha,
+          geo.raioMedalha,
+          geo.centrosVolta.last,
+          geo.raioDaVolta(geo.centrosVolta.length - 1),
+          'antes do entremeio, esquerda',
+        );
+        // Pendente: medalha, três Ave Marias e Pai Nosso.
+        final pendente = <(Offset, double)>[
+          (geo.medalha, geo.raioMedalha),
+          for (final c in geo.pendentes) (c, geo.raioPendentePequena),
+          (geo.grandePendente, geo.raioPendenteGrande),
+        ];
+        for (var i = 0; i < pendente.length - 1; i++) {
+          semSobrepor(
+            pendente[i].$1,
+            pendente[i].$2,
+            pendente[i + 1].$1,
+            pendente[i + 1].$2,
+            'pendente $i',
+          );
+        }
+        // Cruz separada da conta grande do pendente.
+        expect(
+          (geo.cruz - geo.grandePendente).distance,
+          greaterThan(geo.raioPendenteGrande + (deitado ? 8 : 12.5) + 2),
+          reason: 'cruz em $tamanho',
+        );
+      }
     });
 
     test('voz limpa marcas e prioriza pt/latim', () {
@@ -321,6 +479,35 @@ void main() {
       await tester.pump();
       expect(find.text('Sinal da cruz'), findsOneWidget);
       expect(find.textContaining('Em nome do Pai'), findsOneWidget);
+      // Sem card atrás dela: nada de cabeçalho nem de "Terço
+      // guiado" escrito; a Aparecida fica dentro da volta,
+      // centrada e sempre no meio da altura entre as contas do
+      // topo (base delas em ~22) e o começo do texto, e a
+      // oração na serifada dourada.
+      expect(find.byType(Cabecalho), findsNothing);
+      expect(find.text('Terço guiado'), findsNothing);
+      expect(find.byType(IconeNossaSenhoraAparecida), findsOneWidget);
+      expect(
+        tester.getCenter(find.byType(IconeNossaSenhoraAparecida)).dx,
+        closeTo(195, 2),
+      );
+      final topoTexto = tester.getTopLeft(find.text('Sinal da cruz')).dy;
+      expect(
+        tester.getCenter(find.byType(IconeNossaSenhoraAparecida)).dy,
+        closeTo((22 + topoTexto) / 2, 8),
+      );
+      // Dourado vivo no traço dela, não o dourado claro fosco.
+      expect(MarcaCores.douradoVivo, const Color(0xFFFFC21F));
+      expect(
+        tester.getSize(find.byType(IconeNossaSenhoraAparecida)).height,
+        greaterThan(50),
+      );
+      final titulo = tester.widget<Text>(find.text('Sinal da cruz'));
+      expect(titulo.style?.fontFamily, 'ShemaSerif');
+      expect(titulo.style?.color, ShemaColors.douradoClaro);
+      final corpo = tester.widget<Text>(find.textContaining('Em nome do Pai'));
+      expect(corpo.style?.fontFamily, 'ShemaSerif');
+      expect(corpo.textAlign, TextAlign.justify);
       // Oração larga dentro da volta e filtro de idioma embaixo,
       // junto dos outros botões (não mais no topo).
       expect(
@@ -349,6 +536,78 @@ void main() {
       await tester.tap(find.text('Ouvir · Serena'));
       await tester.pump();
       expect(voz.falas.single.texto, contains('Em nome do Pai'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('mistério mostra reflexão sem leitura, botão abre modal', (
+      tester,
+    ) async {
+      await aparelho(tester, const Size(390, 844));
+      final store = ShemaStore();
+      store.perfil.vozAutomaticaTerco = true;
+      final voz = _VozFalsa();
+      final passos = passosDoTerco(ConjuntoMisterios.gozosos);
+      final indice = passos.indexWhere(
+        (p) => p.tipo == TipoPassoTerco.misterio && p.dezena == 1,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: shemaTheme(),
+          home: TercoScreen(
+            store: store,
+            conjunto: ConjuntoMisterios.gozosos,
+            passoInicial: indice,
+            voz: voz,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('A Anunciação do Anjo a Maria'), findsOneWidget);
+      // No mistério também: ela no meio da altura entre as
+      // contas do topo e o começo do texto.
+      final topoMisterio = tester
+          .getTopLeft(find.textContaining('1º mistério'))
+          .dy;
+      expect(
+        tester.getCenter(find.byType(IconeNossaSenhoraAparecida)).dy,
+        closeTo((22 + topoMisterio) / 2, 8),
+      );
+      // Reflexão e fruto na tela; a leitura não aparece no terço.
+      expect(find.textContaining('Maria escuta, acredita'), findsOneWidget);
+      expect(find.text('Fruto: Humildade'), findsOneWidget);
+      expect(find.textContaining('Eis aqui a serva do Senhor'), findsNothing);
+      expect(find.text('Lc 1,38'), findsNothing);
+      expect(find.text('Ler a passagem · Lc 1,26-38'), findsOneWidget);
+      // Voz automática leu título, reflexão e fruto, sem a leitura.
+      expect(voz.falas, hasLength(1));
+      expect(voz.falas.single.texto, contains('Maria escuta, acredita'));
+      expect(voz.falas.single.texto, contains('Humildade'));
+      expect(
+        voz.falas.single.texto,
+        isNot(contains('Eis aqui a serva do Senhor')),
+      );
+      // Botão abre o modal com a passagem completa, sem avançar.
+      await tester.tap(find.text('Ler a passagem · Lc 1,26-38'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Lc 1,26-38'), findsOneWidget);
+      expect(find.textContaining('Gabriel'), findsWidgets);
+      expect(find.textContaining('Eis aqui a serva do Senhor'), findsWidgets);
+      expect(find.text('Ouvir a leitura'), findsOneWidget);
+      expect(store.perfil.tercoPasso, isNot(indice + 1));
+      await tester.tap(find.text('Fechar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ler a passagem · Lc 1,26-38'), findsOneWidget);
+      // Avançar lê a Ave Maria; voltar relê a reflexão do mistério.
+      await tester.tap(find.text('Próxima conta'));
+      await tester.pump();
+      await tester.pump();
+      expect(voz.falas.last.texto, contains('cheia de graça'));
+      await tester.tap(find.byTooltip('Conta anterior'));
+      await tester.pump();
+      await tester.pump();
+      expect(voz.falas.last.texto, contains('Maria escuta, acredita'));
       expect(tester.takeException(), isNull);
     });
 
@@ -402,6 +661,10 @@ void main() {
         ),
       );
       await tester.pump();
+      // Início do terço também: só o ícone, sem card nem título.
+      expect(find.byType(Cabecalho), findsNothing);
+      expect(find.text('Terço guiado'), findsNothing);
+      expect(find.byType(IconeNossaSenhoraAparecida), findsOneWidget);
       expect(find.text('Serena'), findsOneWidget);
       expect(find.text('Forte'), findsOneWidget);
       await tester.tap(find.text('Forte'));

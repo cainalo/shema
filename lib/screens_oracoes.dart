@@ -1475,7 +1475,25 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
           padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
           child: Column(
             children: [
-              const Cabecalho(titulo: 'Terço guiado'),
+              // Sem card atrás dela: só a Aparecida no topo,
+              // voltar flutuando à esquerda.
+              SizedBox(
+                height: deitado ? 48 : 64,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back, size: 24),
+                        color: ShemaColors.douradoClaro,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
+                    IconeNossaSenhoraAparecida(altura: deitado ? 42 : 52),
+                  ],
+                ),
+              ),
               Expanded(
                 child: deitado
                     ? Row(
@@ -1548,6 +1566,29 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
     );
   }
 }
+
+/// Tipografia da oração no terço: serifada do missal (ShemaSerif,
+/// já embutida e licenciada), título dourado e texto marfim com
+/// respiro — em vez do peso padrão que o Cainã achou feio.
+TextStyle estiloTituloOracaoTerco(double tamanho) => TextStyle(
+  fontFamily: 'ShemaSerif',
+  fontSize: tamanho,
+  fontWeight: FontWeight.w700,
+  letterSpacing: .25,
+  height: 1.12,
+  color: ShemaColors.douradoClaro,
+  shadows: const [Shadow(color: Colors.black54, blurRadius: 12)],
+);
+
+TextStyle estiloTextoOracaoTerco(double tamanho) => TextStyle(
+  fontFamily: 'ShemaSerif',
+  fontSize: tamanho,
+  fontWeight: FontWeight.w700,
+  letterSpacing: .15,
+  height: 1.52,
+  color: ShemaColors.marfim,
+  shadows: const [Shadow(color: Colors.black54, blurRadius: 10)],
+);
 
 class TercoScreen extends StatefulWidget {
   const TercoScreen({
@@ -1643,98 +1684,325 @@ class _TercoScreenState extends State<TercoScreen> {
       _falando = false;
     });
     _guardar();
+    if (widget.store.perfil.vozAutomaticaTerco && !_terminou) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ouvir());
+    }
   }
 
-  /// Oração bem no meio da volta, como na entrada da caverna:
-  /// sem card de fundo, título centrado e texto justificado.
-  /// Tocar na oração avança a conta.
-  Widget _oracaoNoMeio(bool deitado) {
+  /// Mistério abrindo a dezena: título dourado, reflexão
+  /// justificada e o fruto — sem a leitura na tela do terço
+  /// (decisão do Cainã): a passagem completa abre num modal,
+  /// pelo botão. Tocar fora do botão avança a conta.
+  // Bloco de texto com altura própria (shrink-wrap): é isso que
+  // permite à Aparecida ficar sempre no meio da altura entre as
+  // contas do topo e o começo do texto, curto ou longo. Se o
+  // bloco passar da altura máxima, o FittedBox encolhe tudo um
+  // fio, sem corte nem rolagem.
+  Widget _misterioNoMeio(bool deitado, double largura) {
     final passo = _atual;
-    final texto = passo.textoEm(_idioma);
-    return Semantics(
-      button: true,
-      label: 'Próxima conta',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _avancar,
-        child: Padding(
-          // Respiro lateral curto: a oração ocupa quase toda a
-          // largura de dentro da volta, sem encostar nas contas.
-          padding: EdgeInsets.symmetric(
-            horizontal: deitado ? 20 : 12,
-            vertical: deitado ? 12 : 18,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (passo.misterio case final misterio?) ...[
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    misterio.tituloEm(_idioma),
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      color: ShemaColors.douradoClaro,
-                      fontSize: deitado ? 15 : 17,
-                      shadows: const [
-                        Shadow(color: Colors.black54, blurRadius: 10),
-                      ],
-                    ),
+    final misterio = passo.misterio!;
+    final latim = _idioma == IdiomaOracao.latim;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: largura,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              passo.tituloEm(_idioma),
+              textAlign: TextAlign.center,
+              style: estiloTituloOracaoTerco(deitado ? 14 : 16)
+                  .copyWith(fontStyle: FontStyle.italic),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                misterio.tituloEm(_idioma),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: estiloTituloOracaoTerco(deitado ? 22 : 26),
+              ),
+            ),
+            SizedBox(height: deitado ? 10 : 16),
+            Text(
+              misterio.explicacaoEm(_idioma),
+              textAlign: TextAlign.justify,
+              style: estiloTextoOracaoTerco(deitado ? 17 : 20.5),
+            ),
+            SizedBox(height: deitado ? 10 : 14),
+            Text(
+              latim
+                  ? 'Fructus: ${misterio.frutoLatim}'
+                  : 'Fruto: ${misterio.fruto}',
+              textAlign: TextAlign.center,
+              style: estiloTituloOracaoTerco(deitado ? 15 : 17)
+                  .copyWith(fontStyle: FontStyle.italic),
+            ),
+            SizedBox(height: deitado ? 8 : 14),
+            Vidro(
+              raio: BorderRadius.circular(999),
+              elevacao: .8,
+              child: TextButton.icon(
+                icon: const Icon(Icons.menu_book, size: 22),
+                label: Text(
+                  latim
+                      ? 'Lectio · ${misterio.referencia}'
+                      : 'Ler a passagem · ${misterio.referencia}',
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: ShemaColors.douradoClaro,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: deitado ? 7 : 11,
                   ),
                 ),
-                const SizedBox(height: 6),
-              ],
+                onPressed: () => _abrirLeitura(misterio),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Leitura completa do mistério num modal: a passagem inteira
+  /// da referência, versículo a versículo, na Bíblia embutida.
+  /// Em latim vai o versículo central na Vulgata, que é o texto
+  /// latino que o app tem. A voz pode ler a passagem no modal.
+  Future<void> _abrirLeitura(Misterio misterio) async {
+    unawaited(_voz.parar());
+    if (mounted) setState(() => _falando = false);
+    final latim = _idioma == IdiomaOracao.latim;
+    var falandoModal = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (contextoModal) {
+        final altura = MediaQuery.sizeOf(contextoModal).height * .88;
+        return StatefulBuilder(
+          builder: (contextoModal, setModal) => Container(
+            height: altura,
+            decoration: const BoxDecoration(
+              color: Color(0xFF101112),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: ShemaColors.areia.withValues(alpha: .45),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        misterio.tituloEm(_idioma),
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: estiloTituloOracaoTerco(24),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      latim ? misterio.leituraReferencia : misterio.referencia,
+                      textAlign: TextAlign.center,
+                      style: estiloTituloOracaoTerco(16)
+                          .copyWith(fontStyle: FontStyle.italic),
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: latim
+                          ? SingleChildScrollView(
+                              child: Text(
+                                misterio.leituraLatim,
+                                textAlign: TextAlign.justify,
+                                style: estiloTextoOracaoTerco(19)
+                                    .copyWith(fontStyle: FontStyle.italic),
+                              ),
+                            )
+                          : FutureBuilder<Biblia>(
+                              future: Biblia.carregar(),
+                              builder: (context, foto) {
+                                if (!foto.hasData) {
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                }
+                                final versiculos = foto.data!.resolver(
+                                  misterio.referencia,
+                                );
+                                return SingleChildScrollView(
+                                  child: Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        for (final v in versiculos) ...[
+                                          TextSpan(
+                                            text: '${v.numero} ',
+                                            style: estiloTituloOracaoTerco(13),
+                                          ),
+                                          TextSpan(
+                                            text: '${v.texto} ',
+                                            style: estiloTextoOracaoTerco(18.5),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    textAlign: TextAlign.justify,
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                    const SizedBox(height: 14),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Vidro(
+                            raio: BorderRadius.circular(999),
+                            elevacao: .8,
+                            child: TextButton.icon(
+                              icon: Icon(
+                                falandoModal ? Icons.stop : Icons.volume_up,
+                                size: 24,
+                              ),
+                              label: Text(
+                                falandoModal ? 'Parar' : 'Ouvir a leitura',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: ShemaColors.douradoClaro,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 11,
+                                ),
+                              ),
+                              onPressed: () async {
+                                if (falandoModal) {
+                                  await _voz.parar();
+                                  setModal(() => falandoModal = false);
+                                  return;
+                                }
+                                final texto = latim
+                                    ? misterio.leituraLatim
+                                    : (await Biblia.carregar())
+                                          .resolver(misterio.referencia)
+                                          .map((v) => v.texto)
+                                          .join(' ');
+                                if (!contextoModal.mounted) return;
+                                final ok = await _falarTexto(
+                                  contextoModal,
+                                  store: widget.store,
+                                  voz: _voz,
+                                  texto: texto,
+                                  idioma: _idioma,
+                                );
+                                setModal(() => falandoModal = ok);
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Vidro(
+                            raio: BorderRadius.circular(999),
+                            elevacao: .8,
+                            child: TextButton(
+                              onPressed: () {
+                                unawaited(_voz.parar());
+                                Navigator.of(contextoModal).pop();
+                              },
+                              style: TextButton.styleFrom(
+                                foregroundColor: ShemaColors.marfim,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 11,
+                                ),
+                              ),
+                              child: const Text(
+                                'Fechar',
+                                style: TextStyle(fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    unawaited(_voz.parar());
+  }
+
+  Widget _oracaoNoMeio(bool deitado, double largura) {
+    final passo = _atual;
+    if (passo.tipo == TipoPassoTerco.misterio) {
+      return _misterioNoMeio(deitado, largura);
+    }
+    final texto = passo.textoEm(_idioma);
+    // Largura quase toda de dentro da volta, sem encostar nas
+    // contas; altura própria, para ela ficar no meio do vão
+    // entre as contas do topo e o texto.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: largura,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (passo.misterio case final misterio?) ...[
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  passo.tituloEm(_idioma),
+                  misterio.tituloEm(_idioma),
                   maxLines: 1,
                   textAlign: TextAlign.center,
-                  style: estiloTitulo(deitado ? 27 : 32).copyWith(
-                    shadows: const [
-                      Shadow(color: Colors.black54, blurRadius: 12),
-                    ],
-                  ),
+                  style: estiloTituloOracaoTerco(deitado ? 13.5 : 16.5)
+                      .copyWith(fontStyle: FontStyle.italic),
                 ),
               ),
-              SizedBox(height: deitado ? 12 : 14),
-              Flexible(
-                child: Padding(
-                  // Respiro embaixo: oração longa não encosta nas
-                  // contas da base da volta nem na medalha.
-                  padding: EdgeInsets.only(bottom: deitado ? 24 : 28),
-                  child: LayoutBuilder(
-                    builder: (context, limites) => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.center,
-                      child: SizedBox(
-                        width: limites.maxWidth,
-                        child: Text(
-                          texto,
-                          textAlign: TextAlign.justify,
-                          style: TextStyle(
-                            fontSize: switch (texto.length) {
-                              > 420 => deitado ? 15.5 : 17.8,
-                              > 260 => deitado ? 17.5 : 20.5,
-                              _ => deitado ? 20.0 : 25.0,
-                            },
-                            height: 1.45,
-                            fontWeight: FontWeight.w600,
-                            color: ShemaColors.marfim,
-                            shadows: const [
-                              Shadow(color: Colors.black54, blurRadius: 10),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 6),
             ],
-          ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                passo.tituloEm(_idioma),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: estiloTituloOracaoTerco(deitado ? 25 : 30),
+              ),
+            ),
+            SizedBox(height: deitado ? 12 : 14),
+            Text(
+              texto,
+              textAlign: TextAlign.justify,
+              // Serifada é mais larga: um ponto menor mantém a
+              // oração larga sem apertar.
+              style: estiloTextoOracaoTerco(switch (texto.length) {
+                > 420 => deitado ? 14.4 : 16.4,
+                > 260 => deitado ? 16.2 : 18.8,
+                _ => deitado ? 18.5 : 22.5,
+              }),
+            ),
+          ],
         ),
       ),
     );
@@ -1812,6 +2080,10 @@ class _TercoScreenState extends State<TercoScreen> {
       _falando = false;
     });
     _guardar();
+    // Voz automática lê tudo no idioma novo: oração ou mistério.
+    if (widget.store.perfil.vozAutomaticaTerco && !_terminou) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ouvir());
+    }
   }
 
   /// Comandos fora da volta, embaixo, dos dois lados do pendente
@@ -2017,32 +2289,33 @@ class _TercoScreenState extends State<TercoScreen> {
   }
 
   Widget _fim() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AvatarJogador(
-          estilo: widget.store.perfil.estilo.copyWith(
-            personagem: 'peregrina',
-            cor: 2,
-            roupa: 1,
-            acessorio: 'terco',
-            moldura: 'contas',
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AvatarJogador(
+            estilo: widget.store.perfil.estilo.copyWith(
+              personagem: 'peregrina',
+              cor: 2,
+              roupa: 1,
+              acessorio: 'terco',
+              moldura: 'contas',
+            ),
+            tamanho: 150,
+            animado: true,
           ),
-          tamanho: 150,
-          animado: true,
-        ),
-        const SizedBox(height: 16),
-        Text('Amém', style: estiloTitulo(44)),
-        const SizedBox(height: 8),
-        Text(
-          widget.conjunto.tituloEm(_idioma),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontWeight: FontWeight.w800,
-            color: ShemaColors.douradoClaro,
+          const SizedBox(height: 16),
+          Text('Amém', style: estiloTituloOracaoTerco(42)),
+          const SizedBox(height: 8),
+          Text(
+            widget.conjunto.tituloEm(_idioma),
+            textAlign: TextAlign.center,
+            style: estiloTituloOracaoTerco(17)
+                .copyWith(fontStyle: FontStyle.italic),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -2050,13 +2323,13 @@ class _TercoScreenState extends State<TercoScreen> {
   Widget build(BuildContext context) {
     final deitado = MediaQuery.sizeOf(context).height < 520;
     // A volta acompanha o formato da tela na parte de cima; a
-    // oração fica bem no meio, na entrada da caverna, e o pendente
+    // oração fica bem no meio da caverna preta e acinzentada,
+    // sem iluminação no centro, e o pendente
     // desce pelo centro até a cruz, com os botões fora da volta,
     // embaixo, dos lados da cruz.
     return Scaffold(
       body: FundoShema(
-        corCeu: ShemaColors.pastelVinho,
-        forcaCaverna: 1.75,
+        cavernaRealista: true,
         child: Stack(
           children: [
             Positioned.fill(
@@ -2068,26 +2341,70 @@ class _TercoScreenState extends State<TercoScreen> {
                 ),
               ),
             ),
+            Positioned(
+              top: deitado ? 28 : 38,
+              left: deitado ? 34 : 26,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, size: 24),
+                color: ShemaColors.douradoClaro,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+            // Ela dentro do terço, sem card atrás, sempre no
+            // meio da altura entre o texto e o terço (pedido do
+            // Cainã): o bloco de texto tem altura própria e os
+            // vãos de cima e de baixo dividem o que sobra em
+            // partes iguais, com ela centrada no vão de cima —
+            // ou seja, a meio caminho entre as contas do topo e
+            // o começo do texto, seja ele curto ou longo. O topo
+            // da área fica logo abaixo das contas do topo.
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+              padding: EdgeInsets.fromLTRB(14, deitado ? 20 : 24, 14, 10),
               child: Column(
                 children: [
-                  // Sem filtro de idioma no topo: ele fica embaixo,
-                  // com os outros botões, e a volta sobe até logo
-                  // abaixo do cabeçalho.
-                  const Cabecalho(titulo: 'Terço guiado'),
                   Expanded(
-                    child: Padding(
-                      // Laterais curtas para a oração ficar larga
-                      // dentro da volta; topo/base centram a
-                      // oração no meio da volta maior.
-                      padding: EdgeInsets.fromLTRB(
-                        deitado ? 24 : 18,
-                        deitado ? 24 : 17,
-                        deitado ? 24 : 18,
-                        deitado ? 18 : 31,
-                      ),
-                      child: _terminou ? _fim() : _oracaoNoMeio(deitado),
+                    child: LayoutBuilder(
+                      builder: (context, limites) {
+                        final larguraTexto =
+                            limites.maxWidth - (deitado ? 88 : 60);
+                        final conteudo = Column(
+                          children: [
+                            Expanded(
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: IconeNossaSenhoraAparecida(
+                                    altura: deitado ? 52 : 76,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                // Deitado, teto menor: o botão do
+                                // mistério não encosta nas contas
+                                // da base da volta.
+                                maxHeight:
+                                    limites.maxHeight * (deitado ? .54 : .66),
+                              ),
+                              child: _terminou
+                                  ? _fim()
+                                  : _oracaoNoMeio(deitado, larguraTexto),
+                            ),
+                            const Expanded(child: SizedBox.shrink()),
+                          ],
+                        );
+                        if (_terminou) return conteudo;
+                        return Semantics(
+                          button: true,
+                          label: 'Próxima conta',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _avancar,
+                            child: conteudo,
+                          ),
+                        );
+                      },
                     ),
                   ),
                   SizedBox(
@@ -2104,14 +2421,145 @@ class _TercoScreenState extends State<TercoScreen> {
   }
 }
 
-/// Topo da volta das contas: logo abaixo do cabeçalho. O filtro
-/// de idioma saiu do topo e mora embaixo, com os outros botões,
-/// então a volta ocupa a tela quase inteira.
-double _topoVoltaTerco(bool deitado) => deitado ? 68 : 82;
+/// Geometria do terço desenhado em volta da tela, separada do
+/// pintor para o teste conferir que nenhuma conta fica por cima
+/// da outra — sobretudo antes do entremeio, onde o Cainã viu
+/// bolinhas encostadas.
+class GeometriaTerco {
+  const GeometriaTerco({
+    required this.centro,
+    required this.topoVolta,
+    required this.baseVolta,
+    required this.semiLargura,
+    required this.semiAltura,
+    required this.caminho,
+    required this.centrosVolta,
+    required this.medalha,
+    required this.pendentes,
+    required this.grandePendente,
+    required this.cruz,
+    required this.raioPequena,
+    required this.raioGrande,
+    required this.raioMedalha,
+    required this.raioPendentePequena,
+    required this.raioPendenteGrande,
+  });
 
-/// Reserva embaixo da volta: o pendente desce por ela até a cruz
-/// e os botões ficam dos dois lados, fora da volta.
-double _reservaBaixoTerco(bool deitado) => deitado ? 94 : 142;
+  final Offset centro;
+  final double topoVolta;
+  final double baseVolta;
+  final double semiLargura;
+  final double semiAltura;
+
+  /// Pontos do cordão da volta, amostrados a partir da base.
+  final List<Offset> caminho;
+
+  /// Centros das 54 contas da volta, na ordem dos dedos.
+  final List<Offset> centrosVolta;
+  final Offset medalha;
+  final List<Offset> pendentes;
+  final Offset grandePendente;
+  final Offset cruz;
+  final double raioPequena;
+  final double raioGrande;
+  final double raioMedalha;
+  final double raioPendentePequena;
+  final double raioPendenteGrande;
+
+  double raioDaVolta(int indice) =>
+      indice == 10 || indice == 21 || indice == 32 || indice == 43
+      ? raioGrande
+      : raioPequena;
+}
+
+GeometriaTerco geometriaTerco(Size size) {
+  final deitado = size.height < 520;
+  const margem = 12.0;
+  // Sem card no topo e com ela dentro da volta: a volta sobe
+  // até o espaço superior da tela, só com respiro das contas.
+  // Embaixo, reserva maior para o pendente respirar — o Cainã
+  // viu no aparelho as bolinhas do início ainda muito coladas —
+  // com os botões (idioma incluído) dos lados da cruz.
+  final topoVolta = deitado ? 12.0 : 14.0;
+  final reservaBaixo = deitado ? 114.0 : 154.0;
+  final baseVolta = size.height - reservaBaixo;
+  final centro = Offset(size.width / 2, (topoVolta + baseVolta) / 2);
+  final a = size.width / 2 - margem;
+  final b = (baseVolta - topoVolta) / 2;
+
+  // Superelipse bem quadrada: laterais e topo retos, cantos
+  // curtos, abraçando o formato da tela sem desperdiçar os cantos.
+  Offset ponto(double angulo) {
+    const n = 7.0;
+    final c = math.cos(angulo);
+    final s = math.sin(angulo);
+    double sinal(double v) => v < 0 ? -1 : 1;
+    return Offset(
+      centro.dx + a * sinal(c) * math.pow(c.abs(), 2 / n).toDouble(),
+      centro.dy + b * sinal(s) * math.pow(s.abs(), 2 / n).toDouble(),
+    );
+  }
+
+  // Amostra a volta a partir de baixo, no centro, subindo pela
+  // direita: é o caminho dos dedos depois da medalha.
+  const amostras = 720;
+  final caminho = <Offset>[];
+  final distancias = <double>[0];
+  var anterior = ponto(math.pi / 2);
+  caminho.add(anterior);
+  for (var i = 1; i <= amostras; i++) {
+    final atual = ponto(math.pi / 2 - i * math.pi * 2 / amostras);
+    distancias.add(distancias.last + (atual - anterior).distance);
+    caminho.add(atual);
+    anterior = atual;
+  }
+  final perimetro = distancias.last;
+  Offset naVolta(double fracao) {
+    final alvo = fracao * perimetro;
+    var i = 1;
+    while (i < distancias.length - 1 && distancias[i] < alvo) {
+      i++;
+    }
+    final trecho = distancias[i] - distancias[i - 1];
+    final t = trecho == 0 ? 0.0 : (alvo - distancias[i - 1]) / trecho;
+    return Offset.lerp(caminho[i - 1], caminho[i], t)!;
+  }
+
+  // O entremeio é a 55ª conta do laço: o vão da base vale um
+  // espaçamento de conta, então as vizinhas da medalha ficam à
+  // mesma distância de todas as outras — nada colado nem buraco.
+  final vao = (perimetro / (totalContasVoltaTerco + 1)) / perimetro;
+  final centrosVolta = [
+    for (var i = 0; i < totalContasVoltaTerco; i++)
+      naVolta(vao / 2 + (i + .5) / totalContasVoltaTerco * (1 - vao)),
+  ];
+
+  final medalha = Offset(centro.dx, baseVolta);
+  // Pendente com passo bem folgado e contas um fio menores que
+  // as da volta: medalha, três Ave Marias e Pai Nosso separados
+  // de verdade, mesmo com a conta atual um pouco maior.
+  final passoPendente = deitado ? 20.5 : 26.5;
+  return GeometriaTerco(
+    centro: centro,
+    topoVolta: topoVolta,
+    baseVolta: baseVolta,
+    semiLargura: a,
+    semiAltura: b,
+    caminho: caminho,
+    centrosVolta: centrosVolta,
+    medalha: medalha,
+    pendentes: [
+      for (var i = 1; i <= 3; i++) medalha + Offset(0, passoPendente * i),
+    ],
+    grandePendente: medalha + Offset(0, passoPendente * 4),
+    cruz: Offset(centro.dx, size.height - (deitado ? 12 : 16)),
+    raioPequena: deitado ? 6.9 : 8.2,
+    raioGrande: deitado ? 10.0 : 11.6,
+    raioMedalha: deitado ? 9.8 : 12.0,
+    raioPendentePequena: deitado ? 6.2 : 7.4,
+    raioPendenteGrande: deitado ? 9.0 : 10.4,
+  );
+}
 
 class _TercoVoltaPainter extends CustomPainter {
   _TercoVoltaPainter({
@@ -2147,100 +2595,8 @@ class _TercoVoltaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final deitado = size.height < 520;
-    final margem = deitado ? 13.0 : 15.0;
-    // A volta acompanha o formato da tela, mas fica acima dos
-    // comandos: cabeçalho fora, em cima, e embaixo a reserva do
-    // pendente com os botões (idioma incluído) dos lados da cruz.
-    final topoVolta = _topoVoltaTerco(deitado);
-    final baseVolta = size.height - _reservaBaixoTerco(deitado);
-    final centro = Offset(size.width / 2, (topoVolta + baseVolta) / 2);
-    final a = size.width / 2 - margem;
-    final b = (baseVolta - topoVolta) / 2;
-
-    // Superelipse: retângulo arredondado que abraça a tela.
-    Offset ponto(double angulo) {
-      const n = 4.2;
-      final c = math.cos(angulo);
-      final s = math.sin(angulo);
-      double sinal(double v) => v < 0 ? -1 : 1;
-      return Offset(
-        centro.dx + a * sinal(c) * math.pow(c.abs(), 2 / n).toDouble(),
-        centro.dy + b * sinal(s) * math.pow(s.abs(), 2 / n).toDouble(),
-      );
-    }
-
-    // Amostra a volta a partir de baixo, no centro, subindo pela
-    // direita: é o caminho dos dedos depois da medalha.
-    const amostras = 720;
-    final caminho = <Offset>[];
-    final distancias = <double>[0];
-    var anterior = ponto(math.pi / 2);
-    caminho.add(anterior);
-    for (var i = 1; i <= amostras; i++) {
-      final atual = ponto(math.pi / 2 - i * math.pi * 2 / amostras);
-      distancias.add(distancias.last + (atual - anterior).distance);
-      caminho.add(atual);
-      anterior = atual;
-    }
-    final perimetro = distancias.last;
-    Offset naVolta(double fracao) {
-      final alvo = fracao * perimetro;
-      var i = 1;
-      while (i < distancias.length - 1 && distancias[i] < alvo) {
-        i++;
-      }
-      final trecho = distancias[i] - distancias[i - 1];
-      final t = trecho == 0 ? 0.0 : (alvo - distancias[i - 1]) / trecho;
-      return Offset.lerp(caminho[i - 1], caminho[i], t)!;
-    }
-
-    // Entrada da caverna bem no meio da volta: luz quente e
-    // arco de pedra atrás da oração, sem card por cima dela.
-    final entrada = Rect.fromCenter(
-      center: centro,
-      width: a * 1.80,
-      height: b * 1.78,
-    );
-    canvas.drawOval(
-      entrada,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            ShemaColors.dourado.withValues(alpha: .20),
-            ShemaColors.vinho.withValues(alpha: .12),
-            Colors.transparent,
-          ],
-          stops: const [0, .55, 1],
-        ).createShader(entrada),
-    );
-    final arcoEntrada = Path()
-      ..moveTo(centro.dx - a * .82, baseVolta - 6)
-      ..quadraticBezierTo(
-        centro.dx - a * .88,
-        centro.dy - b * .42,
-        centro.dx - a * .38,
-        topoVolta + b * .20,
-      )
-      ..quadraticBezierTo(
-        centro.dx,
-        topoVolta + 2,
-        centro.dx + a * .38,
-        topoVolta + b * .20,
-      )
-      ..quadraticBezierTo(
-        centro.dx + a * .88,
-        centro.dy - b * .42,
-        centro.dx + a * .82,
-        baseVolta - 6,
-      );
-    canvas.drawPath(
-      arcoEntrada,
-      Paint()
-        ..color = ShemaColors.douradoClaro.withValues(alpha: .20)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round,
-    );
+    final geo = geometriaTerco(size);
+    final caminho = geo.caminho;
 
     // Cordão.
     final cordao = Path()..moveTo(caminho.first.dx, caminho.first.dy);
@@ -2256,11 +2612,21 @@ class _TercoVoltaPainter extends CustomPainter {
         ..strokeWidth = 2.7,
     );
 
+    // Fio do pendente e ligação da medalha com as vizinhas da
+    // volta, desenhados já aqui, antes de qualquer bolinha: o
+    // Cainã viu no aparelho o fio passando por cima da primeira
+    // conta de cada lado depois do entremeio, porque a ligação
+    // era desenhada depois das contas da volta.
+    final fioPendente = Paint()
+      ..color = ShemaColors.dourado.withValues(alpha: .78)
+      ..strokeWidth = 2.7
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(geo.medalha, geo.cruz, fioPendente);
+    canvas.drawLine(geo.medalha, geo.centrosVolta.first, fioPendente);
+    canvas.drawLine(geo.medalha, geo.centrosVolta.last, fioPendente);
+
     final atual = _atual;
     final fase = _fase;
-    // Contas um pouco maiores, acompanhando a volta maior.
-    final raioPequena = deitado ? 7.2 : 8.6;
-    final raioGrande = deitado ? 10.4 : 12.2;
 
     void conta(
       Offset pos,
@@ -2274,18 +2640,20 @@ class _TercoVoltaPainter extends CustomPainter {
       // em qualquer estado: Ave Maria marfim/rosa, Pai Nosso
       // sempre azul, medalha dourada, atual com halo dourado.
       if (estado == 1) {
+        // Halo contido: marca a conta sem invadir as vizinhas,
+        // sobretudo no pendente antes do entremeio.
         canvas.drawCircle(
           pos,
-          raio + 9,
-          Paint()..color = ShemaColors.dourado.withValues(alpha: .34),
+          raio + 6,
+          Paint()..color = ShemaColors.dourado.withValues(alpha: .30),
         );
         canvas.drawCircle(
           pos,
-          raio + 4,
+          raio + 3,
           Paint()
             ..color = ShemaColors.dourado
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 3,
+            ..strokeWidth = 2.6,
         );
       }
       canvas.drawCircle(
@@ -2312,12 +2680,12 @@ class _TercoVoltaPainter extends CustomPainter {
             };
       canvas.drawCircle(
         pos,
-        estado == 1 ? raio + 2.2 : raio,
+        estado == 1 ? raio + .9 : raio,
         Paint()..color = cor,
       );
       canvas.drawCircle(
         pos,
-        estado == 1 ? raio + 2.2 : raio,
+        estado == 1 ? raio + .9 : raio,
         Paint()
           ..color = ShemaColors.tinta.withValues(alpha: .55)
           ..style = PaintingStyle.stroke
@@ -2331,15 +2699,12 @@ class _TercoVoltaPainter extends CustomPainter {
       );
     }
 
-    // Volta das cinco dezenas.
+    // Volta das cinco dezenas, nos centros da geometria: o
+    // entremeio entra como 55ª conta, sem buraco nem conta colada.
     final indiceAtualVolta = atual?.lugar == LugarContaTerco.volta
         ? atual!.indice
         : null;
-    // Vão embaixo, no centro, para a medalha e o pendente passarem
-    // sem conta da volta colada na cruz.
-    final vao = (deitado ? 82 : 96) / perimetro;
     for (var i = 0; i < totalContasVoltaTerco; i++) {
-      final fracao = vao / 2 + (i + .5) / totalContasVoltaTerco * (1 - vao);
       final grande = i == 10 || i == 21 || i == 32 || i == 43;
       final estado = _terminou || fase == 2
           ? 2
@@ -2349,8 +2714,8 @@ class _TercoVoltaPainter extends CustomPainter {
           ? 1
           : (indiceAtualVolta != null && i < indiceAtualVolta ? 2 : 0);
       conta(
-        naVolta(fracao),
-        grande ? raioGrande : raioPequena,
+        geo.centrosVolta[i],
+        geo.raioDaVolta(i),
         estado: estado,
         paiNosso: grande,
       );
@@ -2359,29 +2724,10 @@ class _TercoVoltaPainter extends CustomPainter {
     // Pendente para baixo, em formato de terço: medalha na base
     // da volta, três Ave Marias, Pai Nosso azul e cruz embaixo,
     // no centro, entre os botões.
-    final medalhaCentro = Offset(centro.dx, baseVolta);
-    final pendentes = deitado
-        ? [
-            medalhaCentro + const Offset(0, 18),
-            medalhaCentro + const Offset(0, 32),
-            medalhaCentro + const Offset(0, 46),
-          ]
-        : [
-            medalhaCentro + const Offset(0, 24),
-            medalhaCentro + const Offset(0, 47),
-            medalhaCentro + const Offset(0, 70),
-          ];
-    final grandeCentro = medalhaCentro + Offset(0, deitado ? 60 : 93);
-    final cruzCentro = Offset(centro.dx, size.height - (deitado ? 10 : 20));
-
-    final fioPendente = Paint()
-      ..color = ShemaColors.dourado.withValues(alpha: .78)
-      ..strokeWidth = 2.7
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(medalhaCentro, cruzCentro, fioPendente);
-    // Ligação da medalha com a volta, dos dois lados.
-    canvas.drawLine(medalhaCentro, naVolta(vao / 2), fioPendente);
-    canvas.drawLine(medalhaCentro, naVolta(1 - vao / 2), fioPendente);
+    final medalhaCentro = geo.medalha;
+    final pendentes = geo.pendentes;
+    final grandeCentro = geo.grandePendente;
+    final cruzCentro = geo.cruz;
 
     int estadoPendente(LugarContaTerco lugar, [int indice = 0]) {
       if (_terminou) return 2;
@@ -2424,7 +2770,7 @@ class _TercoVoltaPainter extends CustomPainter {
     final estadoMedalha = estadoPendente(LugarContaTerco.medalha);
     conta(
       medalhaCentro,
-      raioGrande + 2,
+      geo.raioMedalha,
       estado: estadoMedalha,
       brilho: false,
       medalha: true,
@@ -2460,13 +2806,13 @@ class _TercoVoltaPainter extends CustomPainter {
     for (var i = 0; i < 3; i++) {
       conta(
         pendentes[i],
-        raioPequena,
+        geo.raioPendentePequena,
         estado: estadoPendente(LugarContaTerco.pendente, i),
       );
     }
     conta(
       grandeCentro,
-      raioGrande,
+      geo.raioPendenteGrande,
       estado: estadoPendente(LugarContaTerco.pendenteGrande),
       paiNosso: true,
     );
@@ -2476,7 +2822,7 @@ class _TercoVoltaPainter extends CustomPainter {
     if (estadoCruz == 1) {
       canvas.drawCircle(
         cruzCentro,
-        17,
+        deitado ? 12 : 15,
         Paint()..color = ShemaColors.dourado.withValues(alpha: .30),
       );
     }
@@ -2488,7 +2834,7 @@ class _TercoVoltaPainter extends CustomPainter {
       }
       ..strokeWidth = 5.5
       ..strokeCap = StrokeCap.round;
-    final meiaCruz = deitado ? 9.0 : 14.0;
+    final meiaCruz = deitado ? 8.0 : 12.5;
     canvas.drawLine(
       cruzCentro + Offset(0, -meiaCruz),
       cruzCentro + Offset(0, meiaCruz),

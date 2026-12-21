@@ -824,10 +824,19 @@ class SimboloShema extends StatelessWidget {
 /// tinge a pedra e a luz que entra; o centro fica escuro e quieto
 /// para o conteúdo ler bem. Nenhuma imagem de fundo.
 class FundoShema extends StatelessWidget {
-  const FundoShema({super.key, required this.child, this.corCeu});
+  const FundoShema({
+    super.key,
+    required this.child,
+    this.corCeu,
+    this.forcaCaverna = 1,
+  });
 
   final Widget child;
   final Color? corCeu;
+
+  /// 1 é a caverna suave do estilo limpo; acima disso a pedra,
+  /// as bocas e a luz da gruta aparecem mais (terço: 1.75).
+  final double forcaCaverna;
 
   @override
   Widget build(BuildContext context) {
@@ -840,7 +849,12 @@ class FundoShema extends StatelessWidget {
       children: [
         RepaintBoundary(
           child: CustomPaint(
-            painter: _FundoPainter(ceu, paleta, suave: estiloLimpoAtivo),
+            painter: _FundoPainter(
+              ceu,
+              paleta,
+              suave: estiloLimpoAtivo,
+              forcaCaverna: forcaCaverna,
+            ),
           ),
         ),
         SafeArea(child: child),
@@ -850,15 +864,21 @@ class FundoShema extends StatelessWidget {
 }
 
 class _FundoPainter extends CustomPainter {
-  _FundoPainter(this.corCeu, this.paleta, {this.suave = false});
+  _FundoPainter(
+    this.corCeu,
+    this.paleta, {
+    this.suave = false,
+    this.forcaCaverna = 1,
+  });
   final Color corCeu;
   final PaletaLiturgica paleta;
+  final double forcaCaverna;
 
   /// Estilo limpo aprovado: a mesma caverna, bem mais suave e
   /// escura, sobre a tonalidade quase preta do fundo limpo.
   final bool suave;
 
-  double get _forca => suave ? 0.32 : 1.0;
+  double get _forca => (suave ? 0.32 : 1.0) * forcaCaverna;
 
   // Ruído determinístico: a mesma caverna em toda página e print,
   // sem depender de Random a cada pintura.
@@ -877,11 +897,13 @@ class _FundoPainter extends CustomPainter {
     var luz = Color.lerp(corCeu, paleta.acento, .42)!;
     if (suave) {
       // Pedra e luz puxadas para o quase preto: textura presente,
-      // sem competir com o conteúdo.
-      pedraClara = Color.lerp(pedraClara, ShemaColors.fundoLimpo, .62)!;
-      pedra = Color.lerp(pedra, ShemaColors.fundoLimpo, .68)!;
-      pedraFunda = Color.lerp(pedraFunda, ShemaColors.fundoLimpo, .55)!;
-      luz = Color.lerp(luz, ShemaColors.fundoLimpo, .78)!;
+      // sem competir com o conteúdo. Com forcaCaverna maior a
+      // mistura recua e a gruta aparece mais.
+      final recuo = (forcaCaverna - 1).clamp(0.0, 1.0) * .30;
+      pedraClara = Color.lerp(pedraClara, ShemaColors.fundoLimpo, .62 - recuo)!;
+      pedra = Color.lerp(pedra, ShemaColors.fundoLimpo, .68 - recuo)!;
+      pedraFunda = Color.lerp(pedraFunda, ShemaColors.fundoLimpo, .55 - recuo)!;
+      luz = Color.lerp(luz, ShemaColors.fundoLimpo, .78 - recuo)!;
     }
 
     // Profundidade da gruta: luz do tempo no alto/centro, pedra
@@ -934,7 +956,9 @@ class _FundoPainter extends CustomPainter {
       canvas,
       size,
       recuo: .026,
-      cor: pedraFunda.withValues(alpha: suave ? .55 : .96),
+      cor: pedraFunda.withValues(
+        alpha: suave ? (.55 * forcaCaverna).clamp(0.0, .92) : .96,
+      ),
       contorno: Color.lerp(
         pedraClara,
         paleta.acentoClaro,

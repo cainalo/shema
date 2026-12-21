@@ -596,10 +596,12 @@ PassoTerco _passoOracao(
   oracaoId: oracao.id,
 );
 
-/// Terço completo na sequência brasileira usual: oferecimento,
-/// Credo, Pai Nosso, três Ave Marias, Glória, cinco dezenas com
-/// anúncio/Pai Nosso/10 Ave Marias/Glória/Ó meu Jesus, agradecimento,
-/// Salve Rainha, intenções do Papa e sinal da cruz.
+/// Terço completo: oferecimento, Credo, Pai Nosso, três Ave
+/// Marias e Glória no pendente; depois do entremeio, cada dezena
+/// começa direto com o anúncio e as dez Ave Marias — sem outro
+/// Pai Nosso abrindo a dezena. O Pai Nosso azul fica só entre
+/// uma dezena e outra (quatro na volta), fechando a anterior
+/// depois do Glória e do Ó meu Jesus.
 List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
   final passos = <PassoTerco>[
     _passoOracao(oracaoSinalDaCruz, TipoPassoTerco.sinalDaCruz),
@@ -661,14 +663,6 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
         misterio: misterio,
       ),
     );
-    passos.add(
-      _passoOracao(
-        oracaoPaiNosso,
-        TipoPassoTerco.paiNosso,
-        dezena: dezena,
-        misterio: misterio,
-      ),
-    );
     for (var conta = 1; conta <= 10; conta++) {
       passos.add(
         _passoOracao(
@@ -698,6 +692,13 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
         misterio: misterio,
       ),
     );
+    // Conta grande entre as dezenas: o Pai Nosso fecha a dezena
+    // que terminou. Na última não há Pai Nosso: volta ao entremeio.
+    if (dezena < 5) {
+      passos.add(
+        _passoOracao(oracaoPaiNosso, TipoPassoTerco.paiNosso, dezena: dezena),
+      );
+    }
   }
 
   passos.addAll([
@@ -753,6 +754,84 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
     ),
   ]);
   return passos;
+}
+
+/// Onde o passo fica no terço físico desenhado em volta da tela:
+/// cruz e contas do pendente embaixo, entremeio no encontro e a
+/// volta com dez Ave Marias de cada lado dele, separadas por
+/// quatro contas grandes de Pai Nosso entre as dezenas.
+enum LugarContaTerco { cruz, pendenteGrande, pendente, medalha, volta }
+
+class ContaTerco {
+  const ContaTerco(this.lugar, {this.indice = 0, this.grande = false});
+
+  final LugarContaTerco lugar;
+
+  /// Na volta: 0..53. No pendente: 0..2 (as três Ave Marias).
+  final int indice;
+  final bool grande;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ContaTerco &&
+      other.lugar == lugar &&
+      other.indice == indice &&
+      other.grande == grande;
+
+  @override
+  int get hashCode => Object.hash(lugar, indice, grande);
+}
+
+/// Contas da volta: 50 pequenas + 4 grandes entre as dezenas.
+/// O entremeio faz o papel da quinta conta grande.
+const totalContasVoltaTerco = 54;
+
+/// A conta em que os dedos estão neste passo, na estrutura clássica:
+/// cruz (sinal, oferecimento e Credo), conta grande e três Ave Marias
+/// do pendente, medalha no Glória inicial, volta das dezenas e, no
+/// encerramento, medalha e pendente de novo até a cruz.
+ContaTerco contaDoPassoTerco(PassoTerco passo) {
+  final dezena = passo.dezena;
+  if (dezena != null) {
+    // Volta a partir do entremeio: dez pequenas, uma grande,
+    // dez pequenas... A última dezena termina de volta ao
+    // entremeio, sem conta grande antes dela.
+    final base = (dezena - 1) * 11;
+    return switch (passo.tipo) {
+      TipoPassoTerco.misterio =>
+        dezena == 1
+            ? const ContaTerco(LugarContaTerco.medalha, grande: true)
+            : ContaTerco(LugarContaTerco.volta, indice: base - 1, grande: true),
+      TipoPassoTerco.aveMaria => ContaTerco(
+        LugarContaTerco.volta,
+        indice: base + (passo.conta ?? 1).clamp(1, 10) - 1,
+      ),
+      // Glória, Ó meu Jesus e o Pai Nosso entre as dezenas ficam
+      // na conta grande seguinte; na última, no entremeio.
+      _ =>
+        dezena < 5
+            ? ContaTerco(LugarContaTerco.volta, indice: base + 10, grande: true)
+            : const ContaTerco(LugarContaTerco.medalha, grande: true),
+    };
+  }
+  return switch (passo.tipo) {
+    TipoPassoTerco.sinalDaCruz ||
+    TipoPassoTerco.oferecimento ||
+    TipoPassoTerco.credo ||
+    TipoPassoTerco.conclusao => const ContaTerco(
+      LugarContaTerco.cruz,
+      grande: true,
+    ),
+    TipoPassoTerco.paiNosso => const ContaTerco(
+      LugarContaTerco.pendenteGrande,
+      grande: true,
+    ),
+    TipoPassoTerco.aveMaria => ContaTerco(
+      LugarContaTerco.pendente,
+      indice: ((passo.conta ?? 2) - 1).clamp(0, 2),
+    ),
+    _ => const ContaTerco(LugarContaTerco.medalha, grande: true),
+  };
 }
 
 /// Divide uma oração longa em partes legíveis sem rolagem, cortando

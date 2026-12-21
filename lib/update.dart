@@ -655,7 +655,7 @@ class _TourDialogState extends State<_TourDialog> {
     ('Marcar a Bíblia', Icons.bookmark),
     ('Ficha bem tratada', Icons.description),
     ('Orações em português e latim', Icons.auto_awesome),
-    ('Terço guiado completo', Icons.play_circle),
+    ('Terço em volta da tela', Icons.play_circle),
     ('Vozes de leitura', Icons.record_voice_over),
     ('Avatares vivos', Icons.face),
     ('Comentários e cantos na Bíblia', Icons.local_fire_department),

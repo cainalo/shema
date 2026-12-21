@@ -108,7 +108,7 @@ void main() {
         );
         expect(
           passos.where((p) => p.tipo == TipoPassoTerco.paiNosso),
-          hasLength(7), // abertura + 5 dezenas + Papa
+          hasLength(6), // abertura + 4 entre dezenas + Papa
         );
         expect(
           passos.where((p) => p.tipo == TipoPassoTerco.gloria),
@@ -127,7 +127,79 @@ void main() {
               .toList();
           expect(contas, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         }
+        // Depois do entremeio a dezena começa direto nas dez Ave
+        // Marias: nenhum Pai Nosso antes da primeira Ave Maria de
+        // cada dezena; ele fica só entre uma dezena e outra.
+        for (var i = 0; i < passos.length; i++) {
+          final passo = passos[i];
+          if (passo.tipo == TipoPassoTerco.aveMaria &&
+              passo.dezena != null &&
+              passo.conta == 1) {
+            expect(
+              passos[i - 1].tipo,
+              TipoPassoTerco.misterio,
+              reason: 'dezena ${passo.dezena} sem Pai Nosso antes',
+            );
+          }
+        }
+        expect(passos, hasLength(84));
       }
+    });
+
+    test('cada passo cai na sua conta do terço em volta da tela', () {
+      final passos = passosDoTerco(ConjuntoMisterios.gozosos);
+      ContaTerco conta(TipoPassoTerco tipo, {int? dezena, int? conta}) =>
+          contaDoPassoTerco(
+            passos.firstWhere(
+              (p) =>
+                  p.tipo == tipo &&
+                  p.dezena == dezena &&
+                  (conta == null || p.conta == conta),
+            ),
+          );
+      // Abertura no pendente: cruz, conta grande, três Ave Marias, medalha.
+      expect(conta(TipoPassoTerco.sinalDaCruz).lugar, LugarContaTerco.cruz);
+      expect(conta(TipoPassoTerco.credo).lugar, LugarContaTerco.cruz);
+      expect(
+        conta(TipoPassoTerco.paiNosso).lugar,
+        LugarContaTerco.pendenteGrande,
+      );
+      for (var i = 1; i <= 3; i++) {
+        final c = conta(TipoPassoTerco.aveMaria, conta: i);
+        expect(c.lugar, LugarContaTerco.pendente);
+        expect(c.indice, i - 1);
+      }
+      expect(conta(TipoPassoTerco.gloria).lugar, LugarContaTerco.medalha);
+      // Volta: dez Ave Marias de cada lado do entremeio e quatro
+      // contas grandes de Pai Nosso entre as dezenas.
+      for (var d = 1; d <= 5; d++) {
+        final base = (d - 1) * 11;
+        final misterio = conta(TipoPassoTerco.misterio, dezena: d);
+        if (d == 1) {
+          expect(misterio.lugar, LugarContaTerco.medalha);
+        } else {
+          expect(misterio.indice, base - 1);
+          expect(misterio.grande, isTrue);
+        }
+        for (var i = 1; i <= 10; i++) {
+          final c = conta(TipoPassoTerco.aveMaria, dezena: d, conta: i);
+          expect(c.lugar, LugarContaTerco.volta);
+          expect(c.indice, base + i - 1);
+        }
+        if (d < 5) {
+          final pai = conta(TipoPassoTerco.paiNosso, dezena: d);
+          expect(pai.indice, base + 10);
+          expect(pai.grande, isTrue);
+        }
+      }
+      expect(totalContasVoltaTerco, 54);
+      // Glória da última dezena e encerramento voltam à medalha e à cruz.
+      expect(
+        conta(TipoPassoTerco.gloria, dezena: 5).lugar,
+        LugarContaTerco.medalha,
+      );
+      expect(conta(TipoPassoTerco.salveRainha).lugar, LugarContaTerco.medalha);
+      expect(conta(TipoPassoTerco.conclusao).lugar, LugarContaTerco.cruz);
     });
 
     test('voz limpa marcas e prioriza pt/latim', () {
@@ -249,6 +321,20 @@ void main() {
       await tester.pump();
       expect(find.text('Sinal da cruz'), findsOneWidget);
       expect(find.textContaining('Em nome do Pai'), findsOneWidget);
+      // Oração larga dentro da volta e filtro de idioma embaixo,
+      // junto dos outros botões (não mais no topo).
+      expect(
+        tester.getSize(find.textContaining('Em nome do Pai')).width,
+        greaterThan(290),
+      );
+      expect(tester.getCenter(find.text('Português')).dy, greaterThan(650));
+      expect(tester.getCenter(find.text('Latim')).dy, greaterThan(650));
+      await tester.tap(find.text('Latim'));
+      await tester.pump();
+      expect(find.textContaining('In nomine Patris'), findsOneWidget);
+      await tester.tap(find.text('Português'));
+      await tester.pump();
+      expect(find.textContaining('Em nome do Pai'), findsOneWidget);
 
       await tester.tap(find.text('Próxima conta'));
       await tester.pump();
@@ -260,7 +346,7 @@ void main() {
       expect(find.text('Sinal da cruz'), findsOneWidget);
       expect(store.perfil.tercoPasso, 0);
 
-      await tester.tap(find.byTooltip('Ouvir esta oração'));
+      await tester.tap(find.text('Ouvir · Serena'));
       await tester.pump();
       expect(voz.falas.single.texto, contains('Em nome do Pai'));
       expect(tester.takeException(), isNull);
@@ -297,6 +383,30 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Próxima conta'), findsOneWidget);
+      // Deitado o idioma também fica embaixo, com os botões.
+      expect(tester.getCenter(find.text('Latim')).dy, greaterThan(300));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('início do terço escolhe voz Serena ou Forte', (tester) async {
+      await aparelho(tester, const Size(390, 844));
+      final store = ShemaStore();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: shemaTheme(),
+          home: TercoInicioScreen(
+            store: store,
+            agora: DateTime(2026, 12, 21),
+            voz: _VozFalsa(),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Serena'), findsOneWidget);
+      expect(find.text('Forte'), findsOneWidget);
+      await tester.tap(find.text('Forte'));
+      await tester.pump();
+      expect(store.perfil.vozPerfil, 'forte');
       expect(tester.takeException(), isNull);
     });
 

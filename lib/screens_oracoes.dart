@@ -594,16 +594,24 @@ class _SimboloOracaoPainter extends CustomPainter {
 }
 
 class _SegmentoIdioma extends StatelessWidget {
-  const _SegmentoIdioma({required this.idioma, required this.aoMudar});
+  const _SegmentoIdioma({
+    required this.idioma,
+    required this.aoMudar,
+    this.compacto = false,
+  });
 
   final IdiomaOracao idioma;
   final ValueChanged<IdiomaOracao> aoMudar;
+
+  /// Versão menor para caber embaixo, junto dos outros botões
+  /// do terço, sem roubar espaço da volta das contas.
+  final bool compacto;
 
   @override
   Widget build(BuildContext context) {
     return Vidro(
       raio: BorderRadius.circular(999),
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(compacto ? 3 : 4),
       elevacao: .7,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -613,9 +621,9 @@ class _SegmentoIdioma extends StatelessWidget {
               onTap: () => aoMudar(opcao),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compacto ? 11 : 16,
+                  vertical: compacto ? 6 : 8,
                 ),
                 decoration: BoxDecoration(
                   color: idioma == opcao
@@ -635,6 +643,7 @@ class _SegmentoIdioma extends StatelessWidget {
                 child: Text(
                   opcao.rotulo,
                   style: TextStyle(
+                    fontSize: compacto ? 13.5 : null,
                     fontWeight: FontWeight.w900,
                     color: idioma == opcao
                         ? ShemaColors.tinta
@@ -1218,6 +1227,71 @@ class _VozesScreenState extends State<VozesScreen> {
   }
 }
 
+/// Escolha da voz do terço: Serena ou Forte, as gravadas do app.
+class _SegmentoVoz extends StatelessWidget {
+  const _SegmentoVoz({required this.perfilId, required this.aoMudar});
+
+  final String perfilId;
+  final ValueChanged<PerfilVoz> aoMudar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Vidro(
+      raio: BorderRadius.circular(999),
+      padding: const EdgeInsets.all(4),
+      elevacao: .7,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(left: 10, right: 2),
+            child: Icon(
+              Icons.record_voice_over,
+              size: 20,
+              color: ShemaColors.douradoClaro,
+            ),
+          ),
+          for (final perfil in perfisVoz)
+            GestureDetector(
+              onTap: () => aoMudar(perfil),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: perfilId == perfil.id
+                      ? ShemaColors.dourado
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: perfilId == perfil.id
+                      ? [
+                          BoxShadow(
+                            color: ShemaColors.dourado.withValues(alpha: .55),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : const [],
+                ),
+                child: Text(
+                  perfil.nome,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: perfilId == perfil.id
+                        ? ShemaColors.tinta
+                        : ShemaColors.marfim,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class TercoInicioScreen extends StatefulWidget {
   const TercoInicioScreen({
     super.key,
@@ -1238,6 +1312,7 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
   late ConjuntoMisterios _conjunto;
   late IdiomaOracao _idioma;
   late bool _vozAutomatica;
+  late String _vozPerfilId;
 
   VozLeitura get _voz => widget.voz ?? VozLeituraAparelho();
 
@@ -1252,6 +1327,7 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
         ? IdiomaOracao.latim
         : IdiomaOracao.portugues;
     _vozAutomatica = perfil.vozAutomaticaTerco;
+    _vozPerfilId = perfilVozPorId(perfil.vozPerfil).id;
   }
 
   void _comecar({required bool continuar}) {
@@ -1328,38 +1404,51 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
         conjuntoMisteriosPorId(widget.store.perfil.tercoConjunto) == _conjunto;
     final controles = Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _SegmentoIdioma(
-              idioma: _idioma,
-              aoMudar: (idioma) async {
-                await _voz.parar();
-                if (mounted) {
-                  setState(() {
-                    _idioma = idioma;
-                  });
-                }
-              },
-            ),
-            const SizedBox(width: 10),
-            Vidro(
-              raio: BorderRadius.circular(999),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              elevacao: .7,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.volume_up, size: 21),
-                  Switch(
-                    value: _vozAutomatica,
-                    activeThumbColor: ShemaColors.dourado,
-                    onChanged: (v) => setState(() => _vozAutomatica = v),
-                  ),
-                ],
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _SegmentoIdioma(
+                idioma: _idioma,
+                aoMudar: (idioma) async {
+                  await _voz.parar();
+                  if (mounted) {
+                    setState(() {
+                      _idioma = idioma;
+                    });
+                  }
+                },
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Vidro(
+                raio: BorderRadius.circular(999),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                elevacao: .7,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.volume_up, size: 21),
+                    Switch(
+                      value: _vozAutomatica,
+                      activeThumbColor: ShemaColors.dourado,
+                      onChanged: (v) => setState(() => _vozAutomatica = v),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _SegmentoVoz(
+          perfilId: _vozPerfilId,
+          aoMudar: (perfil) async {
+            await _voz.parar();
+            widget.store.perfil.vozPerfil = perfil.id;
+            widget.store.atualizar();
+            if (mounted) setState(() => _vozPerfilId = perfil.id);
+          },
         ),
         const SizedBox(height: 12),
         BotaoPrincipal(
@@ -1556,119 +1645,371 @@ class _TercoScreenState extends State<TercoScreen> {
     _guardar();
   }
 
-  Widget _contas() {
+  /// Oração bem no meio da volta, como na entrada da caverna:
+  /// sem card de fundo, título centrado e texto justificado.
+  /// Tocar na oração avança a conta.
+  Widget _oracaoNoMeio(bool deitado) {
     final passo = _atual;
-    return SizedBox(
-      height: 104,
-      child: CustomPaint(
-        painter: _ContasTercoPainter(
-          passo: passo,
-          progresso: _passos.isEmpty ? 0 : (_passo + 1) / _passos.length,
-        ),
-        child: Center(
-          child: AvatarJogador(
-            estilo: widget.store.perfil.estilo.copyWith(
-              personagem: 'peregrina',
-              cor: 2,
-              roupa: 1,
-              acessorio: 'terco',
-              moldura: 'nenhuma',
-            ),
-            tamanho: 58,
+    final texto = passo.textoEm(_idioma);
+    return Semantics(
+      button: true,
+      label: 'Próxima conta',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _avancar,
+        child: Padding(
+          // Respiro lateral curto: a oração ocupa quase toda a
+          // largura de dentro da volta, sem encostar nas contas.
+          padding: EdgeInsets.symmetric(
+            horizontal: deitado ? 20 : 12,
+            vertical: deitado ? 12 : 18,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _cartaoPasso() {
-    final passo = _atual;
-    return ShemaCard(
-      cor: Color.lerp(ShemaColors.superficie, ShemaColors.vinho, .24)!,
-      padding: const EdgeInsets.all(20),
-      onTap: _avancar,
-      child: Column(
-        children: [
-          if (passo.misterio case final misterio?) ...[
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                misterio.tituloEm(_idioma),
-                maxLines: 1,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: ShemaColors.douradoClaro,
-                  fontSize: 16,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (passo.misterio case final misterio?) ...[
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    misterio.tituloEm(_idioma),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: ShemaColors.douradoClaro,
+                      fontSize: deitado ? 15 : 17,
+                      shadows: const [
+                        Shadow(color: Colors.black54, blurRadius: 10),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  passo.tituloEm(_idioma),
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(deitado ? 27 : 32).copyWith(
+                    shadows: const [
+                      Shadow(color: Colors.black54, blurRadius: 12),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-          ],
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              passo.tituloEm(_idioma),
-              maxLines: 1,
-              style: estiloTitulo(29),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, limites) => FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: limites.maxWidth,
-                  child: Text(
-                    passo.textoEm(_idioma),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      height: 1.45,
-                      fontWeight: FontWeight.w600,
+              SizedBox(height: deitado ? 12 : 14),
+              Flexible(
+                child: Padding(
+                  // Respiro embaixo: oração longa não encosta nas
+                  // contas da base da volta nem na medalha.
+                  padding: EdgeInsets.only(bottom: deitado ? 24 : 28),
+                  child: LayoutBuilder(
+                    builder: (context, limites) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: limites.maxWidth,
+                        child: Text(
+                          texto,
+                          textAlign: TextAlign.justify,
+                          style: TextStyle(
+                            fontSize: switch (texto.length) {
+                              > 420 => deitado ? 15.5 : 17.8,
+                              > 260 => deitado ? 17.5 : 20.5,
+                              _ => deitado ? 20.0 : 25.0,
+                            },
+                            height: 1.45,
+                            fontWeight: FontWeight.w600,
+                            color: ShemaColors.marfim,
+                            shadows: const [
+                              Shadow(color: Colors.black54, blurRadius: 10),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _controles(bool deitado) {
+  Widget _botaoVoltar({bool compacto = false}) {
+    return Vidro(
+      raio: BorderRadius.circular(999),
+      elevacao: .8,
+      child: IconButton(
+        constraints: compacto
+            ? const BoxConstraints.tightFor(width: 42, height: 42)
+            : null,
+        icon: const Icon(Icons.undo, size: 27),
+        tooltip: 'Conta anterior',
+        onPressed: _passo == 0 ? null : _voltar,
+      ),
+    );
+  }
+
+  Widget _botaoVoz({bool compacto = false}) {
+    return Vidro(
+      raio: BorderRadius.circular(999),
+      elevacao: .8,
+      child: TextButton.icon(
+        icon: Icon(_falando ? Icons.stop : Icons.volume_up, size: 25),
+        label: Text(
+          _falando
+              ? 'Parar'
+              : 'Ouvir · ${perfilVozPorId(widget.store.perfil.vozPerfil).nome}',
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+        style: TextButton.styleFrom(
+          foregroundColor: ShemaColors.douradoClaro,
+          padding: EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: compacto ? 7 : 11,
+          ),
+        ),
+        onPressed: _ouvir,
+      ),
+    );
+  }
+
+  Widget _contagem() {
+    return Vidro(
+      raio: BorderRadius.circular(999),
+      elevacao: .7,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+      child: Text(
+        '${_passo + 1} de ${_passos.length}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w900,
+          color: ShemaColors.areia,
+        ),
+      ),
+    );
+  }
+
+  Widget _botaoProxima(bool deitado) {
+    return BotaoPrincipal(
+      texto: _passo == _passos.length - 1 ? 'Amém' : 'Próxima conta',
+      icone: Icons.arrow_forward,
+      cor: ShemaColors.vinho,
+      altura: deitado ? 48 : 54,
+      onPressed: _avancar,
+    );
+  }
+
+  void _mudarIdioma(IdiomaOracao idioma) async {
+    await _voz.parar();
+    if (!mounted) return;
+    setState(() {
+      _idioma = idioma;
+      _falando = false;
+    });
+    _guardar();
+  }
+
+  /// Comandos fora da volta, embaixo, dos dois lados do pendente
+  /// e da cruz. O filtro de idioma mora aqui embaixo, junto dos
+  /// outros botões, para a volta das contas ocupar a tela quase
+  /// inteira. O centro fica livre para as contas iniciais
+  /// descerem em formato de terço.
+  Widget _comandosFora(bool deitado) {
+    final idioma = _SegmentoIdioma(
+      idioma: _idioma,
+      aoMudar: _mudarIdioma,
+      compacto: true,
+    );
+    if (_terminou) {
+      if (deitado) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  idioma,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: 'Rezar de novo',
+                      icone: Icons.replay,
+                      cor: ShemaColors.dourado,
+                      altura: 48,
+                      onPressed: () {
+                        setState(() => _passo = 0);
+                        _guardar();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 56),
+            Expanded(
+              child: BotaoPrincipal(
+                texto: 'Voltar às orações',
+                icone: Icons.check,
+                cor: ShemaColors.oliva,
+                altura: 48,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 42,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: idioma,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                BotaoPrincipal(
+                  texto: 'Rezar de novo',
+                  icone: Icons.replay,
+                  cor: ShemaColors.dourado,
+                  altura: 54,
+                  onPressed: () {
+                    setState(() => _passo = 0);
+                    _guardar();
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 72),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 42),
+                const SizedBox(height: 8),
+                BotaoPrincipal(
+                  texto: 'Voltar às orações',
+                  icone: Icons.check,
+                  cor: ShemaColors.oliva,
+                  altura: 54,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    if (deitado) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _botaoVoltar(compacto: true),
+                  const SizedBox(width: 8),
+                  _botaoVoz(compacto: true),
+                  const SizedBox(width: 8),
+                  idioma,
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 56),
+          Expanded(
+            child: Row(
+              children: [
+                _contagem(),
+                const SizedBox(width: 8),
+                Expanded(child: _botaoProxima(true)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Vidro(
-          raio: BorderRadius.circular(999),
-          elevacao: .8,
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back, size: 28),
-            tooltip: 'Conta anterior',
-            onPressed: _passo == 0 ? null : _voltar,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Vidro(
-          raio: BorderRadius.circular(999),
-          elevacao: .8,
-          child: IconButton(
-            icon: Icon(_falando ? Icons.stop : Icons.volume_up, size: 28),
-            tooltip: _falando ? 'Parar a voz' : 'Ouvir esta oração',
-            color: ShemaColors.douradoClaro,
-            onPressed: _ouvir,
-          ),
-        ),
-        const SizedBox(width: 10),
         Expanded(
-          child: BotaoPrincipal(
-            texto: _passo == _passos.length - 1 ? 'Amém' : 'Próxima conta',
-            icone: Icons.arrow_forward,
-            cor: ShemaColors.vinho,
-            altura: deitado ? 50 : 62,
-            onPressed: _avancar,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 42,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: idioma,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 54,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: _botaoVoz(compacto: true),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 72),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 42,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    _botaoVoltar(compacto: true),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: _contagem(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              _botaoProxima(false),
+            ],
           ),
         ),
       ],
@@ -1695,25 +2036,11 @@ class _TercoScreenState extends State<TercoScreen> {
         const SizedBox(height: 8),
         Text(
           widget.conjunto.tituloEm(_idioma),
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontWeight: FontWeight.w800,
             color: ShemaColors.douradoClaro,
           ),
-        ),
-        const SizedBox(height: 24),
-        BotaoPrincipal(
-          texto: 'Voltar às orações',
-          icone: Icons.check,
-          cor: ShemaColors.oliva,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: () {
-            setState(() => _passo = 0);
-            _guardar();
-          },
-          child: const Text('Rezar de novo'),
         ),
       ],
     );
@@ -1722,190 +2049,459 @@ class _TercoScreenState extends State<TercoScreen> {
   @override
   Widget build(BuildContext context) {
     final deitado = MediaQuery.sizeOf(context).height < 520;
+    // A volta acompanha o formato da tela na parte de cima; a
+    // oração fica bem no meio, na entrada da caverna, e o pendente
+    // desce pelo centro até a cruz, com os botões fora da volta,
+    // embaixo, dos lados da cruz.
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
-          child: Column(
-            children: [
-              Cabecalho(
-                titulo: 'Terço guiado',
-                acao: _SegmentoIdioma(
-                  idioma: _idioma,
-                  aoMudar: (idioma) {
-                    setState(() => _idioma = idioma);
-                    _guardar();
-                  },
+        forcaCaverna: 1.75,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _TercoVoltaPainter(
+                  passo: _terminou ? null : _atual,
+                  indicePasso: _passo,
+                  totalPassos: _passos.length,
                 ),
               ),
-              Expanded(
-                child: _terminou
-                    ? _fim()
-                    : deitado
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _contas(),
-                                const SizedBox(height: 10),
-                                _ProgressoTerco(
-                                  passo: _passo,
-                                  total: _passos.length,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            flex: 6,
-                            child: Column(
-                              children: [
-                                Expanded(child: _cartaoPasso()),
-                                const SizedBox(height: 10),
-                                _controles(true),
-                              ],
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        children: [
-                          _contas(),
-                          const SizedBox(height: 8),
-                          _ProgressoTerco(passo: _passo, total: _passos.length),
-                          const SizedBox(height: 12),
-                          Expanded(child: _cartaoPasso()),
-                          const SizedBox(height: 12),
-                          _controles(false),
-                        ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+              child: Column(
+                children: [
+                  // Sem filtro de idioma no topo: ele fica embaixo,
+                  // com os outros botões, e a volta sobe até logo
+                  // abaixo do cabeçalho.
+                  const Cabecalho(titulo: 'Terço guiado'),
+                  Expanded(
+                    child: Padding(
+                      // Laterais curtas para a oração ficar larga
+                      // dentro da volta; topo/base centram a
+                      // oração no meio da volta maior.
+                      padding: EdgeInsets.fromLTRB(
+                        deitado ? 24 : 18,
+                        deitado ? 24 : 17,
+                        deitado ? 24 : 18,
+                        deitado ? 18 : 31,
                       ),
+                      child: _terminou ? _fim() : _oracaoNoMeio(deitado),
+                    ),
+                  ),
+                  SizedBox(
+                    height: deitado ? 54 : 104,
+                    child: _comandosFora(deitado),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _ProgressoTerco extends StatelessWidget {
-  const _ProgressoTerco({required this.passo, required this.total});
+/// Topo da volta das contas: logo abaixo do cabeçalho. O filtro
+/// de idioma saiu do topo e mora embaixo, com os outros botões,
+/// então a volta ocupa a tela quase inteira.
+double _topoVoltaTerco(bool deitado) => deitado ? 68 : 82;
 
-  final int passo;
-  final int total;
+/// Reserva embaixo da volta: o pendente desce por ela até a cruz
+/// e os botões ficam dos dois lados, fora da volta.
+double _reservaBaixoTerco(bool deitado) => deitado ? 94 : 142;
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: total == 0 ? 0 : (passo + 1) / total,
-            minHeight: 9,
-            backgroundColor: ShemaColors.superficie.withValues(alpha: .72),
-            valueColor: const AlwaysStoppedAnimation(ShemaColors.dourado),
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          '${passo + 1} de $total',
-          style: const TextStyle(fontWeight: FontWeight.w900),
-        ),
-      ],
-    );
+class _TercoVoltaPainter extends CustomPainter {
+  _TercoVoltaPainter({
+    required this.passo,
+    required this.indicePasso,
+    required this.totalPassos,
+  });
+
+  /// Passo atual; nulo quando o terço terminou (tudo aceso).
+  final PassoTerco? passo;
+  final int indicePasso;
+  final int totalPassos;
+
+  bool get _terminou => passo == null;
+
+  /// Fase do terço: 0 abertura no pendente, 1 volta das dezenas,
+  /// 2 encerramento de volta ao pendente.
+  int get _fase {
+    final p = passo;
+    if (p == null) return 2;
+    if (p.dezena != null) return 1;
+    return switch (p.tipo) {
+      TipoPassoTerco.agradecimento ||
+      TipoPassoTerco.salveRainha ||
+      TipoPassoTerco.intencoesPapa ||
+      TipoPassoTerco.conclusao => 2,
+      _ => p.titulo.contains('Papa') ? 2 : 0,
+    };
   }
-}
 
-class _ContasTercoPainter extends CustomPainter {
-  _ContasTercoPainter({required this.passo, required this.progresso});
-
-  final PassoTerco passo;
-  final double progresso;
+  ContaTerco? get _atual => passo == null ? null : contaDoPassoTerco(passo!);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final centro = Offset(size.width / 2, size.height / 2);
-    final raioX = math.min(size.width * .34, 132.0);
-    final raioY = size.height * .38;
-    final totalContas = passo.dezena == null ? 10 : 10;
-    final atual = switch (passo.tipo) {
-      TipoPassoTerco.aveMaria => (passo.conta ?? 1).clamp(1, 10),
-      TipoPassoTerco.paiNosso => 0,
-      TipoPassoTerco.gloria || TipoPassoTerco.ohMeuJesus => 10,
-      _ => 0,
-    };
+    final deitado = size.height < 520;
+    final margem = deitado ? 13.0 : 15.0;
+    // A volta acompanha o formato da tela, mas fica acima dos
+    // comandos: cabeçalho fora, em cima, e embaixo a reserva do
+    // pendente com os botões (idioma incluído) dos lados da cruz.
+    final topoVolta = _topoVoltaTerco(deitado);
+    final baseVolta = size.height - _reservaBaixoTerco(deitado);
+    final centro = Offset(size.width / 2, (topoVolta + baseVolta) / 2);
+    final a = size.width / 2 - margem;
+    final b = (baseVolta - topoVolta) / 2;
 
-    final fio = Paint()
-      ..color = ShemaColors.dourado.withValues(alpha: .35)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    canvas.drawOval(
-      Rect.fromCenter(center: centro, width: raioX * 2, height: raioY * 2),
-      fio,
-    );
-
-    for (var i = 0; i < totalContas; i++) {
-      final ang = -math.pi / 2 + i * math.pi * 2 / totalContas;
-      final pos = Offset(
-        centro.dx + math.cos(ang) * raioX,
-        centro.dy + math.sin(ang) * raioY,
+    // Superelipse: retângulo arredondado que abraça a tela.
+    Offset ponto(double angulo) {
+      const n = 4.2;
+      final c = math.cos(angulo);
+      final s = math.sin(angulo);
+      double sinal(double v) => v < 0 ? -1 : 1;
+      return Offset(
+        centro.dx + a * sinal(c) * math.pow(c.abs(), 2 / n).toDouble(),
+        centro.dy + b * sinal(s) * math.pow(s.abs(), 2 / n).toDouble(),
       );
-      final feita = i < atual;
-      final corrente = passo.tipo == TipoPassoTerco.aveMaria && i == atual - 1;
-      canvas.drawCircle(
-        pos,
-        corrente ? 13 : 9,
-        Paint()
-          ..color = corrente
-              ? ShemaColors.dourado
-              : feita
-              ? ShemaColors.vinho
-              : ShemaColors.superficieAlta,
-      );
-      if (corrente) {
-        canvas.drawCircle(
-          pos,
-          18,
-          Paint()
-            ..color = ShemaColors.dourado.withValues(alpha: .28)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5,
-        );
-      }
     }
 
-    // Conta grande do Pai Nosso no alto e cruz embaixo.
-    canvas.drawCircle(
-      Offset(centro.dx, centro.dy - raioY),
-      passo.tipo == TipoPassoTerco.paiNosso ? 15 : 11,
+    // Amostra a volta a partir de baixo, no centro, subindo pela
+    // direita: é o caminho dos dedos depois da medalha.
+    const amostras = 720;
+    final caminho = <Offset>[];
+    final distancias = <double>[0];
+    var anterior = ponto(math.pi / 2);
+    caminho.add(anterior);
+    for (var i = 1; i <= amostras; i++) {
+      final atual = ponto(math.pi / 2 - i * math.pi * 2 / amostras);
+      distancias.add(distancias.last + (atual - anterior).distance);
+      caminho.add(atual);
+      anterior = atual;
+    }
+    final perimetro = distancias.last;
+    Offset naVolta(double fracao) {
+      final alvo = fracao * perimetro;
+      var i = 1;
+      while (i < distancias.length - 1 && distancias[i] < alvo) {
+        i++;
+      }
+      final trecho = distancias[i] - distancias[i - 1];
+      final t = trecho == 0 ? 0.0 : (alvo - distancias[i - 1]) / trecho;
+      return Offset.lerp(caminho[i - 1], caminho[i], t)!;
+    }
+
+    // Entrada da caverna bem no meio da volta: luz quente e
+    // arco de pedra atrás da oração, sem card por cima dela.
+    final entrada = Rect.fromCenter(
+      center: centro,
+      width: a * 1.80,
+      height: b * 1.78,
+    );
+    canvas.drawOval(
+      entrada,
       Paint()
-        ..color = passo.tipo == TipoPassoTerco.paiNosso
-            ? ShemaColors.dourado
-            : ShemaColors.douradoClaro,
+        ..shader = RadialGradient(
+          colors: [
+            ShemaColors.dourado.withValues(alpha: .20),
+            ShemaColors.vinho.withValues(alpha: .12),
+            Colors.transparent,
+          ],
+          stops: const [0, .55, 1],
+        ).createShader(entrada),
     );
-    final cruz = Paint()
-      ..color = ShemaColors.dourado
-      ..strokeWidth = 5
+    final arcoEntrada = Path()
+      ..moveTo(centro.dx - a * .82, baseVolta - 6)
+      ..quadraticBezierTo(
+        centro.dx - a * .88,
+        centro.dy - b * .42,
+        centro.dx - a * .38,
+        topoVolta + b * .20,
+      )
+      ..quadraticBezierTo(
+        centro.dx,
+        topoVolta + 2,
+        centro.dx + a * .38,
+        topoVolta + b * .20,
+      )
+      ..quadraticBezierTo(
+        centro.dx + a * .88,
+        centro.dy - b * .42,
+        centro.dx + a * .82,
+        baseVolta - 6,
+      );
+    canvas.drawPath(
+      arcoEntrada,
+      Paint()
+        ..color = ShemaColors.douradoClaro.withValues(alpha: .20)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Cordão.
+    final cordao = Path()..moveTo(caminho.first.dx, caminho.first.dy);
+    for (final p in caminho.skip(1)) {
+      cordao.lineTo(p.dx, p.dy);
+    }
+    cordao.close();
+    canvas.drawPath(
+      cordao,
+      Paint()
+        ..color = ShemaColors.dourado.withValues(alpha: .72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.7,
+    );
+
+    final atual = _atual;
+    final fase = _fase;
+    // Contas um pouco maiores, acompanhando a volta maior.
+    final raioPequena = deitado ? 7.2 : 8.6;
+    final raioGrande = deitado ? 10.4 : 12.2;
+
+    void conta(
+      Offset pos,
+      double raio, {
+      required int estado,
+      bool brilho = true,
+      bool paiNosso = false,
+      bool medalha = false,
+    }) {
+      // estado: 0 falta, 1 atual, 2 rezada. Bolinha bem visível
+      // em qualquer estado: Ave Maria marfim/rosa, Pai Nosso
+      // sempre azul, medalha dourada, atual com halo dourado.
+      if (estado == 1) {
+        canvas.drawCircle(
+          pos,
+          raio + 9,
+          Paint()..color = ShemaColors.dourado.withValues(alpha: .34),
+        );
+        canvas.drawCircle(
+          pos,
+          raio + 4,
+          Paint()
+            ..color = ShemaColors.dourado
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3,
+        );
+      }
+      canvas.drawCircle(
+        pos + const Offset(0, 2.4),
+        raio,
+        Paint()..color = Colors.black.withValues(alpha: .45),
+      );
+      final cor = paiNosso
+          ? switch (estado) {
+              1 => ShemaColors.ceu,
+              2 => ShemaColors.azul,
+              _ => const Color(0xFF8ED8FF),
+            }
+          : medalha
+          ? switch (estado) {
+              1 => ShemaColors.dourado,
+              2 => ShemaColors.vinho,
+              _ => ShemaColors.douradoClaro,
+            }
+          : switch (estado) {
+              1 => ShemaColors.dourado,
+              2 => ShemaColors.vinho,
+              _ => ShemaColors.marfim,
+            };
+      canvas.drawCircle(
+        pos,
+        estado == 1 ? raio + 2.2 : raio,
+        Paint()..color = cor,
+      );
+      canvas.drawCircle(
+        pos,
+        estado == 1 ? raio + 2.2 : raio,
+        Paint()
+          ..color = ShemaColors.tinta.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+      if (!brilho) return;
+      canvas.drawCircle(
+        pos + Offset(-raio * .32, -raio * .36),
+        raio * .30,
+        Paint()..color = Colors.white.withValues(alpha: .82),
+      );
+    }
+
+    // Volta das cinco dezenas.
+    final indiceAtualVolta = atual?.lugar == LugarContaTerco.volta
+        ? atual!.indice
+        : null;
+    // Vão embaixo, no centro, para a medalha e o pendente passarem
+    // sem conta da volta colada na cruz.
+    final vao = (deitado ? 82 : 96) / perimetro;
+    for (var i = 0; i < totalContasVoltaTerco; i++) {
+      final fracao = vao / 2 + (i + .5) / totalContasVoltaTerco * (1 - vao);
+      final grande = i == 10 || i == 21 || i == 32 || i == 43;
+      final estado = _terminou || fase == 2
+          ? 2
+          : fase == 0
+          ? 0
+          : i == indiceAtualVolta
+          ? 1
+          : (indiceAtualVolta != null && i < indiceAtualVolta ? 2 : 0);
+      conta(
+        naVolta(fracao),
+        grande ? raioGrande : raioPequena,
+        estado: estado,
+        paiNosso: grande,
+      );
+    }
+
+    // Pendente para baixo, em formato de terço: medalha na base
+    // da volta, três Ave Marias, Pai Nosso azul e cruz embaixo,
+    // no centro, entre os botões.
+    final medalhaCentro = Offset(centro.dx, baseVolta);
+    final pendentes = deitado
+        ? [
+            medalhaCentro + const Offset(0, 18),
+            medalhaCentro + const Offset(0, 32),
+            medalhaCentro + const Offset(0, 46),
+          ]
+        : [
+            medalhaCentro + const Offset(0, 24),
+            medalhaCentro + const Offset(0, 47),
+            medalhaCentro + const Offset(0, 70),
+          ];
+    final grandeCentro = medalhaCentro + Offset(0, deitado ? 60 : 93);
+    final cruzCentro = Offset(centro.dx, size.height - (deitado ? 10 : 20));
+
+    final fioPendente = Paint()
+      ..color = ShemaColors.dourado.withValues(alpha: .78)
+      ..strokeWidth = 2.7
       ..strokeCap = StrokeCap.round;
+    canvas.drawLine(medalhaCentro, cruzCentro, fioPendente);
+    // Ligação da medalha com a volta, dos dois lados.
+    canvas.drawLine(medalhaCentro, naVolta(vao / 2), fioPendente);
+    canvas.drawLine(medalhaCentro, naVolta(1 - vao / 2), fioPendente);
+
+    int estadoPendente(LugarContaTerco lugar, [int indice = 0]) {
+      if (_terminou) return 2;
+      if (atual?.lugar == lugar && atual!.indice == indice) return 1;
+      if (fase == 1) return 2;
+      if (fase == 2) {
+        // No encerramento, o que já passou da medalha para baixo
+        // conforme o passo avança.
+        final ordem = switch (lugar) {
+          LugarContaTerco.medalha => 0,
+          LugarContaTerco.pendente => 1 + indice,
+          LugarContaTerco.pendenteGrande => 4,
+          _ => 5,
+        };
+        final ordemAtual = switch (atual?.lugar) {
+          LugarContaTerco.medalha => 0,
+          LugarContaTerco.pendente => 1 + (atual?.indice ?? 0),
+          LugarContaTerco.pendenteGrande => 4,
+          _ => 5,
+        };
+        return ordem < ordemAtual ? 2 : 0;
+      }
+      // Abertura: cruz, conta grande, três Ave Marias, medalha.
+      final ordem = switch (lugar) {
+        LugarContaTerco.cruz => 0,
+        LugarContaTerco.pendenteGrande => 1,
+        LugarContaTerco.pendente => 2 + indice,
+        _ => 5,
+      };
+      final ordemAtual = switch (atual?.lugar) {
+        LugarContaTerco.cruz => 0,
+        LugarContaTerco.pendenteGrande => 1,
+        LugarContaTerco.pendente => 2 + (atual?.indice ?? 0),
+        _ => 5,
+      };
+      return ordem < ordemAtual ? 2 : 0;
+    }
+
+    // Medalha com chama.
+    final estadoMedalha = estadoPendente(LugarContaTerco.medalha);
+    conta(
+      medalhaCentro,
+      raioGrande + 2,
+      estado: estadoMedalha,
+      brilho: false,
+      medalha: true,
+    );
+    final chama = Path()
+      ..moveTo(medalhaCentro.dx, medalhaCentro.dy - 6)
+      ..quadraticBezierTo(
+        medalhaCentro.dx + 4.5,
+        medalhaCentro.dy - 1,
+        medalhaCentro.dx + 2.5,
+        medalhaCentro.dy + 3.5,
+      )
+      ..quadraticBezierTo(
+        medalhaCentro.dx,
+        medalhaCentro.dy + 5.5,
+        medalhaCentro.dx - 2.5,
+        medalhaCentro.dy + 3.5,
+      )
+      ..quadraticBezierTo(
+        medalhaCentro.dx - 4.5,
+        medalhaCentro.dy - 1,
+        medalhaCentro.dx,
+        medalhaCentro.dy - 6,
+      );
+    canvas.drawPath(
+      chama,
+      Paint()
+        ..color = estadoMedalha == 0
+            ? ShemaColors.douradoClaro.withValues(alpha: .55)
+            : ShemaColors.marfim,
+    );
+
+    for (var i = 0; i < 3; i++) {
+      conta(
+        pendentes[i],
+        raioPequena,
+        estado: estadoPendente(LugarContaTerco.pendente, i),
+      );
+    }
+    conta(
+      grandeCentro,
+      raioGrande,
+      estado: estadoPendente(LugarContaTerco.pendenteGrande),
+      paiNosso: true,
+    );
+
+    // Cruz.
+    final estadoCruz = estadoPendente(LugarContaTerco.cruz);
+    if (estadoCruz == 1) {
+      canvas.drawCircle(
+        cruzCentro,
+        17,
+        Paint()..color = ShemaColors.dourado.withValues(alpha: .30),
+      );
+    }
+    final cruzPaint = Paint()
+      ..color = switch (estadoCruz) {
+        1 => ShemaColors.dourado,
+        2 => ShemaColors.douradoClaro,
+        _ => ShemaColors.douradoClaro.withValues(alpha: .92),
+      }
+      ..strokeWidth = 5.5
+      ..strokeCap = StrokeCap.round;
+    final meiaCruz = deitado ? 9.0 : 14.0;
     canvas.drawLine(
-      Offset(centro.dx, centro.dy + raioY - 2),
-      Offset(centro.dx, centro.dy + raioY + 18),
-      cruz,
+      cruzCentro + Offset(0, -meiaCruz),
+      cruzCentro + Offset(0, meiaCruz),
+      cruzPaint,
     );
     canvas.drawLine(
-      Offset(centro.dx - 9, centro.dy + raioY + 5),
-      Offset(centro.dx + 9, centro.dy + raioY + 5),
-      cruz,
+      cruzCentro + Offset(-meiaCruz * .68, -meiaCruz * .36),
+      cruzCentro + Offset(meiaCruz * .68, -meiaCruz * .36),
+      cruzPaint,
     );
   }
 
   @override
-  bool shouldRepaint(_ContasTercoPainter old) =>
-      old.passo != passo || old.progresso != progresso;
+  bool shouldRepaint(_TercoVoltaPainter old) =>
+      old.passo != passo || old.indicePasso != indicePasso;
 }

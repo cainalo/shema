@@ -411,7 +411,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining('Zacarias', findRichText: true),
-        findsOneWidget,
+        findsWidgets,
       );
       expect(tester.takeException(), isNull);
     });
@@ -458,7 +458,13 @@ void main() {
       expect(find.text('Lucas 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
       // Ferramentas também cabem deitado.
-      await tester.tap(find.textContaining('Zacarias', findRichText: true));
+      await tester.ensureVisible(
+        find.textContaining('Zacarias', findRichText: true).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.textContaining('Zacarias', findRichText: true).first,
+      );
       await tester.pumpAndSettle();
       expect(find.text('Partilhar citação'), findsOneWidget);
       expect(tester.takeException(), isNull);

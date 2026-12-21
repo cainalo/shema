@@ -1117,6 +1117,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                                 builder: (_) => LeituraBibliaScreen(
                                   titulo: parte.referencia,
                                   versiculos: biblia.resolver(parte.referencia),
+                                  store: widget.store,
                                 ),
                               ),
                             );
@@ -1570,6 +1571,51 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                 cor: Color(corFundoCanto(canto.cor)),
                 icone: Icons.music_note,
               ),
+              // A passagem de onde o canto nasceu: tocar abre a
+              // Bíblia nela, já no versículo.
+              if (passagensDoCanto(canto.nome).isNotEmpty) ...[
+                SizedBox(height: baixa ? 7 : 13),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 9,
+                  runSpacing: 8,
+                  children: [
+                    for (final passagem in passagensDoCanto(canto.nome))
+                      Vidro(
+                        cor: ShemaColors.pastelAzul,
+                        raio: BorderRadius.circular(999),
+                        padding: const EdgeInsets.fromLTRB(13, 8, 15, 8),
+                        alphaTopo: 0.92,
+                        alphaBase: 0.80,
+                        elevacao: 0.8,
+                        onTap: () => _abrirVersiculo(
+                          context,
+                          Versiculo(
+                            passagem.capitulo,
+                            passagem.inicio,
+                            '',
+                            livroCodigo: passagem.livro,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const IconeCantoVersiculo(tamanho: 20),
+                            const SizedBox(width: 7),
+                            Text(
+                              passagem.referencia,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                color: ShemaColors.marfim,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               if (gravacoes.isNotEmpty) ...[
                 SizedBox(height: baixa ? 7 : 14),
                 for (final gravacao in visiveis)

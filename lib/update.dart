@@ -658,6 +658,7 @@ class _TourDialogState extends State<_TourDialog> {
     ('Terço guiado completo', Icons.play_circle),
     ('Vozes de leitura', Icons.record_voice_over),
     ('Avatares vivos', Icons.face),
+    ('Comentários e cantos na Bíblia', Icons.local_fire_department),
   ];
 
   @override

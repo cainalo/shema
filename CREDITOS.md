@@ -123,3 +123,29 @@ Observações:
   vozes (Serena e Forte) e embutidas em `assets/audio/oracoes/`
   (Opus, cerca de 2,8 MB no total). Latim e os perfis Clara/Jovem
   usam a voz do aparelho.
+
+## 2.12.0 — Comentários e cantos na Bíblia
+
+- **Comentários por versículo:** 145 comentários sobre passagens dos
+  quatro Evangelhos (Mateus 40, Marcos 25, Lucas 40, João 40),
+  cobrindo 1.243 versículos, em `lib/comentarios_biblia.dart`. São
+  **redação própria do Shemá**, fiéis à tradição da Igreja, assinados
+  na folha do versículo como "Comentário do Shemá" — nenhum texto
+  copiado de obra protegida e nenhuma frase atribuída a santo ou
+  Padre. A estrutura guarda autor e fonte por comentário para as
+  próximas levas (outros livros e, um dia, comentários patrísticos em
+  tradução de domínio público, sempre com a fonte registrada aqui
+  antes de entrar).
+- **Canto ↔ passagem:** 112 dos 242 cantos do catálogo ligados à
+  passagem de onde nasceram (116 ligações; Ave Maria e outros têm
+  mais de uma), em `lib/cantos_biblia.dart`. Só citações conhecidas
+  e conferíveis — o título do canto é o começo do salmo/passagem ou
+  a passagem é a que o canto canta (Magnificat Lc 1,46-55, Shemá
+  Israel Dt 6,4-9, O Senhor é meu pastor Sl 23...). Canto sem
+  citação segura fica sem ligação até a ficha dele confirmar a
+  referência. Nenhuma letra, partitura ou gravação nova: só a
+  citação bíblica, fato verificável. Numeração dos Salmos como na
+  Bíblia embutida (hebraica).
+- **Ícones dos versículos:** chama sobre o livro aberto (comentário)
+  e nota musical (canto), vetor original em
+  `lib/icones_versiculo.dart`, na linguagem da marca Shemá.

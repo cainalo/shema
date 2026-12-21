@@ -19,10 +19,13 @@ import 'avatar.dart';
 import 'avisos.dart';
 import 'biblia.dart';
 import 'biblia_marcacoes.dart';
+import 'cantos_biblia.dart';
 import 'cantos_caminho.dart';
+import 'comentarios_biblia.dart';
 import 'escolha_leitura.dart';
 import 'ficha_canto.dart';
 import 'icones_principais.dart';
+import 'icones_versiculo.dart';
 import 'liturgia.dart';
 import 'marca.dart';
 import 'media.dart';
@@ -684,7 +687,7 @@ class _HomeScreenState extends State<HomeScreen> {
     PreparacaoScreen(store: widget.store),
     CantosScreen(store: widget.store),
     OracoesScreen(store: widget.store, agora: widget.agora),
-    const BibliaScreen(),
+    BibliaScreen(store: widget.store),
   ];
 
   /// Quantas páginas vizinhas ficam pré-construídas (em larguras de

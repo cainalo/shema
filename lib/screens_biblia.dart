@@ -50,6 +50,7 @@ void _abrirCapitulo(
   int capitulo, {
   int? versiculo,
   bool substituir = false,
+  ShemaStore? store,
 }) {
   final rota = MaterialPageRoute<void>(
     builder: (_) => LeituraBibliaScreen(
@@ -58,6 +59,7 @@ void _abrirCapitulo(
       livro: livro,
       capitulo: capitulo,
       versiculoInicial: versiculo,
+      store: store,
     ),
   );
   if (substituir) {
@@ -69,7 +71,11 @@ void _abrirCapitulo(
 
 /// Abre o capítulo do versículo, já na página dele. É assim que busca,
 /// marcações e histórico voltam ao texto.
-Future<void> _abrirVersiculo(BuildContext context, Versiculo versiculo) async {
+Future<void> _abrirVersiculo(
+  BuildContext context,
+  Versiculo versiculo, {
+  ShemaStore? store,
+}) async {
   final biblia = await Biblia.carregar();
   final livro = biblia.porCodigo(versiculo.livroCodigo);
   if (livro == null || !context.mounted) return;
@@ -78,11 +84,16 @@ Future<void> _abrirVersiculo(BuildContext context, Versiculo versiculo) async {
     livro,
     versiculo.capitulo,
     versiculo: versiculo.numero,
+    store: store,
   );
 }
 
 class BibliaScreen extends StatefulWidget {
-  const BibliaScreen({super.key});
+  const BibliaScreen({super.key, this.store});
+
+  /// Para abrir a página do canto completa (gravar, gravações)
+  /// a partir da folha do versículo.
+  final ShemaStore? store;
 
   @override
   State<BibliaScreen> createState() => _BibliaScreenState();
@@ -131,6 +142,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                           livroCodigo: ultima.livroCodigo,
                           livroNome: ultima.livroNome,
                         ),
+                        store: widget.store,
                       ),
                     ),
                   );
@@ -146,7 +158,8 @@ class _BibliaScreenState extends State<BibliaScreen> {
                       cor: ShemaColors.azul,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => const _BuscaBibliaScreen(),
+                          builder: (_) =>
+                              _BuscaBibliaScreen(store: widget.store),
                         ),
                       ),
                     ),
@@ -160,7 +173,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                       cor: ShemaColors.vinho,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => const _MarcacoesScreen(),
+                          builder: (_) => _MarcacoesScreen(store: widget.store),
                         ),
                       ),
                     ),
@@ -174,7 +187,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
                       cor: ShemaColors.oliva,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => const _HistoricoScreen(),
+                          builder: (_) => _HistoricoScreen(store: widget.store),
                         ),
                       ),
                     ),
@@ -213,8 +226,10 @@ class _BibliaScreenState extends State<BibliaScreen> {
                                     ),
                                     onTap: () => Navigator.of(context).push(
                                       MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            _CapitulosScreen(livro: livro),
+                                        builder: (_) => _CapitulosScreen(
+                                          livro: livro,
+                                          store: widget.store,
+                                        ),
                                       ),
                                     ),
                                     child: Row(
@@ -265,8 +280,9 @@ class _BibliaScreenState extends State<BibliaScreen> {
 }
 
 class _CapitulosScreen extends StatefulWidget {
-  const _CapitulosScreen({required this.livro});
+  const _CapitulosScreen({required this.livro, this.store});
   final LivroBiblia livro;
+  final ShemaStore? store;
 
   @override
   State<_CapitulosScreen> createState() => _CapitulosScreenState();
@@ -326,6 +342,7 @@ class _CapitulosScreenState extends State<_CapitulosScreen> {
                                       context,
                                       widget.livro,
                                       c + 1,
+                                      store: widget.store,
                                     ),
                                     child: Column(
                                       mainAxisAlignment:
@@ -386,6 +403,7 @@ class LeituraBibliaScreen extends StatefulWidget {
     this.livro,
     this.capitulo,
     this.versiculoInicial,
+    this.store,
   });
   final String titulo;
   final List<Versiculo> versiculos;
@@ -397,6 +415,9 @@ class LeituraBibliaScreen extends StatefulWidget {
 
   /// Versículo onde abrir (busca, marcações, continuar).
   final int? versiculoInicial;
+
+  /// Para a página do canto aberta pela folha do versículo.
+  final ShemaStore? store;
 
   @override
   State<LeituraBibliaScreen> createState() => _LeituraBibliaScreenState();
@@ -435,7 +456,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
 
   Future<void> _tocarVersiculo(Versiculo versiculo) async {
     setState(() => _selecionado = versiculo.chave);
-    await _mostrarAcoesVersiculo(context, versiculo);
+    await _mostrarAcoesVersiculo(context, versiculo, store: widget.store);
   }
 
   Widget _blocoVersiculo(Versiculo versiculo) {
@@ -445,6 +466,22 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
         ? Colors.transparent
         : Color.lerp(corDaMarcacao(cor), ShemaColors.noite, 0.52)!;
     final selecionado = _selecionado == versiculo.chave;
+    // Chama dourada: há comentário da passagem. Nota azul: há canto
+    // nascido dela. Dá para ver enquanto lê; tocar abre a folha.
+    final temComentario =
+        versiculo.temLivro &&
+        versiculoTemComentario(
+          versiculo.livroCodigo,
+          versiculo.capitulo,
+          versiculo.numero,
+        );
+    final temCanto =
+        versiculo.temLivro &&
+        versiculoTemCanto(
+          versiculo.livroCodigo,
+          versiculo.capitulo,
+          versiculo.numero,
+        );
     return Padding(
       key: versiculo.numero == widget.versiculoInicial ? _chaveInicial : null,
       padding: const EdgeInsets.only(bottom: 6),
@@ -508,6 +545,45 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                         ),
                       ),
                       TextSpan(text: versiculo.texto.trim()),
+                      if (temComentario || temCanto) ...[
+                        const TextSpan(text: '\u00A0'),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (temComentario)
+                                Tooltip(
+                                  message: 'Comentário deste versículo',
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => _tocarVersiculo(versiculo),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                      ),
+                                      child: IconeComentarioVersiculo(),
+                                    ),
+                                  ),
+                                ),
+                              if (temCanto)
+                                Tooltip(
+                                  message: 'Canto desta passagem',
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => _tocarVersiculo(versiculo),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                      ),
+                                      child: IconeCantoVersiculo(),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (marcacao?.favorito == true) ...[
                         const TextSpan(text: ' '),
                         const WidgetSpan(
@@ -572,7 +648,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                   tooltip: 'Marcações',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const _MarcacoesScreen(),
+                      builder: (_) => _MarcacoesScreen(store: widget.store),
                     ),
                   ),
                 ),
@@ -584,12 +660,17 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                       ? const _Vazio(icone: Icons.menu_book, texto: 'Sem texto')
                       : ShemaCard(
                           padding: const EdgeInsets.all(14),
-                          child: ListView(
-                            scrollCacheExtent: ScrollCacheExtent.pixels(10000),
-                            children: [
-                              for (final versiculo in widget.versiculos)
-                                _blocoVersiculo(versiculo),
-                            ],
+                          // Coluna inteira, não lista preguiçosa: abrir
+                          // já num versículo (busca, marcações, canto)
+                          // precisa dele montado para rolar até ele, e
+                          // um capítulo cabe montado de uma vez.
+                          child: SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                for (final versiculo in widget.versiculos)
+                                  _blocoVersiculo(versiculo),
+                              ],
+                            ),
                           ),
                         ),
                 ),
@@ -610,6 +691,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                                 livro,
                                 capitulo - 1,
                                 substituir: true,
+                                store: widget.store,
                               ),
                       ),
                     ),
@@ -626,6 +708,7 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                                 livro,
                                 capitulo + 1,
                                 substituir: true,
+                                store: widget.store,
                               ),
                       ),
                     ),
@@ -643,8 +726,9 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
 /// Folha de ferramentas do versículo tocado.
 Future<void> _mostrarAcoesVersiculo(
   BuildContext context,
-  Versiculo versiculo,
-) async {
+  Versiculo versiculo, {
+  ShemaStore? store,
+}) async {
   final marcacoes = BibliaMarcacoes.instancia;
   // Abre já; a folha atualiza quando as marcações acabarem de carregar.
   marcacoes.carregar();
@@ -659,8 +743,8 @@ Future<void> _mostrarAcoesVersiculo(
     builder: (folha) => Vidro(
       cor: Color.lerp(ShemaColors.superficie, ShemaColors.dourado, 0.14)!,
       raio: const BorderRadius.vertical(top: Radius.circular(28)),
-      alphaTopo: 0.88,
-      alphaBase: 0.76,
+      alphaTopo: 0.97,
+      alphaBase: 0.92,
       elevacao: 1.4,
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
       child: SafeArea(
@@ -669,6 +753,26 @@ Future<void> _mostrarAcoesVersiculo(
           listenable: marcacoes,
           builder: (context, _) {
             final marcacao = marcacoes.de(versiculo);
+            final comentarios = versiculo.temLivro
+                ? comentariosDoVersiculo(
+                    versiculo.livroCodigo,
+                    versiculo.capitulo,
+                    versiculo.numero,
+                  )
+                : const <ComentarioVersiculo>[];
+            // Um card por canto, mesmo se ele tiver duas passagens
+            // cobrindo este versículo.
+            final cantosVistos = <String>{};
+            final cantos = versiculo.temLivro
+                ? [
+                    for (final passagem in cantosDaPassagem(
+                      versiculo.livroCodigo,
+                      versiculo.capitulo,
+                      versiculo.numero,
+                    ))
+                      if (cantosVistos.add(passagem.canto)) passagem,
+                  ]
+                : const <PassagemCanto>[];
             final largura = MediaQuery.sizeOf(context).width - 36;
             final colunas = largura > 560 ? 3 : 2;
             final acoes = <Widget>[
@@ -730,80 +834,122 @@ Future<void> _mostrarAcoesVersiculo(
                     : () => marcacoes.remover(marcacao),
               ),
             ];
-            return FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: largura,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            versiculo.referencia,
-                            style: estiloTitulo(
-                              23,
-                              cor: ShemaColors.douradoClaro,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, size: 28),
-                          tooltip: 'Fechar',
-                          onPressed: () => Navigator.of(folha).pop(),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      versiculo.texto.trim(),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, height: 1.35),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (final cor in CorMarcacao.values)
-                          _CirculoCor(
-                            cor: corDaMarcacao(cor),
-                            nome: cor.nome,
-                            escolhido: marcacao?.cor == cor,
-                            onTap: () => marcacoes.definirCor(
-                              versiculo,
-                              marcacao?.cor == cor ? null : cor,
-                            ),
-                          ),
-                        _CirculoCor(
-                          cor: ShemaColors.superficieAlta,
-                          nome: 'Sem cor',
-                          escolhido: marcacao?.cor == null,
-                          icone: Icons.block,
-                          onTap: () => marcacoes.definirCor(versiculo, null),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    for (var i = 0; i < acoes.length; i += colunas) ...[
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+              ),
+              child: SingleChildScrollView(
+                child: SizedBox(
+                  width: largura,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       Row(
                         children: [
-                          for (var j = i; j < i + colunas; j++) ...[
-                            if (j > i) const SizedBox(width: 10),
-                            Expanded(
-                              child: j < acoes.length
-                                  ? acoes[j]
-                                  : const SizedBox.shrink(),
+                          Expanded(
+                            child: Text(
+                              versiculo.referencia,
+                              style: estiloTitulo(
+                                23,
+                                cor: ShemaColors.douradoClaro,
+                              ),
                             ),
-                          ],
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, size: 28),
+                            tooltip: 'Fechar',
+                            onPressed: () => Navigator.of(folha).pop(),
+                          ),
                         ],
                       ),
-                      if (i + colunas < acoes.length)
-                        const SizedBox(height: 10),
+                      Text(
+                        versiculo.texto.trim(),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, height: 1.35),
+                      ),
+                      for (final comentario in comentarios) ...[
+                        const SizedBox(height: 14),
+                        _CardComentario(comentario: comentario),
+                      ],
+                      if (cantos.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            const IconeCantoVersiculo(tamanho: 24),
+                            const SizedBox(width: 8),
+                            Text(
+                              cantos.length == 1
+                                  ? 'Canto desta passagem'
+                                  : 'Cantos desta passagem',
+                              style: estiloTitulo(19, cor: ShemaColors.ceu),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        for (final passagem in cantos) ...[
+                          _CardCantoDaPassagem(
+                            passagem: passagem,
+                            aoTocar: () {
+                              final canto = cantoDoCatalogo(passagem.canto);
+                              if (canto == null) return;
+                              Navigator.of(folha).pop();
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => _CantoCaminhoScreen(
+                                    canto: canto,
+                                    store: store,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ],
+                      const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (final cor in CorMarcacao.values)
+                            _CirculoCor(
+                              cor: corDaMarcacao(cor),
+                              nome: cor.nome,
+                              escolhido: marcacao?.cor == cor,
+                              onTap: () => marcacoes.definirCor(
+                                versiculo,
+                                marcacao?.cor == cor ? null : cor,
+                              ),
+                            ),
+                          _CirculoCor(
+                            cor: ShemaColors.superficieAlta,
+                            nome: 'Sem cor',
+                            escolhido: marcacao?.cor == null,
+                            icone: Icons.block,
+                            onTap: () => marcacoes.definirCor(versiculo, null),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      for (var i = 0; i < acoes.length; i += colunas) ...[
+                        Row(
+                          children: [
+                            for (var j = i; j < i + colunas; j++) ...[
+                              if (j > i) const SizedBox(width: 10),
+                              Expanded(
+                                child: j < acoes.length
+                                    ? acoes[j]
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ],
+                        ),
+                        if (i + colunas < acoes.length)
+                          const SizedBox(height: 10),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             );
@@ -812,6 +958,135 @@ Future<void> _mostrarAcoesVersiculo(
       ),
     ),
   );
+}
+
+/// Comentário da passagem na folha do versículo: chama, título,
+/// texto e quem assina — vidro dourado flutuante, sem borda.
+class _CardComentario extends StatelessWidget {
+  const _CardComentario({required this.comentario});
+
+  final ComentarioVersiculo comentario;
+
+  @override
+  Widget build(BuildContext context) {
+    return Vidro(
+      cor: ShemaColors.pastelDourado,
+      raio: BorderRadius.circular(22),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      alphaTopo: 0.92,
+      alphaBase: 0.80,
+      elevacao: 0.9,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const IconeComentarioVersiculo(tamanho: 27),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  comentario.titulo,
+                  style: estiloTitulo(20, cor: ShemaColors.douradoClaro),
+                ),
+              ),
+              Text(
+                comentario.referencia,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: ShemaColors.areia,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text(
+            comentario.texto,
+            style: const TextStyle(
+              fontSize: 16.5,
+              height: 1.48,
+              color: ShemaColors.marfim,
+            ),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            comentario.autor,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
+              color: ShemaColors.douradoClaro,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Canto nascido da passagem: tocar abre a página do canto.
+class _CardCantoDaPassagem extends StatelessWidget {
+  const _CardCantoDaPassagem({required this.passagem, required this.aoTocar});
+
+  final PassagemCanto passagem;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final canto = cantoDoCatalogo(passagem.canto);
+    return Vidro(
+      cor: ShemaColors.pastelAzul,
+      raio: BorderRadius.circular(20),
+      padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
+      alphaTopo: 0.92,
+      alphaBase: 0.80,
+      elevacao: 0.8,
+      onTap: aoTocar,
+      child: Row(
+        children: [
+          if (canto != null) ...[
+            Container(
+              width: 13,
+              height: 13,
+              decoration: BoxDecoration(
+                color: Color(corFundoCanto(canto.cor)),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(corFundoCanto(canto.cor))
+                        .withValues(alpha: 0.75),
+                    blurRadius: 8,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 11),
+          ],
+          Expanded(
+            child: Text(
+              passagem.canto,
+              style: const TextStyle(
+                fontSize: 16.5,
+                fontWeight: FontWeight.w800,
+                color: ShemaColors.marfim,
+              ),
+            ),
+          ),
+          Text(
+            passagem.referencia,
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w800,
+              color: ShemaColors.ceu,
+            ),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right, size: 24, color: ShemaColors.ceu),
+        ],
+      ),
+    );
+  }
 }
 
 class _CirculoCor extends StatelessWidget {
@@ -1062,7 +1337,8 @@ class _NotaScreenState extends State<_NotaScreen> {
 
 /// Busca por palavra ou referência ("amor", "Lucas 1,5", "Sl 23").
 class _BuscaBibliaScreen extends StatefulWidget {
-  const _BuscaBibliaScreen();
+  const _BuscaBibliaScreen({this.store});
+  final ShemaStore? store;
 
   @override
   State<_BuscaBibliaScreen> createState() => _BuscaBibliaScreenState();
@@ -1234,6 +1510,7 @@ class _BuscaBibliaScreenState extends State<_BuscaBibliaScreen> {
                                                   onTap: () => _abrirVersiculo(
                                                     context,
                                                     versiculo,
+                                                    store: widget.store,
                                                   ),
                                                   child: Column(
                                                     crossAxisAlignment:
@@ -1298,7 +1575,8 @@ enum _FiltroMarcacoes { todas, favoritos, notas, marcadas }
 
 /// Marcações, favoritos e notas, paginados. Tocar volta ao versículo.
 class _MarcacoesScreen extends StatefulWidget {
-  const _MarcacoesScreen();
+  const _MarcacoesScreen({this.store});
+  final ShemaStore? store;
 
   @override
   State<_MarcacoesScreen> createState() => _MarcacoesScreenState();
@@ -1417,6 +1695,7 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                                           onTap: () => _abrirVersiculo(
                                             context,
                                             marcacao.versiculo,
+                                            store: widget.store,
                                           ),
                                           child: Row(
                                             children: [
@@ -1589,7 +1868,8 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
 
 /// Histórico de leitura: continuar de onde parou, capítulo a capítulo.
 class _HistoricoScreen extends StatefulWidget {
-  const _HistoricoScreen();
+  const _HistoricoScreen({this.store});
+  final ShemaStore? store;
 
   @override
   State<_HistoricoScreen> createState() => _HistoricoScreenState();
@@ -1712,6 +1992,7 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
                                               livroCodigo: registro.livroCodigo,
                                               livroNome: registro.livroNome,
                                             ),
+                                            store: widget.store,
                                           ),
                                           child: Row(
                                             children: [
@@ -1811,6 +2092,12 @@ class CreditosScreen extends StatelessWidget {
       'Imagens',
       'Ilustrações originais do Shemá, inspiradas na linguagem dos '
           'ícones. Nenhuma obra do Kiko Argüello é copiada.',
+    ),
+    (
+      'Comentários',
+      'Comentários dos versículos: redação do Shemá, na tradição da '
+          'Igreja. Citações dos cantos: a passagem de onde cada canto '
+          'nasceu.',
     ),
     ('Sons', 'Trilha e efeitos originais sintetizados para o Shemá.'),
   ];

@@ -296,8 +296,11 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
     if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            LeituraBibliaScreen(titulo: titulo, versiculos: versiculos),
+        builder: (_) => LeituraBibliaScreen(
+          titulo: titulo,
+          versiculos: versiculos,
+          store: store,
+        ),
       ),
     );
   }
@@ -618,7 +621,9 @@ class _LiturgiaDetalheScreen extends StatelessWidget {
                 rotulo: 'Bíblia',
                 cor: ShemaColors.azul,
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const BibliaScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => BibliaScreen(store: store),
+                  ),
                 ),
               ),
             ),

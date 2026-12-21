@@ -653,9 +653,9 @@ class _TourDialogState extends State<_TourDialog> {
     ('Datas e avisos', Icons.event),
     ('Escrever minha parte', Icons.edit_note),
     ('Marcar a Bíblia', Icons.bookmark),
-    ('Ficha digital redesenhada', Icons.description),
-    ('Escaneamento guiado', Icons.document_scanner),
-    ('Ficha sem misturar', Icons.fact_check),
+    ('Ficha bem tratada', Icons.description),
+    ('Escaneamento simples', Icons.document_scanner),
+    ('Ficha certinha', Icons.fact_check),
   ];
 
   @override

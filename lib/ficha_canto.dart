@@ -1,24 +1,13 @@
 /// Ficha física do canto, escaneada pelo próprio Cainã.
 ///
-/// A ficha dele, escaneada na câmera do próprio Shemá
-/// (`camera_ficha.dart`, reconhecimento contínuo com captura
-/// automática) ou vinda da galeria, é recortada no formato exato
-/// da ficha (detecção das bordas com ajuste manual dos cantos) e
-/// passa por análise visual no aparelho (ML Kit, sem servidor):
-/// uma leitura sem o vermelho traz título, referência e versos;
-/// outra só com o vermelho traz as notas nas posições. Daí nasce
-/// a ficha digital de verdade (`ficha_digital.dart`) — título,
-/// referência, duas colunas, versos, indicações S./A. e notas
-/// vermelhas redesenhados em código, nunca a foto tratada. A
-/// transcrição separada traz só os versos, sem notas e sem as
-/// indicações, como um poema. A detecção dos cantos usa a
-/// saturação (papel branco é dessaturado; tecido claro, não),
-/// porque só a luminância cola a ficha no fundo claro — validado
-/// na foto real da ficha dele em 2026-12-20. Ficha digital e
-/// transcrição ficam SÓ no celular, ligadas ao canto — nada disso
-/// entra no repositório nem é partilhado pela sala. Tudo é
-/// revisável antes de guardar: o app não promete perfeição, quem
-/// confere é ele.
+/// Decisão de 2026-12-20: por enquanto o caminho principal é
+/// simples e confiável — escanear a ficha inteira na câmera do
+/// Shemá (ou escolher da galeria), ajustar os cantos, recortar,
+/// endireitar e tratar luz/nitidez. O que fica guardado, só no
+/// celular dele, é a própria foto da ficha bem tratada e legível,
+/// com as notas. Sem etapas por coluna, sem reconstrução digital
+/// e sem transcrição no caminho principal; o código antigo dessas
+/// tentativas fica fora do fluxo até uma solução melhor existir.
 library;
 
 import 'dart:io';
@@ -84,11 +73,21 @@ String slugFicha(String nomeCanto) {
 }
 
 class FichaGuardada {
-  const FichaGuardada({this.imagem, required this.texto, this.digital});
+  const FichaGuardada({
+    this.imagem,
+    this.imagemBytes,
+    required this.texto,
+    this.digital,
+  });
 
-  /// Foto tratada de versões antigas, só como reserva de exibição.
-  /// Ficha nova guarda a versão digital redesenhada, não a foto.
+  /// A própria foto da ficha, recortada e bem tratada. É ela
+  /// que o escaneamento atual guarda e mostra.
   final File? imagem;
+
+  /// Bytes da foto tratada já lidos: mostrar por eles evita o
+  /// cache do Image.file segurar a ficha anterior quando um
+  /// escaneamento novo grava no mesmo caminho.
+  final Uint8List? imagemBytes;
   final String texto;
   final FichaDigital? digital;
 }
@@ -110,21 +109,24 @@ Future<FichaGuardada?> carregarFicha(
   final imagem = File('${pasta.path}/$slug.jpg');
   final digitalArquivo = File('${pasta.path}/$slug.json');
   final temImagem = await imagem.exists();
-  final digital = await digitalArquivo.exists()
+  // Foto tratada é a ficha atual. JSON digital só é lido quando
+  // não há foto, para não perder fichas guardadas pela versão
+  // anterior antes de ele escanear de novo.
+  final digital = !temImagem && await digitalArquivo.exists()
       ? FichaDigital.fromJsonString(await digitalArquivo.readAsString())
       : null;
   if (!temImagem && digital == null) return null;
   final textoArquivo = File('${pasta.path}/$slug.txt');
   return FichaGuardada(
     imagem: temImagem ? imagem : null,
+    imagemBytes: temImagem ? await imagem.readAsBytes() : null,
     texto: await textoArquivo.exists() ? await textoArquivo.readAsString() : '',
     digital: digital,
   );
 }
 
-/// Guarda a ficha digital redesenhada (JSON) e a transcrição-poema.
-/// [imagemTratada] só é gravada quando não há versão digital —
-/// caminho antigo/reserva; com digital, a foto não é guardada.
+/// Guarda a foto tratada da ficha. Um escaneamento novo substitui
+/// também qualquer JSON digital antigo daquele canto.
 Future<FichaGuardada> guardarFicha(
   String nomeCanto,
   Uint8List? imagemTratada,
@@ -135,17 +137,25 @@ Future<FichaGuardada> guardarFicha(
   final pasta = await pastaFichas(base);
   final slug = slugFicha(nomeCanto);
   File? imagem;
-  if (digital != null) {
+  if (imagemTratada != null) {
+    imagem = File('${pasta.path}/$slug.jpg');
+    await imagem.writeAsBytes(imagemTratada, flush: true);
+    final digitalAntigo = File('${pasta.path}/$slug.json');
+    if (await digitalAntigo.exists()) await digitalAntigo.delete();
+    digital = null;
+  } else if (digital != null) {
     await File('${pasta.path}/$slug.json')
         .writeAsString(digital.toJsonString(), flush: true);
     final fotoAntiga = File('${pasta.path}/$slug.jpg');
     if (await fotoAntiga.exists()) await fotoAntiga.delete();
-  } else if (imagemTratada != null) {
-    imagem = File('${pasta.path}/$slug.jpg');
-    await imagem.writeAsBytes(imagemTratada, flush: true);
   }
   await File('${pasta.path}/$slug.txt').writeAsString(texto, flush: true);
-  return FichaGuardada(imagem: imagem, texto: texto, digital: digital);
+  return FichaGuardada(
+    imagem: imagem,
+    imagemBytes: imagemTratada,
+    texto: texto,
+    digital: digital,
+  );
 }
 
 Future<void> apagarFicha(String nomeCanto, [Directory? base]) async {
@@ -772,9 +782,9 @@ img.Image recortarPerspectiva(img.Image original, CantosFicha cantosNorm) {
   // Teto de tamanho uniforme nos dois lados, para o limite não
   // deformar a razão das arestas.
   final maiorLado = math.max(largura, altura);
-  if (maiorLado > 1800) {
-    largura = (largura * 1800 / maiorLado).round();
-    altura = (altura * 1800 / maiorLado).round();
+  if (maiorLado > 2400) {
+    largura = (largura * 2400 / maiorLado).round();
+    altura = (altura * 2400 / maiorLado).round();
   }
   largura = math.max(50, largura);
   altura = math.max(50, altura);
@@ -1093,7 +1103,7 @@ FichaProcessada processarFichaCompleta(
   final recorte = recortarPerspectiva(orientada, cantos);
   final base = _reconstruirComRealce(recorte);
   return FichaProcessada(
-    imagem: Uint8List.fromList(img.encodeJpg(base, quality: 90)),
+    imagem: Uint8List.fromList(img.encodeJpg(base, quality: 94)),
     imagemOcr: Uint8List.fromList(
       img.encodeJpg(
         removerAcordesImagem(base, limiarVermelhidade: 16, dilatacao: 1),
@@ -1103,10 +1113,18 @@ FichaProcessada processarFichaCompleta(
   );
 }
 
-/// Foto + cantos -> JPEG da ficha recortada e reconstruída
-/// (versão de exibição, com as notas).
-Uint8List processarFicha(Uint8List bytesFoto, CantosFicha cantos) =>
-    processarFichaCompleta(bytesFoto, cantos).imagem;
+/// Foto + cantos -> JPEG da própria ficha, recortada,
+/// endireitada e tratada (luz e nitidez), com as notas. É o
+/// caminho atual: nenhuma versão de OCR é calculada aqui.
+Uint8List processarFicha(Uint8List bytesFoto, CantosFicha cantos) {
+  final foto = img.decodeImage(bytesFoto);
+  if (foto == null) throw const FormatException('imagem ilegível');
+  final orientada = img.bakeOrientation(foto);
+  final recorte = recortarPerspectiva(orientada, cantos);
+  return Uint8List.fromList(
+    img.encodeJpg(_reconstruirComRealce(recorte), quality: 94),
+  );
+}
 
 /// Mesmo processamento fora da thread da tela (a reconstrução é
 /// pesada para rodar no toque do botão).
@@ -1127,7 +1145,19 @@ Future<FichaProcessada> processarFichaCompletaEmIsolate(
 Future<Uint8List> processarFichaEmIsolate(
   Uint8List bytesFoto,
   CantosFicha cantos,
-) async => (await processarFichaCompletaEmIsolate(bytesFoto, cantos)).imagem;
+) async {
+  final planos = <double>[
+    for (final canto in cantos) ...[canto.dx, canto.dy],
+  ];
+  return compute(_tratarFichaIsolate, (bytesFoto, planos));
+}
+
+Uint8List _tratarFichaIsolate((Uint8List, List<double>) entrada) {
+  final (bytes, planos) = entrada;
+  return processarFicha(bytes, [
+    for (var i = 0; i < 4; i++) Offset(planos[i * 2], planos[i * 2 + 1]),
+  ]);
+}
 
 (Uint8List, Uint8List) _processarFichaIsolate(
   (Uint8List, List<double>) entrada,
@@ -2926,46 +2956,19 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
       Uint8List? bytes;
       CantosFicha? cantosAoVivo;
       if (camera && widget.seletorFoto == null) {
-        // Câmera do próprio Shemá, guiada por regiões: ficha
-        // inteira, depois ele aproxima e passa cabeçalho e
-        // coluna por coluna enquanto a sessão coleta, funde,
-        // monta e confere, pedindo repassar só onde falta
-        // clareza. Sem abrir o app de câmera do celular.
-        final sessao = SessaoEscaneamentoFicha(
-          tituloFallback: widget.canto.nome,
-        );
+        // Câmera do próprio Shemá, uma captura só da ficha
+        // inteira: automática quando está firme e nítida, ou no
+        // botão redondo. Sem etapas por coluna — era ali que o
+        // escaneamento travava no aparelho dele.
         final resultado = await Navigator.of(context)
             .push<ResultadoCameraFicha>(
               MaterialPageRoute<ResultadoCameraFicha>(
-                builder: (_) => CameraFichaScreen(
-                  etapasGuiadas: EtapaGuiada.values,
-                  conferirEtapa: sessao.conferir,
-                ),
+                builder: (_) => const CameraFichaScreen(),
               ),
             );
         if (!mounted) return;
         if (resultado?.usarGaleria ?? false) {
           bytes = await _escolherFoto(false);
-        } else if (resultado?.guiadoConcluido ?? false) {
-          final guardada = await Navigator.of(context).push<FichaGuardada>(
-            MaterialPageRoute<FichaGuardada>(
-              builder: (_) => _RevisaoFichaScreen(
-                canto: widget.canto,
-                imagemTratada:
-                    sessao.imagemInteiraTratada ??
-                    resultado!.bytesFoto ??
-                    Uint8List(0),
-                base: widget.base,
-                resultadoPronto: sessao.resultadoFinal(),
-                clarezasGuiadas: sessao.clarezasPorEtapa,
-                conferencia: sessao.conferencia,
-              ),
-            ),
-          );
-          if (guardada != null && mounted) {
-            setState(() => _ficha = guardada);
-          }
-          return;
         } else {
           bytes = resultado?.bytesFoto;
           cantosAoVivo = resultado?.cantos;
@@ -3021,14 +3024,6 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
               ),
             ],
           )
-        : ficha.digital != null
-        ? Center(
-            child: FichaDigitalView(
-              ficha: ficha.digital!,
-              zoom: true,
-              corPapel: _corPapelFicha(widget.canto),
-            ),
-          )
         : ficha.imagem != null
         ? Container(
             decoration: BoxDecoration(
@@ -3037,68 +3032,37 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: Image.file(
-                ficha.imagem!,
-                fit: BoxFit.contain,
-                width: double.infinity,
+              child: InteractiveViewer(
+                minScale: 1,
+                maxScale: 5,
+                child: ficha.imagemBytes != null
+                    ? Image.memory(
+                        ficha.imagemBytes!,
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                        height: double.infinity,
+                      )
+                    : Image.file(
+                        ficha.imagem!,
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                        height: double.infinity,
+                      ),
               ),
+            ),
+          )
+        : ficha.digital != null
+        // Ficha guardada pela versão anterior, ainda sem foto:
+        // continua visível até ele escanear de novo.
+        ? Center(
+            child: FichaDigitalView(
+              ficha: ficha.digital!,
+              zoom: true,
+              corPapel: _corPapelFicha(widget.canto),
             ),
           )
         : const SizedBox.shrink();
     final botoes = <Widget>[
-      if (ficha != null) ...[
-        Row(
-          children: [
-            Expanded(
-              child: BotaoPrincipal(
-                texto: 'Ler o texto',
-                icone: Icons.menu_book,
-                altura: 56,
-                cor: ShemaColors.dourado,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => _TextoFichaScreen(
-                      canto: widget.canto,
-                      texto: ficha.texto,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (ficha.digital != null) ...[
-              const SizedBox(width: 9),
-              Expanded(
-                child: BotaoPrincipal(
-                  texto: 'Editar ficha',
-                  icone: Icons.edit_note,
-                  altura: 56,
-                  cor: ShemaColors.oliva,
-                  onPressed: () async {
-                    final editada = await Navigator.of(context)
-                        .push<FichaDigital>(
-                          MaterialPageRoute<FichaDigital>(
-                            builder: (_) => _EditorFichaDigitalScreen(
-                              ficha: ficha.digital!,
-                            ),
-                          ),
-                        );
-                    if (editada == null || !mounted) return;
-                    final guardada = await guardarFicha(
-                      widget.canto.nome,
-                      null,
-                      transcricaoDaFichaDigital(editada),
-                      widget.base,
-                      editada,
-                    );
-                    if (mounted) setState(() => _ficha = guardada);
-                  },
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 9),
-      ],
       Row(
         children: [
           Expanded(
@@ -3260,16 +3224,13 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
     if (_processando) return;
     setState(() => _processando = true);
     try {
-      final processada = await processarFichaCompletaEmIsolate(
-        widget.bytesFoto,
-        _cantos,
-      );
+      final tratada = await processarFichaEmIsolate(widget.bytesFoto, _cantos);
       if (!mounted) return;
       final guardada = await Navigator.of(context).push<FichaGuardada>(
         MaterialPageRoute<FichaGuardada>(
           builder: (_) => _RevisaoFichaScreen(
             canto: widget.canto,
-            imagemTratada: processada.imagem,
+            imagemTratada: tratada,
             base: widget.base,
             transcritor: widget.transcritor,
             analisador: widget.analisador,
@@ -3281,7 +3242,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Não consegui reconstruir. Tenta escanear de novo.'),
+            content: Text('Não consegui tratar. Tenta escanear de novo.'),
           ),
         );
       }
@@ -3362,7 +3323,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
               ),
               const SizedBox(height: 14),
               BotaoPrincipal(
-                texto: _processando ? 'Analisando…' : 'Analisar a ficha',
+                texto: _processando ? 'Tratando…' : 'Tratar a ficha',
                 icone: Icons.crop,
                 altura: 58,
                 cor: ShemaColors.dourado,
@@ -3418,9 +3379,10 @@ class _QuadPainter extends CustomPainter {
       antigo.cantos != cantos || antigo.retangulo != retangulo;
 }
 
-/// Revisão antes de guardar: a ficha digital redesenhada em
-/// cima (a foto só aparece para comparar), editor estruturado e
-/// transcrição-poema editável embaixo.
+/// Conferência antes de guardar: a própria ficha, recortada,
+/// endireitada e tratada, grande e com zoom. Sem análise nem
+/// transcrição — se o recorte não ficou certinho, ele volta e
+/// ajusta os cantos.
 class _RevisaoFichaScreen extends StatefulWidget {
   const _RevisaoFichaScreen({
     required this.canto,
@@ -3428,326 +3390,122 @@ class _RevisaoFichaScreen extends StatefulWidget {
     this.base,
     this.transcritor,
     this.analisador,
-    this.resultadoPronto,
-    this.clarezasGuiadas,
-    this.conferencia,
   });
   final CantoCaminho canto;
-
-  /// Ficha endireitada, fonte da análise visual. Não é guardada:
-  /// o que fica é a versão digital redesenhada.
   final Uint8List imagemTratada;
   final Directory? base;
+
+  // Parâmetros do fluxo antigo, mantidos só para compatibilidade
+  // de chamadas/testes antigos; não são usados neste caminho.
   final TranscritorFicha? transcritor;
   final AnalisadorFicha? analisador;
-
-  /// Escaneamento guiado já coletou, fundiu e conferiu: a
-  /// revisão abre com a ficha pronta e o mapa de clareza, sem
-  /// ele precisar analisar texto. Editor é só reserva.
-  final ResultadoAnaliseFicha? resultadoPronto;
-  final Map<EtapaGuiada, double>? clarezasGuiadas;
-  final ConferenciaFicha? conferencia;
 
   @override
   State<_RevisaoFichaScreen> createState() => _RevisaoFichaScreenState();
 }
 
 class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
-  final _controlador = TextEditingController();
-  FichaDigital? _digital;
-  bool _analisando = true;
   bool _salvando = false;
-  bool _mostrarFoto = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _analisar();
-  }
-
-  @override
-  void dispose() {
-    _controlador.dispose();
-    super.dispose();
-  }
-
-  Future<void> _analisar() async {
-    try {
-      final ResultadoAnaliseFicha resultado;
-      if (widget.resultadoPronto != null) {
-        resultado = widget.resultadoPronto!;
-        if (mounted) {
-          setState(() {
-            _digital = resultado.digital;
-            _controlador.text = resultado.transcricao;
-          });
-        }
-        return;
-      }
-      if (widget.analisador != null) {
-        resultado = await widget.analisador!(widget.imagemTratada);
-      } else if (widget.transcritor != null) {
-        // Caminho injetado de teste: só poema, estrutura derivada.
-        final temporario = File(
-          '${Directory.systemTemp.path}/shema_transcricao.jpg',
-        );
-        temporario.writeAsBytesSync(widget.imagemTratada, flush: true);
-        final texto = await widget.transcritor!(temporario.path);
-        if (temporario.existsSync()) temporario.deleteSync();
-        resultado = ResultadoAnaliseFicha(
-          digital: fichaDigitalDaTranscricao(
-            texto,
-            tituloFallback: widget.canto.nome,
-          ),
-          transcricao: texto,
-        );
-      } else {
-        resultado = await analisarFichaDigitalBytes(
-          widget.imagemTratada,
-          tituloFallback: widget.canto.nome,
-        );
-      }
-      if (mounted) {
-        setState(() {
-          _digital = resultado.digital;
-          _controlador.text = resultado.transcricao;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _digital = FichaDigital(
-            titulo: widget.canto.nome.toUpperCase(),
-            colunas: const [[]],
-          );
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Não deu para analisar. Edita a ficha aqui.'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _analisando = false);
-    }
-  }
-
-  Future<void> _editar() async {
-    final digital = _digital;
-    if (digital == null) return;
-    // O poema editado entra na ficha antes de abrir o editor.
-    final atual = aplicarTranscricaoEditada(digital, _controlador.text);
-    final editada = await Navigator.of(context).push<FichaDigital>(
-      MaterialPageRoute<FichaDigital>(
-        builder: (_) => _EditorFichaDigitalScreen(ficha: atual),
-      ),
-    );
-    if (editada != null && mounted) {
-      setState(() {
-        _digital = editada;
-        _controlador.text = transcricaoDaFichaDigital(editada);
-      });
-    }
-  }
 
   Future<void> _salvar() async {
-    final digital = _digital;
-    if (_salvando || digital == null) return;
+    if (_salvando) return;
     setState(() => _salvando = true);
-    final poema = _controlador.text.trim();
-    final digitalFinal = aplicarTranscricaoEditada(digital, poema);
-    final guardada = await guardarFicha(
-      widget.canto.nome,
-      null,
-      poema,
-      widget.base,
-      digitalFinal,
-    );
-    if (mounted) Navigator.of(context).pop(guardada);
+    try {
+      final guardada = await guardarFicha(
+        widget.canto.nome,
+        widget.imagemTratada,
+        '',
+        widget.base,
+      );
+      if (mounted) Navigator.of(context).pop(guardada);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _salvando = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não consegui guardar. Tenta de novo.')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final digital = _digital;
+    final deitado = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final ficha = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: sombrasFlutuantes(ShemaColors.dourado),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: InteractiveViewer(
+          minScale: 1,
+          maxScale: 5,
+          child: Image.memory(
+            widget.imagemTratada,
+            fit: BoxFit.contain,
+            width: double.infinity,
+            height: double.infinity,
+          ),
+        ),
+      ),
+    );
+    final botoes = <Widget>[
+      Row(
+        children: [
+          Expanded(
+            child: BotaoPrincipal(
+              texto: 'Ajustar cantos',
+              icone: Icons.crop,
+              altura: 54,
+              cor: ShemaColors.azul,
+              onPressed: _salvando ? null : () => Navigator.of(context).pop(),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: BotaoPrincipal(
+              texto: 'Salvar minha ficha',
+              icone: Icons.check,
+              altura: 54,
+              cor: ShemaColors.dourado,
+              onPressed: _salvando ? null : _salvar,
+            ),
+          ),
+        ],
+      ),
+    ];
     return Scaffold(
       body: FundoShema(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: Column(
-            children: [
-              const Cabecalho(titulo: 'Confere a ficha'),
-              if (widget.clarezasGuiadas != null) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 7,
-                  runSpacing: 7,
+          child: deitado
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final etapa in EtapaGuiada.values.skip(1))
-                      Builder(
-                        builder: (_) {
-                          final clareza = widget.clarezasGuiadas![etapa] ?? 0;
-                          final cor = clareza >= 0.80
-                              ? const Color(0xFF2E7D46)
-                              : clareza >= 0.5
-                              ? ShemaColors.dourado
-                              : const Color(0xFFB3261E);
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            // Sem anel: o papel tinge na cor da
-                            // clareza e flutua sobre sombra macia.
-                            decoration: decoracaoVidro(
-                              cor: Color.lerp(ShemaColors.marfim, cor, 0.38)!,
-                              raio: BorderRadius.circular(999),
-                              alphaTopo: 0.97,
-                              alphaBase: 0.92,
-                              elevacao: 0.6,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  clareza >= 0.80
-                                      ? Icons.check_circle
-                                      : Icons.visibility_off,
-                                  color: cor,
-                                  size: 17,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  etapa.rotuloCurto,
-                                  style: const TextStyle(
-                                    color: ShemaColors.tinta,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                    Expanded(child: ficha),
+                    const SizedBox(width: 16),
+                    SizedBox(
+                      width: 330,
+                      child: Column(
+                        children: [
+                          const Cabecalho(titulo: 'Confere a ficha'),
+                          const Spacer(),
+                          ...botoes,
+                        ],
                       ),
+                    ),
+                  ],
+                )
+              : Column(
+                  children: [
+                    const Cabecalho(titulo: 'Confere a ficha'),
+                    const SizedBox(height: 10),
+                    Expanded(child: ficha),
+                    const SizedBox(height: 14),
+                    ...botoes,
                   ],
                 ),
-              ],
-              const SizedBox(height: 10),
-              Expanded(
-                flex: 6,
-                child: _analisando || digital == null
-                    ? const Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(),
-                            SizedBox(height: 12),
-                            Text('Analisando a ficha…'),
-                          ],
-                        ),
-                      )
-                    : _mostrarFoto
-                    ? Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: sombrasFlutuantes(ShemaColors.dourado),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: Image.memory(
-                            widget.imagemTratada,
-                            fit: BoxFit.contain,
-                            width: double.infinity,
-                          ),
-                        ),
-                      )
-                    : Center(
-                        child: FichaDigitalView(
-                          ficha: digital,
-                          zoom: true,
-                          corPapel: _corPapelFicha(widget.canto),
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: BotaoPrincipal(
-                      texto: _mostrarFoto ? 'Ficha digital' : 'Ver foto',
-                      icone: _mostrarFoto
-                          ? Icons.description
-                          : Icons.photo_camera,
-                      altura: 50,
-                      cor: ShemaColors.azul,
-                      onPressed: _analisando
-                          ? null
-                          : () => setState(() => _mostrarFoto = !_mostrarFoto),
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: BotaoPrincipal(
-                      texto: 'Editar ficha',
-                      icone: Icons.edit_note,
-                      altura: 50,
-                      cor: ShemaColors.oliva,
-                      onPressed: _analisando ? null : _editar,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                flex: 4,
-                // Papel flutuante: sem borda, só a sombra dourada.
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: sombrasFlutuantes(
-                      ShemaColors.dourado,
-                      elevacao: 0.75,
-                    ),
-                  ),
-                  child: TextField(
-                    controller: _controlador,
-                    expands: true,
-                    maxLines: null,
-                    textAlignVertical: TextAlignVertical.top,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      height: 1.45,
-                      color: ShemaColors.tinta,
-                    ),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: ShemaColors.marfim.withValues(alpha: 0.97),
-                      hintText: 'Texto da ficha',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              BotaoPrincipal(
-                texto: 'Salvar minha ficha',
-                icone: Icons.check,
-                altura: 58,
-                cor: ShemaColors.dourado,
-                onPressed: _analisando || _salvando ? null : _salvar,
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -3898,53 +3656,6 @@ class _EditorFichaDigitalScreenState extends State<_EditorFichaDigitalScreen> {
                     ),
                   );
                 },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TextoFichaScreen extends StatelessWidget {
-  const _TextoFichaScreen({required this.canto, required this.texto});
-  final CantoCaminho canto;
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: FundoShema(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: Column(
-            children: [
-              Cabecalho(titulo: canto.nome),
-              const SizedBox(height: 12),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(18),
-                  decoration: decoracaoVidro(
-                    cor: Color(corFundoCanto(canto.cor)),
-                    raio: BorderRadius.circular(24),
-                    alphaTopo: 0.97,
-                    alphaBase: 0.92,
-                    elevacao: 1,
-                  ),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      texto.isEmpty ? 'Sem texto ainda.' : texto,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        height: 1.55,
-                        fontWeight: FontWeight.w600,
-                        color: ShemaColors.tinta,
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),

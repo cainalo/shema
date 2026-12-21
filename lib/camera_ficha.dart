@@ -1094,7 +1094,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     }();
     final dicaVenceu =
         !_dicaManualMostrada &&
-        DateTime.now().difference(_inicioEtapa).inSeconds >= 18;
+        DateTime.now().difference(_inicioEtapa).inSeconds >= 8;
     if (dicaVenceu) _dicaManualMostrada = true;
     final visivelMudou =
         dicaVenceu ||
@@ -1726,7 +1726,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
             if (!_modoTeste &&
                 !_capturando &&
                 !_conferindo &&
-                DateTime.now().difference(_inicioEtapa).inSeconds >= 18)
+                DateTime.now().difference(_inicioEtapa).inSeconds >= 8)
               Positioned(
                 left: 14 + MediaQuery.paddingOf(context).left,
                 right: 14 + MediaQuery.paddingOf(context).right,
@@ -1866,8 +1866,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                         ? null
                         : () => _capturar(),
                     child: Container(
-                      width: 58,
-                      height: 58,
+                      width: 68,
+                      height: 68,
                       // Sem anel: disco de vidro claro flutuando,
                       // miolo marfim aceso no centro.
                       decoration: decoracaoVidro(
@@ -1888,8 +1888,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                                 ),
                               )
                             : Container(
-                                width: 40,
-                                height: 40,
+                                width: 48,
+                                height: 48,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: ShemaColors.marfim.withValues(

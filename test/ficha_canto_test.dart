@@ -81,7 +81,9 @@ void main() {
     expect(await carregarFicha('Shemá Israel', base), isNull);
   });
 
-  testWidgets('escanear, revisar e ler a ficha do canto', (tester) async {
+  testWidgets('escanear, conferir e guardar a foto tratada da ficha', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -99,7 +101,6 @@ void main() {
             canto: canto,
             base: base,
             seletorFoto: (_) async => fotoSintetica(),
-            transcritor: (_) async => 'CANTO DE TESTE\nlinha dois',
           ),
         ),
       );
@@ -130,32 +131,32 @@ void main() {
     });
     await espera('Ajusta os cantos');
     expect(find.text('Ajusta os cantos'), findsOneWidget);
-    expect(find.text('Analisar a ficha'), findsOneWidget);
+    expect(find.text('Tratar a ficha'), findsOneWidget);
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Analisar a ficha'));
+      await tester.tap(find.text('Tratar a ficha'));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await espera('Confere a ficha');
     expect(find.text('Confere a ficha'), findsOneWidget);
-    expect(find.text('Editar ficha'), findsOneWidget);
-    expect(find.text('Ver foto'), findsOneWidget);
-    await espera('CANTO DE TESTE\nlinha dois');
-    expect(find.textContaining('CANTO DE TESTE'), findsWidgets);
+    expect(find.text('Ajustar cantos'), findsOneWidget);
+    expect(find.text('Salvar minha ficha'), findsOneWidget);
+    expect(find.text('Editar ficha'), findsNothing);
+    expect(find.byType(Image), findsWidgets);
 
     await tester.runAsync(() async {
       await tester.tap(find.text('Salvar minha ficha'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
-    await espera('Ler o texto');
-    expect(find.text('Ler o texto'), findsOneWidget);
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-
-    await tester.tap(find.text('Ler o texto'));
-    await espera('linha dois', contendo: true);
-    expect(find.textContaining('linha dois'), findsWidgets);
+    await espera('Escanear de novo');
+    expect(find.text('Escanear de novo'), findsOneWidget);
+    expect(find.text('Ler o texto'), findsNothing);
+    expect(find.byType(Image), findsWidgets);
+    final guardada = await tester.runAsync(
+      () => carregarFicha('Shemá Israel', base),
+    );
+    expect(guardada?.imagem, isNotNull);
+    expect(guardada?.digital, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -632,7 +633,7 @@ void main() {
     expect(isolada.getPixel(20, 280).r, greaterThan(245));
   });
 
-  test('ficha digital guardada sem foto, carregada e apagada', () async {
+  test('digital antiga sem foto carrega; foto nova substitui', () async {
     final base = Directory.systemTemp.createTempSync('shema-digital');
     addTearDown(() => base.deleteSync(recursive: true));
     const digital = FichaDigital(
@@ -653,7 +654,7 @@ void main() {
     );
     final guardada = await guardarFicha(
       'Canto de Teste',
-      Uint8List.fromList([1, 2, 3]),
+      null,
       'CANTO DE TESTE\n\nLouvai ao Senhor,',
       base,
       digital,
@@ -665,6 +666,18 @@ void main() {
     expect(File('${pasta.path}/canto-de-teste.jpg').existsSync(), isFalse);
     final carregada = await carregarFicha('Canto de Teste', base);
     expect(carregada?.digital?.colunas.single.single.indicacao, 'S.');
+    // Escaneamento novo guarda a foto tratada e apaga a digital.
+    final foto = await guardarFicha(
+      'Canto de Teste',
+      Uint8List.fromList([1, 2, 3]),
+      '',
+      base,
+      digital,
+    );
+    expect(foto.imagem, isNotNull);
+    expect(foto.digital, isNull);
+    expect(File('${pasta.path}/canto-de-teste.jpg').existsSync(), isTrue);
+    expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isFalse);
     await apagarFicha('Canto de Teste', base);
     expect(await carregarFicha('Canto de Teste', base), isNull);
     expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isFalse);

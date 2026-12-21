@@ -32,7 +32,7 @@ void main() {
     });
 
     test('texto inválido cai no padrão', () {
-      expect(EstiloAvatar.decodificar(null).personagem, 'irmao');
+      expect(EstiloAvatar.decodificar(null).personagem, 'peregrina');
       expect(EstiloAvatar.decodificar('lixo').cor, 0);
       expect(EstiloAvatar.decodificar('v1|c=99').cor, coresAvatar.length - 1);
     });
@@ -406,7 +406,7 @@ void main() {
       expect(find.text('Paz, Cainã!'), findsNothing);
       // Barra inferior fina só com ícones exclusivos (rótulo só no
       // Semantics/tooltip, sem texto visível).
-      expect(find.byType(IconePrincipalDesenho), findsNWidgets(4));
+      expect(find.byType(IconePrincipalDesenho), findsNWidgets(5));
       expect(find.text('Preparação'), findsNothing);
       expect(find.text('Cantos'), findsNothing);
       // Sala continua acessível pelo elemento flutuante do topo.
@@ -427,7 +427,7 @@ void main() {
       expect(find.text('a vida do Caminho, partilhada'), findsNothing);
       expect(find.text('fotos e vídeos partilhados'), findsNothing);
       // Card é gráfico: nenhuma ilustração miniatura na home.
-      expect(find.byType(Image), findsNothing);
+      expect(find.byType(Image), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
@@ -448,7 +448,7 @@ void main() {
           .controller!
           .page;
       expect(pagina, closeTo(1, 0.1));
-      expect(find.byType(Image), findsNothing);
+      expect(find.byType(Image), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
@@ -491,9 +491,9 @@ void main() {
         MaterialApp(home: EditorPersonagemScreen(store: store)),
       );
       await tester.pump();
-      expect(find.text('Personagem'), findsWidgets);
-      expect(find.text('Salvar personagem'), findsOneWidget);
-      await tester.tap(find.text('Salvar personagem'));
+      expect(find.text('Meu avatar'), findsWidgets);
+      expect(find.text('Salvar avatar'), findsOneWidget);
+      await tester.tap(find.text('Salvar avatar'));
       await tester.pump();
       expect(tester.takeException(), isNull);
     });

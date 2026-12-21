@@ -654,8 +654,10 @@ class _TourDialogState extends State<_TourDialog> {
     ('Escrever minha parte', Icons.edit_note),
     ('Marcar a Bíblia', Icons.bookmark),
     ('Ficha bem tratada', Icons.description),
-    ('Escaneamento simples', Icons.document_scanner),
-    ('Ficha certinha', Icons.fact_check),
+    ('Orações em português e latim', Icons.auto_awesome),
+    ('Terço guiado completo', Icons.play_circle),
+    ('Vozes de leitura', Icons.record_voice_over),
+    ('Avatares vivos', Icons.face),
   ];
 
   @override

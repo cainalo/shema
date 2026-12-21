@@ -112,3 +112,14 @@ Observações:
   Kit) e tratamento de imagem com a biblioteca `image` (MIT). A
   ficha escaneada e a transcrição ficam só no celular da pessoa,
   nunca no repositório.
+
+## 2.11.0 — Avatares vivos e vozes gravadas
+
+- **Avatares vivos:** oito retratos originais gerados para o Shemá em
+  estilo de ícone 2D (fundo dourado, contorno forte, auréola),
+  inspirados só na linguagem dos ícones do Caminho; nenhuma obra do
+  Kiko Argüello é copiada. Em `assets/avatares/`, com movimento no app.
+- **Vozes gravadas:** as 12 orações em português gravadas em duas
+  vozes (Serena e Forte) e embutidas em `assets/audio/oracoes/`
+  (Opus, cerca de 2,8 MB no total). Latim e os perfis Clara/Jovem
+  usam a voz do aparelho.

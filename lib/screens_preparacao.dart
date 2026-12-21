@@ -789,23 +789,6 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   ],
                 ),
               ),
-              BotaoPrincipal(
-                texto: 'Arte do roteiro',
-                icone: Icons.qr_code_2,
-                altura: 54,
-                cor: ShemaColors.oliva,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ArteRoteiroScreen(
-                      roteiro: roteiroDaCelebracao(
-                        widget.preparacao,
-                        widget.celebracao,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
               if (paginas > 1)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -825,6 +808,23 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                     ),
                   ],
                 ),
+              BotaoPrincipal(
+                texto: 'Arte do roteiro',
+                icone: Icons.qr_code_2,
+                altura: 54,
+                cor: ShemaColors.oliva,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ArteRoteiroScreen(
+                      roteiro: roteiroDaCelebracao(
+                        widget.preparacao,
+                        widget.celebracao,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
               if (widget.celebracao.tipo == 'catequeses' ||
                   widget.celebracao.tipo == 'questionario')
                 FilledButton.icon(
@@ -1315,16 +1315,11 @@ class _CatalogoCantosScreen extends StatefulWidget {
 
 class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
   String _etapa = '';
-  int _pagina = 0;
-  int get _porPagina => MediaQuery.sizeOf(context).height < 520 ? 4 : 7;
 
   @override
   Widget build(BuildContext context) {
     final baixa = MediaQuery.sizeOf(context).height < 520;
     final cantos = cantosDaEtapa(_etapa);
-    final paginas = math.max(1, (cantos.length / _porPagina).ceil());
-    final pagina = _pagina.clamp(0, paginas - 1);
-    final visiveis = cantos.skip(pagina * _porPagina).take(_porPagina).toList();
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
@@ -1348,7 +1343,6 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                       corSelecionado: ShemaColors.azul,
                       onTap: () => setState(() {
                         _etapa = etapa;
-                        _pagina = 0;
                       }),
                     );
                   },
@@ -1356,15 +1350,20 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
               ),
               SizedBox(height: baixa ? 6 : 10),
               Expanded(
-                child: visiveis.isEmpty
+                child: cantos.isEmpty
                     ? const _Vazio(
                         icone: Icons.library_music,
                         texto: 'Sem cantos',
                       )
-                    : ListaCardsAjustada(
-                        children: [
-                          for (final canto in visiveis)
-                            ShemaCard(
+                    : ListView.separated(
+                        itemCount: cantos.length,
+                        separatorBuilder: (_, _) =>
+                            SizedBox(height: baixa ? 6 : 9),
+                        itemBuilder: (context, i) {
+                          final canto = cantos[i];
+                          return SizedBox(
+                            height: baixa ? 52 : 72,
+                            child: ShemaCard(
                               cor: Color(corFundoCanto(canto.cor)),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 13,
@@ -1428,35 +1427,20 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                                 ],
                               ),
                             ),
-                        ],
+                          );
+                        },
                       ),
               ),
-              if (paginas > 1)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left, size: 30),
-                      onPressed: pagina == 0
-                          ? null
-                          : () => setState(() => _pagina = pagina - 1),
-                    ),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '${pagina + 1} de $paginas · ${cantos.length} cantos',
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right, size: 30),
-                      onPressed: pagina >= paginas - 1
-                          ? null
-                          : () => setState(() => _pagina = pagina + 1),
-                    ),
-                  ],
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  '${cantos.length} cantos',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: ShemaColors.areia,
+                  ),
                 ),
+              ),
               if (widget.escolher)
                 FilledButton.icon(
                   onPressed: () async {

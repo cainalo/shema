@@ -27,6 +27,7 @@ import 'liturgia.dart';
 import 'marca.dart';
 import 'media.dart';
 import 'models.dart';
+import 'oracoes.dart';
 import 'preparacao_data.dart';
 import 'screens_preparacao_data.dart';
 import 'room.dart';
@@ -36,11 +37,13 @@ import 'sound.dart';
 import 'store.dart';
 import 'tempo_liturgico.dart';
 import 'theme.dart';
+import 'voz_leitura.dart';
 
 part 'screens_areas.dart';
 part 'screens_preparacao.dart';
 part 'screens_biblia.dart';
 part 'screens_liturgia.dart';
+part 'screens_oracoes.dart';
 part 'screens_sala.dart';
 part 'screens_progressao.dart';
 
@@ -123,7 +126,8 @@ AreaInfo areaPorId(String id) => areas.firstWhere((a) => a.id == id);
 
 /// Áreas fora por enquanto (decisão do Cainã, 2026-12-20): mural,
 /// festival, desafio e álbum saem da navegação; o código fica para
-/// voltarem quando ele pedir. Ranking saiu junto do rodapé.
+/// voltarem quando ele pedir. Ranking saiu junto do rodapé. Orações
+/// entrou em 2026-12-21, com terço guiado.
 const areasVisiveis = <AreaInfo>[
   AreaInfo(
     id: 'liturgia',
@@ -146,6 +150,13 @@ const areasVisiveis = <AreaInfo>[
     cor: ShemaColors.vinho,
     pastel: ShemaColors.pastelVinho,
     icone: Icons.library_music,
+  ),
+  AreaInfo(
+    id: 'oracoes',
+    nome: 'Orações',
+    cor: ShemaColors.dourado,
+    pastel: ShemaColors.pastelDourado,
+    icone: Icons.auto_awesome,
   ),
 ];
 
@@ -633,7 +644,7 @@ Widget telaDaArea(ShemaStore store, AreaInfo area, {SalaSessao? sessao}) {
 // ---------------------------------------------------------------------------
 // Casca principal (revisão do Cainã, 2026-12-20): a página inicial é a
 // Liturgia Diária — não existe página "Início". Páginas principais:
-// Liturgia, Preparação, Cantos e Bíblia, com gesto lateral trocando de
+// Liturgia, Preparação, Cantos, Orações e Bíblia, com gesto lateral
 // página. No topo não há barra: cada elemento flutua por si só (avatar,
 // logo, cor do tempo, sala, som). Embaixo, barra fina só com os ícones
 // exclusivos das páginas.
@@ -672,13 +683,14 @@ class _HomeScreenState extends State<HomeScreen> {
     LiturgiaScreen(store: widget.store, data: widget.agora),
     PreparacaoScreen(store: widget.store),
     CantosScreen(store: widget.store),
+    OracoesScreen(store: widget.store, agora: widget.agora),
     const BibliaScreen(),
   ];
 
   /// Quantas páginas vizinhas ficam pré-construídas (em larguras de
   /// tela). Começa em 1 — a vizinha já nasce pronta e o primeiro
   /// gesto não constrói página no meio da animação — e cresce até
-  /// cobrir as quatro durante o repouso, uma por vez, para nenhuma
+  /// cobrir as cinco durante o repouso, uma por vez, para nenhuma
   /// troca de página pagar construção+layout+pintura da página nova
   /// (era o travamento relatado: picos de 120–300ms no harness).
   double _cachePaginas = 1;
@@ -694,7 +706,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _expandirCache(Duration _) {
-    if (!mounted || _cachePaginas >= 3) return;
+    if (!mounted || _cachePaginas >= 4) return;
     // O avatar animado mantém os quadros fluindo; contar quadros em
     // vez de usar Timer evita relógio pendurado e espaça a
     // construção de cada página vizinha por ~0,7s de repouso.
@@ -717,7 +729,8 @@ class _HomeScreenState extends State<HomeScreen> {
     ('Liturgia', IconePrincipal.liturgia, ShemaColors.ceu),
     ('Preparação', IconePrincipal.preparacao, ShemaColors.oliva),
     ('Cantos', IconePrincipal.cantos, ShemaColors.vinho),
-    ('Bíblia', IconePrincipal.biblia, ShemaColors.dourado),
+    ('Orações', IconePrincipal.oracoes, ShemaColors.dourado),
+    ('Bíblia', IconePrincipal.biblia, ShemaColors.terracota),
   ];
 
   @override
@@ -1108,62 +1121,94 @@ class PerfilScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final perfil = store.perfil;
-        final baixa = MediaQuery.sizeOf(context).height < 520;
+        final tamanho = MediaQuery.sizeOf(context);
+        final baixa = tamanho.height < 520;
+        final deitado = tamanho.width > tamanho.height;
+
+        Widget botoes() => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BotaoPrincipal(
+              texto: 'Meu avatar',
+              icone: Icons.face,
+              cor: ShemaColors.azul,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EditorPersonagemScreen(store: store),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            BotaoPrincipal(
+              texto: 'Vozes de leitura',
+              icone: Icons.record_voice_over,
+              cor: ShemaColors.vinho,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => VozesScreen(store: store),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            BotaoPrincipal(
+              texto: 'Créditos',
+              icone: Icons.info,
+              cor: ShemaColors.azul,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CreditosScreen()),
+              ),
+            ),
+          ],
+        );
+
+        Widget identidade() => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AvatarJogador(
+              estilo: perfil.estilo,
+              tamanho: baixa ? 92 : 150,
+              animado: true,
+            ),
+            SizedBox(height: baixa ? 6 : 12),
+            Text(
+              perfil.nome.isEmpty ? 'Sem nome ainda' : perfil.nome,
+              style: estiloTitulo(baixa ? 24 : 28),
+            ),
+            Text(
+              perfil.titulo,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: baixa ? 6 : 14),
+            Selo(
+              texto: '${perfil.pontos} pontos',
+              cor: ShemaColors.pastelOliva,
+              icone: Icons.star,
+            ),
+            SizedBox(height: baixa ? 5 : 10),
+            Text('${perfil.sequenciaDias} dia(s) seguidos'),
+          ],
+        );
+
         return Scaffold(
           body: FundoShema(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 14 : 24),
               child: Column(
                 children: [
                   const Cabecalho(titulo: 'Meu perfil'),
-                  AvatarJogador(
-                    estilo: perfil.estilo,
-                    tamanho: baixa ? 74 : 150,
-                    animado: true,
-                  ),
-                  SizedBox(height: baixa ? 6 : 12),
-                  Text(
-                    perfil.nome.isEmpty ? 'Sem nome ainda' : perfil.nome,
-                    style: estiloTitulo(baixa ? 24 : 28),
-                  ),
-                  Text(
-                    perfil.titulo,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  SizedBox(height: baixa ? 6 : 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Selo(
-                        texto: '${perfil.pontos} pontos',
-                        cor: ShemaColors.pastelOliva,
-                        icone: Icons.star,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: baixa ? 5 : 10),
-                  Text('${perfil.sequenciaDias} dia(s) seguidos'),
-                  const Spacer(),
-                  BotaoPrincipal(
-                    texto: 'Personalizar personagem',
-                    icone: Icons.face,
-                    cor: ShemaColors.azul,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => EditorPersonagemScreen(store: store),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  BotaoPrincipal(
-                    texto: 'Créditos',
-                    icone: Icons.info,
-                    cor: ShemaColors.azul,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const CreditosScreen(),
-                      ),
-                    ),
+                  Expanded(
+                    child: deitado
+                        ? Row(
+                            children: [
+                              Expanded(child: Center(child: identidade())),
+                              const SizedBox(width: 24),
+                              Expanded(child: Center(child: botoes())),
+                            ],
+                          )
+                        : Column(
+                            children: [identidade(), const Spacer(), botoes()],
+                          ),
                   ),
                 ],
               ),
@@ -1191,14 +1236,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
   int _aba = 0;
   final List<EstiloAvatar> _historico = [];
 
-  static const _abas = [
-    'Personagem',
-    'Cor',
-    'Acessório',
-    'Rosto',
-    'Moldura',
-    'Detalhes',
-  ];
+  static const _abas = ['Avatar', 'Cor', 'Acessório', 'Moldura'];
 
   void _mudar(EstiloAvatar novo) {
     setState(() {
@@ -1232,27 +1270,46 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
     Widget Function(T) conteudo,
   ) {
     final baixa = MediaQuery.sizeOf(context).height < 520;
-    return GridView.count(
-      crossAxisCount: baixa ? 8 : 4,
-      childAspectRatio: baixa ? 1.9 : 1,
-      mainAxisSpacing: baixa ? 6 : 10,
-      crossAxisSpacing: baixa ? 6 : 10,
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        for (final opcao in opcoes)
-          ShemaCard(
-            cor: selecionado(opcao)
-                ? Color.lerp(
-                    ShemaColors.pastelDourado,
-                    ShemaColors.dourado,
-                    .38,
-                  )!
-                : ShemaColors.superficie,
-            padding: EdgeInsets.all(baixa ? 3 : 6),
-            onTap: () => aoTocar(opcao),
-            child: Center(child: conteudo(opcao)),
-          ),
-      ],
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final colunas = baixa ? 8 : 4;
+        final fileiras = (opcoes.length / colunas).ceil();
+        final espaco = baixa ? 6.0 : 10.0;
+        final larguraCelula =
+            (limites.maxWidth - espaco * (colunas - 1)) / colunas;
+        final alturaCelula = limites.hasBoundedHeight
+            ? (limites.maxHeight - espaco * (fileiras - 1)) / fileiras
+            : larguraCelula;
+        return GridView.count(
+          crossAxisCount: colunas,
+          childAspectRatio: alturaCelula <= 0
+              ? 1
+              : larguraCelula / alturaCelula,
+          mainAxisSpacing: espaco,
+          crossAxisSpacing: espaco,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (final opcao in opcoes)
+              ShemaCard(
+                cor: selecionado(opcao)
+                    ? Color.lerp(
+                        ShemaColors.pastelDourado,
+                        ShemaColors.dourado,
+                        .38,
+                      )!
+                    : ShemaColors.superficie,
+                padding: EdgeInsets.all(baixa ? 3 : 6),
+                onTap: () => aoTocar(opcao),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: conteudo(opcao),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -1268,7 +1325,8 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(personagem: p.$1, acessorio: 'nenhum'),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 30 : 74,
+                animado: p.$1 == _estilo.personagem,
               ),
               SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
               Text(
@@ -1319,32 +1377,6 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
         );
       case 3:
         return _gradeOpcoes(
-          expressoesAvatar,
-          (e) => e.$1 == _estilo.expressao,
-          (e) => _mudar(_estilo.copyWith(expressao: e.$1)),
-          (e) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AvatarJogador(
-                estilo: _estilo.copyWith(expressao: e.$1),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
-              ),
-              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
-              Text(
-                e.$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        );
-      case 4:
-        return _gradeOpcoes(
           moldurasAvatar,
           (m) => m.$1 == _estilo.moldura,
           (m) => _mudar(_estilo.copyWith(moldura: m.$1)),
@@ -1370,105 +1402,8 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
           ),
         );
       default:
-        return Column(
-          children: [
-            _linhaCores(
-              'Pele',
-              tonsPele,
-              _estilo.pele,
-              (i) => _mudar(_estilo.copyWith(pele: i)),
-            ),
-            const SizedBox(height: 12),
-            _linhaCores(
-              'Cabelo',
-              coresCabelo,
-              _estilo.cabelo,
-              (i) => _mudar(_estilo.copyWith(cabelo: i)),
-            ),
-            const SizedBox(height: 12),
-            _linhaCores(
-              'Roupa',
-              coresRoupa,
-              _estilo.roupa,
-              (i) => _mudar(_estilo.copyWith(roupa: i)),
-            ),
-          ],
-        );
+        return const SizedBox.shrink();
     }
-  }
-
-  Widget _linhaCores(
-    String rotulo,
-    List<Color> cores,
-    int selecionada,
-    void Function(int) aoTocar,
-  ) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 64,
-          child: Text(
-            rotulo,
-            style: const TextStyle(fontWeight: FontWeight.w900),
-          ),
-        ),
-        Expanded(
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < cores.length; i++)
-                GestureDetector(
-                  onTap: () => aoTocar(i),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color.lerp(cores[i], Colors.white, .22)!,
-                          cores[i],
-                          Color.lerp(cores[i], ShemaColors.noite, .18)!,
-                        ],
-                      ),
-                      boxShadow: i == selecionada
-                          ? [
-                              BoxShadow(
-                                color: cores[i].withValues(alpha: .85),
-                                blurRadius: 16,
-                                spreadRadius: 3,
-                              ),
-                              const BoxShadow(
-                                color: Color(0x59000000),
-                                offset: Offset(0, 5),
-                                blurRadius: 10,
-                              ),
-                            ]
-                          : const [
-                              BoxShadow(
-                                color: Color(0x4D000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 8,
-                              ),
-                            ],
-                    ),
-                    child: i == selecionada
-                        ? Icon(
-                            Icons.check,
-                            size: 20,
-                            color: corTextoSobre(cores[i]),
-                          )
-                        : null,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 
   @override
@@ -1482,7 +1417,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
           child: Column(
             children: [
               Cabecalho(
-                titulo: 'Personagem',
+                titulo: 'Meu avatar',
                 acao: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1592,7 +1527,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
               Expanded(child: _conteudoAba()),
               SizedBox(height: baixa ? 6 : 12),
               BotaoPrincipal(
-                texto: 'Salvar personagem',
+                texto: 'Salvar avatar',
                 icone: Icons.check,
                 cor: ShemaColors.oliva,
                 onPressed: () {

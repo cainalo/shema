@@ -89,8 +89,6 @@ class BibliaScreen extends StatefulWidget {
 }
 
 class _BibliaScreenState extends State<BibliaScreen> {
-  int _pagina = 0;
-
   /// Criado uma vez: recriar o futuro a cada reconstrução fazia o
   /// FutureBuilder voltar a esperar (e reconstruir a grade) à toa.
   late final Future<Biblia> _biblia = Biblia.carregar();
@@ -192,78 +190,68 @@ class _BibliaScreenState extends State<BibliaScreen> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     final livros = foto.data!.livros;
-                    return LayoutBuilder(
-                      builder: (context, limites) {
-                        final colunas = limites.maxWidth > 560 ? 6 : 2;
-                        final larguraCelula =
-                            (limites.maxWidth - (colunas - 1) * 8) / colunas;
-                        final alturaCelula = larguraCelula / 2.6;
-                        final linhas = math.max(
-                          1,
-                          ((limites.maxHeight - 48 + 8) / (alturaCelula + 8))
-                              .floor(),
-                        );
-                        final porPagina = colunas * linhas;
-                        final paginas = math.max(
-                          1,
-                          (livros.length / porPagina).ceil(),
-                        );
-                        final pagina = _pagina.clamp(0, paginas - 1);
-                        final visiveis = livros
-                            .skip(pagina * porPagina)
-                            .take(porPagina)
-                            .toList();
-                        return Column(
+                    // 46 livros do Antigo Testamento, 27 do Novo.
+                    final antigo = livros.take(46).toList();
+                    final novo = livros.skip(46).toList();
+                    Widget secao(String titulo, List<LivroBiblia> lista) =>
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: GridView.count(
-                                crossAxisCount: colunas,
-                                mainAxisSpacing: 8,
-                                crossAxisSpacing: 8,
-                                childAspectRatio: 2.6,
-                                physics: const NeverScrollableScrollPhysics(),
-                                children: [
-                                  for (final livro in visiveis)
-                                    ShemaCard(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 4,
-                                      ),
-                                      onTap: () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) =>
-                                              _CapitulosScreen(livro: livro),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Selo(texto: livro.abrev),
-                                          const SizedBox(width: 9),
-                                          Expanded(
-                                            child: Text(
-                                              livro.nome,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 15,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+                              child: Text(titulo, style: estiloTitulo(21)),
+                            ),
+                            for (final livro in lista)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 7),
+                                child: SizedBox(
+                                  height: 54,
+                                  child: ShemaCard(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 4,
+                                    ),
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            _CapitulosScreen(livro: livro),
                                       ),
                                     ),
-                                ],
+                                    child: Row(
+                                      children: [
+                                        Selo(texto: livro.abrev),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            livro.nome,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          '${livro.capitulos.length}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            color: ShemaColors.areia,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            _paginador(
-                              pagina: pagina,
-                              total: paginas,
-                              aoMudar: (p) => setState(() => _pagina = p),
-                            ),
                           ],
                         );
-                      },
+                    return ListView(
+                      children: [
+                        secao('Antigo Testamento', antigo),
+                        secao('Novo Testamento', novo),
+                        const SizedBox(height: 8),
+                      ],
                     );
                   },
                 ),

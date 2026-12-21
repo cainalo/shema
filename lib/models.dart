@@ -16,6 +16,12 @@ class Perfil {
     Set<String>? favoritos,
     Map<String, int>? pontosPorArea,
     this.somLigado = true,
+    this.vozPerfil = 'serena',
+    this.vozAparelho = '',
+    this.vozAutomaticaTerco = false,
+    this.tercoConjunto = '',
+    this.tercoPasso = 0,
+    this.tercoIdioma = 'portugues',
     this.versaoVista = '',
     this.areasVisitadas = const {},
   }) : favoritos = favoritos ?? {},
@@ -30,6 +36,12 @@ class Perfil {
   final Set<String> favoritos;
   final Map<String, int> pontosPorArea;
   bool somLigado;
+  String vozPerfil;
+  String vozAparelho;
+  bool vozAutomaticaTerco;
+  String tercoConjunto;
+  int tercoPasso;
+  String tercoIdioma;
   String versaoVista;
   Set<String> areasVisitadas;
 
@@ -43,6 +55,12 @@ class Perfil {
     'favoritos': favoritos.toList(),
     'pontosPorArea': pontosPorArea,
     'somLigado': somLigado,
+    'vozPerfil': vozPerfil,
+    'vozAparelho': vozAparelho,
+    'vozAutomaticaTerco': vozAutomaticaTerco,
+    'tercoConjunto': tercoConjunto,
+    'tercoPasso': tercoPasso,
+    'tercoIdioma': tercoIdioma,
     'versaoVista': versaoVista,
     'areasVisitadas': areasVisitadas.toList(),
   };
@@ -60,6 +78,12 @@ class Perfil {
         '${e.key}': (e.value as num).toInt(),
     },
     somLigado: j['somLigado'] as bool? ?? true,
+    vozPerfil: j['vozPerfil'] as String? ?? 'serena',
+    vozAparelho: j['vozAparelho'] as String? ?? '',
+    vozAutomaticaTerco: j['vozAutomaticaTerco'] as bool? ?? false,
+    tercoConjunto: j['tercoConjunto'] as String? ?? '',
+    tercoPasso: (j['tercoPasso'] as num?)?.toInt() ?? 0,
+    tercoIdioma: j['tercoIdioma'] as String? ?? 'portugues',
     versaoVista: j['versaoVista'] as String? ?? '',
     areasVisitadas: {...?(j['areasVisitadas'] as List?)?.map((e) => '$e')},
   );
@@ -752,17 +776,17 @@ const botsSolo = <Bot>[
   ),
   Bot(
     'Tomé',
-    EstiloAvatar(personagem: 'cordeiro', cor: 4, expressao: 'surpreso'),
+    EstiloAvatar(personagem: 'guardiao', cor: 4, expressao: 'surpreso'),
     'exigente',
   ),
   Bot(
     'Rute',
-    EstiloAvatar(personagem: 'pomba', cor: 6, expressao: 'sereno'),
+    EstiloAvatar(personagem: 'anjo', cor: 6, expressao: 'sereno'),
     'generoso',
   ),
   Bot(
     'Davi',
-    EstiloAvatar(personagem: 'sol', cor: 0, expressao: 'cantando'),
+    EstiloAvatar(personagem: 'salmista', cor: 0, expressao: 'cantando'),
     'alegre',
   ),
 ];

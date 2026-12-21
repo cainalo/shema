@@ -1,6 +1,10 @@
-/// Personagem do jogador: vetor original em código, fundo profundo derivado
-/// da cor escolhida para o personagem nunca misturar com o fundo (lição da
-/// Turmora). Estilo codificado em String compacta para viajar na sala QR.
+/// Avatares vivos do Shemá: retratos gerados em estilo de ícone 2D
+/// (fundo dourado, contorno forte, manto padronizado, auréola),
+/// originais e só inspirados na linguagem dos ícones do Caminho —
+/// sem copiar obra de nenhum artista. Embutidos no app, com
+/// movimento suave: respiração, flutuação, inclinação leve, brilho
+/// pulsante e faíscas orbitando. Estilo codificado em String
+/// compacta para viajar na sala QR.
 library;
 
 import 'dart:math' as math;
@@ -11,7 +15,7 @@ import 'theme.dart';
 
 class EstiloAvatar {
   const EstiloAvatar({
-    this.personagem = 'irmao',
+    this.personagem = 'peregrina',
     this.cor = 0,
     this.acessorio = 'nenhum',
     this.expressao = 'feliz',
@@ -63,7 +67,7 @@ class EstiloAvatar {
     int inteiro(String chave, int padrao) =>
         int.tryParse(mapa[chave] ?? '') ?? padrao;
     return EstiloAvatar(
-      personagem: mapa['p'] ?? 'irmao',
+      personagem: personagemVivo(mapa['p'] ?? 'peregrina'),
       cor: inteiro('c', 0).clamp(0, coresAvatar.length - 1),
       acessorio: mapa['a'] ?? 'nenhum',
       expressao: mapa['e'] ?? 'feliz',
@@ -75,20 +79,38 @@ class EstiloAvatar {
   }
 }
 
+/// Os oito avatares vivos gerados, embutidos em assets/avatares.
 const personagensAvatar = <(String, String)>[
-  ('irmao', 'Irmão'),
-  ('irma', 'Irmã'),
+  ('peregrina', 'Peregrina'),
+  ('nova-eva', 'Nova Eva'),
+  ('profeta', 'Profeta'),
   ('salmista', 'Salmista'),
-  ('cordeiro', 'Cordeiro'),
-  ('pomba', 'Pomba'),
-  ('peixe', 'Peixe'),
-  ('sol', 'Sol nascente'),
-  ('estrela', 'Estrela'),
-  ('oliveira', 'Oliveira'),
+  ('guardiao', 'Guardião'),
   ('anjo', 'Anjo'),
-  ('pastor', 'Pastor'),
-  ('crianca', 'Criança'),
+  ('irma', 'Irmã'),
+  ('irmao', 'Irmão'),
 ];
+
+/// Personagens vetoriais antigos viram o avatar vivo mais próximo,
+/// para perfil e sala antigos não quebrarem.
+const _equivalentesAntigos = <String, String>{
+  'cordeiro': 'guardiao',
+  'pomba': 'anjo',
+  'peixe': 'irmao',
+  'sol': 'salmista',
+  'estrela': 'nova-eva',
+  'oliveira': 'peregrina',
+  'pastor': 'profeta',
+  'crianca': 'guardiao',
+};
+
+String personagemVivo(String id) {
+  if (personagensAvatar.any((p) => p.$1 == id)) return id;
+  return _equivalentesAntigos[id] ?? 'peregrina';
+}
+
+String caminhoAvatar(String personagem) =>
+    'assets/avatares/${personagemVivo(personagem)}.webp';
 
 const coresAvatar = <Color>[
   ShemaColors.dourado,
@@ -103,12 +125,13 @@ const coresAvatar = <Color>[
 
 const acessoriosAvatar = <(String, String)>[
   ('nenhum', 'Nenhum'),
+  ('terco', 'Terço'),
+  ('vela', 'Vela'),
+  ('livro', 'Livro'),
+  ('estrela', 'Estrela'),
   ('coroa', 'Coroa'),
   ('aureola', 'Auréo­la'),
-  ('oculos', 'Óculos'),
-  ('chapeu', 'Chapéu'),
   ('flor', 'Flor'),
-  ('cachecol', 'Cachecol'),
   ('violao', 'Violão'),
 ];
 
@@ -124,6 +147,8 @@ const expressoesAvatar = <(String, String)>[
 const moldurasAvatar = <(String, String)>[
   ('nenhuma', 'Nenhuma'),
   ('ouro', 'Anel de ouro'),
+  ('arco', 'Arco'),
+  ('contas', 'Contas'),
   ('raios', 'Raios'),
   ('folhas', 'Folhas'),
   ('estrelas', 'Estrelas'),
@@ -160,6 +185,18 @@ const coresRoupa = <Color>[
   Color(0xFF4E7FA6),
 ];
 
+IconData? _iconeAcessorio(String acessorio) => switch (acessorio) {
+  'terco' => Icons.circle_outlined,
+  'vela' => Icons.local_fire_department,
+  'livro' => Icons.menu_book,
+  'estrela' => Icons.star,
+  'coroa' => Icons.workspace_premium,
+  'aureola' => Icons.brightness_7,
+  'flor' => Icons.local_florist,
+  'violao' => Icons.music_note,
+  _ => null,
+};
+
 class AvatarJogador extends StatelessWidget {
   const AvatarJogador({
     super.key,
@@ -174,32 +211,110 @@ class AvatarJogador extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desenho = SizedBox(
+    final cor = coresAvatar[estilo.cor.clamp(0, coresAvatar.length - 1)];
+    final raio = BorderRadius.vertical(
+      top: Radius.circular(tamanho * 0.5),
+      bottom: Radius.circular(tamanho * 0.18),
+    );
+    final icone = _iconeAcessorio(estilo.acessorio);
+    final retrato = SizedBox(
       width: tamanho,
       height: tamanho,
-      child: CustomPaint(painter: _AvatarPainter(estilo)),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: raio,
+                boxShadow: [
+                  BoxShadow(
+                    color: cor.withValues(alpha: .55),
+                    blurRadius: tamanho * 0.22,
+                    spreadRadius: tamanho * 0.02,
+                  ),
+                  const BoxShadow(
+                    color: Color(0x66000000),
+                    offset: Offset(0, 6),
+                    blurRadius: 14,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: raio,
+              child: Image.asset(
+                caminhoAvatar(estilo.personagem),
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+          ),
+          if (estilo.moldura != 'nenhuma')
+            Positioned.fill(
+              child: CustomPaint(painter: _MolduraPainter(estilo.moldura, cor)),
+            ),
+          if (icone != null)
+            Positioned(
+              right: -tamanho * 0.04,
+              bottom: -tamanho * 0.04,
+              child: Container(
+                width: tamanho * 0.34,
+                height: tamanho * 0.34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Color.lerp(cor, Colors.white, .35)!,
+                      cor,
+                      Color.lerp(cor, ShemaColors.noite, .25)!,
+                    ],
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66000000),
+                      offset: Offset(0, 3),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  icone,
+                  size: tamanho * 0.19,
+                  color: ShemaColors.marfim,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
-    if (!animado) return desenho;
-    // Camada própria: o balanço contínuo não repinta o vidro nem o
-    // fundo ao redor a cada quadro, só move a camada do desenho.
-    return RepaintBoundary(child: _AvatarAnimado(child: desenho));
+    if (!animado) return retrato;
+    // Camada própria: o movimento não repinta o vidro nem o fundo.
+    return RepaintBoundary(
+      child: _AvatarVivo(tamanho: tamanho, child: retrato),
+    );
   }
 }
 
-class _AvatarAnimado extends StatefulWidget {
-  const _AvatarAnimado({required this.child});
+/// Movimento vivo: respiração, flutuação, inclinação leve e
+/// faíscas douradas orbitando devagar.
+class _AvatarVivo extends StatefulWidget {
+  const _AvatarVivo({required this.tamanho, required this.child});
+  final double tamanho;
   final Widget child;
 
   @override
-  State<_AvatarAnimado> createState() => _AvatarAnimadoState();
+  State<_AvatarVivo> createState() => _AvatarVivoState();
 }
 
-class _AvatarAnimadoState extends State<_AvatarAnimado>
+class _AvatarVivoState extends State<_AvatarVivo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  )..repeat(reverse: true);
+    duration: const Duration(milliseconds: 3600),
+  )..repeat();
 
   @override
   void dispose() {
@@ -209,845 +324,134 @@ class _AvatarAnimadoState extends State<_AvatarAnimado>
 
   @override
   Widget build(BuildContext context) {
+    final t = widget.tamanho;
     return AnimatedBuilder(
       animation: _c,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -4 * Curves.easeInOut.transform(_c.value)),
-        child: child,
-      ),
+      builder: (context, child) {
+        final fase = _c.value * math.pi * 2;
+        final respira = 1 + 0.018 * math.sin(fase);
+        return SizedBox(
+          width: t,
+          height: t,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Transform.translate(
+                offset: Offset(0, -t * 0.022 * (0.5 + 0.5 * math.sin(fase))),
+                child: Transform.rotate(
+                  angle: 0.012 * math.sin(fase * 0.5),
+                  child: Transform.scale(scale: respira, child: child),
+                ),
+              ),
+              for (var i = 0; i < 5; i++) _faisca(fase, i, t),
+            ],
+          ),
+        );
+      },
       child: widget.child,
+    );
+  }
+
+  Widget _faisca(double fase, int i, double t) {
+    final ang = fase * 0.35 + i * math.pi * 2 / 5;
+    final raio = t * (0.52 + 0.05 * math.sin(fase + i));
+    final brilho = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(fase * 1.7 + i * 1.9));
+    final lado = t * 0.045 * (0.7 + 0.6 * brilho);
+    return Positioned(
+      left: t / 2 + math.cos(ang) * raio - lado / 2,
+      top: t / 2 + math.sin(ang) * raio * 0.92 - lado / 2,
+      child: Icon(
+        Icons.star,
+        size: lado,
+        color: ShemaColors.douradoClaro.withValues(alpha: brilho),
+        shadows: const [Shadow(color: Color(0xAA000000), blurRadius: 4)],
+      ),
     );
   }
 }
 
-class _AvatarPainter extends CustomPainter {
-  _AvatarPainter(this.e);
-  final EstiloAvatar e;
+class _MolduraPainter extends CustomPainter {
+  _MolduraPainter(this.moldura, this.cor);
+  final String moldura;
+  final Color cor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final centro = Offset(size.width / 2, size.height / 2);
-    final raio = size.width / 2;
-    final cor = coresAvatar[e.cor.clamp(0, coresAvatar.length - 1)];
-    // Fundo profundo derivado: separa personagem e acessório do fundo.
-    final fundo = Color.lerp(cor, ShemaColors.tinta, 0.55)!;
-    canvas.drawCircle(centro, raio, Paint()..color = fundo);
-    // Raios suaves atrás.
-    final raioPaint = Paint()
-      ..color = cor.withValues(alpha: 0.35)
-      ..strokeWidth = size.width * 0.05
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 8; i++) {
-      final ang = i * math.pi / 4 + 0.4;
-      canvas.drawLine(
-        centro + Offset(math.cos(ang), math.sin(ang)) * raio * 0.55,
-        centro + Offset(math.cos(ang), math.sin(ang)) * raio * 0.92,
-        raioPaint,
-      );
-    }
-    canvas.save();
-    canvas.clipPath(
-      Path()..addOval(Rect.fromCircle(center: centro, radius: raio)),
+    final tinta = Paint()
+      ..color = cor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(2, size.width * 0.035);
+    final rect = Offset.zero & size;
+    final arco = RRect.fromRectAndCorners(
+      rect.deflate(size.width * 0.02),
+      topLeft: Radius.circular(size.width * 0.5),
+      topRight: Radius.circular(size.width * 0.5),
+      bottomLeft: Radius.circular(size.width * 0.16),
+      bottomRight: Radius.circular(size.width * 0.16),
     );
-    _personagem(canvas, size, centro, raio);
-    canvas.restore();
-    // Borda e moldura.
-    canvas.drawCircle(
-      centro,
-      raio - size.width * 0.02,
-      Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * 0.045,
-    );
-    _moldura(canvas, size, centro, raio, cor);
-  }
-
-  void _moldura(
-    Canvas canvas,
-    Size size,
-    Offset centro,
-    double raio,
-    Color cor,
-  ) {
-    switch (e.moldura) {
+    switch (moldura) {
       case 'ouro':
-        canvas.drawCircle(
-          centro,
-          raio - size.width * 0.055,
-          Paint()
-            ..color = ShemaColors.dourado
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = size.width * 0.05,
-        );
+      case 'arco':
+        canvas.drawRRect(arco, tinta);
+        if (moldura == 'arco') {
+          canvas.drawRRect(
+            arco.deflate(size.width * 0.045),
+            tinta..strokeWidth = math.max(1.2, size.width * 0.016),
+          );
+        }
+      case 'contas':
+        final conta = Paint()..color = cor;
+        for (var i = 0; i < 26; i++) {
+          final ang = i * math.pi * 2 / 26;
+          canvas.drawCircle(
+            centro + Offset(math.cos(ang), math.sin(ang)) * size.width * 0.485,
+            size.width * 0.028,
+            conta,
+          );
+        }
       case 'raios':
-        final p = Paint()
-          ..color = ShemaColors.dourado
-          ..strokeWidth = size.width * 0.04
+        final raio = Paint()
+          ..color = cor.withValues(alpha: .8)
+          ..strokeWidth = math.max(2, size.width * 0.03)
           ..strokeCap = StrokeCap.round;
         for (var i = 0; i < 12; i++) {
           final ang = i * math.pi / 6;
+          final dir = Offset(math.cos(ang), math.sin(ang));
           canvas.drawLine(
-            centro + Offset(math.cos(ang), math.sin(ang)) * raio * 0.88,
-            centro + Offset(math.cos(ang), math.sin(ang)) * raio * 1.0,
-            p,
+            centro + dir * size.width * 0.44,
+            centro + dir * size.width * 0.52,
+            raio,
           );
         }
       case 'folhas':
-        final p = Paint()..color = ShemaColors.oliva;
+      case 'estrelas':
+        final cheio = Paint()..color = cor;
         for (var i = 0; i < 10; i++) {
           final ang = i * math.pi / 5 + 0.3;
-          final pos =
-              centro + Offset(math.cos(ang), math.sin(ang)) * raio * 0.93;
-          canvas.save();
-          canvas.translate(pos.dx, pos.dy);
-          canvas.rotate(ang + math.pi / 2);
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: Offset.zero,
-              width: size.width * 0.09,
-              height: size.width * 0.16,
-            ),
-            p,
-          );
-          canvas.restore();
-        }
-      case 'estrelas':
-        final p = Paint()..color = ShemaColors.dourado;
-        for (var i = 0; i < 8; i++) {
-          final ang = i * math.pi / 4 + 0.2;
-          final pos =
-              centro + Offset(math.cos(ang), math.sin(ang)) * raio * 0.93;
-          _estrela(canvas, pos, size.width * 0.055, p);
-        }
-    }
-  }
-
-  void _estrela(Canvas canvas, Offset c, double r, Paint p) {
-    final path = Path();
-    for (var i = 0; i < 10; i++) {
-      final ang = -math.pi / 2 + i * math.pi / 5;
-      final rr = i.isEven ? r : r * 0.45;
-      final ponto = c + Offset(math.cos(ang), math.sin(ang)) * rr;
-      if (i == 0) {
-        path.moveTo(ponto.dx, ponto.dy);
-      } else {
-        path.lineTo(ponto.dx, ponto.dy);
-      }
-    }
-    path.close();
-    canvas.drawPath(path, p);
-  }
-
-  void _personagem(Canvas canvas, Size size, Offset centro, double raio) {
-    final pele = tonsPele[e.pele.clamp(0, tonsPele.length - 1)];
-    final cabelo = coresCabelo[e.cabelo.clamp(0, coresCabelo.length - 1)];
-    final roupa = coresRoupa[e.roupa.clamp(0, coresRoupa.length - 1)];
-    final tinta = Paint()..color = ShemaColors.tinta;
-    final w = size.width;
-
-    // Sombra de chão.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(centro.dx, size.height * 0.94),
-        width: w * 0.55,
-        height: w * 0.10,
-      ),
-      Paint()..color = Colors.black.withValues(alpha: 0.25),
-    );
-
-    switch (e.personagem) {
-      case 'cordeiro':
-        _corpo(canvas, size, centro, const Color(0xFFF6EFE3), roupa);
-        // Lã: círculos em volta da cabeça.
-        final la = Paint()..color = const Color(0xFFF6EFE3);
-        for (var i = 0; i < 9; i++) {
-          final ang = math.pi * (0.05 + i * 0.11);
-          final pos = Offset(
-            centro.dx + math.cos(ang + math.pi) * w * 0.20,
-            size.height * 0.34 - math.sin(ang) * w * 0.10,
-          );
-          canvas.drawCircle(pos, w * 0.085, la);
-          canvas.drawCircle(
-            pos,
-            w * 0.085,
-            Paint()
-              ..color = ShemaColors.tinta
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = w * 0.014,
-          );
-        }
-        _rosto(
-          canvas,
-          size,
-          Offset(centro.dx, size.height * 0.42),
-          w * 0.17,
-          const Color(0xFF8D6E63),
-        );
-      case 'pomba':
-        _corpo(canvas, size, centro, const Color(0xFFF6EFE3), roupa);
-        // Asas.
-        final asa = Paint()..color = const Color(0xFFE8DFCE);
-        for (final lado in [-1.0, 1.0]) {
-          final path = Path()
-            ..moveTo(centro.dx + lado * w * 0.10, size.height * 0.55)
-            ..quadraticBezierTo(
-              centro.dx + lado * w * 0.48,
-              size.height * 0.30,
-              centro.dx + lado * w * 0.42,
-              size.height * 0.62,
-            )
-            ..quadraticBezierTo(
-              centro.dx + lado * w * 0.20,
-              size.height * 0.72,
-              centro.dx + lado * w * 0.10,
-              size.height * 0.55,
+          final p =
+              centro + Offset(math.cos(ang), math.sin(ang)) * size.width * 0.49;
+          if (moldura == 'folhas') {
+            canvas.save();
+            canvas.translate(p.dx, p.dy);
+            canvas.rotate(ang + math.pi / 2);
+            canvas.drawOval(
+              Rect.fromCenter(
+                center: Offset.zero,
+                width: size.width * 0.05,
+                height: size.width * 0.11,
+              ),
+              cheio,
             );
-          canvas.drawPath(path, asa);
+            canvas.restore();
+          } else {
+            canvas.drawCircle(p, size.width * 0.032, cheio);
+          }
         }
-        _rosto(
-          canvas,
-          size,
-          Offset(centro.dx, size.height * 0.40),
-          w * 0.18,
-          const Color(0xFFF6EFE3),
-        );
-        // Bico dourado e ramo de oliveira.
-        final bico = Path()
-          ..moveTo(centro.dx - w * 0.05, size.height * 0.47)
-          ..lineTo(centro.dx + w * 0.05, size.height * 0.47)
-          ..lineTo(centro.dx, size.height * 0.55)
-          ..close();
-        canvas.drawPath(bico, Paint()..color = ShemaColors.dourado);
-      case 'peixe':
-        final corpo = Path()
-          ..moveTo(w * 0.14, size.height * 0.52)
-          ..quadraticBezierTo(
-            w * 0.45,
-            size.height * 0.22,
-            w * 0.78,
-            size.height * 0.52,
-          )
-          ..quadraticBezierTo(
-            w * 0.45,
-            size.height * 0.82,
-            w * 0.14,
-            size.height * 0.52,
-          );
-        canvas.drawPath(corpo, Paint()..color = ShemaColors.ceu);
-        canvas.drawPath(
-          corpo,
-          Paint()
-            ..color = ShemaColors.tinta
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w * 0.025,
-        );
-        final cauda = Path()
-          ..moveTo(w * 0.74, size.height * 0.52)
-          ..lineTo(w * 0.92, size.height * 0.34)
-          ..lineTo(w * 0.92, size.height * 0.70)
-          ..close();
-        canvas.drawPath(cauda, Paint()..color = ShemaColors.dourado);
-        canvas.drawCircle(
-          Offset(w * 0.30, size.height * 0.47),
-          w * 0.045,
-          tinta,
-        );
-        canvas.drawCircle(
-          Offset(w * 0.315, size.height * 0.455),
-          w * 0.016,
-          Paint()..color = Colors.white,
-        );
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(w * 0.24, size.height * 0.55),
-            radius: w * 0.07,
-          ),
-          0.3,
-          1.8,
-          false,
-          Paint()
-            ..color = ShemaColors.tinta
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w * 0.02
-            ..strokeCap = StrokeCap.round,
-        );
-      case 'sol':
-        final solPaint = Paint()..color = ShemaColors.dourado;
-        final raioPaint = Paint()
-          ..color = ShemaColors.dourado
-          ..strokeWidth = w * 0.07
-          ..strokeCap = StrokeCap.round;
-        for (var i = 0; i < 8; i++) {
-          final ang = i * math.pi / 4;
-          canvas.drawLine(
-            centro + Offset(math.cos(ang), math.sin(ang)) * w * 0.30,
-            centro + Offset(math.cos(ang), math.sin(ang)) * w * 0.44,
-            raioPaint,
-          );
-        }
-        canvas.drawCircle(centro, w * 0.30, solPaint);
-        canvas.drawCircle(
-          centro,
-          w * 0.30,
-          Paint()
-            ..color = ShemaColors.tinta
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w * 0.025,
-        );
-        _olhosBoca(canvas, centro, w * 0.30);
-      case 'estrela':
-        _estrela(
-          canvas,
-          centro,
-          w * 0.42,
-          Paint()..color = ShemaColors.dourado,
-        );
-        _olhosBoca(canvas, centro, w * 0.30);
-      case 'oliveira':
-        // Tronco e copa.
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(
-              centro.dx - w * 0.06,
-              size.height * 0.55,
-              w * 0.12,
-              size.height * 0.38,
-            ),
-            Radius.circular(w * 0.05),
-          ),
-          Paint()..color = const Color(0xFF6D4C2F),
-        );
-        final copa = Paint()..color = ShemaColors.oliva;
-        for (final (dx, dy, r) in [
-          (0.0, 0.34, 0.26),
-          (-0.20, 0.44, 0.19),
-          (0.20, 0.44, 0.19),
-          (0.0, 0.52, 0.20),
-        ]) {
-          canvas.drawCircle(
-            Offset(centro.dx + dx * w, size.height * dy),
-            w * r,
-            copa,
-          );
-        }
-        // Azeitonas.
-        final azeitona = Paint()..color = ShemaColors.tinta;
-        for (final (dx, dy) in [
-          (-0.14, 0.36),
-          (0.12, 0.30),
-          (0.02, 0.48),
-          (-0.22, 0.50),
-          (0.24, 0.46),
-        ]) {
-          canvas.drawCircle(
-            Offset(centro.dx + dx * w, size.height * dy),
-            w * 0.032,
-            azeitona,
-          );
-        }
-        _olhosBoca(canvas, Offset(centro.dx, size.height * 0.42), w * 0.22);
-      case 'anjo':
-        // Asas douradas atrás.
-        final asa = Paint()..color = ShemaColors.areia;
-        for (final lado in [-1.0, 1.0]) {
-          final path = Path()
-            ..moveTo(centro.dx + lado * w * 0.08, size.height * 0.50)
-            ..quadraticBezierTo(
-              centro.dx + lado * w * 0.52,
-              size.height * 0.18,
-              centro.dx + lado * w * 0.46,
-              size.height * 0.58,
-            )
-            ..quadraticBezierTo(
-              centro.dx + lado * w * 0.22,
-              size.height * 0.70,
-              centro.dx + lado * w * 0.08,
-              size.height * 0.50,
-            );
-          canvas.drawPath(path, asa);
-        }
-        _humano(canvas, size, centro, pele, cabelo, roupa, vestido: true);
-        _aureola(canvas, size, centro);
-      case 'salmista':
-        _humano(canvas, size, centro, pele, cabelo, roupa);
-        _violao(canvas, size, centro);
-      case 'pastor':
-        _humano(canvas, size, centro, pele, cabelo, roupa, barba: true);
-        // Cajado.
-        final cajado = Paint()
-          ..color = const Color(0xFF6D4C2F)
-          ..strokeWidth = w * 0.035
-          ..strokeCap = StrokeCap.round
-          ..style = PaintingStyle.stroke;
-        canvas.drawLine(
-          Offset(w * 0.80, size.height * 0.30),
-          Offset(w * 0.80, size.height * 0.96),
-          cajado,
-        );
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(w * 0.74, size.height * 0.28),
-            radius: w * 0.07,
-          ),
-          -1.2,
-          3.4,
-          false,
-          cajado,
-        );
-      case 'irma':
-        _humano(canvas, size, centro, pele, cabelo, roupa, cabeloLongo: true);
-      case 'crianca':
-        _humano(canvas, size, centro, pele, cabelo, roupa, pequeno: true);
-      default: // irmao
-        _humano(canvas, size, centro, pele, cabelo, roupa);
-    }
-
-    _acessorio(canvas, size, centro);
-  }
-
-  void _corpo(Canvas canvas, Size size, Offset centro, Color cor, Color roupa) {
-    final w = size.width;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(centro.dx, size.height * 0.82),
-        width: w * 0.62,
-        height: size.height * 0.52,
-      ),
-      Paint()..color = cor,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(centro.dx, size.height * 0.82),
-        width: w * 0.62,
-        height: size.height * 0.52,
-      ),
-      Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.02,
-    );
-    // Lenço colorido.
-    canvas.drawArc(
-      Rect.fromCircle(
-        center: Offset(centro.dx, size.height * 0.60),
-        radius: w * 0.20,
-      ),
-      0.2,
-      math.pi - 0.4,
-      false,
-      Paint()
-        ..color = roupa
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.07
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  void _rosto(Canvas canvas, Size size, Offset c, double r, Color cor) {
-    canvas.drawCircle(c, r, Paint()..color = cor);
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * 0.02,
-    );
-    _olhosBoca(canvas, c, r);
-  }
-
-  void _humano(
-    Canvas canvas,
-    Size size,
-    Offset centro,
-    Color pele,
-    Color cabelo,
-    Color roupa, {
-    bool cabeloLongo = false,
-    bool barba = false,
-    bool vestido = false,
-    bool pequeno = false,
-  }) {
-    final w = size.width;
-    final escala = pequeno ? 0.86 : 1.0;
-    final cabecaC = Offset(centro.dx, size.height * (pequeno ? 0.44 : 0.40));
-    final cabecaR = w * 0.21 * escala;
-
-    // Cabelo longo atrás.
-    if (cabeloLongo) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(centro.dx, size.height * 0.52),
-            width: w * 0.52,
-            height: size.height * 0.62,
-          ),
-          Radius.circular(w * 0.24),
-        ),
-        Paint()..color = cabelo,
-      );
-    }
-    // Corpo / roupa.
-    final corpo = Path()
-      ..moveTo(centro.dx - w * 0.30 * escala, size.height)
-      ..quadraticBezierTo(
-        centro.dx - w * 0.30 * escala,
-        size.height * 0.66,
-        centro.dx - w * 0.13,
-        size.height * 0.62,
-      )
-      ..lineTo(centro.dx + w * 0.13, size.height * 0.62)
-      ..quadraticBezierTo(
-        centro.dx + w * 0.30 * escala,
-        size.height * 0.66,
-        centro.dx + w * 0.30 * escala,
-        size.height,
-      )
-      ..close();
-    canvas.drawPath(
-      corpo,
-      Paint()..color = vestido ? const Color(0xFFF6EFE3) : roupa,
-    );
-    canvas.drawPath(
-      corpo,
-      Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.02,
-    );
-    // Gola.
-    canvas.drawArc(
-      Rect.fromCircle(
-        center: Offset(centro.dx, size.height * 0.63),
-        radius: w * 0.11,
-      ),
-      0.15,
-      math.pi - 0.3,
-      false,
-      Paint()
-        ..color = ShemaColors.dourado
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.035
-        ..strokeCap = StrokeCap.round,
-    );
-    // Cabeça.
-    canvas.drawCircle(cabecaC, cabecaR, Paint()..color = pele);
-    canvas.drawCircle(
-      cabecaC,
-      cabecaR,
-      Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.02,
-    );
-    // Cabelo no topo.
-    canvas.drawArc(
-      Rect.fromCircle(center: cabecaC, radius: cabecaR * 0.98),
-      math.pi * 1.02,
-      math.pi * 0.96,
-      false,
-      Paint()
-        ..color = cabelo
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = cabecaR * 0.42
-        ..strokeCap = StrokeCap.round,
-    );
-    if (barba) {
-      canvas.drawArc(
-        Rect.fromCircle(
-          center: Offset(cabecaC.dx, cabecaC.dy + cabecaR * 0.18),
-          radius: cabecaR * 0.82,
-        ),
-        0.35,
-        math.pi - 0.7,
-        false,
-        Paint()
-          ..color = cabelo
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = cabecaR * 0.34
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-    _olhosBoca(canvas, cabecaC, cabecaR);
-  }
-
-  void _olhosBoca(Canvas canvas, Offset c, double r) {
-    final tinta = Paint()..color = ShemaColors.tinta;
-    final olhoY = c.dy - r * 0.08;
-    final olhoDx = r * 0.36;
-    final olhoR = r * 0.11;
-    if (e.expressao == 'sereno') {
-      final p = Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.09
-        ..strokeCap = StrokeCap.round;
-      for (final lado in [-1.0, 1.0]) {
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(c.dx + lado * olhoDx, olhoY),
-            radius: olhoR * 1.3,
-          ),
-          0.3,
-          math.pi - 0.6,
-          false,
-          p,
-        );
-      }
-    } else {
-      for (final lado in [-1.0, 1.0]) {
-        canvas.drawCircle(
-          Offset(c.dx + lado * olhoDx, olhoY),
-          olhoR,
-          Paint()..color = Colors.white,
-        );
-        canvas.drawCircle(
-          Offset(c.dx + lado * olhoDx, olhoY),
-          olhoR * 0.55,
-          tinta,
-        );
-        canvas.drawCircle(
-          Offset(c.dx + lado * olhoDx + olhoR * 0.3, olhoY - olhoR * 0.3),
-          olhoR * 0.22,
-          Paint()..color = Colors.white,
-        );
-      }
-    }
-    // Bochechas suaves.
-    final bochecha = Paint()
-      ..color = ShemaColors.tijolo.withValues(alpha: 0.30);
-    for (final lado in [-1.0, 1.0]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(c.dx + lado * r * 0.58, c.dy + r * 0.28),
-          width: r * 0.34,
-          height: r * 0.20,
-        ),
-        bochecha,
-      );
-    }
-    // Boca por expressão.
-    final bocaC = Offset(c.dx, c.dy + r * 0.30);
-    switch (e.expressao) {
-      case 'cantando':
-        canvas.drawOval(
-          Rect.fromCenter(center: bocaC, width: r * 0.42, height: r * 0.52),
-          Paint()..color = const Color(0xFF7A2E3F),
-        );
-        // Notas musicais.
-        final nota = Paint()..color = ShemaColors.dourado;
-        for (final (dx, dy) in [(0.95, -0.7), (1.25, -0.25)]) {
-          final pos = Offset(c.dx + dx * r, c.dy + dy * r);
-          canvas.drawCircle(pos, r * 0.13, nota);
-          canvas.drawLine(
-            pos + Offset(r * 0.12, 0),
-            pos + Offset(r * 0.12, -r * 0.42),
-            Paint()
-              ..color = ShemaColors.dourado
-              ..strokeWidth = r * 0.07,
-          );
-        }
-      case 'surpreso':
-        canvas.drawCircle(
-          bocaC,
-          r * 0.16,
-          Paint()..color = const Color(0xFF7A2E3F),
-        );
-      case 'alegre':
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(c.dx, c.dy + r * 0.18),
-            radius: r * 0.38,
-          ),
-          0.25,
-          math.pi - 0.5,
-          true,
-          Paint()..color = const Color(0xFF7A2E3F),
-        );
-      case 'confiante':
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(c.dx + r * 0.08, c.dy + r * 0.22),
-            radius: r * 0.30,
-          ),
-          0.4,
-          math.pi * 0.62,
-          false,
-          Paint()
-            ..color = ShemaColors.tinta
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.09
-            ..strokeCap = StrokeCap.round,
-        );
-      default: // feliz, sereno
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(c.dx, c.dy + r * 0.16),
-            radius: r * 0.36,
-          ),
-          0.35,
-          math.pi - 0.7,
-          false,
-          Paint()
-            ..color = ShemaColors.tinta
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.09
-            ..strokeCap = StrokeCap.round,
-        );
-    }
-  }
-
-  void _aureola(Canvas canvas, Size size, Offset centro) {
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(centro.dx, size.height * 0.15),
-        width: size.width * 0.42,
-        height: size.height * 0.11,
-      ),
-      Paint()
-        ..color = ShemaColors.dourado
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * 0.045,
-    );
-  }
-
-  void _violao(Canvas canvas, Size size, Offset centro) {
-    final w = size.width;
-    canvas.save();
-    canvas.translate(w * 0.66, size.height * 0.78);
-    canvas.rotate(-0.6);
-    canvas.drawCircle(
-      Offset.zero,
-      w * 0.20,
-      Paint()..color = const Color(0xFFB07A3F),
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      w * 0.20,
-      Paint()
-        ..color = ShemaColors.tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.02,
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      w * 0.075,
-      Paint()..color = ShemaColors.tinta,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.10, -w * 0.045, w * 0.34, w * 0.09),
-        Radius.circular(w * 0.03),
-      ),
-      Paint()..color = const Color(0xFF6D4C2F),
-    );
-    canvas.restore();
-  }
-
-  void _acessorio(Canvas canvas, Size size, Offset centro) {
-    final w = size.width;
-    switch (e.acessorio) {
-      case 'coroa':
-        final path = Path()
-          ..moveTo(w * 0.30, size.height * 0.24)
-          ..lineTo(w * 0.32, size.height * 0.10)
-          ..lineTo(w * 0.42, size.height * 0.19)
-          ..lineTo(w * 0.50, size.height * 0.07)
-          ..lineTo(w * 0.58, size.height * 0.19)
-          ..lineTo(w * 0.68, size.height * 0.10)
-          ..lineTo(w * 0.70, size.height * 0.24)
-          ..close();
-        canvas.drawPath(path, Paint()..color = ShemaColors.dourado);
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = ShemaColors.tinta
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w * 0.02
-            ..strokeJoin = StrokeJoin.round,
-        );
-      case 'aureola':
-        _aureola(canvas, size, centro);
-      case 'oculos':
-        final p = Paint()
-          ..color = ShemaColors.tinta
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w * 0.028;
-        for (final lado in [-1.0, 1.0]) {
-          canvas.drawCircle(
-            Offset(centro.dx + lado * w * 0.085, size.height * 0.38),
-            w * 0.075,
-            p,
-          );
-        }
-        canvas.drawLine(
-          Offset(centro.dx - w * 0.02, size.height * 0.38),
-          Offset(centro.dx + w * 0.02, size.height * 0.38),
-          p,
-        );
-      case 'chapeu':
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(centro.dx, size.height * 0.24),
-            width: w * 0.62,
-            height: size.height * 0.13,
-          ),
-          Paint()..color = ShemaColors.areia,
-        );
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(centro.dx, size.height * 0.24),
-            radius: w * 0.20,
-          ),
-          math.pi,
-          math.pi,
-          true,
-          Paint()..color = ShemaColors.dourado,
-        );
-      case 'flor':
-        final pos = Offset(w * 0.70, size.height * 0.24);
-        for (var i = 0; i < 5; i++) {
-          final ang = i * math.pi * 2 / 5;
-          canvas.drawCircle(
-            pos + Offset(math.cos(ang), math.sin(ang)) * w * 0.055,
-            w * 0.05,
-            Paint()..color = ShemaColors.vinho,
-          );
-        }
-        canvas.drawCircle(pos, w * 0.04, Paint()..color = ShemaColors.dourado);
-      case 'cachecol':
-        canvas.drawArc(
-          Rect.fromCircle(
-            center: Offset(centro.dx, size.height * 0.58),
-            radius: w * 0.22,
-          ),
-          0.15,
-          math.pi - 0.3,
-          false,
-          Paint()
-            ..color = ShemaColors.tijolo
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w * 0.09
-            ..strokeCap = StrokeCap.round,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(
-              w * 0.58,
-              size.height * 0.66,
-              w * 0.11,
-              size.height * 0.24,
-            ),
-            Radius.circular(w * 0.04),
-          ),
-          Paint()..color = ShemaColors.tijolo,
-        );
-      case 'violao':
-        if (e.personagem != 'salmista') _violao(canvas, size, centro);
     }
   }
 
   @override
-  bool shouldRepaint(_AvatarPainter old) => old.e.codificar() != e.codificar();
+  bool shouldRepaint(_MolduraPainter old) =>
+      old.moldura != moldura || old.cor != cor;
 }

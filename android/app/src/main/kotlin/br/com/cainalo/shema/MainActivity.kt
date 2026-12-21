@@ -8,14 +8,22 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.Locale
 
 class MainActivity : FlutterActivity() {
+    private var voz: TextToSpeech? = null
+    private var vozPronta = false
+    private var vozFalhou = false
+    private val pendentesVoz = mutableListOf<Pair<(TextToSpeech) -> Unit, () -> Unit>>()
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Folha de partilha do sistema, sem plugin: citação em texto,
@@ -78,6 +86,179 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+        // Voz de leitura do próprio aparelho: nenhum texto sai do
+        // celular. As vozes reais são as instaladas no Android; o
+        // Dart escolhe perfil (tom/ritmo) e, se quiser, uma voz.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "br.com.cainalo.shema/voz")
+            .setMethodCallHandler { chamada, resultado ->
+                try {
+                    when (chamada.method) {
+                        "vozes" -> comVoz(aoFalhar = { resultado.success(emptyList<Map<String, Any>>()) }) { tts ->
+                            val lista = try {
+                                tts.voices.orEmpty().map { v ->
+                                    mapOf(
+                                        "nome" to v.name,
+                                        "idioma" to v.locale.toLanguageTag(),
+                                        "qualidade" to v.quality
+                                    )
+                                }
+                            } catch (e: Exception) {
+                                Log.w("Shema", "listar vozes", e)
+                                emptyList()
+                            }
+                            resultado.success(lista)
+                        }
+                        "falar" -> {
+                            val texto = chamada.argument<String>("texto").orEmpty()
+                            val idioma = chamada.argument<String>("idioma") ?: "pt-BR"
+                            val nomeVoz = chamada.argument<String>("voz").orEmpty()
+                            val tom = chamada.argument<Double>("tom") ?: 1.0
+                            val ritmo = chamada.argument<Double>("ritmo") ?: 0.92
+                            if (texto.isBlank()) {
+                                resultado.success(false)
+                            } else {
+                                comVoz(aoFalhar = { resultado.success(false) }) { tts ->
+                                    resultado.success(
+                                        falar(tts, texto, idioma, nomeVoz, tom, ritmo)
+                                    )
+                                }
+                            }
+                        }
+                        "parar" -> {
+                            voz?.stop()
+                            resultado.success(true)
+                        }
+                        else -> resultado.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    Log.e("Shema", "canal voz: ${chamada.method}", e)
+                    if (chamada.method == "vozes") {
+                        resultado.success(emptyList<Map<String, Any>>())
+                    } else {
+                        resultado.success(false)
+                    }
+                }
+            }
+    }
+
+
+    /**
+     * Cria o TTS uma vez e só chama [acao] quando ele estiver pronto.
+     * Se o aparelho não tiver voz, [aoFalhar] responde na hora — a
+     * tela nunca fica esperando um resultado que não vem.
+     */
+    private fun comVoz(
+        aoFalhar: () -> Unit,
+        acao: (TextToSpeech) -> Unit
+    ) {
+        val atual = voz
+        if (atual != null && vozPronta) {
+            acao(atual)
+            return
+        }
+        if (atual != null && vozFalhou) {
+            aoFalhar()
+            return
+        }
+        pendentesVoz.add(acao to aoFalhar)
+        if (atual != null) return
+        voz = TextToSpeech(applicationContext) { status ->
+            vozPronta = status == TextToSpeech.SUCCESS
+            vozFalhou = !vozPronta
+            val pendentes = pendentesVoz.toList()
+            pendentesVoz.clear()
+            if (vozPronta) {
+                voz?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {}
+                    @Deprecated("deprecated")
+                    override fun onError(utteranceId: String?) {
+                        Log.w("Shema", "voz: erro na leitura $utteranceId")
+                    }
+                })
+                val tts = voz
+                if (tts == null) {
+                    pendentes.forEach { it.second() }
+                } else {
+                    pendentes.forEach { it.first(tts) }
+                }
+            } else {
+                Log.e("Shema", "voz: TTS não iniciou ($status)")
+                pendentes.forEach { it.second() }
+            }
+        }
+    }
+
+    private fun falar(
+        tts: TextToSpeech,
+        texto: String,
+        idioma: String,
+        nomeVoz: String,
+        tom: Double,
+        ritmo: Double
+    ): Boolean {
+        val locale = localePara(idioma, tts)
+        val resultadoIdioma = tts.setLanguage(locale)
+        if (resultadoIdioma == TextToSpeech.LANG_MISSING_DATA ||
+            resultadoIdioma == TextToSpeech.LANG_NOT_SUPPORTED
+        ) {
+            Log.w("Shema", "voz: idioma $idioma indisponível")
+            // Ainda tenta com a voz padrão: melhor ler do que ficar mudo.
+        }
+        if (nomeVoz.isNotBlank()) {
+            try {
+                tts.voices?.firstOrNull { it.name == nomeVoz }?.let { escolhida ->
+                    // Voz escolhida de outro idioma só vale se combinar
+                    // com o texto; senão o latim sairia com voz pt-BR.
+                    val prefixo = idioma.substringBefore('-').lowercase()
+                    val prefixoVoz = escolhida.locale.language.lowercase()
+                    if (prefixo == prefixoVoz ||
+                        (prefixo == "la" && prefixoVoz in listOf("la", "it", "es"))
+                    ) {
+                        tts.voice = escolhida
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w("Shema", "voz: escolher $nomeVoz", e)
+            }
+        }
+        tts.setPitch(tom.toFloat().coerceIn(0.5f, 2.0f))
+        tts.setSpeechRate(ritmo.toFloat().coerceIn(0.5f, 1.5f))
+        val parametros = android.os.Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+        val r = tts.speak(
+            texto,
+            TextToSpeech.QUEUE_FLUSH,
+            parametros,
+            "shema-leitura"
+        )
+        return r == TextToSpeech.SUCCESS
+    }
+
+    /**
+     * Latim nem sempre tem voz própria no aparelho; italiano e
+     * espanhol pronunciam o latim litúrgico bem melhor que português.
+     */
+    private fun localePara(idioma: String, tts: TextToSpeech): Locale {
+        if (!idioma.startsWith("la")) return Locale.forLanguageTag(idioma)
+        for (candidato in listOf("la", "it-IT", "es-ES", "pt-BR")) {
+            val locale = Locale.forLanguageTag(candidato)
+            val disponivel = try {
+                tts.isLanguageAvailable(locale)
+            } catch (e: Exception) {
+                TextToSpeech.LANG_NOT_SUPPORTED
+            }
+            if (disponivel >= TextToSpeech.LANG_AVAILABLE) return locale
+        }
+        return Locale.forLanguageTag("pt-BR")
+    }
+
+    override fun onDestroy() {
+        voz?.stop()
+        voz?.shutdown()
+        voz = null
+        super.onDestroy()
     }
 
     /**

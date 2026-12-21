@@ -3,9 +3,11 @@
 /// ícone, mesma família visual da marca (chama, ficha, pauta, livro).
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
-enum IconePrincipal { liturgia, preparacao, cantos, biblia }
+enum IconePrincipal { liturgia, preparacao, cantos, oracoes, biblia }
 
 class IconePrincipalDesenho extends StatelessWidget {
   const IconePrincipalDesenho({
@@ -148,6 +150,32 @@ class _IconePrincipalPainter extends CustomPainter {
           cheio,
         );
         canvas.restore();
+
+      case IconePrincipal.oracoes:
+        // Contas do terço em arco, com cruz no centro.
+        for (var i = 0; i < 12; i++) {
+          final ang = -math.pi / 2 + i * math.pi * 2 / 12;
+          final pos = Offset(
+            s * 0.50 + math.cos(ang) * s * 0.36,
+            s * 0.46 + math.sin(ang) * s * 0.36,
+          );
+          canvas.drawCircle(pos, s * (i % 3 == 0 ? 0.055 : 0.040), cheio);
+        }
+        canvas.drawLine(
+          Offset(s * 0.50, s * 0.30),
+          Offset(s * 0.50, s * 0.66),
+          traco,
+        );
+        canvas.drawLine(
+          Offset(s * 0.38, s * 0.42),
+          Offset(s * 0.62, s * 0.42),
+          traco,
+        );
+        canvas.drawLine(
+          Offset(s * 0.50, s * 0.82),
+          Offset(s * 0.50, s * 0.97),
+          traco,
+        );
 
       case IconePrincipal.biblia:
         // Bíblia fechada: lombada, cruz e fita marcadora.

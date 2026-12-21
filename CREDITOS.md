@@ -124,11 +124,11 @@ Observações:
   (Opus, cerca de 2,8 MB no total). Latim e os perfis Clara/Jovem
   usam a voz do aparelho.
 
-## 2.12.0/2.13.0 — Comentários e cantos na Bíblia
+## 2.12.0/2.13.0/2.14.0 — Comentários e cantos na Bíblia
 
-- **Comentários por versículo:** 493 comentários sobre passagens de
-  30 livros (Gênesis, Êxodo, Salmos centrais e todo o Novo
-  Testamento), cobrindo 3.889 versículos, em `lib/comentarios_biblia.dart`. São
+- **Comentários por versículo:** 845 comentários sobre passagens dos
+  73 livros (toda a Bíblia, nas passagens centrais),
+  cobrindo 5.574 versículos, em `lib/comentarios_biblia.dart`. São
   **redação própria do Shemá**, fiéis à tradição da Igreja, assinados
   na folha do versículo como "Comentário do Shemá" — nenhum texto
   copiado de obra protegida e nenhuma frase atribuída a santo ou

@@ -4,7 +4,11 @@
 ///
 /// Primeira leva (2.12.0): os quatro Evangelhos. Segunda leva
 /// (2.13.0): Gênesis, Êxodo, Salmos centrais e todo o Novo
-/// Testamento além dos Evangelhos, nas passagens centrais. Os textos são redação própria do Shemá, fiéis à tradição
+/// Testamento além dos Evangelhos, nas passagens centrais.
+/// Terceira leva (2.14.0): todos os livros restantes do Antigo
+/// Testamento — Levítico a Malaquias, deuterocanônicos,
+/// sapienciais e profetas — e mais Salmos, nas passagens
+/// centrais. Agora os 73 livros têm comentário. Os textos são redação própria do Shemá, fiéis à tradição
 /// da Igreja, e a folha do versículo diz isso com todas as letras
 /// ("Comentário do Shemá") — nada copiado de obra protegida, nada
 /// atribuído a santo ou Padre sem fonte. A estrutura guarda autor e
@@ -1135,6 +1139,2172 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'imagem da Igreja peregrina.',
   ),
   ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 1,
+    inicio: 3,
+    fim: 4,
+    titulo: 'A oferta voluntária',
+    texto:
+        'O holocausto era apresentado livremente diante do Senhor, com um animal sem defeito e com a imposição da mão do ofertante sobre a vítima. '
+        'Esse gesto exprimia entrega, expiação e desejo de reconciliação, ensinando Israel que a aproximação de Deus pede dom sincero e não aparência. '
+        'A tradição cristã reconhece nesses sacrifícios uma figura preparatória do sacrifício único de Cristo, Cordeiro sem mancha. '
+        'Nele, a oferta perfeita não se repete, mas o fiel aprende a unir sua vida, suas renúncias e sua oração à entrega do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 10,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Santidade no culto',
+    texto:
+        'Nadabe e Abiú oferecem um fogo estranho, não prescrito pelo Senhor, e a narrativa sublinha que Deus deve ser santificado por aqueles que se aproximam dele. '
+        'O episódio não apresenta um Deus caprichoso, mas revela a gravidade do culto: o sagrado não pode ser manipulado segundo a vontade humana. '
+        'Quem serve no santuário é chamado à reverência, à obediência e à pureza de intenção. '
+        'Para a vida cristã, a lição permanece: a liturgia é dom recebido da Igreja, e a verdadeira devoção une fervor, humildade e fidelidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 11,
+    inicio: 44,
+    fim: 45,
+    titulo: 'Sede santos',
+    texto:
+        'As normas sobre alimentos puros e impuros educavam Israel para distinguir, discernir e viver separado para Deus no meio dos povos. '
+        'O fundamento não é apenas ritual: o Senhor que libertou Israel do Egito pede um povo santo porque ele mesmo é santo. '
+        'A pureza exterior apontava para uma conversão mais profunda do coração, das escolhas e dos costumes. '
+        'Em Cristo, a santidade alcança sua plenitude e se torna participação na vida divina, vivida na caridade, na verdade e na pureza moral.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 16,
+    inicio: 20,
+    fim: 22,
+    titulo: 'O bode expiatório',
+    texto:
+        'No Dia da Expiação, Aarão impõe as mãos sobre o bode vivo, confessa sobre ele as iniquidades de Israel e o envia ao deserto carregando os pecados do povo. '
+        'O rito tornava visível uma verdade profunda: o pecado afasta de Deus e precisa ser removido para que a aliança seja restaurada. '
+        'A Igreja lê essa figura à luz de Cristo, que assume sobre si os pecados da humanidade e os leva para longe pela sua cruz. '
+        'A reconciliação verdadeira nasce desse dom e pede arrependimento sincero.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 17,
+    inicio: 11,
+    fim: 11,
+    titulo: 'O sangue e a vida',
+    texto:
+        'A Escritura afirma que a vida da carne está no sangue e que o sangue, posto sobre o altar, realiza a expiação pela vida do ofertante. '
+        'Por isso o sangue não era tratado como alimento comum: pertencia ao âmbito sagrado da vida que vem de Deus. '
+        'Essa linguagem prepara a compreensão do sangue de Cristo, derramado para a remissão dos pecados e para a nova aliança. '
+        'Na Eucaristia, o fiel não recebe um símbolo vazio, mas participa sacramentalmente da vida entregue do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 19,
+    inicio: 2,
+    fim: 2,
+    titulo: 'Santos como o Senhor',
+    texto:
+        'O mandamento de ser santo resume todo o chamado de Levítico e o dirige a toda a assembleia, não apenas aos sacerdotes. '
+        'A santidade bíblica não é perfeccionismo nem fuga do mundo: é pertencer a Deus e refletir seu caráter na família, no trabalho e na justiça. '
+        'O capítulo inteiro liga culto e vida moral, mostrando que não há adoração verdadeira separada da honestidade e da misericórdia. '
+        'Jesus retoma esse horizonte ao chamar os discípulos à perfeição do amor do Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 19,
+    inicio: 18,
+    fim: 18,
+    titulo: 'Amarás o teu próximo',
+    texto:
+        'No coração da Lei da santidade, Deus proíbe a vingança e o rancor e ordena amar o próximo como a si mesmo. '
+        'O amor aqui não é sentimento passageiro, mas decisão concreta de não guardar ódio, de corrigir com verdade e de buscar o bem do outro. '
+        'Jesus coloca esse mandamento ao lado do amor a Deus como síntese de toda a Lei e dos Profetas. '
+        'A caridade cristã nasce dessa raiz e se alarga até o inimigo, porque Deus ama primeiro e sem medida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 19,
+    inicio: 33,
+    fim: 34,
+    titulo: 'Amar o estrangeiro',
+    texto:
+        'Israel é ordenado a não oprimir o estrangeiro que vive em sua terra, mas a amá-lo como a si mesmo, lembrando que também foi estrangeiro no Egito. '
+        'A memória da libertação torna-se fundamento da justiça: quem foi acolhido por Deus não pode fechar o coração ao vulnerável. '
+        'A santidade pedida por Levítico inclui, portanto, proteção concreta, igualdade diante da lei e hospitalidade. '
+        'Para o cristão, reconhecer Cristo no próximo necessitado prolonga esse mandamento e impede uma fé indiferente ao sofrimento alheio.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 25,
+    inicio: 8,
+    fim: 10,
+    titulo: 'O ano jubilar',
+    texto:
+        'Depois de sete semanas de anos, Israel devia santificar o quinquagésimo ano e proclamar a liberdade em toda a terra. '
+        'No jubileu, cada um voltava à sua propriedade e à sua família, de modo que dívidas e escravidões não se tornassem definitivas. '
+        'Essa instituição ensinava que a liberdade é dom de Deus e que a ordem social deve impedir a opressão permanente dos pobres. '
+        'Jesus anuncia sua missão como tempo de graça e libertação, levando o jubileu ao seu cumprimento espiritual e universal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 25,
+    inicio: 23,
+    fim: 23,
+    titulo: 'A terra é do Senhor',
+    texto:
+        'A terra prometida não podia ser vendida para sempre, porque ela pertence ao Senhor e Israel nela vive como estrangeiro e hóspede. '
+        'Esse princípio limita a cobiça e lembra que os bens criados são administrados, não possuídos de modo absoluto e egoísta. '
+        'A propriedade deve servir à vida das famílias e ao bem comum, sem excluir os pobres da herança recebida. '
+        'A doutrina social católica recolhe essa intuição ao afirmar a destinação universal dos bens e a responsabilidade solidária de quem possui.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LEV',
+    capitulo: 26,
+    inicio: 11,
+    fim: 12,
+    titulo: 'Deus habita no meio do povo',
+    texto:
+        'A promessa central da aliança é a presença de Deus: ele coloca sua morada no meio de Israel, caminha com o povo e o reconhece como seu. '
+        'As bênçãos da obediência não são prêmios externos, mas fruto de uma comunhão restaurada com o Senhor libertador. '
+        'Essa promessa atravessa toda a Escritura e encontra plenitude em Cristo, Deus conosco, e no Espírito que habita na Igreja. '
+        'A vida cristã é, por isso, caminhar na presença de Deus, deixando que sua proximidade transforme desejos, decisões e relações.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 6,
+    inicio: 24,
+    fim: 26,
+    titulo: 'A bênção sacerdotal',
+    texto:
+        'A bênção confiada a Aarão e aos seus filhos pede que o Senhor abençoe, guarde, faça resplandecer o rosto e conceda paz ao seu povo. '
+        'Não é fórmula mágica, mas palavra eficaz porque vem do próprio Deus, que coloca seu nome sobre Israel. '
+        'O rosto luminoso do Senhor exprime favor, proximidade e vida, enquanto a paz resume a plenitude dos bens da aliança. '
+        'A Igreja continua a abençoar em nome do Pai, do Filho e do Espírito Santo, reconhecendo que toda graça desce da Trindade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 11,
+    inicio: 16,
+    fim: 17,
+    titulo: 'Setenta anciãos',
+    texto:
+        'Diante do peso de conduzir um povo que murmura, Moisés recebe a ordem de reunir setenta anciãos para partilhar com ele o encargo. '
+        'Deus toma do espírito que está sobre Moisés e o distribui, mostrando que a missão não depende de um homem isolado. '
+        'A autoridade na aliança é serviço sustentado pelo Espírito e exercido em comunhão, não domínio pessoal. '
+        'A vida da Igreja recolhe esse ensinamento na corresponsabilidade dos ministérios, sempre ordenados à unidade e ao bem do povo de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 11,
+    inicio: 29,
+    fim: 29,
+    titulo: 'Quem dera todo o povo profetizasse',
+    texto:
+        'Quando Eldade e Medade profetizam no acampamento, Josué quer impedi-los, mas Moisés responde com largueza de coração. '
+        'Ele deseja que todo o povo do Senhor seja profeta e receba o Espírito, sem ciúme do próprio ministério. '
+        'Essa palavra antecipa a efusão do Espírito Santo, que distribui dons para a edificação comum e não para rivalidade. '
+        'O verdadeiro pastor alegra-se com a ação de Deus nos outros e discerne os carismas pela fidelidade, pela caridade e pela comunhão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 14,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Não tenhais medo',
+    texto:
+        'Josué e Calebe rasgam as vestes diante da incredulidade do povo e afirmam que a terra prometida é muito boa. '
+        'Contra o relatório do medo, eles recordam que o Senhor está com Israel e que sua proteção vale mais que a força dos adversários. '
+        'A fé não nega os obstáculos, mas os interpreta à luz da promessa e da fidelidade de Deus. '
+        'Também hoje, a coragem cristã nasce da confiança de que o Senhor acompanha sua Igreja e não abandona quem caminha na obediência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 17,
+    inicio: 8,
+    fim: 8,
+    titulo: 'A vara que floresce',
+    texto:
+        'A vara de Aarão, colocada diante do testemunho, brota, floresce e produz amêndoas, sinal de que Deus escolheu o sacerdócio levítico. '
+        'Depois das rebeliões, o sinal pacifica a disputa e mostra que o ministério sagrado nasce de eleição divina, não de ambição humana. '
+        'A vida que surge da madeira seca também evoca, para a leitura cristã, a fecundidade que Deus faz nascer onde parece haver apenas morte. '
+        'Cristo, sacerdote eterno, é a plenitude desse sacerdócio e fonte de vida para o povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 20,
+    inicio: 10,
+    fim: 12,
+    titulo: 'As águas de Meribá',
+    texto:
+        'Em Meribá, diante da sede e da murmuração, Moisés fere a rocha em vez de falar a ela como o Senhor ordenara. '
+        'A água jorra para o povo, mas Moisés e Aarão ouvem que, por não terem confiado plenamente, não introduzirão a assembleia na terra. '
+        'O episódio ensina que até os grandes servos de Deus permanecem responsáveis por obedecer e santificar o nome do Senhor diante dos outros. '
+        'A graça não dispensa a conversão contínua de quem exerce autoridade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 21,
+    inicio: 8,
+    fim: 9,
+    titulo: 'A serpente de bronze',
+    texto:
+        'Ferido pelas serpentes, o povo reconhece o pecado e Moisés intercede; então Deus manda levantar uma serpente de bronze sobre um poste. '
+        'Quem olhava para ela, depois de picado, permanecia vivo, aprendendo a confiar na palavra e no sinal dados pelo Senhor. '
+        'Jesus interpreta essa figura em relação à própria cruz: como Moisés levantou a serpente no deserto, assim o Filho do Homem deve ser levantado. '
+        'A salvação vem de olhar com fé para Cristo crucificado e ressuscitado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 23,
+    inicio: 19,
+    fim: 19,
+    titulo: 'Deus não mente',
+    texto:
+        'Balaão, chamado para amaldiçoar Israel, é obrigado a reconhecer que Deus não é homem para mentir nem filho de homem para se arrepender. '
+        'A bênção pronunciada sobre o povo não pode ser revertida por interesse, medo ou poder humano, porque a palavra divina é fiel. '
+        'Essa certeza sustenta a esperança bíblica: as promessas de Deus não dependem das oscilações das criaturas. '
+        'Em Cristo, todas as promessas encontram seu sim, e a fé repousa na verdade imutável do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 24,
+    inicio: 17,
+    fim: 17,
+    titulo: 'Uma estrela de Jacó',
+    texto:
+        'No oráculo de Balaão surge a imagem de uma estrela que sai de Jacó e de um cetro que se levanta de Israel. '
+        'A profecia, pronunciada por um vidente estrangeiro, aponta para um rei futuro que trará vitória e ordem ao povo da promessa. '
+        'A tradição cristã leu essa palavra à luz de Cristo, luz das nações e rei de justiça e de paz. '
+        'Deus pode fazer até uma boca adversária anunciar, sem o compreender plenamente, o desígnio que conduz à salvação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 27,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Josué, sucessor de Moisés',
+    texto:
+        'Sabendo que não entrará na terra, Moisés pede um pastor para a assembleia e Deus indica Josué, homem em quem está o espírito. '
+        'Moisés impõe as mãos sobre ele diante de toda a comunidade e lhe transmite parte de sua autoridade. '
+        'A sucessão ordenada protege o povo de ficar como rebanho sem pastor e mostra que a missão continua além da vida de um líder. '
+        'Na Igreja, a transmissão do ministério apostólico guarda essa mesma lógica de continuidade, serviço e comunhão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NUM',
+    capitulo: 35,
+    inicio: 11,
+    fim: 12,
+    titulo: 'Cidades de refúgio',
+    texto:
+        'As cidades de refúgio ofereciam proteção a quem tivesse matado alguém sem intenção, até que a comunidade julgasse o caso. '
+        'Essa lei limitava a vingança do sangue e introduzia discernimento entre homicídio voluntário e acidente, defendendo a vida e a justiça. '
+        'Mesmo numa sociedade antiga, a palavra de Deus educa contra a retaliação imediata e a favor de um juízo justo. '
+        'O respeito pela vida humana, a presunção de inocência e a misericórdia encontram aqui uma raiz bíblica importante.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 4,
+    inicio: 29,
+    fim: 31,
+    titulo: 'Buscar a Deus de todo o coração',
+    texto:
+        'Mesmo anunciando o exílio como consequência da idolatria, Moisés abre uma porta de esperança: de lá, Israel buscará o Senhor e o encontrará. '
+        'A condição é procurá-lo de todo o coração e de toda a alma, porque Deus é misericordioso e não esquece a aliança jurada aos pais. '
+        'A conversão nunca é inútil, pois a fidelidade divina é maior que a infidelidade humana quando há arrependimento sincero. '
+        'Essa palavra sustenta a penitência cristã e a confiança de que Deus acolhe quem volta para ele.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 5,
+    inicio: 12,
+    fim: 15,
+    titulo: 'O sábado da libertação',
+    texto:
+        'O mandamento do sábado, em Deuteronômio, é fundamentado na memória do êxodo: Israel foi escravo no Egito e o Senhor o libertou com mão forte. '
+        'Por isso o descanso alcança filhos, servos, animais e o estrangeiro, impedindo que a liberdade de uns se construa sobre a exaustão de outros. '
+        'Guardar o dia santo é confessar que a vida não depende só do trabalho e que Deus é o verdadeiro libertador. '
+        'Para os cristãos, o domingo celebra essa libertação na ressurreição de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 6,
+    inicio: 4,
+    fim: 5,
+    titulo: 'Ouve, Israel',
+    texto:
+        'O Shemá é a confissão central de Israel: o Senhor é o único Deus e deve ser amado de todo o coração, de toda a alma e com todas as forças. '
+        'Antes de ser ordem, é escuta; a fé começa por acolher a palavra e reconhecer que não há outro senhor sobre a vida. '
+        'Jesus confirma esse como o maior mandamento e o une ao amor ao próximo, sem separar adoração e caridade. '
+        'Amar a Deus totalmente ordena afetos, inteligência, vontade e bens para o seu verdadeiro fim.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 6,
+    inicio: 6,
+    fim: 9,
+    titulo: 'A palavra no coração e na casa',
+    texto:
+        'As palavras do Senhor devem permanecer no coração e ser ensinadas aos filhos em casa e no caminho, ao deitar e ao levantar. '
+        'A fé de Israel não é compartimento isolado, mas memória viva que atravessa o cotidiano, as conversas, os sinais e as portas da casa. '
+        'Essa pedagogia protege contra o esquecimento e forma gerações capazes de reconhecer o Deus que as libertou. '
+        'A família cristã recolhe esse chamado ao transmitir a fé com palavra, exemplo, oração e participação na vida da Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 7,
+    inicio: 7,
+    fim: 8,
+    titulo: 'Escolhidos por amor',
+    texto:
+        'Moisés desfaz qualquer orgulho nacional: Israel não foi escolhido por ser o mais numeroso, pois era o menor entre os povos. '
+        'A eleição nasce do amor do Senhor e da fidelidade ao juramento feito aos patriarcas, manifestada na libertação da escravidão. '
+        'A graça precede o mérito e impede que a aliança seja entendida como conquista humana. '
+        'Também a vida cristã começa por dom gratuito: Deus ama primeiro, chama, redime e só então pede resposta fiel e agradecida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 8,
+    inicio: 2,
+    fim: 3,
+    titulo: 'Nem só de pão vive o homem',
+    texto:
+        'O caminho do deserto é relido como pedagogia: Deus humilhou, provou e alimentou Israel com o maná para ensinar dependência e confiança. '
+        'A lição é que o homem não vive só de pão, mas de toda palavra que sai da boca do Senhor. '
+        'Jesus cita essa palavra ao vencer a tentação no deserto, recusando reduzir a vida às necessidades materiais e ao poder. '
+        'O alimento corporal é necessário, mas só a palavra de Deus dá sentido, direção e vida plena ao coração humano.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 10,
+    inicio: 12,
+    fim: 13,
+    titulo: 'O que o Senhor pede',
+    texto:
+        'Moisés resume a exigência da aliança em temer o Senhor, andar nos seus caminhos, amá-lo e servi-lo de todo o coração e de toda a alma. '
+        'Os mandamentos são dados para o bem do povo, não como peso arbitrário imposto por um Deus distante. '
+        'Temor aqui é reverência filial diante da santidade divina, unida ao amor e à obediência confiante. '
+        'A moral cristã conserva essa unidade: a lei de Deus orienta a liberdade para a verdade, para a justiça e para a felicidade verdadeira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 18,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Um profeta como Moisés',
+    texto:
+        'Deus promete suscitar, do meio dos irmãos, um profeta como Moisés, pondo suas palavras na boca dele para que fale tudo o que lhe for ordenado. '
+        'Israel deverá escutá-lo, porque a mediação profética protege o povo do medo diante da voz divina e o conduz na verdade. '
+        'A fé cristã reconhece em Jesus o profeta definitivo e mais que profeta: o Filho que revela plenamente o Pai. '
+        'Escutar Cristo é, portanto, acolher a palavra última de Deus com obediência e confiança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 26,
+    inicio: 5,
+    fim: 9,
+    titulo: 'O credo das primícias',
+    texto:
+        'Ao apresentar as primícias, o israelita professa a história da salvação: o pai era arameu errante, desceu ao Egito, foi oprimido e clamou ao Senhor. '
+        'Deus ouviu, libertou com sinais e prodígios e conduziu o povo a uma terra que mana leite e mel. '
+        'A oferta dos primeiros frutos nasce dessa memória agradecida e reconhece que a terra e seus bens são dom. '
+        'A Eucaristia cristã também é ação de graças pela história da salvação cumprida em Cristo e oferecida ao Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 30,
+    inicio: 11,
+    fim: 14,
+    titulo: 'A palavra está perto de ti',
+    texto:
+        'O mandamento de Deus não está no céu nem além do mar, a ponto de ser inacessível; a palavra está muito perto, na boca e no coração. '
+        'Moisés corrige a desculpa de que obedecer seria impossível e mostra que a aliança pode ser vivida na existência concreta. '
+        'A proximidade da palavra não elimina o esforço, mas revela que Deus já se aproximou e capacita o povo para a resposta. '
+        'Em Cristo, a Palavra se fez carne e habita entre nós, tornando ainda mais próxima a salvação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 30,
+    inicio: 19,
+    fim: 20,
+    titulo: 'Escolhe a vida',
+    texto:
+        'Diante de Israel são postos a vida e a morte, a bênção e a maldição, e Moisés exorta o povo a escolher a vida. '
+        'Escolher a vida significa amar o Senhor, escutar sua voz e apegar-se a ele, fonte dos dias e da permanência na terra prometida. '
+        'Deus respeita a liberdade humana, mas não a deixa sem direção: mostra o caminho e chama à decisão responsável. '
+        'A conversão cristã renova essa escolha cada dia, rejeitando o pecado e abraçando a vida nova em Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DEU',
+    capitulo: 34,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Moisés, profeta sem igual',
+    texto:
+        'O livro termina reconhecendo que nunca mais se levantou em Israel um profeta como Moisés, a quem o Senhor conhecia face a face. '
+        'Sua grandeza está nos sinais, na intercessão e na fidelidade com que conduziu o povo até as portas da promessa, sem nela entrar. '
+        'A morte de Moisés fora da terra lembra que nenhum mediador humano esgota o desígnio de Deus. '
+        'Cristo, maior que Moisés, introduz definitivamente o povo na herança eterna e revela o Pai com autoridade de Filho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 1,
+    inicio: 5,
+    fim: 9,
+    titulo: 'Sê forte e corajoso',
+    texto:
+        'Deus não promete a Josué uma vida sem combate, mas a sua presença fiel em cada passo da missão. '
+        'A coragem pedida nasce da escuta da Lei e da certeza de que o Senhor não abandona quem ele chama. '
+        'Para o cristão, essa palavra sustenta a perseverança: a força não vem de nós mesmos, mas da graça que acompanha a obediência. '
+        'Quem medita a Palavra dia e noite aprende a agir sem medo, porque sabe em quem colocou a confiança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 2,
+    inicio: 8,
+    fim: 11,
+    titulo: 'A fé de Raab',
+    texto:
+        'Raab, mulher de Jericó e fora do povo da aliança, reconhece que o Senhor é Deus no céu e na terra. '
+        'A sua confissão mostra que a fé verdadeira pode nascer onde menos se espera, quando o coração se abre à verdade. '
+        'Deus acolhe quem se volta para ele, sem ficar preso ao passado nem à origem da pessoa. '
+        'Na genealogia de Jesus, Raab aparece como sinal de que a misericórdia prepara, desde longe, a salvação de todos os povos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 3,
+    inicio: 13,
+    fim: 17,
+    titulo: 'A travessia do Jordão',
+    texto:
+        'A arca da aliança entra primeiro nas águas, e só então o Jordão se abre para o povo passar. '
+        'Não é a força de Israel que vence o rio, mas a presença de Deus que vai à frente dos seus. '
+        'A cena recorda a passagem do mar e anuncia que o Senhor conduz o seu povo em cada nova etapa. '
+        'Na vida cristã, o batismo é essa travessia: passamos da escravidão do pecado para a liberdade dos filhos de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 4,
+    inicio: 19,
+    fim: 24,
+    titulo: 'As pedras da memória',
+    texto:
+        'As doze pedras levantadas em Guilgal não são um monumento ao orgulho, mas um sinal para as gerações futuras. '
+        'Quando os filhos perguntarem o sentido daquelas pedras, os pais contarão o que Deus fez pelo seu povo. '
+        'A fé vive de memória agradecida: quem esquece os benefícios recebidos facilmente perde a confiança nas provações. '
+        'A Igreja guarda essa mesma memória na liturgia, onde cada geração aprende de novo as maravilhas do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 5,
+    inicio: 13,
+    fim: 15,
+    titulo: 'O comandante do exército do Senhor',
+    texto:
+        'Diante de Jericó, Josué descobre que a batalha não é dele: há um comandante que vem da parte de Deus. '
+        'A pergunta sobre de que lado ele está recebe uma resposta que o coloca no seu lugar, como servo e não dono da guerra. '
+        'Tirar as sandálias diante da terra santa ensina reverência antes de qualquer estratégia ou conquista. '
+        'Também nós precisamos reconhecer que Deus não é instrumento dos nossos planos; somos nós que devemos entrar nos planos dele.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 6,
+    inicio: 16,
+    fim: 20,
+    titulo: 'A queda de Jericó',
+    texto:
+        'Jericó cai depois de dias de procissão, trombetas e silêncio obediente, não por uma tática militar comum. '
+        'O relato sublinha que a terra é dom de Deus e que a vitória pertence ao Senhor, não à vaidade dos vencedores. '
+        'Ao mesmo tempo, a violência da conquista pertence a um tempo antigo e não pode ser lida como modelo para os cristãos. '
+        'Em Cristo, a muralha que deve cair é a do pecado e da divisão, vencida pela cruz e não pelas armas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 7,
+    inicio: 10,
+    fim: 12,
+    titulo: 'O pecado escondido',
+    texto:
+        'A derrota diante de Ai revela que o pecado de Acã, escondido na tenda, feriu todo o povo. '
+        'Deus não aceita uma aliança de aparências: enquanto o mal permanecer oculto e não confessado, a comunidade perde a força. '
+        'Este episódio ensina a seriedade do exame de consciência e a necessidade de reparar o mal cometido. '
+        'No sacramento da reconciliação, o cristão traz à luz o que estava escondido e recebe de volta a paz e a comunhão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 10,
+    inicio: 12,
+    fim: 14,
+    titulo: 'O sol sobre Gabaon',
+    texto:
+        'A oração de Josué em plena batalha mostra uma confiança rara: ele pede a Deus o tempo necessário para cumprir a missão. '
+        'O texto celebra sobretudo que o Senhor escuta a voz de um homem e luta pelo seu povo. '
+        'Não precisamos transformar o relato em lição de astronomia para acolher a sua verdade principal, que é a fidelidade de Deus. '
+        'Quem reza com fé aprende que o tempo também está nas mãos do Senhor e pode servir aos seus desígnios de salvação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 14,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Caleb, fiel até o fim',
+    texto:
+        'Caleb, já idoso, recorda a promessa recebida na juventude e pede a montanha que lhe fora prometida. '
+        'A sua força não é apenas vigor do corpo, mas constância de quem seguiu o Senhor sem se desviar. '
+        'Enquanto muitos desanimaram diante dos gigantes, Caleb guardou a palavra de Deus durante décadas de deserto. '
+        'A perseverança dos santos nasce dessa memória fiel: quem crê na promessa não se aposenta da esperança nem na velhice.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 21,
+    inicio: 43,
+    fim: 45,
+    titulo: 'Nenhuma promessa falhou',
+    texto:
+        'O balanço final da conquista é uma confissão de fé: Deus deu a terra, deu descanso e cumpriu cada palavra prometida. '
+        'Israel não pode gabar-se como se tivesse vencido sozinho; tudo é lido como dom recebido da fidelidade do Senhor. '
+        'Essa certeza sustenta também a esperança cristã, porque o Deus que cumpriu as promessas antigas cumpre as novas em Cristo. '
+        'Olhar para trás com gratidão ajuda a confiar no futuro, mesmo quando a promessa ainda parece distante.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 23,
+    inicio: 14,
+    fim: 16,
+    titulo: 'Fidelidade e advertência',
+    texto:
+        'Nas palavras de despedida, Josué junta gratidão e aviso: Deus foi fiel, mas o povo pode perder o dom se abandonar a aliança. '
+        'A terra recebida não é posse garantida para sempre, independentemente da vida moral e da adoração verdadeira. '
+        'A Escritura não separa bênção e responsabilidade; o dom pede resposta, e a infidelidade tem consequências reais. '
+        'Para nós, a advertência permanece: a graça recebida no batismo deve ser guardada com vigilância, oração e caridade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOS',
+    capitulo: 24,
+    inicio: 14,
+    fim: 15,
+    titulo: 'Escolhei hoje a quem servir',
+    texto:
+        'Em Siquém, Josué coloca o povo diante de uma decisão livre: servir aos deuses antigos ou servir ao Senhor. '
+        'A aliança não é herança automática nem costume vazio; ela pede uma escolha pessoal, renovada em cada geração. '
+        'Ao declarar que ele e a sua casa servirão ao Senhor, Josué dá o exemplo antes de exigir dos outros. '
+        'A fé cristã também amadurece quando deixa de ser apenas tradição recebida e se torna adesão consciente e alegre a Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 2,
+    inicio: 16,
+    fim: 19,
+    titulo: 'O ciclo dos juízes',
+    texto:
+        'O livro dos Juízes mostra um ciclo repetido: o povo abandona Deus, cai sob opressão, clama por socorro e é libertado. '
+        'A misericórdia do Senhor aparece maior que a teimosia de Israel, pois ele suscita libertadores mesmo depois de tantas recaídas. '
+        'Mas a libertação não basta quando o coração não se converte; por isso o ciclo recomeça ainda pior. '
+        'A história ensina que precisamos não só de alívio nas crises, mas de uma conversão profunda e duradoura.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 3,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Otniel e o descanso da terra',
+    texto:
+        'Quando Israel clama, Deus levanta Otniel, sobre quem vem o Espírito do Senhor para libertar o povo. '
+        'O primeiro juiz já mostra o padrão do livro: a salvação nasce da iniciativa de Deus, não do mérito dos oprimidos. '
+        'O descanso que se segue é fruto dessa intervenção e deve ser vivido em fidelidade, não em esquecimento. '
+        'Também na nossa vida, os tempos de paz são dom para crescer no bem, e não licença para voltar aos ídolos antigos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 4,
+    inicio: 4,
+    fim: 9,
+    titulo: 'Débora, profetisa e juíza',
+    texto:
+        'Débora julga Israel e transmite a palavra de Deus a Baraque, chamando-o à confiança na promessa do Senhor. '
+        'A sua presença mostra que Deus distribui os seus dons com liberdade e pode falar por quem ele escolhe. '
+        'Baraque hesita e quer a companhia da profetisa; a vitória virá, mas a glória não será só dele. '
+        'A Igreja reconhece com gratidão o serviço das mulheres que, ao longo da história, guardaram e anunciaram a fé com coragem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 6,
+    inicio: 11,
+    fim: 16,
+    titulo: 'O chamado de Gedeão',
+    texto:
+        'Gedeão é encontrado escondido, malhando o trigo com medo dos madianitas, e mesmo assim é chamado de homem valente. '
+        'Deus não espera que sejamos fortes para nos chamar; ele promete a sua presença e, com ela, transforma o medroso em libertador. '
+        'As objeções de Gedeão sobre a sua família pobre recebem uma só resposta: eu estarei contigo. '
+        'Toda vocação cristã repousa nessa certeza, porque a obra é de Deus e a nossa parte é confiar e obedecer.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 6,
+    inicio: 36,
+    fim: 40,
+    titulo: 'O sinal do velo de lã',
+    texto:
+        'Gedeão pede um sinal, e depois outro, porque a missão é grande e a sua fé ainda é frágil. '
+        'Deus condescende com a fraqueza do seu servo e confirma a palavra dada, sem o humilhar pela hesitação. '
+        'O episódio não autoriza transformar a oração em exigência de provas a cada passo, como se Deus devesse obedecer-nos. '
+        'Ensina antes que o Senhor é paciente com quem procura sinceramente discernir a sua vontade para servir melhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 7,
+    inicio: 2,
+    fim: 7,
+    titulo: 'Trezentos homens',
+    texto:
+        'Deus reduz o exército de Gedeão para que Israel não se glorie dizendo que venceu pela própria força. '
+        'Os trezentos que ficam mostram que a vitória do povo de Deus não depende de números, armas ou prestígio. '
+        'A lição atravessa toda a Escritura: o Senhor escolhe o que é pequeno para manifestar o seu poder e a sua graça. '
+        'Na Igreja, a fecundidade não se mede só por estatísticas, mas pela fidelidade humilde de quem confia no Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 8,
+    inicio: 22,
+    fim: 23,
+    titulo: 'O Senhor reinará sobre vós',
+    texto:
+        'Depois da vitória, os israelitas querem fazer de Gedeão e dos seus filhos uma dinastia de reis. '
+        'Gedeão recusa e recorda a verdade central da aliança: é o Senhor quem reina sobre o seu povo. '
+        'A tentação de transformar um libertador em dono do povo acompanha toda a história e também ameaça a Igreja. '
+        'Nenhum pastor, líder ou santo ocupa o lugar de Cristo; todos servem apontando para o único Rei e Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 11,
+    inicio: 30,
+    fim: 35,
+    titulo: 'O voto precipitado de Jefté',
+    texto:
+        'O voto de Jefté nasce do desejo de vitória, mas é feito com precipitação e traz uma dor terrível à sua casa. '
+        'O texto não apresenta esse voto como modelo a imitar; ele mostra como palavras levianas diante de Deus podem ferir os inocentes. '
+        'Deus não precisa de promessas temerárias nem se compraz com o sofrimento de quem não tem culpa. '
+        'A lição é de prudência e reverência: rezar com confiança, sim, mas sem tentar comprar a graça com juramentos imprudentes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 13,
+    inicio: 2,
+    fim: 5,
+    titulo: 'O anúncio do nascimento de Sansão',
+    texto:
+        'A mulher estéril de Manoá recebe a visita do anjo e a promessa de um filho consagrado a Deus desde o ventre. '
+        'Como em outros nascimentos anunciados na Escritura, a vida nova é dom gratuito que rompe a esterilidade humana. '
+        'Sansão será nazireu, separado para uma missão de libertação, ainda que a sua história venha a ser marcada por quedas. '
+        'Deus prepara os seus instrumentos antes que eles possam merecer qualquer coisa; a consagração é graça que pede resposta fiel.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 15,
+    inicio: 14,
+    fim: 16,
+    titulo: 'A força de Sansão',
+    texto:
+        'Amarrado e entregue aos filisteus, Sansão é tomado pelo Espírito do Senhor e rompe as cordas como fios queimados. '
+        'A força extraordinária não é talento pessoal para exibição, mas dom ligado à consagração e à missão de libertar Israel. '
+        'Quando o dom é usado com vaidade e vingança, ele se desgasta e prepara a queda do próprio herói. '
+        'Os carismas recebidos de Deus pedem humildade e pureza de intenção, para servirem aos outros e não ao orgulho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 16,
+    inicio: 17,
+    fim: 21,
+    titulo: 'A queda de Sansão',
+    texto:
+        'Sansão revela o segredo da sua consagração a Dalila e acorda sem saber que o Senhor se tinha retirado dele. '
+        'A cena é das mais tristes da Escritura: o homem forte torna-se cego e prisioneiro, moendo no cárcere dos inimigos. '
+        'O pecado repetido e brincado enfraquece a alma até que a pessoa já não percebe a perda da graça. '
+        'A vigilância sobre as ocasiões de pecado não é medo exagerado; é cuidado com um tesouro que pode ser perdido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 16,
+    inicio: 28,
+    fim: 30,
+    titulo: 'A última oração de Sansão',
+    texto:
+        'Cego e humilhado entre as colunas do templo de Dagon, Sansão volta-se finalmente para Deus em oração. '
+        'Ele pede força uma última vez, reconhecendo que ela nunca foi sua, mas sempre dom do Senhor. '
+        'A sua morte derruba o templo dos filisteus e completa, de modo trágico, a libertação que a sua vida desordenada adiou. '
+        'Mesmo no fim, a misericórdia escuta quem se volta para Deus; nunca é tarde para clamar com arrependimento sincero.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDG',
+    capitulo: 21,
+    inicio: 25,
+    fim: 25,
+    titulo: 'Cada um fazia o que lhe parecia bem',
+    texto:
+        'A última frase do livro resume a desordem de um tempo sem rei e sem referência comum à vontade de Deus. '
+        'Quando cada um faz apenas o que lhe parece bem, a liberdade vira capricho e a comunidade se desfaz em violência. '
+        'O diagnóstico continua atual: sem verdade que nos una e sem autoridade legítima, o mais forte impõe a sua vontade. '
+        'Cristo, o Rei verdadeiro, não escraviza; ele ordena a liberdade para o bem e reúne os dispersos na caridade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 16,
+    fim: 17,
+    titulo: 'Onde fores, irei',
+    texto:
+        'Rute, viúva e estrangeira, recusa abandonar Noemi e liga o seu destino ao destino da sogra. '
+        'A sua declaração une lealdade humana e fé: o teu povo será o meu povo, e o teu Deus será o meu Deus. '
+        'Não é um sentimento passageiro, mas uma aliança selada com juramento diante do Senhor. '
+        'O amor fiel que permanece na pobreza e no luto é uma das imagens mais belas da caridade que a Escritura nos oferece.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 20,
+    fim: 21,
+    titulo: 'Chamai-me Mara',
+    texto:
+        'Noemi volta a Belém de mãos vazias e pede que a chamem Mara, amarga, porque a vida a feriu profundamente. '
+        'A Escritura não esconde a dor dos justos nem obriga os que sofrem a fingir uma alegria que não sentem. '
+        'Ao mesmo tempo, o livro inteiro mostrará que Deus ainda não terminou a história de Noemi. '
+        'Na provação, podemos apresentar a Deus a nossa amargura com sinceridade, sem perder a esperança de que ele prepara um futuro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 11,
+    fim: 12,
+    titulo: 'Sob as asas do Senhor',
+    texto:
+        'Booz reconhece o bem que Rute fez a Noemi e abençoa a jovem estrangeira que buscou refúgio no Deus de Israel. '
+        'A imagem das asas exprime proteção e ternura: quem se confia ao Senhor encontra abrigo, mesmo vindo de longe. '
+        'A recompensa pedida para Rute não é salário calculado, mas bênção generosa de quem vê o coração. '
+        'Deus não esquece nenhum ato de lealdade escondido; a caridade feita no silêncio é conhecida e guardada por ele.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 20,
+    fim: 20,
+    titulo: 'Um dos nossos resgatadores',
+    texto:
+        'Ao ouvir o nome de Booz, Noemi percebe que Deus não abandonou a sua bondade para com os vivos e para com os mortos. '
+        'Booz é parente com direito de resgate, alguém que pode restaurar a família caída na pobreza e sem descendência. '
+        'A esperança renasce por um caminho concreto: a providência de Deus costuma agir através de pessoas e de deveres cumpridos. '
+        'Na figura do resgatador, a fé cristã entrevê Cristo, que nos resgata da dívida do pecado e nos devolve à casa do Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 3,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Estende o teu manto sobre mim',
+    texto:
+        'Na eira, Rute pede a Booz que a tome sob a sua proteção, invocando o seu direito de resgatador. '
+        'O gesto é ousado, mas o texto o apresenta com pureza e respeito mútuo, sem sombra de desonra. '
+        'Booz louva a lealdade de Rute, que não buscou interesses próprios, mas o bem da casa de Noemi. '
+        'A virtude verdadeira une coragem e pudor: sabe pedir com confiança e agir sem manchar a própria dignidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 11,
+    fim: 12,
+    titulo: 'A bênção das testemunhas',
+    texto:
+        'Diante dos anciãos, o povo abençoa Rute comparando-a a Raquel e a Lia, mães do povo de Israel. '
+        'A estrangeira moabita é acolhida plenamente na história da aliança, sem que a sua origem seja obstáculo. '
+        'A bênção recorda também a casa de Peres, ligando a pequena história de uma família ao grande desígnio de Deus. '
+        'Na Igreja, ninguém é estranho quando entra pela fé e pelo amor; todos são chamados a fazer parte do mesmo povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 13,
+    fim: 15,
+    titulo: 'Nasce Obede',
+    texto:
+        'O filho de Rute e Booz é colocado nos braços de Noemi, e as vizinhas celebram o resgatador que Deus lhe deu. '
+        'A mulher que se chamou amarga volta a conhecer a alegria, não porque esqueceu os mortos, mas porque a vida recomeçou. '
+        'O louvor das mulheres reconhece em Rute um tesouro maior que muitos filhos, por causa da sua lealdade. '
+        'Deus consola os que choram com dons que não apagam o passado, mas abrem um futuro cheio de sentido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 17,
+    fim: 22,
+    titulo: 'Da lealdade de Rute ao rei Davi',
+    texto:
+        'A genealogia final revela o alcance escondido da história: Obede será pai de Jessé, e Jessé, pai do rei Davi. '
+        'Da fidelidade de uma viúva estrangeira e da generosidade de Booz nasce a linhagem de onde virá o Messias. '
+        'Deus escreve a história da salvação com pessoas simples, em aldeias pequenas, longe dos palácios e dos exércitos. '
+        'No Evangelho, Rute entra na genealogia de Jesus, sinal de que a graça acolhe todos os povos no plano de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 1,
+    inicio: 9,
+    fim: 18,
+    titulo: 'Ana derrama a alma diante de Deus',
+    texto:
+        'Ana reza sem esconder a dor: chora, faz um voto e permanece diante do Senhor mesmo quando Eli interpreta mal o seu silêncio. A sua oração não é uma fórmula para forçar Deus, mas confiança de quem entrega o desejo mais profundo e aceita ser conduzida. Antes de receber o filho, ela já sai com o rosto mudado, porque quem se abandona em Deus encontra paz mesmo antes de ver a resposta.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 1,
+    inicio: 26,
+    fim: 28,
+    titulo: 'O filho recebido e devolvido',
+    texto:
+        'Ana reconhece que Samuel é dom, não posse. Por isso o entrega ao serviço do Senhor no santuário, cumprindo o voto feito na aflição. A fé católica aprende aqui que todo bem recebido pede gratidão e oferta: filhos, talentos, tempo e vida não são guardados com egoísmo, mas colocados a serviço de Deus e dos irmãos. Quem devolve a Deus o que recebeu não perde; participa da sua obra.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 2,
+    inicio: 1,
+    fim: 10,
+    titulo: 'O cântico de Ana',
+    texto:
+        'O cântico de Ana celebra o Deus que derruba os orgulhosos e levanta os humildes, sacia os famintos e guarda os passos dos fiéis. Não é vingança pessoal, mas leitura da história à luz da justiça divina. A Igreja ouve neste hino uma preparação para o Magnificat de Maria: o Senhor continua a olhar para os pequenos e a realizar grandes coisas por meio dos que confiam nele.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 3,
+    inicio: 4,
+    fim: 10,
+    titulo: 'Fala, Senhor, teu servo escuta',
+    texto:
+        'Samuel ainda não conhecia a voz do Senhor e precisou da ajuda de Eli para discernir. A vocação nasce assim: Deus chama, a pessoa aprende a escutar e responde com disponibilidade. A frase final, Fala, Senhor, porque teu servo escuta, resume a atitude de todo discípulo. Antes de anunciar a palavra aos outros, é preciso deixar que ela julgue, console e oriente a própria vida.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 3,
+    inicio: 19,
+    fim: 21,
+    titulo: 'Samuel cresce e Deus está com ele',
+    texto:
+        'O crescimento de Samuel não é apenas idade, mas fidelidade: nenhuma das palavras que anuncia cai por terra, porque ele não fala por vaidade nem por interesse. Todo Israel reconhece nele um profeta do Senhor. A autoridade espiritual verdadeira nasce da intimidade com Deus e da obediência perseverante. Quem escuta o Senhor no escondimento torna-se, no tempo certo, sinal de esperança para o povo inteiro.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 7,
+    inicio: 5,
+    fim: 12,
+    titulo: 'Ebenézer, até aqui o Senhor ajudou',
+    texto:
+        'Em Masfa, Israel confessa os pecados, jejua e pede a intercessão de Samuel; depois, diante dos filisteus, o Senhor intervém e o povo vence. Samuel ergue uma pedra e a chama Ebenézer, para que a memória da ajuda divina não se apague. A conversão abre caminho para a libertação, e a gratidão transforma a vitória em memorial. Recordar o que Deus fez fortalece a confiança para o que ainda virá.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 8,
+    inicio: 4,
+    fim: 9,
+    titulo: 'O pedido de um rei como os outros',
+    texto:
+        'Os anciãos pedem um rei para serem como as outras nações, e Deus mostra a Samuel que a rejeição atinge primeiro o próprio Senhor, verdadeiro Rei de Israel. O desejo de segurança não é mau em si, mas torna-se idolatria quando troca a confiança em Deus por imitação do mundo. A passagem adverte contra buscar soluções que prometem força, mas afastam o coração da aliança e da obediência.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 10,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Saul ungido e transformado',
+    texto:
+        'Samuel unge Saul e anuncia sinais que confirmam a escolha divina; o Espírito do Senhor vem sobre ele e o seu coração é mudado. A unção não é honra vazia, mas missão: quem recebe um encargo de Deus recebe também a graça necessária para cumpri-lo. Contudo, o dom pede resposta livre e perseverante. A história de Saul mostrará que começar bem não basta; é preciso permanecer fiel.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 13,
+    inicio: 13,
+    fim: 14,
+    titulo: 'Um homem segundo o coração de Deus',
+    texto:
+        'Saul oferece o sacrifício por medo e impaciência, sem esperar Samuel, e ouve que o seu reino não permanecerá. Deus procurará um homem segundo o seu coração, expressão que apontará para Davi e, em plenitude, para Cristo, o Rei obediente. O episódio ensina que gestos religiosos sem obediência não agradam ao Senhor. A pressa de controlar tudo pode destruir justamente aquilo que se queria salvar.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 15,
+    inicio: 22,
+    fim: 23,
+    titulo: 'Obedecer vale mais que o sacrifício',
+    texto:
+        'Samuel desmascara a desobediência de Saul, que poupou o melhor do despojo sob pretexto de oferecer sacrifícios. Para Deus, culto e vida não se separam: não há oferta que compense um coração rebelde. A Igreja recorda esta palavra ao unir liturgia e conversão, Eucaristia e caridade. Quem participa dos mistérios sagrados é chamado a deixar que a obediência transforme escolhas, relações e uso dos bens.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 16,
+    inicio: 7,
+    fim: 13,
+    titulo: 'Deus vê o coração e unge Davi',
+    texto:
+        'Diante dos filhos de Jessé, Samuel aprende que o homem vê a aparência, mas o Senhor vê o coração. O menor, esquecido no campo com as ovelhas, é chamado e ungido, e o Espírito do Senhor vem sobre Davi. Deus não se prende a prestígio, idade ou força visível. A eleição divina prepara, a partir de um pastor humilde, a linhagem da qual nascerá o Messias.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 16,
+    inicio: 14,
+    fim: 23,
+    titulo: 'A harpa de Davi consola Saul',
+    texto:
+        'Quando o espírito mau atormenta Saul, Davi toca a harpa e o rei encontra alívio. A música, dom de Deus, torna-se serviço humilde e remédio para um coração perturbado. Davi entra na corte não por ambição, mas por ser chamado a ajudar justamente aquele que mais tarde o perseguirá. A passagem valoriza a arte posta a serviço da paz e a fidelidade silenciosa nos lugares pequenos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 17,
+    inicio: 40,
+    fim: 47,
+    titulo: 'Davi enfrenta Golias em nome do Senhor',
+    texto:
+        'Davi recusa a armadura de Saul e avança com o cajado, a funda e cinco pedras, declarando que vem em nome do Senhor dos exércitos. A vitória não nasce da força do gigante nem da habilidade isolada do pastor, mas da confiança em Deus que defende o seu povo. A fé não dispensa meios humanos simples; ela os assume sem idolatrá-los e age com coragem.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 18,
+    inicio: 1,
+    fim: 4,
+    titulo: 'A amizade de Jônatas e Davi',
+    texto:
+        'A alma de Jônatas se liga à de Davi e ele o ama como a si mesmo, entregando-lhe manto, armadura e armas. Num ambiente de inveja e disputa pelo trono, Jônatas escolhe a amizade verdadeira em vez da ambição. A amizade cristã alegra-se com o bem do outro, renuncia a privilégios e permanece leal mesmo quando isso custa. É um dom que prepara para a caridade perfeita.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 20,
+    inicio: 12,
+    fim: 17,
+    titulo: 'Aliança de amizade diante do Senhor',
+    texto:
+        'Jônatas promete proteger Davi e pede que, no futuro, a misericórdia alcance também a sua casa. Os dois fazem aliança diante do Senhor, mostrando que a amizade deles não é apenas sentimento, mas compromisso sagrado. Jônatas sabe que Davi será rei e, em vez de rivalizar, submete o próprio interesse ao plano de Deus. Amar de verdade inclui querer o bem do amigo acima do próprio prestígio.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 24,
+    inicio: 4,
+    fim: 7,
+    titulo: 'Davi poupa a vida de Saul',
+    texto:
+        'Na caverna, Davi poderia matar Saul, que o perseguia injustamente, mas corta apenas a ponta do manto e depois se arrepende até disso. Ele se recusa a levantar a mão contra o ungido do Senhor e entrega o julgamento a Deus. A passagem ensina a renunciar à vingança mesmo quando a oportunidade parece favorável. A justiça de Deus não precisa da nossa violência para se cumprir.',
+  ),
+  ComentarioVersiculo(
+    livro: '1SA',
+    capitulo: 25,
+    inicio: 23,
+    fim: 31,
+    titulo: 'Abigail detém Davi com prudência',
+    texto:
+        'Abigail vai ao encontro de Davi irado, prostra-se, assume a culpa da casa e pede que ele não derrame sangue inocente nem se vingue por si mesmo. A sua palavra sábia e humilde salva vidas e preserva Davi de um pecado que pesaria sobre o seu futuro reino. Deus usa muitas vezes uma intervenção prudente e corajosa para impedir o mal e reconduzir ao caminho da paz.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 1,
+    inicio: 17,
+    fim: 27,
+    titulo: 'O lamento de Davi por Saul e Jônatas',
+    texto:
+        'Davi compõe um lamento por Saul, que o perseguiu, e por Jônatas, seu amigo fiel. Em vez de celebrar a queda do rival, ele honra a memória dos caídos e chora a perda de Israel. O perdão verdadeiro não apaga a verdade, mas recusa alegrar-se com a desgraça alheia. A dor pela amizade perdida mostra um coração capaz de gratidão, luto e misericórdia mesmo depois da injustiça sofrida.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 5,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Davi rei de todo Israel',
+    texto:
+        'As tribos reconhecem Davi como pastor e chefe, fazem aliança com ele em Hebron e o ungem rei sobre todo Israel. A promessa feita quando ele ainda cuidava das ovelhas cumpre-se depois de anos de espera, fuga e provação. Deus conduz a história com paciência e prepara a unidade do povo em torno do rei escolhido. A fidelidade no tempo escondido precede a missão pública.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 6,
+    inicio: 14,
+    fim: 22,
+    titulo: 'Davi dança diante da arca',
+    texto:
+        'Davi dança com todas as forças diante da arca do Senhor, vestindo apenas um efod de linho, e responde a Micol que se humilhará ainda mais diante de Deus. A alegria do rei não busca aparência nem dignidade mundana, mas celebra a presença divina no meio do povo. O culto verdadeiro une reverência e júbilo, e não teme parecer pequeno aos olhos de quem só valoriza prestígio.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 7,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Davi quer construir uma casa para Deus',
+    texto:
+        'Instalado no seu palácio de cedro, Davi percebe a diferença entre a sua morada e a tenda onde repousa a arca, e deseja construir uma casa para o Senhor. O desejo é generoso, mas Deus revelará que é ele quem construirá uma casa para Davi, isto é, uma descendência duradoura. Antes de fazermos algo por Deus, precisamos reconhecer que toda iniciativa de salvação começa nele e na sua graça.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 7,
+    inicio: 12,
+    fim: 16,
+    titulo: 'A casa de Davi e a promessa messiânica',
+    texto:
+        'Deus promete a Davi um descendente cujo reino será estabelecido para sempre: a sua casa e o seu trono permanecerão diante do Senhor. A aliança davídica ultrapassa Salomão e aponta para Jesus Cristo, Filho de Davi, cujo reino não terá fim. A Igreja lê esta promessa como fundamento da esperança messiânica: Deus é fiel às suas palavras e conduz a história até o Salvador nascido da linhagem de Davi.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 7,
+    inicio: 18,
+    fim: 22,
+    titulo: 'Quem sou eu, Senhor Deus',
+    texto:
+        'Diante da promessa, Davi senta-se diante do Senhor e pergunta quem é ele e o que é a sua casa para receber tamanho favor. A oração nasce do espanto diante da graça gratuita: Deus não age por merecimento humano, mas por amor e fidelidade à sua palavra. A humildade de Davi ensina a receber os dons sem orgulho e a responder com louvor, confiança e obediência renovada.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 9,
+    inicio: 6,
+    fim: 13,
+    titulo: 'Misericórdia para com Mefibosete',
+    texto:
+        'Por amor a Jônatas, Davi procura um sobrevivente da casa de Saul e acolhe Mefibosete, coxo dos dois pés, devolvendo-lhe as terras e dando-lhe lugar permanente à mesa do rei. A misericórdia aqui é concreta: restaura dignidade, sustento e comunhão a quem se considerava um cão morto. Assim age Deus conosco, e assim a caridade cristã deve agir com os fracos e esquecidos.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 11,
+    inicio: 2,
+    fim: 5,
+    titulo: 'A queda de Davi com Betsabeia',
+    texto:
+        'No tempo em que os reis saíam para a guerra, Davi fica em Jerusalém, vê Betsabeia, manda buscá-la e comete adultério. A passagem não enfeita o pecado do rei escolhido: mostra como o olhar sem guarda, o poder sem freio e a ociosidade abrem caminho para a queda. Nem os grandes santos estão isentos de vigilância. A Escritura conta a verdade para que aprendamos a fugir das ocasiões de pecado.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 12,
+    inicio: 7,
+    fim: 13,
+    titulo: 'Tu és esse homem',
+    texto:
+        'Natã conta a parábola da ovelhinha e depois aponta para Davi: tu és esse homem. O rei, que condenara o rico da história, reconhece o próprio pecado e confessa sem desculpas: pequei contra o Senhor. Natã anuncia o perdão, embora as consequências permaneçam. A correção fraterna verdadeira desperta a consciência, e o arrependimento sincero abre a porta da misericórdia de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 12,
+    inicio: 15,
+    fim: 23,
+    titulo: 'Davi jejua, chora e depois adora',
+    texto:
+        'Enquanto a criança vive, Davi jejua, prostra-se e suplica; quando ela morre, levanta-se, lava-se e entra na casa do Senhor para adorar. A sua atitude une súplica intensa e abandono confiante: ele faz tudo o que pode na oração, mas aceita o mistério da vontade divina sem revolta. A fé não elimina a dor da perda, mas impede que ela se transforme em desespero.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 15,
+    inicio: 25,
+    fim: 26,
+    titulo: 'Entregar-se à vontade de Deus na fuga',
+    texto:
+        'Fugindo de Absalão, Davi manda a arca de volta a Jerusalém e declara que, se achar graça aos olhos do Senhor, ele o fará voltar; se não, que Deus faça dele o que lhe parecer bem. O rei não usa o sagrado como amuleto para garantir vitória. A confiança verdadeira entrega a Deus o resultado, mesmo na humilhação, e continua a agir com prudência sem perder a paz.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 18,
+    inicio: 31,
+    fim: 33,
+    titulo: 'O choro de Davi por Absalão',
+    texto:
+        'Ao saber da morte de Absalão, Davi sobe ao quarto sobre a porta e chora, desejando ter morrido em lugar do filho rebelde. A vitória militar torna-se luto de pai. A passagem revela o coração de Davi e, ao mesmo tempo, o drama de uma família ferida por pecados e omissões anteriores. O amor paterno que sofre pelo filho perdido faz pensar no amor de Deus pelos pecadores.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 19,
+    inicio: 19,
+    fim: 23,
+    titulo: 'Davi perdoa Simei no regresso',
+    texto:
+        'Simei, que amaldiçoara Davi durante a fuga, prostra-se e pede perdão quando o rei regressa vitorioso. Contra o desejo de vingança dos seus homens, Davi jura que ele não morrerá naquele dia de restauração. Perdoar quando se tem poder para punir é sinal de grandeza e de coração reconciliado. A misericórdia recebida de Deus deve transbordar em misericórdia para com quem nos ofendeu.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 22,
+    inicio: 2,
+    fim: 4,
+    titulo: 'O Senhor é a minha rocha',
+    texto:
+        'No cântico de ação de graças, Davi chama o Senhor de rocha, fortaleza, libertador, escudo e refúgio. Depois de perseguições, guerras e quedas, ele reconhece que a salvação veio de Deus e não da própria força. A oração de louvor recolhe a história inteira e a devolve a Deus em gratidão. Quem aprende a dizer isto na provação encontra um fundamento que nenhuma tempestade abala.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 23,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Aliança eterna nas últimas palavras de Davi',
+    texto:
+        'Nas suas últimas palavras, Davi confessa que Deus fez com ele uma aliança eterna, ordenada e segura, embora a sua casa não esteja perfeita diante do Senhor. A esperança final não repousa na perfeição do rei, mas na fidelidade divina que fará germinar a salvação. É um testamento de confiança: Deus cumpre o que promete e transforma uma história marcada por pecado em caminho de redenção.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 24,
+    inicio: 10,
+    fim: 14,
+    titulo: 'Cair nas mãos do Senhor',
+    texto:
+        'Depois do recenseamento feito por orgulho, o coração de Davi o acusa e ele confessa ter pecado gravemente. Diante das opções de castigo, escolhe cair nas mãos do Senhor, porque as suas misericórdias são grandes, e não nas mãos dos homens. O arrependimento verdadeiro não foge das consequências, mas confia que até a correção divina é atravessada por amor e compaixão.',
+  ),
+  ComentarioVersiculo(
+    livro: '2SA',
+    capitulo: 24,
+    inicio: 17,
+    fim: 25,
+    titulo: 'Uma oferta que custe alguma coisa',
+    texto:
+        'Davi intercede pelo povo, compra a eira de Araúna e recusa oferecer ao Senhor um holocausto que nada lhe custe. No altar erguido ali, a praga cessa. A passagem ensina que o culto autêntico envolve entrega real, não restos sem valor, e que a intercessão do pastor pelo povo tem força diante de Deus. A generosidade no sacrifício prepara o coração para a oferta perfeita de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 2,
+    inicio: 1,
+    fim: 4,
+    titulo: 'A herança de Davi',
+    texto:
+        'Antes de morrer, Davi não entrega a Salomão apenas um trono, mas um caminho: guardar os mandamentos e andar diante de Deus com fidelidade. A promessa feita à casa de Davi não dispensa a obediência; pelo contrário, pede um coração inteiro. '
+        'Também para nós, a fé recebida dos que vieram antes não é um título de posse, e sim uma responsabilidade viva, que se confirma nas escolhas de cada dia.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 3,
+    inicio: 5,
+    fim: 14,
+    titulo: 'Um coração que escuta',
+    texto:
+        'Em Gabaon, Salomão poderia pedir riqueza, vida longa ou vitória sobre os inimigos, mas pede sabedoria para governar o povo de Deus e discernir o bem do mal. Esse pedido agrada ao Senhor porque nasce da humildade de quem reconhece os próprios limites. '
+        'A verdadeira sabedoria não é acumular respostas, e sim escutar Deus antes de decidir, para servir às pessoas com justiça e não usar o poder em benefício próprio.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 3,
+    inicio: 16,
+    fim: 28,
+    titulo: 'A justiça que revela o amor',
+    texto:
+        'Diante das duas mulheres que disputam a criança, Salomão não decide pela aparência nem pela força das palavras. A proposta extrema revela quem prefere perder a razão a ver o filho morto, e assim a verdade aparece. '
+        'A justiça verdadeira protege a vida, sobretudo a dos pequenos e indefesos. Quem julga com sabedoria não busca vencer uma discussão, mas descobrir onde está o amor que se sacrifica verdadeiramente pelo outro, sem hesitar.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 6,
+    inicio: 11,
+    fim: 13,
+    titulo: 'Deus habita no meio do povo',
+    texto:
+        'Enquanto o Templo é construído, Deus recorda a Salomão que a sua presença não depende de pedras, ouro ou grandeza. Se o rei e o povo andarem nos seus caminhos, Ele habitará no meio de Israel e não o abandonará. '
+        'O lugar santo é sinal de uma aliança viva. Também as nossas igrejas e casas de oração só cumprem a sua missão quando conduzem à obediência, à caridade e à conversão do coração.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 8,
+    inicio: 22,
+    fim: 30,
+    titulo: 'A oração da dedicação',
+    texto:
+        'Na dedicação do Templo, Salomão reconhece que nem o céu pode conter Deus, quanto mais uma casa construída por mãos humanas. Mesmo assim, pede que o Senhor escute a oração feita naquele lugar, perdoe o seu povo e atenda quem O invoca. '
+        'É uma oração de humildade e confiança: Deus é maior que todos os nossos templos, mas aproxima-se de nós e ouve quem se volta para Ele com sinceridade.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 8,
+    inicio: 54,
+    fim: 61,
+    titulo: 'Coração inteiro para o Senhor',
+    texto:
+        'Depois de orar de joelhos, Salomão abençoa a assembleia e pede que Deus incline os corações para andar nos seus caminhos. A festa da dedicação não termina em emoção passageira, mas num compromisso: ser inteiramente do Senhor. '
+        'A liturgia autêntica envia o povo de volta à vida transformado. Quem celebra bem não guarda a graça como lembrança bonita, mas deixa que ela ordene os pensamentos, as palavras e as obras.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 9,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Bênção e responsabilidade',
+    texto:
+        'Deus aparece novamente a Salomão e confirma a sua promessa, mas também adverte: se Israel abandonar a aliança e servir a outros deuses, até o Templo magnífico se tornará sinal de ruína. A eleição não é privilégio sem exigência. '
+        'Receber muito de Deus pede fidelidade proporcional. A passagem convida a examinar onde colocamos a confiança, pois nenhum lugar sagrado substitui um coração convertido e obediente à Palavra, todos os dias.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 10,
+    inicio: 1,
+    fim: 9,
+    titulo: 'A rainha que veio escutar',
+    texto:
+        'A rainha de Sabá vem de longe para provar a sabedoria de Salomão e, ao ver a ordem da sua casa e ouvir as suas respostas, bendiz o Deus de Israel. A sabedoria verdadeira atrai e faz reconhecer a fonte de todo bem. '
+        'Quem vive com coerência torna-se testemunha sem precisar de propaganda. A nossa vida, quando é ordenada por Deus, pode despertar nos outros o desejo de conhecer o Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 11,
+    inicio: 1,
+    fim: 8,
+    titulo: 'O coração dividido de Salomão',
+    texto:
+        'O rei que pedira um coração que escuta deixa-se arrastar por alianças e afetos que o afastam do Senhor, chegando a construir lugares de culto para deuses estrangeiros. A queda não acontece de uma vez, mas por concessões repetidas. '
+        'Esta página é um aviso sério: dons grandes não dispensam vigilância. Sem oração e fidelidade diária, até quem começou bem pode dividir o coração e perder a liberdade interior que Deus lhe dera.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 11,
+    inicio: 31,
+    fim: 38,
+    titulo: 'O reino será dividido',
+    texto:
+        'Pelo profeta Aías, Deus anuncia a Jeroboão que o reino será rasgado por causa da infidelidade de Salomão, mas preserva uma parte por amor a Davi e a Jerusalém. O juízo é real, porém não apaga a promessa. '
+        'Deus corrige sem deixar de ser fiel. Mesmo quando as consequências do pecado aparecem na história, Ele continua a abrir caminho para um futuro, chamando cada geração a voltar-se para Ele com todo o coração.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 12,
+    inicio: 16,
+    fim: 20,
+    titulo: 'A divisão do reino',
+    texto:
+        'Roboão rejeita o conselho dos anciãos, responde ao povo com dureza e vê dez tribos afastarem-se, ficando o reino dividido entre Israel, ao norte, e Judá, ao sul. A soberba de quem governa rompe a unidade. '
+        'A passagem mostra que autoridade sem escuta gera divisão nas famílias, nas comunidades e na Igreja. Servir, dialogar e aliviar os fardos dos outros é caminho de unidade; endurecer o coração afasta as pessoas.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 17,
+    inicio: 8,
+    fim: 16,
+    titulo: 'A viúva de Sarepta',
+    texto:
+        'Na seca, Elias é enviado a uma viúva pobre de Sarepta, que só tem um punhado de farinha e um pouco de azeite. Ao partilhar primeiro com o profeta, ela vê a farinha e o azeite não se acabarem. '
+        'Deus sustenta quem confia e partilha mesmo na escassez. A generosidade dos pobres ensina que a segurança verdadeira não está em acumular, mas em entregar a Deus o pouco que temos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 18,
+    inicio: 20,
+    fim: 24,
+    titulo: 'Até quando coxeareis?',
+    texto:
+        'No monte Carmelo, Elias pergunta ao povo até quando ficará coxeando entre dois lados: se o Senhor é Deus, é preciso segui-Lo; se Baal é deus, que o sigam. O povo cala, preso entre a aliança e a idolatria. '
+        'A fé não convive bem com um coração dividido. Deus pede uma decisão clara, não por capricho, mas porque só Ele pode dar vida; os ídolos prometem muito e nada entregam.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 18,
+    inicio: 36,
+    fim: 39,
+    titulo: 'O fogo no Carmelo',
+    texto:
+        'À hora do sacrifício, Elias ora de modo simples: pede que se saiba que o Senhor é Deus em Israel e que Ele converte os corações. O fogo cai, consome o holocausto e o povo proclama que o Senhor é Deus. '
+        'O milagre não serve para exaltar o profeta, mas para reconduzir o povo à aliança. A verdadeira ação de Deus liberta da idolatria e devolve ao coração a sua unidade.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 19,
+    inicio: 11,
+    fim: 13,
+    titulo: 'A brisa suave',
+    texto:
+        'Elias, cansado e com medo, refugia-se no Horeb. Deus não estava no vento forte, nem no terremoto, nem no fogo, mas numa brisa suave; então o profeta cobre o rosto e sai para escutar. '
+        'O Senhor também nos fala muitas vezes sem ruído, na oração silenciosa e na Palavra acolhida com atenção. Quem aprende a fazer silêncio descobre que Deus não abandona os seus servos na provação nem na noite escura.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 19,
+    inicio: 19,
+    fim: 21,
+    titulo: 'A vocação de Eliseu',
+    texto:
+        'Elias lança o manto sobre Eliseu, que lavrava a terra, e este deixa os bois, despede-se dos pais e segue o profeta para o servir. A vocação interrompe a rotina e pede uma resposta pronta e generosa. '
+        'Seguir o chamado de Deus implica deixar seguranças e aprender com paciência, servindo antes de liderar. Eliseu começa como discípulo; é assim que Deus prepara quem depois enviará em missão ao seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1KI',
+    capitulo: 21,
+    inicio: 17,
+    fim: 24,
+    titulo: 'A vinha de Nabot',
+    texto:
+        'Depois do assassinato de Nabot para tomar a sua vinha, Elias anuncia a Acab o juízo de Deus: o sangue inocente clama e o rei não escapará às consequências da injustiça. Nenhum poder está acima da lei de Deus. '
+        'A passagem defende a dignidade dos pequenos contra a cobiça dos poderosos. Converter-se exige também reparar o mal feito e respeitar os bens, a honra e a vida do próximo, sem exceção.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 2,
+    inicio: 9,
+    fim: 14,
+    titulo: 'O manto de Elias',
+    texto:
+        'Antes de Elias ser arrebatado, Eliseu pede uma porção dobrada do seu espírito, desejando continuar a missão do mestre. Ao recolher o manto caído e ferir as águas do Jordão, ele atravessa e o povo reconhece que Deus continua presente. '
+        'A missão não morre com quem a começou. Deus levanta novos servos em cada geração, e o discípulo fiel recebe a herança não como troféu, mas como serviço ao povo.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 4,
+    inicio: 1,
+    fim: 7,
+    titulo: 'O azeite da viúva',
+    texto:
+        'Uma viúva endividada, ameaçada de perder os filhos para os credores, recebe de Eliseu uma palavra inesperada: encher de azeite todas as vasilhas que conseguir reunir. O pouco que ela tinha torna-se suficiente para pagar a dívida e viver. '
+        'Deus age a partir do que colocamos nas suas mãos e com a colaboração da comunidade, que empresta as vasilhas. A providência divina não humilha os pobres; devolve-lhes dignidade e futuro.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 4,
+    inicio: 32,
+    fim: 37,
+    titulo: 'O filho da sunamita',
+    texto:
+        'Eliseu entra no quarto onde jaz o filho morto da sunamita, fecha a porta e ora ao Senhor, deitando-se sobre a criança até que ela espirre e abra os olhos. A mãe recebe o filho vivo e prostra-se em gratidão. '
+        'O profeta não confia em técnicas, mas na oração perseverante. Deus, senhor da vida, escuta quem intercede com fé e compaixão por quem sofre a perda mais dolorosa que uma mãe pode sofrer.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 5,
+    inicio: 9,
+    fim: 14,
+    titulo: 'Naamã no Jordão',
+    texto:
+        'Naamã, chefe do exército da Síria e leproso, esperava um gesto espetacular de Eliseu, mas recebe uma ordem simples: banhar-se sete vezes no Jordão. Depois de resistir por orgulho, obedece e fica purificado. '
+        'Deus cura muitas vezes por caminhos humildes, que pedem confiança e obediência. Quem aceita descer do próprio orgulho descobre que a graça não se compra nem se impõe; recebe-se com gratidão, como dom gratuito de Deus que restaura a vida e devolve a pessoa à comunidade.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 6,
+    inicio: 15,
+    fim: 17,
+    titulo: 'Abre os seus olhos, Senhor',
+    texto:
+        'Cercado pelo exército inimigo em Dotã, o servo de Eliseu entra em pânico. O profeta ora para que Deus lhe abra os olhos, e ele vê o monte cheio de cavalos e carros de fogo ao redor de Eliseu. '
+        'A fé não nega o perigo, mas enxerga uma presença maior que o perigo. Pedir a Deus olhos abertos ajuda a não viver dominado pelo medo e a confiar na sua proteção.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 17,
+    inicio: 7,
+    fim: 18,
+    titulo: 'A queda de Samaria',
+    texto:
+        'O relato explica a queda do reino do norte como fruto de longa infidelidade: Israel serviu a outros deuses, imitou as nações vizinhas e rejeitou os avisos dos profetas, até ser deportado pela Assíria. '
+        'Não foi um acidente sem causa, mas o fim de um caminho de endurecimento. A passagem adverte contra acostumar-se ao pecado e ignorar quem nos chama à conversão enquanto ainda há tempo para mudar de vida.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 18,
+    inicio: 3,
+    fim: 7,
+    titulo: 'A fidelidade de Ezequias',
+    texto:
+        'Ezequias faz o que é reto aos olhos do Senhor, remove os lugares altos, quebra os ídolos e confia em Deus como nenhum rei de Judá antes dele, guardando os mandamentos dados a Moisés. '
+        'A reforma verdadeira começa por retirar o que ocupa o lugar de Deus. A confiança de Ezequias não é discurso: traduz-se em decisões concretas que purificam o culto e a vida inteira do povo de Judá.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 19,
+    inicio: 14,
+    fim: 19,
+    titulo: 'Ezequias estende a carta',
+    texto:
+        'Ao receber a carta ameaçadora do rei da Assíria, Ezequias sobe ao Templo e estende-a diante do Senhor, reconhecendo que só Ele é Deus sobre todos os reinos da terra e pedindo a salvação de Jerusalém. '
+        'É uma imagem bela de oração: levar a Deus, sem disfarces, a ameaça concreta que nos assusta. Quem coloca a própria causa nas mãos do Senhor encontra força para não ceder ao medo nem ao desespero.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 19,
+    inicio: 32,
+    fim: 36,
+    titulo: 'Jerusalém é poupada',
+    texto:
+        'Deus promete defender Jerusalém por amor a si mesmo e a Davi, seu servo; o exército assírio é ferido durante a noite e Senaquerib volta para a sua terra. A cidade é salva sem que Judá vença pela própria força. '
+        'A libertação é dom, não mérito. A passagem ensina a confiar que Deus guarda o seu povo e cumpre as promessas, mesmo quando a situação parece sem qualquer saída humana visível.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 20,
+    inicio: 1,
+    fim: 6,
+    titulo: 'A oração de Ezequias doente',
+    texto:
+        'Doente de morte, Ezequias vira o rosto para a parede e ora com lágrimas, recordando a sua fidelidade. Deus escuta, vê as lágrimas e acrescenta quinze anos à sua vida, prometendo ainda defender a cidade. '
+        'A oração sincera, mesmo entre lágrimas, é acolhida pelo Senhor. Nem sempre a resposta é a que imaginamos, mas ninguém que clama a Deus fica sem ser ouvido por Ele, que conhece cada lágrima e responde no tempo certo.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 21,
+    inicio: 1,
+    fim: 9,
+    titulo: 'A infidelidade de Manassés',
+    texto:
+        'Manassés desfaz a reforma do pai: reconstrói os lugares altos, levanta altares a Baal e coloca ídolos até dentro do Templo, arrastando Judá para o mal. O contraste com Ezequias mostra como uma geração pode perder o que outra construiu. '
+        'A fé não se herda automaticamente; cada pessoa e cada geração precisam escolher de novo o Senhor. Sem vigilância, o mal volta a ocupar os lugares de onde tinha sido expulso.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 22,
+    inicio: 8,
+    fim: 13,
+    titulo: 'O Livro da Lei é encontrado',
+    texto:
+        'Durante as obras no Templo, o sacerdote Helcias encontra o Livro da Lei, que é lido diante do rei Josias. Ao ouvir as palavras, o rei rasga as vestes e manda consultar o Senhor, reconhecendo a infidelidade do povo. '
+        'A Palavra de Deus, quando redescoberta, primeiro fere e depois cura: mostra o pecado, mas também abre o caminho da conversão. Deixar-se interpelar pela Escritura é o começo de toda reforma.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 23,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Josias renova a aliança',
+    texto:
+        'Josias reúne anciãos, sacerdotes, profetas e todo o povo, lê diante deles o Livro da Aliança e, junto à coluna, compromete-se a seguir o Senhor de todo o coração, e o povo adere à aliança. '
+        'A conversão pessoal do rei torna-se renovação de toda a comunidade. Escutar juntos a Palavra e responder juntos fortalece a fé, porque ninguém se converte sozinho por muito tempo, sem apoio dos irmãos na fé e na caminhada.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 23,
+    inicio: 21,
+    fim: 25,
+    titulo: 'A Páscoa de Josias',
+    texto:
+        'Josias ordena celebrar a Páscoa conforme o Livro da Aliança, e o relato diz que não houve Páscoa como aquela desde os dias dos juízes; nenhum rei se voltou para o Senhor como ele, de todo o coração. '
+        'Celebrar a Páscoa é recordar que Deus liberta o seu povo. Quando a festa nasce da conversão e da escuta da Palavra, ela renova a identidade e a esperança de todo o povo reunido.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 24,
+    inicio: 10,
+    fim: 16,
+    titulo: 'O exílio de Joaquim',
+    texto:
+        'Nabucodonosor cerca Jerusalém, o rei Joaquim rende-se e é deportado para a Babilônia com a corte, os artesãos e os tesouros do Templo, ficando apenas a gente pobre da terra. Começa o tempo doloroso do exílio. '
+        'Mesmo no castigo, Deus não abandona o seu povo: no exílio, Israel aprenderá a buscar o Senhor sem templo nem rei, descobrindo que a sua presença acompanha os deportados também na terra estrangeira, longe de casa.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 25,
+    inicio: 1,
+    fim: 7,
+    titulo: 'A queda de Jerusalém',
+    texto:
+        'Após longo cerco e fome, os babilônios abrem brecha nas muralhas; Sedecias foge, é capturado, vê os filhos mortos e é levado cego para a Babilônia. Jerusalém e o Templo caem, como os profetas tinham anunciado. '
+        'É o ponto mais baixo da história de Judá, fruto de anos de infidelidade e de recusar a conversão. A passagem convida a levar a sério os avisos de Deus antes que seja tarde.',
+  ),
+  ComentarioVersiculo(
+    livro: '2KI',
+    capitulo: 25,
+    inicio: 27,
+    fim: 30,
+    titulo: 'Um sinal de esperança',
+    texto:
+        'O livro termina com Joaquim, rei exilado, libertado da prisão na Babilônia, recebendo lugar à mesa do rei e sustento diário até ao fim da vida. É um sinal pequeno, mas real, de que a história não acabou. '
+        'Deus preserva uma esperança mesmo no exílio, preparando o regresso futuro. Quando tudo parece perdido, Ele já está a guardar a semente de um novo começo para o seu povo escolhido, para sempre.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 16,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Buscar o Senhor sem cessar',
+    texto:
+        'O louvor diante da arca começa chamando Israel a dar graças, invocar o nome do Senhor e anunciar suas obras. A memória das maravilhas de Deus alimenta a fé, porque quem recorda o que Ele fez aprende a confiar '
+        'no que ainda fará. Buscar a face do Senhor sem cessar não é ansiedade, mas perseverança: colocar Deus no centro da vida, voltar a Ele na alegria e na prova, e deixar que o coração se alegre em sua presença.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 17,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Uma casa para sempre',
+    texto:
+        'Davi queria construir uma casa para Deus, mas o Senhor promete construir a casa de Davi. A descendência do rei receberá um reino firme, e Deus será pai para esse filho. A promessa ultrapassa Salomão e aponta para Cristo, '
+        'filho de Davi, cujo reino não terá fim. A fé católica lê aqui a fidelidade de Deus à aliança: Ele não abandona seu povo, mas conduz a história até o Messias, em quem todas as promessas encontram seu sim.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 17,
+    inicio: 23,
+    fim: 27,
+    titulo: 'A oração confiante de Davi',
+    texto:
+        'Davi não se apoia em seus méritos, mas na palavra que Deus pronunciou. Ele pede que a promessa se cumpra para que o nome do Senhor seja engrandecido e sua casa permaneça abençoada. Esta é a oração humilde de '
+        'quem sabe que tudo é dom: Deus falou primeiro, e o homem responde com confiança. Também nós rezamos assim quando apresentamos ao Pai suas promessas, não para impor nossa vontade, mas para descansar em sua fidelidade e buscar sua glória.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 21,
+    inicio: 8,
+    fim: 10,
+    titulo: 'Confessar o pecado',
+    texto:
+        'Depois do recenseamento feito por orgulho e confiança nos números, Davi reconhece: pequei gravemente. A conversão começa quando deixamos de justificar o erro e o confessamos diante de Deus, pedindo que Ele afaste a culpa. O rei não foge '
+        'das consequências, mas se entrega à misericórdia do Senhor. No sacramento da reconciliação, a Igreja continua esse caminho: exame sincero, dor pelo pecado, confissão e propósito de vida nova, porque Deus perdoa quem volta a Ele com coração contrito.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 22,
+    inicio: 12,
+    fim: 13,
+    titulo: 'Sabedoria para guardar a Lei',
+    texto:
+        'Davi pede para Salomão discernimento e entendimento, para que guarde a lei do Senhor e governe Israel com retidão. A verdadeira prosperidade não está apenas em construir o Templo, mas em obedecer aos mandamentos com coragem e '
+        'sem medo. Quem exerce autoridade, na família, no trabalho ou na comunidade, precisa dessa sabedoria que vem de Deus: inteligência iluminada pela fé, coração dócil à sua palavra e firmeza para fazer o bem mesmo quando custa.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 28,
+    inicio: 9,
+    fim: 10,
+    titulo: 'Conhecer o Deus de teu pai',
+    texto:
+        'Davi exorta Salomão a conhecer o Deus de seu pai e servi-lo de coração íntegro e alma generosa. Deus sonda os corações e conhece os pensamentos; não basta uma religião exterior. Quem O busca, encontra; quem O abandona, afasta-se da '
+        'vida. A fé recebida dos pais precisa tornar-se escolha pessoal, sustentada pela oração, pelos sacramentos e pela obediência diária. Assim, a missão confiada a cada um pode ser cumprida com coragem, sem dividir o coração entre Deus e os ídolos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 28,
+    inicio: 20,
+    fim: 21,
+    titulo: 'Coragem, não temas',
+    texto:
+        'Diante da obra imensa do Templo, Davi anima Salomão: sê forte e corajoso, não temas nem te apavores, porque o Senhor estará contigo. Deus não abandona quem Ele chama, e coloca ao nosso lado pessoas que ajudam na missão. A '
+        'coragem cristã não é ausência de medo, mas confiança de que Deus sustenta a obra que Ele mesmo inspirou. Quando a tarefa parece maior que nossas forças, a resposta é trabalhar com fidelidade, sabendo que o Senhor completa o que começa.',
+  ),
+  ComentarioVersiculo(
+    livro: '1CH',
+    capitulo: 29,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Tudo vem de Ti',
+    texto:
+        'Na oração de louvor, Davi reconhece que a grandeza, o poder, a glória e a majestade pertencem ao Senhor, e que tudo o que existe no céu e na terra é dele. Por isso, as ofertas para o Templo não '
+        'são uma perda, mas a devolução agradecida do que primeiro recebemos. Esta verdade liberta da avareza e do orgulho: somos administradores dos dons de Deus, chamados a colocá-los a serviço de sua casa, dos pobres e da missão da Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 5,
+    inicio: 13,
+    fim: 14,
+    titulo: 'A glória enche a casa',
+    texto:
+        'Quando os cantores e músicos louvam a uma só voz a bondade e a misericórdia do Senhor, a nuvem da glória enche o Templo e os sacerdotes não conseguem permanecer em pé. Deus habita no louvor de seu povo e '
+        'manifesta sua presença onde há unidade, reverência e gratidão. Na liturgia da Igreja, especialmente na Eucaristia, o Senhor continua presente de modo real e misterioso. Aproximamo-nos, por isso, com adoração, silêncio interior e coração reconciliado, reconhecendo que Ele é santo.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 6,
+    inicio: 18,
+    fim: 21,
+    titulo: 'O céu não Te pode conter',
+    texto:
+        'Salomão sabe que nem o céu dos céus pode conter Deus, e muito menos a casa que ele construiu. Mesmo assim, pede que o Senhor escute a oração feita neste lugar e perdoe seu povo. O Templo não aprisiona Deus; '
+        'é sinal de sua aliança e lugar onde Israel aprende a voltar-se para Ele. Também nossas igrejas são casas de oração: nelas, a comunidade se reúne, escuta a palavra, celebra os sacramentos e intercede pelo mundo, confiante na misericórdia divina.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 7,
+    inicio: 1,
+    fim: 3,
+    titulo: 'O fogo da dedicação',
+    texto:
+        'Ao terminar a oração de Salomão, o fogo desce do céu, consome os sacrifícios e a glória do Senhor enche a casa. O povo se prostra e louva a Deus, porque Ele é bom e sua misericórdia dura para sempre. '
+        'A dedicação do Templo mostra que toda obra humana só encontra sentido quando Deus a acolhe e santifica. Na vida cristã, oferecemos nosso trabalho, nossas famílias e nossos projetos ao Senhor, pedindo que seu Espírito os purifique e os torne fecundos.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 7,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Se meu povo se humilhar',
+    texto:
+        'Deus promete escutar quando seu povo se humilhar, orar, buscar sua face e se converter dos maus caminhos; então Ele perdoará o pecado e curará a terra. A conversão verdadeira une humildade, oração e mudança concreta de vida. Não basta '
+        'pedir bênçãos mantendo o coração preso ao mal. Na Quaresma e em toda a vida, a Igreja nos chama a esse retorno: jejum, esmola, reconciliação e escuta da palavra, para que a misericórdia de Deus renove pessoas, famílias e comunidades.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 20,
+    inicio: 15,
+    fim: 17,
+    titulo: 'A batalha é de Deus',
+    texto:
+        'Diante de um exército muito maior, Josafá e Judá recebem uma palavra de consolo: não temais, porque a batalha não é vossa, mas de Deus. Eles devem tomar posição e ver a salvação do Senhor. A confiança não dispensa '
+        'a presença e a obediência, mas reconhece que a vitória final vem de Deus. Nas lutas contra o pecado, o medo e as provações, o cristão permanece firme na oração e nos sacramentos, sabendo que Cristo já venceu o mal.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 30,
+    inicio: 8,
+    fim: 9,
+    titulo: 'Voltai ao Senhor',
+    texto:
+        'Ezequias convida todo Israel a não endurecer a cerviz como os pais, mas a voltar ao Senhor e celebrar a Páscoa. Quem se converte encontra um Deus clemente e misericordioso, que não desvia o rosto de quem retorna. O convite atravessa '
+        'as divisões do povo e alcança também os afastados. A Igreja faz o mesmo quando chama os fiéis à Eucaristia e à reconciliação: ninguém está longe demais para a misericórdia, desde que aceite levantar-se e voltar para a casa do Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 32,
+    inicio: 7,
+    fim: 8,
+    titulo: 'Conosco está o Senhor',
+    texto:
+        'Cercado pela ameaça assíria, Ezequias anima o povo: sede fortes e corajosos, não temais o rei da Assíria nem a multidão que o acompanha, porque conosco há um maior do que com ele. O inimigo conta apenas com um braço '
+        'de carne; Israel conta com o Senhor, que ajuda e luta por seu povo. A fé não nega o perigo, mas o olha à luz da presença de Deus. Essa confiança sustenta a perseverança quando as forças humanas parecem insuficientes.',
+  ),
+  ComentarioVersiculo(
+    livro: '2CH',
+    capitulo: 34,
+    inicio: 31,
+    fim: 32,
+    titulo: 'A aliança de Josias',
+    texto:
+        'Depois de escutar o livro da Lei encontrado no Templo, Josias faz aliança diante do Senhor, comprometendo-se a segui-lo de todo o coração e de toda a alma, e faz o povo aderir a essa aliança. A palavra de '
+        'Deus, quando acolhida, não fica em emoção passageira: gera compromisso, reforma de vida e responsabilidade comum. Também hoje, escutar a Escritura na Igreja deve conduzir à conversão pessoal e a comunidades que vivem o Evangelho com coerência e alegria.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 1,
+    inicio: 2,
+    fim: 4,
+    titulo: 'O retorno do exílio',
+    texto:
+        'Ciro, rei da Pérsia, reconhece que o Senhor lhe deu os reinos da terra e o encarregou de reconstruir sua casa em Jerusalém. Quem pertence ao povo de Deus pode subir, e os vizinhos devem ajudar com prata, ouro, bens '
+        'e ofertas. Deus conduz a história mesmo por meio de governantes estrangeiros e abre caminho para o retorno dos exilados. A esperança cristã aprende aqui que nenhuma noite é definitiva: o Senhor pode levantar seu povo e recomeçar a obra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 3,
+    inicio: 10,
+    fim: 11,
+    titulo: 'Os alicerces do Templo',
+    texto:
+        'Quando os construtores lançam os alicerces do Templo, os sacerdotes com trombetas e os levitas com címbalos louvam ao Senhor, porque Ele é bom e sua misericórdia sobre Israel dura para sempre. Todo o povo grita de alegria. Recomeçar '
+        'depois da ruína exige fé: os alicerces ainda são pequenos, mas já são motivo de louvor. Assim também a vida espiritual se reconstrói passo a passo, com gratidão pelo que Deus já fez e confiança no que Ele ainda completará.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 3,
+    inicio: 12,
+    fim: 13,
+    titulo: 'Choro e alegria juntos',
+    texto:
+        'Muitos sacerdotes, levitas e chefes idosos, que tinham visto o primeiro Templo, choram em voz alta ao ver os novos alicerces, enquanto outros gritam de alegria, de modo que mal se distingue um som do outro. Deus acolhe tanto a '
+        'saudade pelo que se perdeu quanto a alegria pelo recomeço. A fé não precisa fingir que a dor não existe. Ela coloca lágrimas e esperança nas mãos do Senhor, que transforma ruínas em caminho de vida nova para seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 6,
+    inicio: 16,
+    fim: 17,
+    titulo: 'A dedicação da casa de Deus',
+    texto:
+        'Os filhos de Israel, sacerdotes e levitas celebram com alegria a dedicação da casa de Deus, oferecendo sacrifícios em ação de graças. Depois de anos de interrupções e oposição, o Templo reconstruído é entregue ao Senhor. A perseverança na '
+        'obra de Deus nem sempre é rápida, mas Ele sustenta quem não desiste. Na Igreja, cada comunidade viva é casa espiritual edificada sobre Cristo; por isso celebramos, agradecemos e renovamos o compromisso de ser pedras vivas no edifício de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 7,
+    inicio: 9,
+    fim: 10,
+    titulo: 'O coração de Esdras',
+    texto:
+        'Esdras chega a Jerusalém porque a boa mão de Deus estava sobre ele. Antes disso, ele tinha disposto o coração para estudar a lei do Senhor, praticá-la e ensiná-la em Israel. Esta ordem é preciosa: primeiro escutar e '
+        'viver a palavra, depois ensiná-la aos outros. Quem serve na catequese, na família ou na comunidade precisa dessa preparação interior, feita de oração, estudo e coerência. A mão de Deus acompanha quem busca sua vontade com sinceridade e perseverança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 8,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Jejum para o caminho',
+    texto:
+        'Antes de partir para Jerusalém, Esdras proclama um jejum junto ao rio, para humilhar-se diante de Deus e pedir caminho seguro para o grupo, as crianças e os bens. Ele confia que a mão do Senhor protege quem O busca. '
+        'O jejum cristão não é exibição nem barganha, mas oração feita com o corpo: reconhece nossa pobreza, fortalece a confiança e abre espaço para Deus. Nas decisões importantes, unir oração, jejum e prudência ajuda a caminhar sob a proteção divina.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 9,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Vergonha e misericórdia',
+    texto:
+        'Esdras confessa com vergonha os pecados do povo, reconhecendo que as iniquidades cresceram até o céu. Ao mesmo tempo, recorda que Deus, em sua graça, deixou um resto, deu um lugar seguro em seu santuário e não abandonou os '
+        'exilados na servidão. A confissão verdadeira olha para o pecado sem desespero, porque também contempla a misericórdia já recebida. Assim rezamos pela Igreja e por nossas comunidades: com dor pelo mal, gratidão pela graça e desejo sincero de reparação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZR',
+    capitulo: 10,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Confessar e fazer sua vontade',
+    texto:
+        'Esdras chama o povo a confessar sua culpa diante do Senhor e a fazer a vontade dele, afastando-se do que o conduziu à infidelidade. A assembleia responde em voz alta que fará conforme a palavra. A conversão precisa tornar-se decisão '
+        'pública e concreta, não apenas sentimento. Quando uma comunidade reconhece seus erros, pede perdão e muda de rumo, Deus renova a aliança. O caminho pode ser exigente, mas a obediência à palavra abre espaço para a cura e para a vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 1,
+    inicio: 5,
+    fim: 7,
+    titulo: 'A oração de Neemias',
+    texto:
+        'Ao saber da miséria de Jerusalém, Neemias chora, jejua e ora ao Deus do céu, grande e temível, que guarda a aliança e a misericórdia com os que O amam. Ele confessa os pecados dos filhos de Israel e '
+        'também os de sua casa, sem se colocar acima do povo. Toda obra de reconstrução começa assim: compaixão pela realidade, oração perseverante e confissão humilde. Antes de agir, Neemias coloca a cidade e o próprio coração nas mãos do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 2,
+    inicio: 17,
+    fim: 18,
+    titulo: 'Levantemo-nos e edifiquemos',
+    texto:
+        'Neemias mostra ao povo a desolação de Jerusalém e os convida a reconstruir o muro, para que não sejam mais objeto de opróbrio. Ele conta como a boa mão de Deus estava sobre ele e as palavras do rei, '
+        'e o povo responde com ânimo: levantemo-nos e edifiquemos. A esperança se torna trabalho comum quando alguém testemunha a ação de Deus e convoca os outros. Na Igreja, reconstruir famílias, comunidades e obras de caridade pede essa mesma coragem partilhada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 4,
+    inicio: 6,
+    fim: 7,
+    titulo: 'Coração para trabalhar',
+    texto:
+        'O muro é reconstruído até a metade porque o povo tinha coração para trabalhar, mesmo quando os adversários se irritam ao ver o progresso e as brechas começarem a fechar-se. A obra de Deus avança quando cada um faz sua '
+        'parte com ânimo, sem deixar que a oposição roube a perseverança. Nem sempre vemos a construção inteira pronta; basta fechar a brecha que nos cabe hoje. Com oração, vigilância e trabalho fiel, o Senhor sustenta a edificação de seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 5,
+    inicio: 14,
+    fim: 15,
+    titulo: 'Autoridade sem explorar',
+    texto:
+        'Neemias recorda que, durante seu governo, não comeu o pão do governador nem pesou sobre o povo, ao contrário dos governadores anteriores, que oprimiam e cobravam pesadamente. Ele agiu assim por temor de Deus. A autoridade verdadeira serve, não '
+        'explora; protege os pobres em vez de enriquecer à custa deles. Este exemplo interpela quem tem responsabilidade na Igreja, na família e na sociedade: governar, ensinar e cuidar devem ser feitos com justiça, desinteresse e reverência diante do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 6,
+    inicio: 15,
+    fim: 16,
+    titulo: 'O muro concluído',
+    texto:
+        'O muro de Jerusalém fica pronto em cinquenta e dois dias, e os adversários reconhecem que aquela obra foi feita com a ajuda de Deus. O que parecia impossível para um povo pobre e cercado de oposição torna-se sinal da '
+        'presença do Senhor. A conclusão da obra não é motivo de vanglória, mas de testemunho: até os de fora percebem a mão divina. Quando Deus ajuda, a perseverança humilde vence o desânimo e a cidade volta a ter segurança e dignidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 8,
+    inicio: 8,
+    fim: 10,
+    titulo: 'A alegria do Senhor',
+    texto:
+        'Esdras e os levitas leem o livro da Lei de modo claro, explicando o sentido para que o povo compreenda. Ao ouvir a palavra, muitos choram, mas Neemias os convida a não se entristecer: este dia é consagrado '
+        'ao Senhor, e a alegria do Senhor é a vossa força. Devem comer, beber e repartir com quem nada preparou. A palavra que convence do pecado também consola e envia à caridade; a alegria de Deus fortalece para recomeçar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 9,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Deus pronto a perdoar',
+    texto:
+        'Na grande oração de confissão, o povo recorda que os pais foram rebeldes e endureceram a cerviz, mas Deus é um Deus de perdão, clemente e misericordioso, lento para a ira e rico em bondade, que não os abandonou nem '
+        'mesmo diante do bezerro de ouro. No deserto, a coluna de nuvem e de fogo continuou guiando Israel. A memória da misericórdia sustenta a conversão: por mais grave que seja a infidelidade, o Senhor permanece fiel e pronto a acolher.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NEH',
+    capitulo: 12,
+    inicio: 42,
+    fim: 43,
+    titulo: 'Alegria na dedicação dos muros',
+    texto:
+        'Na dedicação dos muros, os cantores fazem ouvir sua voz, oferecem-se grandes sacrifícios e o povo se alegra, porque Deus lhe dera grande alegria; mulheres e crianças também participam, e o júbilo de Jerusalém é ouvido de longe. A '
+        'reconstrução termina em festa e ação de graças, não em orgulho. Toda obra concluída com a ajuda de Deus deve tornar-se louvor partilhado por toda a comunidade, para que a alegria do Senhor seja testemunho diante da cidade inteira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 1,
+    inicio: 16,
+    fim: 20,
+    titulo: 'Sepultar os mortos no exílio',
+    texto:
+        'Longe da terra prometida e sob vigilância de um rei violento, Tobit continua a fazer o bem que a Lei ensina, sobretudo sepultando os israelitas mortos e abandonados. A sua fidelidade não depende de segurança, reconhecimento ou recompensa imediata, pois nasce do temor de Deus e da compaixão pelo próximo. Quando a perseguição lhe tira os bens, percebe-se que a justiça praticada em segredo vale mais do que a prosperidade. A Igreja reconhece aqui uma obra de misericórdia corporal que honra a dignidade da pessoa mesmo depois da morte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 3,
+    inicio: 11,
+    fim: 17,
+    titulo: 'Duas orações ouvidas no céu',
+    texto:
+        'Sara reza depois de anos de humilhação e de luto, sem transformar a dor em revolta contra Deus. A sua súplica é sincera, reconhece a inocência, entrega a própria vida ao Senhor e pede que a vergonha seja afastada. O texto mostra que a oração de Tobit e a de Sara chegam juntas diante da glória de Deus, e Rafael é enviado para curar ambos. Nenhuma lágrima fiel é inútil: Deus ouve no seu tempo, prepara a resposta por caminhos discretos e transforma sofrimento em libertação e alegria.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 4,
+    inicio: 5,
+    fim: 11,
+    titulo: 'A esmola que guarda da treva',
+    texto:
+        'Antes da viagem, Tobit ensina ao filho que a riqueza verdadeira se mede pela justiça, pela misericórdia e pela esmola feita conforme as posses de cada um. Quem tem muito deve dar muito, quem tem pouco não deve temer partilhar do pouco, porque Deus vê a intenção e não apenas a quantia. A esmola não compra o céu como um negócio, mas liberta o coração da avareza, socorre o pobre e acumula um tesouro diante de Deus. Assim, a fé de Tobit une oração, honestidade e caridade concreta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 8,
+    inicio: 5,
+    fim: 9,
+    titulo: 'O matrimônio começado em oração',
+    texto:
+        'Na noite das bodas, Tobias e Sara não começam a vida comum apenas pelo desejo ou pelo medo do passado, mas levantam-se para rezar juntos e pedir a misericórdia de Deus. Tobias reconhece que Sara lhe é dada como esposa segundo a vontade divina e declara que a recebe não por paixão desordenada, mas com retidão e verdade. O matrimônio aparece como aliança santa, aberta à bênção, à fidelidade e à vida. Quando os esposos colocam Deus no centro, o amor torna-se mais puro, paciente e capaz de vencer o mal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 11,
+    inicio: 7,
+    fim: 15,
+    titulo: 'Os olhos de Tobit se abrem',
+    texto:
+        'O regresso de Tobias traz a cura preparada ao longo de toda a viagem: o fel do peixe, aplicado segundo a palavra de Rafael, devolve a vista a Tobit. O pai que chorara na cegueira abraça o filho, bendiz a Deus e reconhece que a sua misericórdia o alcançou. A cena une gratidão familiar e louvor público, porque o dom recebido não deve ficar escondido. Deus cura também as cegueiras interiores quando acolhemos a sua orientação, obedecemos com confiança e aprendemos a ver a vida como graça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 12,
+    inicio: 8,
+    fim: 15,
+    titulo: 'Oração, jejum e esmola',
+    texto:
+        'Rafael revela que a oração acompanhada de jejum e esmola é melhor do que ajuntar tesouros com injustiça. As três práticas corrigem o coração por inteiro: a oração eleva a Deus, o jejum disciplina os desejos e a esmola abre as mãos ao necessitado. O anjo também mostra que apresentava diante de Deus as súplicas de Tobit e Sara, sinal do cuidado celeste pela vida dos fiéis. A doutrina católica vê aqui a comunhão entre céu e terra, sem substituir Cristo, único mediador, mas participando da sua intercessão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TOB',
+    capitulo: 13,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Bendito seja Deus para sempre',
+    texto:
+        'Depois da cura, Tobit transforma a experiência pessoal em hino de louvor ao Deus que castiga e tem misericórdia, que fere e cura, e que conduz o seu povo mesmo no exílio. A gratidão não fica presa ao benefício recebido, mas alarga-se até Jerusalém e à esperança de restauração de Israel. Quem foi socorrido por Deus é chamado a anunciá-lo diante dos outros, para que também eles se convertam de todo o coração. A oração de ação de graças educa a memória, vence o esquecimento e renova a confiança nas promessas divinas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 4,
+    inicio: 9,
+    fim: 15,
+    titulo: 'Israel clama com jejum e cinza',
+    texto:
+        'Diante do exército de Holofernes, Israel não confia apenas em muralhas ou armas, mas reúne-se em oração, jejum, saco e cinza, com os sacerdotes prostrados diante do altar. O povo reconhece a gravidade do perigo e volta-se para Deus como comunidade, incluindo crianças, mulheres e anciãos. A penitência comum mostra que a crise exterior também pede conversão interior e humildade. Quando uma nação, uma família ou uma pessoa se reconhece necessitada, a súplica sincera abre espaço para a ação salvadora de Deus, que escuta o clamor dos humildes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 5,
+    inicio: 17,
+    fim: 21,
+    titulo: 'Aquior adverte Holofernes',
+    texto:
+        'Aquior explica a Holofernes que a força de Israel não está no número de soldados, mas na fidelidade ao Deus que o protege enquanto o povo não peca. Se Israel permanecer justo, nenhum império o vencerá; se se afastar da Lei, tornar-se-á vulnerável. A advertência é incómoda para o orgulho militar, porque coloca a história sob o juízo de Deus e não apenas sob a lógica do poder. Também hoje, a segurança verdadeira nasce da retidão e da confiança no Senhor, enquanto a injustiça corrói por dentro qualquer grandeza aparente.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 8,
+    inicio: 11,
+    fim: 17,
+    titulo: 'Não ponhais Deus à prova',
+    texto:
+        'Judite repreende os anciãos por marcarem um prazo para Deus salvar Betúlia, como se o Senhor pudesse ser pressionado por ultimatos humanos. A fé verdadeira suplica com perseverança, mas não impõe condições nem confunde esperança com exigência. Deus pode socorrer nos dias que quer, e também pode permitir a provação para purificar o coração do povo. A viúva ensina que a paciência confiante é mais forte do que o desespero apressado. Quem crê deve fazer a sua parte, rezar sem cessar e deixar a Deus o modo e o tempo da salvação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 9,
+    inicio: 11,
+    fim: 14,
+    titulo: 'A força de Deus está nos humildes',
+    texto:
+        'Na sua oração, Judite confessa que o poder de Deus não se apoia na multidão dos guerreiros nem na força dos cavalos, mas se manifesta em favor dos humildes, dos fracos e dos desesperados. Ela reconhece a própria pequenez e pede que o Senhor desfaça a soberba do inimigo pela mão de uma mulher. Esta súplica antecipa o modo constante de Deus agir na Escritura, escolhendo instrumentos pobres para confundir os orgulhosos. A humildade não é fraqueza resignada, mas confiança total naquele que levanta os abatidos e derruba os tronos da arrogância.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 10,
+    inicio: 10,
+    fim: 16,
+    titulo: 'Judite sai ao encontro do perigo',
+    texto:
+        'Judite deixa Betúlia acompanhada apenas pela sua serva, depois de ser abençoada pelos anciãos que reconhecem nela sabedoria e temor de Deus. A sua beleza e compostura não são vaidade, mas parte de uma missão assumida com coragem e discernimento para salvar o povo. Ela avança para o campo inimigo sabendo que a vida está em risco e que só Deus pode dar êxito ao plano. A coragem cristã não é imprudência nem busca de glória pessoal, mas obediência confiante quando o bem dos outros exige sacrifício e presença decidida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 13,
+    inicio: 6,
+    fim: 10,
+    titulo: 'A cabeça de Holofernes',
+    texto:
+        'Sozinha na tenda, Judite reza mais uma vez antes de agir e atribui a Deus a força para cumprir a libertação de Israel. O golpe contra Holofernes põe fim à ameaça que oprimia Betúlia e desorganiza o exército invasor, mostrando que a tirania pode cair quando Deus suscita um instrumento fiel. O texto não celebra a violência por si mesma, mas a salvação de um povo cercado e destinado à escravidão. Judite regressa sem procurar honra própria, e a vitória é reconhecida como obra do Senhor que defende os humildes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JDT',
+    capitulo: 16,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Cântico ao Deus que quebra as guerras',
+    texto:
+        'No cântico final, Judite proclama que Deus quebra as guerras, recebe o louvor do seu povo e é grande em força sem que ninguém resista à sua voz. A vitória não é atribuída à astúcia humana, mas ao Senhor que fez tremer os montes e protegeu os que o temem. O hino também recorda o juízo sobre os ímpios, para que a libertação não seja confundida com impunidade do mal. A Igreja canta com Judite a confiança de que Deus continua a defender os pequenos e a conduzir a história para a justiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 2,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Ester torna-se rainha',
+    texto:
+        'Ester é escolhida entre muitas jovens e recebe a coroa, mas a sua elevação no palácio não apaga a origem humilde nem o vínculo com Mardoqueu e com o seu povo. A providência de Deus trabalha também através de circunstâncias aparentemente comuns, preparando com antecedência a pessoa que servirá num momento decisivo. Ester não procura ostentação, mantém discrição sobre a sua identidade e guarda obediência ao conselho recebido. O texto ensina a reconhecer que posições, talentos e oportunidades são dons a administrar com responsabilidade, sobretudo quando podem proteger vidas ameaçadas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 3,
+    inicio: 8,
+    fim: 13,
+    titulo: 'O decreto contra os judeus',
+    texto:
+        'Amã transforma o ressentimento pessoal contra Mardoqueu num plano de extermínio contra todo o povo judeu, usando mentira, dinheiro e a autoridade do rei. O decreto revela como o ódio, quando ganha poder político, procura legitimar-se com linguagem de ordem e segurança. Ester mostra que a injustiça raramente se apresenta como mal puro; disfarça-se de necessidade pública para esconder interesses e preconceitos. Diante de leis injustas, a fé não autoriza indiferença, mas pede coragem, verdade e defesa dos inocentes, mesmo quando o perigo parece organizado e irreversível.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 4,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Se eu perecer, perecerei',
+    texto:
+        'Mardoqueu faz Ester compreender que o palácio não a isenta da sorte do seu povo e que talvez ela tenha chegado à realeza exatamente para aquela hora. Ester responde pedindo jejum comum e decide apresentar-se ao rei, mesmo contra a lei, aceitando o risco de morte. A sua frase de entrega não é fatalismo, mas confiança depois da oração e do discernimento. Deus muitas vezes coloca cada pessoa num lugar concreto para servir, e a omissão por medo pode custar vidas. A coragem fiel nasce da intercessão e da disponibilidade para se oferecer.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 6,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Mardoqueu honrado por Amã',
+    texto:
+        'Numa reviravolta providencial, o rei manda Amã honrar publicamente Mardoqueu, justamente o homem que ele pretendia enforcar. A cena desmascara a soberba de quem já se via exaltado e mostra como Deus pode inverter situações sem ruído, usando até a insónia de um rei e a leitura de um registo antigo. Amã regressa humilhado e pressente a própria queda, porque a injustiça começa a voltar-se contra quem a preparou. O episódio consola os perseguidos: a verdade esquecida pode ser lembrada no tempo certo, e a honra dos justos não depende dos seus inimigos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 7,
+    inicio: 3,
+    fim: 10,
+    titulo: 'Ester denuncia Amã no banquete',
+    texto:
+        'No segundo banquete, Ester finalmente revela a sua identidade e denuncia Amã como o inimigo que vendeu o seu povo à destruição. A palavra dita no momento oportuno, depois de oração, jejum e prudência, desmonta a intriga e expõe o culpado diante do rei. Amã cai na própria armadilha e é enforcado na forca preparada para Mardoqueu. O texto valoriza a coragem de falar quando o silêncio protegeria apenas a própria segurança. A verdade, unida à intercessão e ao discernimento do tempo, pode salvar uma comunidade inteira da injustiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 9,
+    inicio: 20,
+    fim: 28,
+    titulo: 'A festa de Purim',
+    texto:
+        'Mardoqueu institui os dias de Purim para que Israel recorde anualmente como a tristeza se transformou em alegria e o luto em festa. A memória da libertação deve ser celebrada com banquetes, partilha de alimentos e presentes aos pobres, para que a gratidão não fique só em palavras. Recordar o que Deus fez fortalece as gerações futuras contra o medo e o esquecimento. Também a vida cristã precisa de memória agradecida: quem reconhece os livramentos recebidos aprende a confiar, a festejar com os outros e a socorrer quem ainda vive sob ameaça.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 1,
+    inicio: 54,
+    fim: 64,
+    titulo: 'A abominação no Templo',
+    texto:
+        'Antíoco profana o Templo, impõe cultos estranhos, queima os livros da Lei e persegue quem permanece fiel à aliança, incluindo mulheres e crianças. Muitos em Israel preferem morrer a comer alimentos impuros ou profanar o sábado, mostrando que a fé não é um ornamento negociável conforme a pressão do império. A passagem denuncia a violência de quem quer uniformizar consciências e apagar a identidade religiosa de um povo. Para os cristãos, a fidelidade pode exigir resistência pacífica e firme, sem ódio, quando o poder pretende ocupar o lugar que só pertence a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 2,
+    inicio: 15,
+    fim: 28,
+    titulo: 'Matatias levanta-se em Modin',
+    texto:
+        'Em Modin, Matatias recusa sacrificar aos ídolos, mesmo com promessas de honra e riqueza, e declara que ele e os seus filhos permanecerão fiéis à aliança dos pais. O seu gesto marca o início da resistência macabeia contra a helenização forçada e a apostasia promovida pelo rei. A cena é dura e pertence a um contexto de perseguição extrema, mas o centro está na recusa de trocar Deus por vantagens. A fé verdadeira não se vende por segurança nem por prestígio, e por vezes começa numa família que decide não ceder.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 3,
+    inicio: 16,
+    fim: 24,
+    titulo: 'A vitória não depende do número',
+    texto:
+        'Diante de um exército muito maior, Judas Macabeu anima os seus homens lembrando que a vitória não depende da multidão, mas da força que vem do céu. Eles lutam pela vida, pela Lei e pelo Templo, enquanto os inimigos combatem por orgulho e ganância. A confiança em Deus não dispensa preparação nem coragem, mas impede que o medo tenha a última palavra. Também nas lutas espirituais e nas causas justas, o cristão não mede a esperança apenas pelos recursos visíveis, porque Deus pode agir através de poucos que permanecem fiéis.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 4,
+    inicio: 52,
+    fim: 59,
+    titulo: 'A dedicação do altar',
+    texto:
+        'Depois de purificar o Templo, Judas e os seus irmãos erguem um novo altar, oferecem sacrifícios e celebram a dedicação durante oito dias, com cânticos, harpas e alegria de todo o povo. A festa nasce da memória de que Deus libertou Israel da vergonha e restaurou o culto profanado. Não basta vencer o inimigo exterior; é preciso reconstruir o lugar da oração e renovar a aliança no coração da comunidade. A liturgia bem celebrada cura a memória, reúne o povo e proclama que a santidade de Deus é mais forte do que a profanação.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 6,
+    inicio: 43,
+    fim: 46,
+    titulo: 'Eleazar entrega a vida pelo povo',
+    texto:
+        'Eleazar vê um elefante ricamente adornado, pensa que nele vai o rei e lança-se no meio da batalha para o atingir, sabendo que morrerá esmagado pelo animal. O texto apresenta o seu gesto como entrega para salvar o povo e alcançar um nome honrado entre os seus. Mesmo quando um plano não produz o resultado esperado, o sacrifício por amor aos irmãos conserva valor diante de Deus e da comunidade. A coragem cristã não busca a morte por vaidade, mas aceita perder a própria vida quando isso serve ao bem e à fidelidade.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 9,
+    inicio: 10,
+    fim: 22,
+    titulo: 'A morte de Judas Macabeu',
+    texto:
+        'Cercado por forças superiores, Judas recusa fugir e prefere morrer lutando a manchar a sua honra e abandonar os seus homens. Cai em batalha, é recolhido pelos irmãos e sepultado com grande luto em Modin, enquanto Israel chora o libertador. A sua morte mostra que nem os heróis da fé estão livres da fragilidade humana e que a obra de Deus continua para além de uma só pessoa. A memória agradecida dos que se sacrificaram deve gerar responsabilidade nos vivos, para que a liberdade conquistada não seja desperdiçada por medo ou divisão.',
+  ),
+  ComentarioVersiculo(
+    livro: '1MA',
+    capitulo: 14,
+    inicio: 4,
+    fim: 15,
+    titulo: 'A paz nos dias de Simão',
+    texto:
+        'Sob Simão, a terra goza de paz, os campos são cultivados, os anciãos sentam-se nas praças e os jovens vestem-se com esplendor, sinais de uma vida comum finalmente restaurada. Simão fortalece cidades, protege o Templo, socorre os humildes e busca a Lei, unindo governo justo e cuidado religioso. A passagem recorda que a liberdade não é apenas ausência de inimigos, mas florescimento ordenado de famílias, trabalho, culto e justiça. A autoridade é abençoada quando serve o bem comum, defende os fracos e cria condições para que o povo viva em segurança e gratidão.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 3,
+    inicio: 24,
+    fim: 34,
+    titulo: 'Heliodoro detido no Templo',
+    texto:
+        'Heliodoro entra no Templo para confiscar o tesouro guardado para viúvas e órfãos, mas é detido por uma manifestação do poder de Deus e cai como morto. O sumo sacerdote Onias reza por ele, e a sua vida é restituída, para que reconheça a grandeza do Senhor e anuncie o que viu. Deus defende o lugar santo e também os pobres cujos bens ali estavam depositados. A misericórdia para com o agressor arrependido mostra que o juízo divino não procura apenas punir, mas converter o coração e restabelecer a reverência.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 6,
+    inicio: 18,
+    fim: 31,
+    titulo: 'Eleazar, modelo de fidelidade',
+    texto:
+        'Eleazar, já idoso e respeitado, recusa comer carne proibida e também recusa fingir que a come, para não escandalizar os jovens nem manchar uma vida inteira de fidelidade. Prefere morrer com honra a sobreviver com hipocrisia, deixando um exemplo de virtude para as gerações seguintes. O seu martírio ensina que a coerência vale mais do que a própria vida e que os mais velhos têm responsabilidade pelo testemunho que transmitem. A Igreja venera esta firmeza serena, que não procura a morte, mas não aceita negar a Lei de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 7,
+    inicio: 9,
+    fim: 14,
+    titulo: 'O Rei do mundo nos ressuscitará',
+    texto:
+        'Os filhos da mãe mártir confessam que o Rei do mundo os ressuscitará para a vida eterna, porque morrem por causa das leis de Deus. A esperança da ressurreição corporal sustenta a coragem diante da tortura e afirma que o corpo entregue por fidelidade não será esquecido pelo Criador. Eles não veem a morte como fim, mas como passagem para a recompensa prometida aos justos. A fé católica reconhece aqui um anúncio luminoso da ressurreição final, plenamente revelada em Cristo, que venceu a morte e dará vida aos que nele permanecem.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 7,
+    inicio: 20,
+    fim: 23,
+    titulo: 'A mãe que exorta os filhos',
+    texto:
+        'A mãe dos sete filhos assiste ao martírio sem se deixar vencer pelo desespero e exorta cada um a permanecer fiel, lembrando que Deus, criador do céu e da terra, devolverá a vida e o espírito a quem os entrega por amor às suas leis. A sua força nasce da esperança na ressurreição e da certeza de que os filhos pertencem primeiro a Deus. Ela não ama menos por os encorajar; ama com verdade, preferindo a vida eterna deles a uma sobrevivência comprada pela apostasia. É um testemunho materno de fé, coragem e confiança.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 9,
+    inicio: 11,
+    fim: 18,
+    titulo: 'Antíoco reconhece a própria soberba',
+    texto:
+        'Ferido por uma doença dolorosa e humilhante, Antíoco começa a reconhecer que um mortal não deve igualar-se a Deus nem perseguir o seu povo com arrogância. Promete libertar Jerusalém, tratar os judeus como cidadãos e até fazer-se judeu, mas a sua conversão nasce tarde, sob o peso do sofrimento e sem reparar todo o mal causado. A passagem adverte contra adiar o arrependimento até que a dor obrigue a olhar para a verdade. Deus pode tocar até os soberbos, mas a conversão sincera pede humildade, reparação e mudança real de vida.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 12,
+    inicio: 38,
+    fim: 45,
+    titulo: 'Oração pelos soldados mortos',
+    texto:
+        'Ao recolher os corpos dos soldados caídos, Judas descobre objetos idolátricos escondidos e reconhece que esse pecado contribuiu para a morte deles. Em vez de os abandonar ao juízo, recolhe uma oferta, envia-a a Jerusalém para um sacrifício expiatório e reza para que o pecado seja perdoado. O texto louva este gesto porque Judas pensava na ressurreição: se não esperasse que os mortos ressuscitassem, seria inútil rezar por eles. A Igreja encontra aqui um fundamento bíblico da oração pelos defuntos e da esperança na misericórdia de Deus para além da morte.',
+  ),
+  ComentarioVersiculo(
+    livro: '2MA',
+    capitulo: 15,
+    inicio: 11,
+    fim: 16,
+    titulo: 'Jeremias reza pelo povo',
+    texto:
+        'Antes da batalha contra Nicanor, Judas conta um sonho em que Onias e o profeta Jeremias, já falecidos, rezam pelo povo judeu, e Jeremias entrega a Judas uma espada de ouro como dom de Deus. A visão anima os soldados, porque mostra que os justos que partiram continuam unidos ao povo na intercessão. A fé católica reconhece aqui a comunhão dos santos: os que vivem junto de Deus não estão separados da Igreja na terra, mas intercedem por ela em Cristo. A confiança na oração dos santos fortalece a coragem e a esperança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 1,
+    inicio: 20,
+    fim: 22,
+    titulo: 'Nu saí do ventre de minha mãe',
+    texto:
+        'Jó rasga o manto e prostra-se em terra, mas não amaldiçoa a Deus. A sua dor é verdadeira, sem fingimento, e mesmo assim reconhece que tudo recebeu como dom e que nada possui de modo absoluto. '
+        'A passagem não ensina resignação fria diante da perda, nem diz que o sofrimento seja bom em si. Ensina a adorar no meio do luto, sem transformar os bens, a família ou a própria vida em ídolos intocáveis.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 2,
+    inicio: 9,
+    fim: 10,
+    titulo: 'Receber o bem e também o mal',
+    texto:
+        'Ferido no corpo e sentado entre cinzas, Jó recusa a saída do desespero: amaldiçoar a Deus e morrer. A sua resposta não explica a origem do mal nem resolve o mistério da providência, mas guarda a fidelidade quando já não há vantagem visível em ser justo. '
+        'Para a fé católica, Deus não é autor do mal moral; permite provações dentro de um desígnio que ultrapassa a nossa medida, sem abandonar quem sofre.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 14,
+    inicio: 1,
+    fim: 6,
+    titulo: 'A brevidade da vida humana',
+    texto:
+        'Jó descreve a existência como flor que se abre e murcha, sombra que passa sem permanecer. Não é desprezo pela vida, mas lamento de quem sente a fragilidade do corpo e o peso do juízo. '
+        'A Escritura acolhe essa queixa honesta e não obriga o sofredor a sorrir. Ao mesmo tempo, a brevidade dos dias convida a não adiar a conversão nem a desperdiçar o tempo presente, dom breve e precioso.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 19,
+    inicio: 25,
+    fim: 27,
+    titulo: 'Meu Redentor vive',
+    texto:
+        'No auge da humilhação, Jó confessa que o seu Redentor vive e que, mesmo consumida a pele, verá a Deus com os próprios olhos. A esperança já não depende da reputação, da saúde ou da compreensão dos amigos, mas de um Defensor vivo que fará justiça. '
+        'A tradição cristã lê estas palavras em direção à ressurreição: em Cristo, Deus não apenas consola o justo sofredor, mas vence a morte e restaura a pessoa inteira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 28,
+    inicio: 20,
+    fim: 28,
+    titulo: 'Onde se encontra a sabedoria',
+    texto:
+        'O poema percorre minas, mares e tesouros para concluir que a sabedoria não se compra nem se extrai como metal precioso. Só Deus conhece o seu caminho, porque vê os confins da terra e ordenou todas as coisas. '
+        'Ao homem cabe o temor do Senhor e o afastamento do mal. Sabedoria, portanto, não é acumular explicações sobre o sofrimento, mas viver retamente diante de Deus, mesmo quando o porquê permanece oculto.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 38,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Deus fala do meio da tempestade',
+    texto:
+        'Deus responde a Jó, mas não com a explicação que ele e os amigos esperavam. Pergunta onde Jó estava quando a terra foi fundada e quem lançou as suas medidas, enquanto os astros e os filhos de Deus cantavam. '
+        'A resposta desloca o olhar: o mundo é maior, mais antigo e mais bem ordenado do que a dor de um homem consegue abarcar. Não humilha o sofredor; recoloca-o diante do Criador, cuja sabedoria sustenta tudo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 40,
+    inicio: 3,
+    fim: 5,
+    titulo: 'Ponho a mão sobre a boca',
+    texto:
+        'Diante da grandeza de Deus, Jó reconhece a própria pequenez e decide calar. Não se trata de medo servil nem de renunciar à verdade da sua inocência, que o livro inteiro defendeu contra as acusações dos amigos. '
+        'É o silêncio de quem percebeu que falou além do que conhecia. Há momentos em que a oração madura deixa de exigir respostas e aprende a escutar, confiando que Deus é justo mesmo sem prestar contas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 42,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Agora os meus olhos te veem',
+    texto:
+        'Jó confessa que antes conhecia Deus de ouvir falar, mas agora os seus olhos o veem, e por isso se arrepende no pó e na cinza. O encontro não apaga as perguntas nem devolve de imediato o que foi perdido; transforma a relação. '
+        'A fé deixa de ser apenas doutrina sobre Deus e torna-se presença conhecida no sofrimento. Quem atravessa a prova sem perder a verdade pode sair dela mais humilde e mais próximo do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOB',
+    capitulo: 42,
+    inicio: 10,
+    fim: 13,
+    titulo: 'A restauração de Jó',
+    texto:
+        'Depois de interceder pelos amigos que o acusaram, Jó recebe de novo bens, família e honra. A restauração não é um pagamento mecânico pela paciência, como se Deus devesse prosperidade a quem sofre bem. '
+        'É sinal de que a última palavra não pertence à ruína e de que a misericórdia pode reabrir o futuro. Os filhos que nascem não substituem os que morreram, mas mostram que a vida, ferida, continua a ser dom de Deus.',
+  ),
+  ComentarioVersiculo(
     livro: 'PSA',
     capitulo: 1,
     inicio: 1,
@@ -1165,6 +3335,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 4,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Em paz me deito e durmo',
+    texto:
+        'Este salmo da noite começa com um clamor e termina em repouso: o salmista, cercado de adversários que amam a vaidade e buscam a mentira, pede que Deus ouça a sua oração e faça brilhar sobre ele a luz do seu rosto. A alegria que Deus põe no coração é maior do que a abundância do trigo e do vinho. Por isso, em paz me deito e logo adormeço, porque só o Senhor o faz habitar em segurança. É a oração de quem entrega a noite a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 8,
     inicio: 1,
     fim: 9,
@@ -1191,6 +3370,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'resposta, decide confiar e cantar. A Igreja reza assim '
         'nas noites longas: o lamento sincero não é falta de fé, '
         'mas fé que se recusa a calar diante de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
+    capitulo: 15,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Quem habitará na tua tenda?',
+    texto:
+        'Senhor, quem habitará na tua tenda e quem morará no teu santo monte? A resposta desenha um retrato moral completo: quem anda em integridade, pratica a justiça, fala a verdade no coração, não difama com a língua, não faz mal ao próximo, despreza o ímpio e honra os que temem ao Senhor. Nem o juramento que custa nem o dinheiro emprestado sem usura ficam de fora. Quem assim procede jamais será abalado. A intimidade com Deus passa pela justiça concreta com o irmão.',
   ),
   ComentarioVersiculo(
     livro: 'PSA',
@@ -1269,6 +3457,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 25,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Mostra-me os teus caminhos',
+    texto:
+        'A ti, Senhor, elevo a minha alma: o salmista pede para não ser envergonhado, que os inimigos não triunfem sobre ele e que Deus lhe mostre os seus caminhos e lhe ensine as suas veredas. Guia-me na tua verdade e ensina-me, porque tu és o Deus da minha salvação e em ti espero todo o dia. Ao mesmo tempo suplica: lembra-te das tuas misericórdias e não te lembres dos pecados da minha mocidade. Discernimento e perdão caminham juntos na vida de quem procura a vontade de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 27,
     inicio: 1,
     fim: 14,
@@ -1296,6 +3493,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'este salmo é aprender a confiar quando não controlamos '
         'nada: os nossos dias estão nas mãos de Deus, e o seu '
         'amor leal não nos envergonha.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
+    capitulo: 32,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Bem-aventurado o perdoado',
+    texto:
+        'Bem-aventurado aquele cuja transgressão é perdoada e cujo pecado é coberto: este salmo celebra a alegria de quem foi reconciliado com Deus. Enquanto o salmista se calava, os ossos envelheciam e a mão de Deus pesava sobre ele dia e noite; mas, ao confessar o pecado sem encobrir a iniquidade, recebeu o perdão. A confissão sincera, que a Igreja vive no sacramento da Penitência, não humilha o homem: liberta-o do peso de esconder-se e devolve-lhe a bem-aventurança dos de coração reto.',
   ),
   ComentarioVersiculo(
     livro: 'PSA',
@@ -1374,6 +3580,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 50,
+    inicio: 8,
+    fim: 15,
+    titulo: 'Sacrifício de louvor',
+    texto:
+        'Deus declara que não repreende o povo pelos sacrifícios, mas recorda que tudo lhe pertence: os animais dos bosques, o gado dos montes, as aves dos céus. Se tivesse fome, não o diria, porque o mundo é seu. O que ele pede é outro culto: oferece a Deus sacrifício de louvor, cumpre os votos ao Altíssimo e invoca-me no dia da angústia, e eu te livrarei e tu me glorificarás. O verdadeiro culto nasce de um coração agradecido e confiante, não de uma troca interessada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 51,
     inicio: 1,
     fim: 17,
@@ -1419,6 +3634,24 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 65,
+    inicio: 9,
+    fim: 13,
+    titulo: 'A terra que Deus visita',
+    texto:
+        'Tu visitas a terra e a regas, enriquecendo-a grandemente: o salmo celebra a providência de Deus na criação, que prepara o trigo, rega os sulcos, amolece a terra com chuvas e abençoa os seus frutos. Deus coroa o ano com a sua bondade, os pastos do deserto reverdecem, as colinas se cingem de alegria e os vales se cobrem de trigo, a ponto de tudo gritar e cantar de júbilo. A colheita é lida como visita de Deus, e a gratidão transforma o trabalho em louvor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
+    capitulo: 73,
+    inicio: 23,
+    fim: 28,
+    titulo: 'Deus é a minha porção',
+    texto:
+        'Depois de quase tropeçar ao ver a prosperidade dos ímpios, o salmista chega à confissão final: contudo, estou sempre contigo, tu me seguras pela mão direita e me guias com o teu conselho. Quem tenho eu no céu senão a ti? E na terra nada desejo além de ti. Ainda que a carne e o coração desfaleçam, Deus é a força do meu coração e a minha porção para sempre. A fé madura descobre que Deus não é meio para outros bens: ele é o bem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 84,
     inicio: 1,
     fim: 12,
@@ -1431,6 +3664,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'transformam em fonte e vão de força em força. A Igreja '
         'reconhece aqui o desejo da casa de Deus e do encontro '
         'com ele na liturgia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
+    capitulo: 85,
+    inicio: 8,
+    fim: 13,
+    titulo: 'Misericórdia e verdade se encontram',
+    texto:
+        'Escutarei o que Deus, o Senhor, disser, porque ele fala de paz ao seu povo e aos seus santos: este salmo anuncia uma salvação próxima de quem o teme, para que a glória habite na terra. Então a misericórdia e a verdade se encontrarão, a justiça e a paz se beijarão; a verdade brotará da terra e a justiça olhará do céu. A Igreja contempla aqui o mistério de Cristo, em quem misericórdia e justiça não se anulam, mas se abraçam para reconciliar o homem com Deus.',
   ),
   ComentarioVersiculo(
     livro: 'PSA',
@@ -1509,6 +3751,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 104,
+    inicio: 24,
+    fim: 30,
+    titulo: 'Envias o teu Espírito',
+    texto:
+        'Quão numerosas são as tuas obras, Senhor: fizeste todas com sabedoria e a terra está cheia das tuas criaturas, do mar imenso aos navios e ao Leviatã que nele brinca. Todos esperam de ti o alimento a seu tempo; quando lhes dás, eles recolhem, e quando abres a mão, saciam-se de bens. Se escondes o rosto, perturbam-se; se lhes tiras o fôlego, morrem e voltam ao pó. Envias o teu Espírito e são criados, e renovas a face da terra. A criação vive suspensa do dom contínuo de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 110,
     inicio: 1,
     fim: 7,
@@ -1584,6 +3835,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 122,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Alegrei-me ao ir à casa do Senhor',
+    texto:
+        'Alegrei-me quando me disseram: vamos à casa do Senhor. Este cântico de peregrinação celebra a chegada a Jerusalém, cidade bem edificada e compacta, para onde sobem as tribos do povo de Deus para louvar o seu nome. Diante da cidade, o peregrino pede a paz dentro dos seus muros e prosperidade nos seus palácios, por amor dos irmãos e dos amigos e por amor da casa do Senhor. A alegria de subir ao templo e o desejo de paz para a cidade pertencem à mesma oração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 126,
     inicio: 1,
     fim: 6,
@@ -1611,6 +3871,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'tudo dependesse só dele. Filhos, família e futuro são '
         'dom de Deus: recebê-los com gratidão é o alicerce de uma '
         'casa feliz.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
+    capitulo: 128,
+    inicio: 1,
+    fim: 6,
+    titulo: 'A mesa da família',
+    texto:
+        'Bem-aventurado todo aquele que teme ao Senhor e anda nos seus caminhos: comerá do trabalho das suas mãos, será feliz e tudo lhe irá bem. A esposa será como videira frutífera no interior da casa e os filhos como plantas de oliveira ao redor da mesa. Assim será abençoado o homem que teme ao Senhor, que de Sião o abençoará para ver o bem de Jerusalém e os filhos dos seus filhos. O salmo santifica a vida familiar comum: trabalho, mesa, filhos e paz como bênção de Deus.',
   ),
   ComentarioVersiculo(
     livro: 'PSA',
@@ -1720,6 +3989,15 @@ const comentariosBiblia = <ComentarioVersiculo>[
   ),
   ComentarioVersiculo(
     livro: 'PSA',
+    capitulo: 147,
+    inicio: 1,
+    fim: 11,
+    titulo: 'Conta as estrelas e sara os corações',
+    texto:
+        'Louvai ao Senhor, porque é bom cantar salmos ao nosso Deus: ele edifica Jerusalém, reúne os dispersos de Israel, sara os quebrantados de coração e liga-lhes as feridas. Conta o número das estrelas e chama a todas pelos seus nomes; grande é o nosso Senhor e de grande poder, e o seu entendimento é infinito. O mesmo Deus que sustenta o universo levanta os humildes e se agrada dos que o temem e esperam na sua misericórdia, não na força do cavalo nem nas pernas do homem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PSA',
     capitulo: 150,
     inicio: 1,
     fim: 6,
@@ -1732,6 +4010,1241 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'o que respira louve o Senhor: a oração de Israel, de '
         'Cristo e da Igreja desemboca em louvor universal, '
         'antecipação da alegria sem fim junto de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 1,
+    inicio: 7,
+    fim: 7,
+    titulo: 'O temor do Senhor é o princípio',
+    texto:
+        'O livro dos Provérbios abre com a sua chave: o temor do Senhor é o princípio do conhecimento. Temor aqui não é pânico diante de um Deus arbitrário, mas reverência filial de quem reconhece o Criador e leva a sério a sua palavra. '
+        'Sem essa raiz, a inteligência torna-se esperteza e a experiência vira orgulho. Com ela, até o saber mais simples ordena-se para o bem, porque começa pela verdade sobre Deus e sobre nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Procurar a sabedoria como tesouro',
+    texto:
+        'A sabedoria deve ser procurada como prata e tesouro escondido: acolhendo as palavras, inclinando o ouvido, chamando pela inteligência e buscando com perseverança. Não cai pronta no colo de quem vive distraído. '
+        'O texto promete que esse esforço conduz ao temor do Senhor e ao conhecimento de Deus, mostrando que fé e razão não são rivais. Quem deseja discernir bem precisa de atenção, disciplina e desejo sincero de verdade, não apenas de opiniões rápidas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 3,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Confia no Senhor de todo o coração',
+    texto:
+        'Confiar no Senhor de todo o coração não significa desprezar a inteligência, mas não fazer dela a medida última de todas as coisas. O provérbio pede reconhecimento de Deus em todos os caminhos, inclusive nas decisões comuns, e promete veredas endireitadas, saúde e vigor. '
+        'É uma confiança ativa, que foge do mal e teme ao Senhor. A prudência humana continua necessária, mas purificada pela certeza de que a nossa visão é parcial e a de Deus, inteira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 3,
+    inicio: 11,
+    fim: 12,
+    titulo: 'A correção de um pai',
+    texto:
+        'A disciplina do Senhor é apresentada como correção de um pai que ama o filho em quem se compraz. Nem todo sofrimento é castigo, como o livro de Jó ensina com força, e seria erro acusar cada pessoa provada de algum pecado escondido. '
+        'Mas Deus pode usar também a correção para nos afastar de caminhos destrutivos. Recebê-la sem desprezo nem desânimo é confiar que o Pai educa para a vida, não para a humilhação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 4,
+    inicio: 23,
+    fim: 27,
+    titulo: 'Guarda o teu coração',
+    texto:
+        'Acima de tudo, guarda o coração, porque dele brotam as fontes da vida. O conselho desce ao concreto: afastar a falsidade da boca, olhar direito, ponderar os passos e não se desviar nem para a direita nem para a esquerda. '
+        'A vida moral não nasce só de regras exteriores, mas de um centro interior vigiado. Pensamentos, desejos e afetos desordenados acabam por governar palavras e obras; por isso a conversão começa dentro, com atenção diária.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 8,
+    inicio: 22,
+    fim: 31,
+    titulo: 'A sabedoria antes da criação',
+    texto:
+        'A sabedoria fala como presente junto de Deus antes dos montes, dos mares e da terra, alegrando-se na obra criada e nas delícias com os filhos dos homens. '
+        'É linguagem poética de personificação, que revela a ordem inteligente com que Deus fez o mundo e o prazer que ele tem na sua criação. A fé cristã reconhece aqui um anúncio velado do Verbo eterno, por quem tudo foi feito e em quem a sabedoria se fez carne.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 15,
+    inicio: 1,
+    fim: 1,
+    titulo: 'A resposta branda',
+    texto:
+        'A resposta branda desvia o furor, mas a palavra dura suscita a ira. Num único versículo, Provérbios ensina uma arte inteira de convivência: nem toda verdade precisa ser dita com aspereza, e nem todo silêncio é covardia. '
+        'A mansidão não enfraquece a justiça; impede que a conversa se torne guerra e mantém aberta a porta da reconciliação. Quem governa a língua nas horas de tensão guarda a paz da casa e da comunidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 16,
+    inicio: 3,
+    fim: 3,
+    titulo: 'Entrega as tuas obras ao Senhor',
+    texto:
+        'Entregar as obras ao Senhor não é cruzar os braços à espera de que tudo aconteça sozinho. É trabalhar com diligência e, ao mesmo tempo, confiar a Deus o resultado, os planos e até os imprevistos. '
+        'O provérbio liberta da ansiedade de controlar tudo e da preguiça de não fazer nada. Quando a intenção é reta e o esforço é honesto, a pessoa pode descansar: os seus pensamentos serão estabelecidos por quem vê mais longe.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PRO',
+    capitulo: 31,
+    inicio: 10,
+    fim: 31,
+    titulo: 'A mulher forte e sábia',
+    texto:
+        'O poema final celebra uma mulher de valor maior que o das pérolas: trabalha, negocia, provê a casa, estende a mão ao pobre e fala com sabedoria e bondade. '
+        'A sua força não é exibição, mas fidelidade quotidiana que sustenta a família e merece louvor às portas da cidade. O retrato honra a dignidade e a capacidade da mulher, e recorda que a beleza passa, mas a mulher que teme ao Senhor permanece digna de honra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 1,
+    inicio: 2,
+    fim: 3,
+    titulo: 'Vaidade das vaidades',
+    texto:
+        'Vaidade das vaidades, tudo é vaidade: o Eclesiastes começa desmascarando a ilusão de que o trabalho, o prazer ou a riqueza debaixo do sol possam, por si sós, dar sentido último à vida. '
+        'Vaidade traduz a ideia de sopro e vapor, algo real mas passageiro, que não se deixa agarrar. Não é um grito de niilismo, e sim o início de uma busca honesta: se tudo passa, onde repousa o coração humano?',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 1,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Nada de novo debaixo do sol',
+    texto:
+        'O que foi, isso será; não há nada de novo debaixo do sol, e nem a memória guarda os antigos. O pregador observa os ciclos da natureza e da história e sente o peso da repetição: gerações passam, feitos são esquecidos, a novidade envelhece depressa. '
+        'A palavra liberta da obsessão de ser lembrado e da corrida por deixar marca a qualquer custo. O valor de uma vida não depende da fama que sobrevive, mas da verdade com que é vivida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 24,
+    fim: 26,
+    titulo: 'Comer, beber e gozar do trabalho',
+    texto:
+        'Depois de provar prazeres, obras e riquezas, o pregador conclui que comer, beber e encontrar alegria no trabalho vêm da mão de Deus. Não é convite ao excesso, mas ao reconhecimento do dom nas coisas simples de cada dia. '
+        'Quem recebe a vida como presente não precisa espremer dela uma felicidade absoluta. A gratidão ordena o gozo: o bem presente é saboreado sem idolatria, porque sabemos de quem ele procede e para onde caminhamos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 3,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Há tempo para tudo',
+    texto:
+        'Para tudo há um tempo debaixo do céu: nascer e morrer, plantar e arrancar, chorar e rir, calar e falar, guerra e paz. O poema ensina a aceitar os ritmos da vida sem tentar forçar cada estação a ser igual à outra. '
+        'Há lutos que não devem ser apressados e alegrias que não devem ser adiadas. Discernir o tempo certo é parte da sabedoria, porque nem toda ação boa é boa em qualquer momento.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 3,
+    inicio: 11,
+    fim: 14,
+    titulo: 'A eternidade posta no coração',
+    texto:
+        'Deus fez tudo belo no seu tempo e pôs a eternidade no coração do homem, sem que este consiga abarcar a obra divina do princípio ao fim. É por isso que nenhum bem passageiro nos satisfaz por completo: fomos feitos para mais do que o ciclo debaixo do sol. '
+        'A resposta não é desprezar o presente, mas alegrar-se, fazer o bem e temer a Deus, cuja obra permanece para sempre e nada lhe falta nem sobra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 4,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Dois são melhores que um',
+    texto:
+        'Dois são melhores que um, porque se um cair, o outro o levanta; se dormirem juntos, aquecem-se; e o cordão de três fios não se rompe facilmente. '
+        'Contra o isolamento de quem acumula sem ninguém com quem partilhar, o Eclesiastes exalta a amizade, o matrimônio e a vida em comum. A fé cristã acrescenta que Cristo se faz presente onde dois ou três se reúnem em seu nome: ninguém foi feito para caminhar sozinho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Melhor a casa do luto',
+    texto:
+        'Melhor um bom nome do que um perfume precioso, e melhor ir à casa do luto do que à casa do banquete, porque ali se vê o fim de todos os homens. '
+        'Não é elogio da tristeza, mas da lucidez: diante da morte, as vaidades caem e o coração torna-se sábio. Quem contempla o próprio fim aprende a pesar as escolhas, a reconciliar-se sem demora e a não trocar o essencial pelo aplauso passageiro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 9,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Come o teu pão com alegria',
+    texto:
+        'Come o teu pão com alegria, bebe o teu vinho de coração contente, goza a vida com a mulher que amas e faze com todas as forças o que a tua mão encontrar. '
+        'Depois de tanta vaidade, o pregador não cai no cinismo: acolhe os bens da vida como porção dada por Deus. A alegria simples, o amor fiel e o trabalho empenhado são respostas verdadeiras, ainda que não sejam a resposta última, à brevidade dos dias.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 12,
+    inicio: 13,
+    fim: 14,
+    titulo: 'Teme a Deus e guarda os mandamentos',
+    texto:
+        'O livro termina onde Provérbios começou: teme a Deus e guarda os seus mandamentos, porque isso é o todo do homem e Deus trará a juízo toda obra, mesmo a oculta. '
+        'Depois de desmontar as falsas seguranças, o Eclesiastes não deixa o leitor no vazio, mas diante do Senhor que vê o escondido. O sentido da vida não se fabrica debaixo do sol; recebe-se na obediência confiante a Deus, que julga com justiça e misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 1,
+    inicio: 2,
+    fim: 4,
+    titulo: 'O teu nome é perfume derramado',
+    texto:
+        'O Cântico abre com o desejo da esposa: que o amado a beije, porque o seu amor é melhor que o vinho e o seu nome é como perfume derramado. A linguagem é a do amor esponsal humano, celebrada sem vergonha como dom bom do Criador. '
+        'A tradição da Igreja leu também nestas palavras, com sobriedade, a atração da alma e de todo o povo de Deus pelo Esposo divino, cujo nome salva e cuja presença alegra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 2,
+    inicio: 8,
+    fim: 13,
+    titulo: 'Levanta-te, minha amada, e vem',
+    texto:
+        'A voz do amado chega saltando pelos montes: o inverno passou, as flores aparecem, as vinhas exalam perfume, levanta-te e vem. É a primavera do amor, tempo de sair do recolhimento e responder ao chamamento. '
+        'A leitura espiritual reconheceu aqui o Deus que visita o seu povo e o convida a uma vida nova, como na Páscoa. Quem escuta essa voz não fica fechado no inverno do medo, mas levanta-se e caminha ao encontro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 2,
+    inicio: 16,
+    fim: 17,
+    titulo: 'O meu amado é meu e eu sou dele',
+    texto:
+        'O meu amado é meu e eu sou dele: a frase resume a pertença mútua e exclusiva do amor esponsal, sem posse egoísta e sem dispersão. Cada um se dá e se recebe por inteiro, e é essa totalidade que torna a aliança forte. '
+        'Por isso a Escritura usa o matrimônio como imagem da aliança entre Deus e o seu povo, e a fé cristã vê o seu cumprimento no amor de Cristo pela Igreja, sua Esposa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 3,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Procurei o amado da minha alma',
+    texto:
+        'Durante a noite, no leito, a esposa procura o amado e não o encontra; levanta-se, percorre a cidade, pergunta aos guardas e, ao encontrá-lo, segura-o e não o deixa ir. '
+        'O amor verdadeiro conhece também a ausência, a busca e a perseverança, não apenas o encontro fácil. Na vida de oração, há noites em que Deus parece escondido; o Cântico ensina a procurá-lo sem desistir, até que a presença volte a ser experimentada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 4,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Toda bela és, minha amada',
+    texto:
+        'O esposo contempla a amada e declara-a toda bela, sem mancha, e confessa que ela lhe roubou o coração com um só olhar. O louvor mostra que o amor esponsal sabe ver a pessoa inteira e alegrar-se com a sua beleza, dom de Deus e não objeto de consumo. '
+        'A tradição aplicou estas palavras à Igreja purificada por Cristo e, de modo singular, à Virgem Maria, toda bela pela graça que recebeu.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 4,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Jardim fechado, fonte selada',
+    texto:
+        'A esposa é jardim fechado e fonte selada, cheio de plantas preciosas e águas vivas que descem do Líbano. A imagem fala de uma intimidade guardada, fecunda e não exposta a qualquer um: o amor esponsal floresce na fidelidade e no pudor que protege o dom. '
+        'Lida na tradição, a passagem recorda também a vida interior da alma e da Igreja, jardim que Deus cultiva e de onde brota água para os outros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 5,
+    inicio: 2,
+    fim: 6,
+    titulo: 'Abre-me, minha irmã, minha amada',
+    texto:
+        'O amado bate à porta na noite e pede para entrar, mas a esposa hesita, já despiu a túnica e lavou os pés; quando finalmente abre, ele já se retirou e a alma desfalece de desejo. '
+        'A cena adverte contra a demora em responder ao amor que chama: a graça não força a porta, espera a liberdade. Quem ouve a voz do Senhor não deve adiar a abertura do coração, pois o encontro perdido custa lágrimas e busca.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 7,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Eu sou do meu amado',
+    texto:
+        'Eu sou do meu amado e o seu desejo se volta para mim: vem, saiamos ao campo, passemos a noite nas aldeias e vejamos se as vinhas florescem. '
+        'Depois da busca e da ausência, o amor amadurece em serenidade e iniciativa partilhada, com frutos novos e antigos guardados para o amado. É imagem de uma vida que, unida a Deus, se torna fecunda e oferece a ele o melhor do que produziu ao longo dos anos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 8,
+    inicio: 6,
+    fim: 7,
+    titulo: 'O amor é forte como a morte',
+    texto:
+        'Põe-me como selo sobre o teu coração, porque o amor é forte como a morte, as suas chamas são chamas de fogo e as muitas águas não podem apagá-lo, nem os rios afogá-lo. '
+        'É o coração do Cântico: o amor verdadeiro não se compra, não se rende à provação e pede permanência total. Para a fé cristã, esse amor encontra a sua medida em Cristo, que amou a Igreja até à morte e venceu a própria morte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 1,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Amar a justiça',
+    texto:
+        'O livro abre com um apelo aos governantes e a todos os que buscam a verdade: amar a justiça e procurar o Senhor com coração simples. Deus não se deixa encontrar por quem o põe à prova com desconfiança, nem habita num coração dividido pelo pecado. A sabedoria, porém, não é fuga do mundo: ela enche a terra e conhece cada palavra humana. Por isso a vida reta começa por dentro, na retidão da intenção diante de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 1,
+    inicio: 13,
+    fim: 15,
+    titulo: 'Deus não fez a morte',
+    texto:
+        'Com uma frase luminosa, o autor corrige a ideia de que a morte pertença ao projeto de Deus: ele não a fez, nem se alegra com a perdição dos vivos. Tudo foi criado para existir, e as criaturas do mundo são saudáveis, sem veneno de morte na sua origem. A justiça, por sua vez, é imortal, porque participa da vida do próprio Deus. O cristão lê aqui um anúncio da esperança: a última palavra sobre o homem não é o túmulo, mas a vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 2,
+    inicio: 12,
+    fim: 20,
+    titulo: 'O justo perseguido',
+    texto:
+        'Os ímpios armam ciladas ao justo porque a sua vida os incomoda: ele reprova as suas obras, chama-se filho de Deus e confia que o Pai o livrará. Querem prová-lo com insultos e tormentos para ver se Deus vem em seu socorro. A Igreja sempre leu esta página à luz da Paixão de Cristo, o Justo por excelência, zombado na cruz precisamente por confiar no Pai. O texto ensina também que a fidelidade serena desmascara, sem violência, a cegueira de quem vive só para si.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 3,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Nas mãos de Deus',
+    texto:
+        'As almas dos justos estão nas mãos de Deus, e nenhum tormento as tocará: esta é uma das mais belas confissões de fé na vida eterna de todo o Antigo Testamento. Aos olhos dos insensatos, os justos pareceram morrer e a sua partida foi tida por desgraça, mas eles estão em paz. Provados como o ouro no crisol, serão acolhidos como oferta agradável e resplandecerão no tempo da visita de Deus. A morte, para quem confia, é passagem e não aniquilamento.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 4,
+    inicio: 7,
+    fim: 15,
+    titulo: 'Uma vida breve e cheia',
+    texto:
+        'O justo que morre jovem encontrará repouso, porque a velhice venerável não se mede pelo número de anos, mas pela sabedoria e por uma vida sem mancha. Quem agradou a Deus foi amado por ele e, vivendo entre pecadores, foi retirado antes que a malícia lhe pervertesse o espírito. O texto consola quem chora uma morte precoce e corrige o nosso olhar: diante de Deus, vale mais uma vida curta e fiel do que longos anos vazios de sentido e de amor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 5,
+    inicio: 15,
+    fim: 20,
+    titulo: 'Os justos vivem para sempre',
+    texto:
+        'Depois da cena do juízo, o autor proclama o destino dos justos: eles vivem para sempre, a sua recompensa está no Senhor e o Altíssimo cuida deles. Receberão das mãos de Deus a coroa da glória e o diadema da beleza, protegidos pela sua destra como por um escudo. As imagens de armadura mostram que a justiça, a santidade e o juízo reto são a verdadeira defesa do homem. A esperança cristã não é um desejo vago, mas confiança numa recompensa preparada por Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 6,
+    inicio: 12,
+    fim: 20,
+    titulo: 'A sabedoria se deixa encontrar',
+    texto:
+        'A sabedoria é radiante e não murcha: deixa-se ver facilmente por quem a ama e encontrar por quem a procura. Ela se antecipa a quem a deseja, senta-se à porta de quem madruga por ela e conduz, passo a passo, da instrução ao amor, do amor à observância das leis e daí à proximidade com Deus. Buscar a sabedoria não é acumular informações, mas deixar-se conduzir até ao Reino. Quem a procura de coração sincero descobre que ela já vinha ao seu encontro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 7,
+    inicio: 22,
+    fim: 28,
+    titulo: 'Reflexo da luz eterna',
+    texto:
+        'O autor descreve o espírito da sabedoria com uma cascata de atributos: inteligente, santo, único e múltiplo, subtil, penetrante e amante do bem. Ela é emanação do poder de Deus, reflexo da luz eterna, espelho sem mancha da sua atividade e imagem da sua bondade. Nada de impuro a atinge, e ela renova todas as coisas permanecendo em si mesma. Deus ama quem habita com a sabedoria, porque ela torna o homem amigo de Deus e profeta no meio do povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 8,
+    inicio: 7,
+    fim: 13,
+    titulo: 'As virtudes da sabedoria',
+    texto:
+        'Quem ama a justiça encontra na sabedoria a mestra das virtudes: ela ensina a temperança e a prudência, a justiça e a fortaleza, que são os bens mais úteis da vida humana. Conhece o passado, conjectura o futuro e compreende os sinais dos tempos, por isso é conselheira segura nas decisões e consolo nas preocupações. O autor decide tomá-la por companheira de vida, certo de que ela lhe dará glória, bom juízo e uma memória que não se apaga. Sem virtude, nenhum sucesso se sustenta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 9,
+    inicio: 1,
+    fim: 6,
+    titulo: 'A oração de Salomão',
+    texto:
+        'Salomão reconhece que foi criado para governar o mundo com santidade e justiça, mas confessa a própria fraqueza: é homem mortal, formado da terra, e mesmo o mais perfeito entre os homens, sem a sabedoria de Deus, será contado como nada. Por isso pede a sabedoria que assiste ao trono divino, para ser contado entre os filhos de Deus. A oração ensina que nenhum cargo, talento ou experiência dispensa a humildade de pedir a Deus a luz para decidir bem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 11,
+    inicio: 23,
+    fim: 26,
+    titulo: 'Senhor, amigo da vida',
+    texto:
+        'Deus tem compaixão de todos, porque tudo pode, e fecha os olhos aos pecados dos homens para que se arrependam. Ele ama tudo o que existe e não detesta nada do que fez, pois nada teria subsistido se ele não o tivesse querido. Por isso poupa todas as coisas, porque são suas, ó Senhor, amigo da vida. Esta página sustenta a esperança de quem se sente longe: o Criador não desiste da sua criatura e a sua paciência é convite permanente à conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 13,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Da criação ao Criador',
+    texto:
+        'O autor lamenta os que, contemplando o fogo, o vento, as estrelas e a força das águas, tomaram essas criaturas por deuses. Se ficaram deslumbrados com a sua beleza e poder, deviam ter reconhecido quanto mais belo e poderoso é o Senhor que as criou: pela grandeza e formosura das criaturas conhece-se, por analogia, o seu Autor. A criação é um livro aberto que aponta para Deus. O erro não está em admirar a natureza, mas em parar nela sem subir à fonte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'WIS',
+    capitulo: 18,
+    inicio: 14,
+    fim: 16,
+    titulo: 'A Palavra desceu no silêncio',
+    texto:
+        'No meio de um silêncio profundo, quando a noite ia a meio do seu curso, a Palavra todo-poderosa desceu do céu, do trono real, como guerreiro implacável sobre a terra condenada. O texto recorda a noite da libertação do Egito, mas a Igreja lê nele também a noite do Natal, em que o Verbo eterno desceu em silêncio para salvar, não para destruir. Deus age muitas vezes sem ruído: é no recolhimento e na escuta que a sua Palavra encontra espaço para nascer em nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 1,
+    inicio: 1,
+    fim: 10,
+    titulo: 'Toda a sabedoria vem do Senhor',
+    texto:
+        'Toda a sabedoria vem do Senhor e com ele permanece para sempre: assim abre o livro de Sirácida, o Eclesiástico. Quem poderá contar a areia do mar, as gotas da chuva e os dias da eternidade, ou sondar a altura do céu e a profundidade do abismo? A sabedoria foi criada antes de todas as coisas e derramada sobre todas as obras de Deus, sendo repartida a quem o ama. Antes de ser conquista humana, a sabedoria é dom que se recebe com temor e gratidão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 2,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Preparado para a prova',
+    texto:
+        'Filho, se te apresentas para servir ao Senhor, prepara a tua alma para a prova: é o aviso realista de Sirácida a quem começa o caminho da fé. Endireita o coração, sê constante, não te perturbes no tempo da adversidade e apega-te a Deus sem te afastares, para seres exaltado no fim. Como o ouro é provado no fogo, assim os que agradam a Deus são provados no cadinho da humilhação. A provação não é sinal de abandono, mas parte do amadurecimento de quem confia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 3,
+    inicio: 3,
+    fim: 16,
+    titulo: 'Honrar pai e mãe',
+    texto:
+        'Quem honra o pai expia os pecados, quem respeita a mãe acumula um tesouro: Sirácida desenvolve o mandamento de honrar pai e mãe com promessas concretas de vida longa, alegria nos filhos e oração ouvida. Honrar é também cuidar na velhice, ser paciente quando a inteligência deles enfraquece e não os envergonhar. Abandonar o pai é blasfémia, e quem irrita a mãe é amaldiçoado pelo Senhor. A piedade filial é escola de gratidão e o primeiro lugar onde se aprende a amar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 4,
+    inicio: 1,
+    fim: 10,
+    titulo: 'Não desviar os olhos do pobre',
+    texto:
+        'Filho, não prives o pobre do seu sustento nem faças esperar os olhos dos necessitados: a esmola, para Sirácida, é dever de justiça e não gesto opcional. Não entristeças o faminto, não irrites quem já sofre, não desvies o rosto do indigente e responde com mansidão a quem te saúda. Sê como um pai para os órfãos e como um marido para a mãe deles, e serás como filho do Altíssimo. Deus ouve a oração do pobre que amaldiçoa quem o despreza.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 6,
+    inicio: 14,
+    fim: 17,
+    titulo: 'Um amigo fiel',
+    texto:
+        'Um amigo fiel é uma proteção poderosa, e quem o encontra, encontra um tesouro: nada se pode comparar a um amigo fiel, nem o ouro nem a prata pesam o valor da sua lealdade. O amigo fiel é remédio de vida e de imortalidade, e os que temem ao Senhor o encontrarão, porque quem teme ao Senhor orienta bem a sua amizade. A amizade verdadeira nasce da fidelidade a Deus e cresce na constância, na verdade e na presença nos dias difíceis, não só nos dias bons.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 10,
+    inicio: 12,
+    fim: 18,
+    titulo: 'O orgulho, princípio do pecado',
+    texto:
+        'O princípio do orgulho é afastar-se do Senhor e apartar dele o coração: por isso o orgulho é o princípio do pecado, e quem se apega a ele derrama abominação. Deus derrubou tronos de príncipes soberbos e fez sentar em seu lugar os mansos, arrancou as raízes das nações orgulhosas e plantou os humildes. O orgulho não foi criado para os homens, cuja sorte comum é a terra e a cinza. Reconhecer a própria fragilidade é o começo de toda a sabedoria e de toda a conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 24,
+    inicio: 1,
+    fim: 12,
+    titulo: 'A sabedoria habita em Israel',
+    texto:
+        'A sabedoria faz o seu próprio elogio no meio do povo: saiu da boca do Altíssimo, cobriu a terra como névoa, armou a sua tenda nas alturas e percorreu sozinha a abóbada do céu e as profundezas do abismo. Entre todos os povos procurou um lugar de repouso, até que o Criador lhe ordenou: arma a tua tenda em Jacó e recebe a tua herança em Israel. Assim a sabedoria de Deus fez morada na história concreta de um povo, preparando a morada definitiva do Verbo entre nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 28,
+    inicio: 2,
+    fim: 7,
+    titulo: 'Perdoa ao teu próximo',
+    texto:
+        'Perdoa a ofensa ao teu próximo, e então, quando orares, os teus pecados serão perdoados: Sirácida liga, séculos antes do Pai-Nosso, o perdão recebido ao perdão concedido. Quem guarda ira contra outro homem, como poderá pedir cura ao Senhor? Quem não tem misericórdia do seu semelhante, como pedirá perdão dos próprios pecados? Lembra-te do fim, deixa de odiar, recorda os mandamentos e a aliança do Altíssimo. Perdoar não é esquecer a justiça, é recusar que o rancor governe o coração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 30,
+    inicio: 21,
+    fim: 25,
+    titulo: 'A alegria do coração',
+    texto:
+        'Não entregues a tua alma à tristeza nem te atormentes com os teus pensamentos: a alegria do coração é a vida do homem e a sua duração depende dela. Ama a tua alma, consola o teu coração e afasta a tristeza para longe, porque ela já matou muitos e não traz vantagem alguma. A inveja e a ira encurtam os dias, e a preocupação faz envelhecer antes do tempo. Sirácida ensina um cuidado sereno de si mesmo, que a fé cristã completa com a confiança na Providência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 38,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Honrar o médico',
+    texto:
+        'Honra o médico por causa das suas funções, porque também ele foi criado pelo Senhor: Sirácida une fé e medicina sem oposição. A cura vem do Altíssimo, a ciência do médico eleva a sua cabeça, e o Senhor criou os remédios da terra, que o homem sensato não despreza. Com eles o médico cura e tira a dor, e o farmacêutico prepara as misturas para que as obras de Deus não cessem na terra. Recorrer à medicina e confiar em Deus não são caminhos rivais.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SIR',
+    capitulo: 42,
+    inicio: 15,
+    fim: 25,
+    titulo: 'Louvor às obras do Senhor',
+    texto:
+        'Agora recordarei as obras do Senhor e anunciarei o que vi: o sol que ilumina todas as coisas, o abismo e o coração humano sondados por Deus, o passado e o futuro conhecidos por ele. Todas as obras do Altíssimo são desejáveis, vivem e permanecem para sempre, e todas foram feitas aos pares, uma confirmando o bem da outra. Quem se saciará de contemplar a sua glória? O louvor à criação nasce da atenção demorada: olhar bem o mundo é já começar a adorar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 1,
+    inicio: 16,
+    fim: 18,
+    titulo: 'Lavai-vos e aprendei o bem',
+    texto:
+        'Deus não se contenta com culto exterior quando a vida permanece injusta: ele manda lavar-se, afastar o mal e aprender a fazer o bem, defendendo o órfão e a viúva. A conversão, portanto, não é apenas sentimento de culpa, mas mudança concreta de conduta e de relações. '
+        'Então vem o convite surpreendente: mesmo que os pecados sejam vermelhos como escarlate, podem tornar-se brancos como a neve. A misericórdia não apaga a exigência da justiça; ela a torna possível, porque é Deus quem purifica quem se volta para ele com sinceridade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 6,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Santo, santo, santo',
+    texto:
+        'Isaías contempla o Senhor entronizado e ouve os serafins proclamarem a sua santidade, enquanto o templo se enche de fumaça e os umbrais tremem. Diante de tanta majestade, o profeta reconhece a própria impureza e a do povo, sem tentar justificar-se nem esconder-se. '
+        'A brasa que toca os seus lábios mostra que Deus purifica antes de enviar. Só depois do perdão Isaías pode responder: eis-me aqui, envia-me. A vocação nasce do encontro com o Deus santo, passa pela confissão humilde e desabrocha em disponibilidade para a missão recebida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 7,
+    inicio: 13,
+    fim: 14,
+    titulo: 'Emanuel, Deus conosco',
+    texto:
+        'Ao rei Acaz, que recusava pedir um sinal, Deus mesmo oferece a promessa: a virgem conceberá e dará à luz um filho chamado Emanuel, Deus conosco. No contexto imediato, o sinal assegurava a Judá que o Senhor não abandonaria o seu povo em meio ao medo. '
+        'A fé cristã lê esta palavra em plenitude no nascimento de Jesus, concebido pela Virgem Maria. Emanuel não é apenas um nome bonito, mas a verdade central da encarnação: Deus não salva de longe, ele entra na nossa história e permanece conosco para sempre.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 9,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Uma grande luz nas trevas',
+    texto:
+        'Ao povo que andava nas trevas resplandece uma grande luz, e a alegria volta como no tempo da colheita, porque o jugo da opressão é quebrado. A libertação anunciada não vem de um exército maior, mas do nascimento de uma criança dada por Deus. '
+        'Sobre os seus ombros repousa o principado, e ele é chamado Conselheiro admirável, Deus forte, Pai eterno, Príncipe da paz. A Igreja reconhece aqui o anúncio do Messias: o reino de Cristo cresce não pela violência, mas pela justiça e pela paz sem fim.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 11,
+    inicio: 1,
+    fim: 9,
+    titulo: 'O rebento de Jessé',
+    texto:
+        'Do tronco aparentemente morto de Jessé brota um rebento sobre o qual repousa o Espírito do Senhor, com sabedoria, entendimento, conselho, fortaleza, conhecimento e temor de Deus. O rei prometido não julgará pelas aparências, mas defenderá os pobres com justiça e equidade. '
+        'A paz que ele traz alcança até a criação: o lobo habita com o cordeiro e ninguém fará mal no monte santo. É a imagem do reino messiânico, onde a reconciliação com Deus restaura também as relações entre os homens e com toda a natureza.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 25,
+    inicio: 6,
+    fim: 9,
+    titulo: 'A morte será vencida',
+    texto:
+        'No monte do Senhor haverá um banquete para todos os povos, com vinhos finos e iguarias abundantes. Deus retirará o véu que cobre as nações, enxugará as lágrimas de todos os rostos e destruirá a morte para sempre, removendo a vergonha do seu povo. '
+        'Esta promessa sustenta a esperança cristã na ressurreição e na vida eterna. O banquete final não é fuga do mundo, mas a consumação da salvação: quem esperou no Senhor poderá dizer com alegria que ele é o Deus que salva, e nele exultará.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 40,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Consolai o meu povo',
+    texto:
+        'Depois do anúncio do exílio, abre-se a palavra de consolação: Deus fala ao coração de Jerusalém e declara que o tempo da provação chegou ao fim. Uma voz clama no deserto para preparar o caminho do Senhor, aplainando vales e montanhas diante da sua vinda. '
+        'Os evangelhos aplicam esta voz a João Batista, que prepara a chegada de Cristo chamando à conversão. Preparar o caminho continua a ser tarefa de cada cristão: remover o orgulho, corrigir as tortuosidades e deixar que a glória de Deus se manifeste na própria vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 40,
+    inicio: 28,
+    fim: 31,
+    titulo: 'Forças renovadas em Deus',
+    texto:
+        'O Senhor, criador dos confins da terra, não se cansa nem se fatiga, e a sua sabedoria é insondável. Ele dá força ao cansado e multiplica o vigor de quem já não tem energia, enquanto até os jovens tropeçam quando confiam apenas em si mesmos. '
+        'Os que esperam no Senhor renovam as forças, sobem com asas como águias, correm sem se cansar e caminham sem desfalecer. Esperar em Deus não é passividade, mas confiança perseverante que recebe, dia após dia, a graça necessária para continuar o caminho sem desistir.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 42,
+    inicio: 1,
+    fim: 4,
+    titulo: 'O Servo eleito e manso',
+    texto:
+        'Eis o Servo que Deus sustenta, o seu eleito, no qual ele se compraz e sobre quem derrama o seu Espírito para levar o direito às nações. Ele não gritará nem quebrará a cana rachada, nem apagará o pavio que ainda fumega, mas trará a justiça com fidelidade. '
+        'O evangelho de Mateus reconhece estas palavras em Jesus, manso e humilde, que acolhe os fracos sem esmagá-los. A força de Cristo não é a da imposição violenta, mas a da verdade paciente que restaura o que estava quase perdido e não desanima até o fim.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 50,
+    inicio: 4,
+    fim: 9,
+    titulo: 'O Servo que escuta e obedece',
+    texto:
+        'O Servo recebe de Deus uma língua capaz de sustentar os abatidos, porque cada manhã o Senhor desperta o seu ouvido para escutar como discípulo. Ele não se revolta nem recua, mesmo quando oferece as costas aos que o ferem e o rosto aos ultrajes e cusparadas. '
+        'A sua confiança está em Deus, que o ajuda e o justifica, por isso ele firma o rosto como pedra. Aqui se desenha a obediência de Cristo na paixão: escutar o Pai, perseverar sem vingança e entregar a própria causa nas mãos daquele que julga com justiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 52,
+    inicio: 13,
+    fim: 15,
+    titulo: 'O Servo exaltado',
+    texto:
+        'O Servo agirá com prudência e será elevado, exaltado e posto muito alto, embora o seu aspecto desfigurado tenha causado espanto a muitos. Aquele que parecia sem formosura e desprezado tornar-se-á motivo de assombro para as nações e diante dele os reis fecharão a boca. '
+        'É o paradoxo da cruz e da glória: a humilhação de Cristo não é derrota, mas caminho da exaltação. Deus revela a sua vitória não segundo os critérios do poder humano, mas pela entrega obediente que alcança povos que nunca tinham ouvido falar dele.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 53,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Ele carregou nossas dores',
+    texto:
+        'Ele tomou sobre si as nossas enfermidades e carregou as nossas dores, embora o julgássemos castigado por Deus. Foi ferido por causa das nossas transgressões e esmagado pelas nossas iniquidades; o castigo que nos traz a paz caiu sobre ele, e pelas suas chagas fomos curados. '
+        'Todos andávamos desgarrados como ovelhas, cada um pelo seu caminho, e o Senhor fez cair sobre ele a iniquidade de todos nós. A Igreja lê aqui o coração do mistério pascal: Cristo, inocente, assume o pecado alheio para reconciliar a humanidade com o Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 53,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Como cordeiro levado ao matadouro',
+    texto:
+        'Maltratado, o Servo não abriu a boca: como cordeiro levado ao matadouro e como ovelha muda diante dos tosquiadores, ele se entregou sem violência e sem engano. Cortado da terra dos vivos, foi sepultado com os ímpios, embora nunca tivesse cometido injustiça alguma. '
+        'Contudo, a sua entrega não termina na morte: ele verá a sua descendência, prolongará os seus dias e justificará muitos, carregando as suas culpas e intercedendo pelos transgressores. É a vitória do amor obediente, que transforma o sofrimento inocente em fonte de vida para todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 55,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Vinde às águas',
+    texto:
+        'Todos os que têm sede são convidados a vir às águas e a receber de graça vinho e leite, sem dinheiro e sem preço. Deus pergunta por que gastar com o que não sacia e oferece, em troca, o alimento verdadeiro que dá vida à alma. '
+        'Inclinai o ouvido e vinde a mim, escutai e vivereis: o Senhor promete uma aliança eterna, as graças firmes concedidas a Davi. A salvação é dom gratuito, mas pede escuta e acolhida; ninguém compra a graça, porém cada um é chamado a recebê-la com fome sincera.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 58,
+    inicio: 6,
+    fim: 9,
+    titulo: 'O jejum que Deus quer',
+    texto:
+        'O jejum agradável a Deus não consiste apenas em inclinar a cabeça e cobrir-se de cinza, mas em soltar as cadeias da injustiça, libertar os oprimidos, repartir o pão com o faminto e acolher em casa o pobre sem teto. '
+        'Então a luz romperá como a aurora, a cura florescerá depressa e o Senhor responderá quando o chamarmos: eis-me aqui. A penitência cristã é inseparável da caridade: quem se priva para amar mais a Deus deve tornar-se também mais atento e generoso com o irmão necessitado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 61,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Ungido para anunciar aos pobres',
+    texto:
+        'O Espírito do Senhor está sobre aquele que ele ungiu para levar a boa nova aos pobres, curar os corações feridos, anunciar liberdade aos cativos e proclamar o ano da graça do Senhor. Aos aflitos de Sião ele dá coroa em vez de cinza e óleo de alegria em vez de luto. '
+        'Jesus lê esta passagem na sinagoga de Nazaré e declara que ela se cumpre nele. A missão de Cristo, continuada pela Igreja, é consolar, libertar e restaurar, para que os redimidos sejam chamados carvalhos de justiça, plantação do Senhor para a sua glória.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ISA',
+    capitulo: 65,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Novo céu e nova terra',
+    texto:
+        'Eis que Deus cria novos céus e uma nova terra, de modo que o passado não será mais lembrado nem virá à memória. Jerusalém será criada para a alegria e o seu povo para o gozo, sem que se ouça mais voz de choro ou de clamor. '
+        'Esta promessa aponta para a consumação final, quando Deus renovará toda a criação e enxugará definitivamente as lágrimas. A esperança cristã não despreza o mundo presente: ela trabalha por ele, sabendo que o destino último da história é a alegria plena na presença do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 1,
+    inicio: 4,
+    fim: 10,
+    titulo: 'Antes de nascer, eu te conhecia',
+    texto:
+        'Antes de formar Jeremias no ventre materno, Deus já o conhecia e o consagrava profeta para as nações. O jovem objeta que não sabe falar e que é apenas uma criança, mas o Senhor manda não temer, porque estará com ele para livrá-lo. '
+        'Tocando-lhe a boca, Deus põe as suas palavras nos lábios do profeta e o constitui sobre reinos e povos, para arrancar e plantar. A vocação não depende da idade nem da eloquência, mas da iniciativa de Deus e da confiança de quem aceita ser enviado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 2,
+    inicio: 12,
+    fim: 13,
+    titulo: 'Fonte de água viva',
+    texto:
+        'Deus denuncia um duplo mal do seu povo: abandonaram a ele, fonte de água viva, para cavar cisternas rachadas que não retêm a água. A idolatria é apresentada não só como desobediência, mas como troca absurda do bem verdadeiro por substitutos que não saciam. '
+        'Também hoje o coração humano procura vida em bens passageiros, poder, prazer ou aprovação, e descobre que eles vazam. A conversão é voltar à fonte: só Deus, conhecido e amado, pode matar a sede profunda de sentido, de amor e de eternidade que habita em nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 7,
+    inicio: 3,
+    fim: 7,
+    titulo: 'Não confieis em palavras enganosas',
+    texto:
+        'À porta do templo, Jeremias adverte o povo a não confiar na repetição enganosa de que ali está o templo do Senhor, como se o lugar sagrado dispensasse a conversão. Deus pede que emendem os caminhos, pratiquem a justiça e não oprimam o estrangeiro, o órfão e a viúva. '
+        'Sem isso, não adianta invocar a casa de Deus enquanto se derrama sangue inocente e se segue outros deuses. A verdadeira religião une culto e vida: a presença de Deus no templo deve transformar a conduta fora dele, na família, no trabalho e na sociedade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 17,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Bendito quem confia no Senhor',
+    texto:
+        'Bendito o homem que confia no Senhor e nele põe a sua esperança: ele é como árvore plantada junto às águas, que estende as raízes para o ribeiro, não teme o calor e continua a dar fruto mesmo no ano da seca. '
+        'Em contraste, o coração humano é enganoso e difícil de curar, e só Deus o sonda e conhece os seus pensamentos para retribuir a cada um segundo as suas obras. A confiança em Deus não elimina as provações, mas enraíza a vida numa fonte que a seca não consegue esgotar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 18,
+    inicio: 1,
+    fim: 6,
+    titulo: 'O oleiro e o barro',
+    texto:
+        'Na casa do oleiro, Jeremias vê o vaso estragar-se nas mãos do artesão, que o refaz em outro vaso, conforme lhe parece bem. Então Deus pergunta se não poderá fazer o mesmo com a casa de Israel, pois como o barro está nas mãos do oleiro, assim o povo está nas suas mãos. '
+        'A imagem fala da soberania de Deus e também da sua paciência: ele não descarta o barro rachado, mas o trabalha de novo. Deixar-se moldar exige humildade e conversão, confiando que as mãos do Criador sabem formar em nós uma obra melhor do que os nossos planos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 20,
+    inicio: 7,
+    fim: 9,
+    titulo: 'Fogo ardente nos ossos',
+    texto:
+        'Jeremias se queixa a Deus com franqueza dolorosa: seduziste-me e eu me deixei seduzir, e a palavra do Senhor tornou-se para ele motivo de escárnio todos os dias. Cansado de anunciar violência e destruição, ele pensa em não falar mais em nome de Deus. '
+        'Mas a palavra torna-se fogo ardente encerrado nos ossos, e ele não consegue contê-la. A oração de lamentação mostra que a fé não elimina a luta interior; quem é chamado por Deus pode apresentar-lhe a própria dor, sem abandonar a missão que recebeu.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 24,
+    inicio: 6,
+    fim: 7,
+    titulo: 'Um coração para conhecer a Deus',
+    texto:
+        'Aos exilados levados para a Babilônia, Deus promete olhar com benevolência, trazê-los de volta, edificá-los e plantá-los sem mais os arrancar. Mais do que restaurar a terra, ele lhes dará um coração para conhecê-lo como o Senhor, o seu Deus. '
+        'Então eles serão o seu povo e ele será o seu Deus, porque se converterão de todo o coração. O exílio, vivido com fé, torna-se escola de conversão: Deus transforma a provação em caminho de retorno e concede interiormente aquilo que a lei sozinha não conseguia produzir.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 29,
+    inicio: 11,
+    fim: 13,
+    titulo: 'Planos de paz no exílio',
+    texto:
+        'Na carta aos exilados, Deus declara conhecer os planos que tem para o seu povo: planos de paz e não de desgraça, para dar-lhes um futuro e uma esperança. Mesmo longe da terra, eles poderão invocá-lo, orar e ser ouvidos por ele. '
+        'Procurar-me-eis e me achareis, quando me buscardes de todo o coração. A promessa não anula o tempo da espera nem promete atalhos, mas assegura que Deus não perdeu o controle da história e que a busca sincera, mesmo na provação, jamais fica sem resposta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 31,
+    inicio: 2,
+    fim: 4,
+    titulo: 'Amor eterno',
+    texto:
+        'O Senhor apareceu de longe ao seu povo e declarou: com amor eterno eu te amei, por isso continuo a atrair-te com fidelidade. Depois do deserto e do exílio, Israel será reconstruído como uma jovem que volta a dançar com tamborins entre os que festejam. '
+        'O amor de Deus não é reação passageira nem depende do mérito do povo; ele precede, sustenta e restaura. A vida espiritual começa nesta certeza: somos amados antes de responder, e é esse amor fiel que nos atrai à conversão e à alegria.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 31,
+    inicio: 31,
+    fim: 34,
+    titulo: 'A nova aliança',
+    texto:
+        'Eis que vêm dias em que o Senhor firmará uma nova aliança, diferente daquela quebrada após a saída do Egito: ele porá a sua lei no íntimo do povo e a escreverá no coração, para que todos o conheçam, do menor ao maior. '
+        'E acrescenta a promessa decisiva: perdoarei a sua iniquidade e não me lembrarei mais do seu pecado. Jesus realiza esta aliança no seu sangue, dado na última ceia e na cruz, e o Espírito Santo grava a lei do amor no coração dos batizados.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JER',
+    capitulo: 32,
+    inicio: 37,
+    fim: 40,
+    titulo: 'Um só coração e um só caminho',
+    texto:
+        'Deus promete reunir os dispersos, fazê-los habitar em segurança e ser o seu Deus, enquanto eles serão o seu povo. Ele lhes dará um só coração e um só caminho, para que o temam todos os dias, para o seu bem e o dos seus filhos. '
+        'Firmará com eles uma aliança eterna, sem deixar de lhes fazer o bem, e porá o seu temor nos corações para que não se afastem dele. A graça não apenas perdoa o passado: ela dá um coração de carne, cria unidade interior e perseverança e cura a divisão que o pecado produz.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 1,
+    inicio: 1,
+    fim: 3,
+    titulo: 'A cidade sentada na solidão',
+    texto:
+        'Como está sentada solitária a cidade outrora cheia de gente; tornou-se como viúva a que era grande entre as nações. Jerusalém chora amargamente durante a noite, sem ninguém que a console entre todos os que a amavam, e os seus amigos a traíram. '
+        'O livro das Lamentações não esconde a dor da destruição nem a disfarça com frases fáceis. A fé bíblica sabe chorar diante de Deus, nomear a perda e reconhecer as próprias culpas, sem que o lamento seja falta de fé, mas caminho de verdade e de súplica.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 2,
+    inicio: 19,
+    fim: 20,
+    titulo: 'Derrama o coração como água',
+    texto:
+        'O profeta exorta Jerusalém a levantar-se e clamar durante a noite, no princípio das vigílias, derramando o coração como água diante do Senhor e erguendo as mãos pela vida dos filhos que desfalecem de fome nas esquinas das ruas. '
+        'Depois ele mesmo se volta para Deus e lhe apresenta o sofrimento extremo do povo, perguntando se já houve dor semelhante. A oração nas horas mais escuras não é desistência: é confiar a Deus, com lágrimas e franqueza, aquilo que já não conseguimos carregar sozinhos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 19,
+    fim: 24,
+    titulo: 'Grande é a tua fidelidade',
+    texto:
+        'No meio da aflição, o orante recorda o absinto e o fel, e a sua alma se abate dentro dele. Mas é justamente ao trazer à memória a misericórdia do Senhor que renasce a esperança: as suas bondades não acabaram, as suas misericórdias não têm fim e se renovam cada manhã. '
+        'Grande é a tua fidelidade, proclama ele, e conclui que o Senhor é a sua porção, por isso nele espera. A fidelidade no luto não nega a dor; ela se apoia na memória do amor de Deus para atravessar a noite sem perder a esperança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 25,
+    fim: 33,
+    titulo: 'Bom é esperar em silêncio',
+    texto:
+        'Bom é o Senhor para os que nele esperam e para a alma que o busca; bom é aguardar em silêncio a salvação do Senhor e carregar o jugo com paciência, sentando-se só e calado quando ele o impõe. '
+        'Porque o Senhor não rejeita para sempre: se ele aflige, também se compadece segundo a grandeza do seu amor, pois não é de bom grado que humilha e entristece os filhos dos homens. O silêncio confiante não é resignação vazia, mas espera ativa em quem conhece a misericórdia divina.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 5,
+    inicio: 19,
+    fim: 22,
+    titulo: 'Restaura-nos, Senhor',
+    texto:
+        'Tu, Senhor, permaneces eternamente e o teu trono subsiste de geração em geração, confessa o povo ao fim das lamentações. Mesmo sem entender o prolongamento do abandono, ele se volta para Deus e pede: converte-nos a ti e nos converteremos, renova os nossos dias como outrora. '
+        'O livro termina sem resposta imediata e até com o temor de uma rejeição total, mas a última palavra é oração. Assim também a nossa fé pode terminar um dia de dor não com explicações, mas com o pedido humilde de restauração dirigido a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 1,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Confessar a justiça de Deus',
+    texto:
+        'Os exilados confessam que ao Senhor pertence a justiça, enquanto a eles cabe a vergonha no rosto, porque pecaram contra Deus, desobedeceram à sua voz e não caminharam nos mandamentos que ele lhes tinha dado para a vida. '
+        'Esta confissão coletiva é o primeiro passo da restauração: em vez de acusar Deus ou culpar apenas os outros, o povo reconhece a própria responsabilidade. A penitência verdadeira começa quando deixamos as desculpas e nomeamos o pecado diante da misericórdia que pode perdoá-lo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 3,
+    inicio: 9,
+    fim: 14,
+    titulo: 'Escuta, Israel, a sabedoria',
+    texto:
+        'Escuta, Israel, os mandamentos da vida e presta atenção para aprenderes a prudência, pergunta o profeta ao povo envelhecido em terra estrangeira. A causa do exílio é apresentada com clareza: abandonaram a fonte da sabedoria e não andaram pelo caminho de Deus. '
+        'Se tivessem seguido esse caminho, habitariam em paz para sempre. Aprender onde está a prudência, a força e a inteligência é aprender também onde estão a vida longa, a luz dos olhos e a paz, porque a sabedoria e a obediência a Deus caminham juntas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 3,
+    inicio: 32,
+    fim: 37,
+    titulo: 'A Sabedoria apareceu na terra',
+    texto:
+        'Aquele que sabe tudo conhece a sabedoria e a entregou a Jacó, seu servo, e a Israel, seu amado. Ela é o livro dos mandamentos de Deus e a lei que subsiste eternamente: quem a guarda alcança a vida, quem a abandona caminha para a morte. '
+        'Depois disso, ela apareceu na terra e conviveu com os homens. A tradição cristã contempla aqui um anúncio da Palavra eterna que se fez carne em Jesus Cristo, sabedoria de Deus encarnada, que veio habitar entre nós para nos conduzir ao Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 4,
+    inicio: 21,
+    fim: 29,
+    titulo: 'Coragem, filhos',
+    texto:
+        'Coragem, filhos, clamai a Deus e ele vos livrará da opressão e da mão dos inimigos, consola Jerusalém aos exilados. Ela reconhece que os viu partir com choro e luto, mas confia que Deus os devolverá com alegria e glória para sempre. '
+        'Assim como os corações se desviaram para longe de Deus, agora devem voltar e procurá-lo com empenho redobrado. A consolação bíblica não promete ausência de sofrimento, mas chama à conversão perseverante, certa de que quem salvou uma vez continuará a salvar o seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 5,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Veste a glória de Deus',
+    texto:
+        'Jerusalém é convidada a despir o vestido do luto e da aflição e a revestir-se para sempre do esplendor da glória que vem de Deus, cobrindo-se com o manto da justiça e pondo na cabeça a coroa da glória do Eterno. '
+        'Deus mostrará o seu esplendor a tudo o que existe debaixo do céu, e ela será chamada pelo nome da paz da justiça e da glória da piedade. Levanta-te e olha para o oriente: os filhos dispersos retornam reunidos pela palavra do Santo, cheios de alegria.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 1,
+    inicio: 26,
+    fim: 28,
+    titulo: 'A glória sobre o trono',
+    texto:
+        'No exílio, longe do templo de Jerusalém, Ezequiel contempla a glória do Senhor acima de um trono, cercada de esplendor e de fogo. A visão ensina que Deus não ficou preso a um lugar nem foi vencido pela derrota do seu povo. Ele continua a reinar sobre a história e acompanha os deportados na terra estrangeira. Diante dessa majestade, o profeta cai com o rosto por terra: a adoração começa no reconhecimento humilde de quem Deus é.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 3,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Sentinela da casa de Israel',
+    texto:
+        'Deus constitui Ezequiel como sentinela, encarregado de avisar o povo do perigo que o pecado traz. A responsabilidade do profeta é anunciar com fidelidade, sem suavizar a palavra para agradar nem endurecê-la por conta própria. Quem escuta o aviso e se converte encontra vida; quem o recusa assume as consequências da própria escolha. Também hoje, corrigir um irmão com caridade e verdade é obra de misericórdia, e calar por comodidade pode ser omissão grave.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 18,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Deus quer a conversão',
+    texto:
+        'Contra a ideia de que o passado condena sem remédio, o Senhor afirma que o ímpio que se arrepende e pratica a justiça viverá. Deus declara não ter prazer na morte de quem peca, mas sim em que ele se converta e viva. É um dos textos mais luminosos do Antigo Testamento sobre a misericórdia divina e a responsabilidade pessoal. Ninguém está preso para sempre ao mal que fez: a porta do arrependimento permanece aberta enquanto houver vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 33,
+    inicio: 11,
+    fim: 11,
+    titulo: 'Não quero a morte do ímpio',
+    texto:
+        'Com juramento solene, o Senhor repete que não deseja a morte do ímpio, mas a sua conversão e a sua vida. O apelo «convertei-vos, convertei-vos» mostra um Deus que insiste, chama e espera, sem se cansar do pecador. A tradição cristã lê aqui o coração do Pai que Jesus revela nas parábolas da misericórdia. Desesperar da própria salvação seria desconfiar dessa palavra; o caminho certo é voltar-se para Deus com confiança e começar de novo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 34,
+    inicio: 11,
+    fim: 16,
+    titulo: 'Eu mesmo apascentarei as minhas ovelhas',
+    texto:
+        'Diante dos pastores infiéis que exploraram o rebanho, Deus promete cuidar pessoalmente das suas ovelhas: procurar a perdida, reconduzir a desgarrada, ligar a ferida e fortalecer a fraca. A promessa cumpre-se em Cristo, o Bom Pastor que conhece as suas ovelhas e dá a vida por elas. O texto também julga quem exerce autoridade na Igreja e na sociedade: governar é servir, proteger os fracos e prestar contas a Deus pelo rebanho confiado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 36,
+    inicio: 25,
+    fim: 27,
+    titulo: 'Coração novo',
+    texto:
+        'O Senhor promete aspergir água pura sobre o seu povo, dar-lhe um coração novo e infundir nele o seu Espírito, tirando o coração de pedra. É a grande profecia da renovação interior, que a Igreja reconhece cumprida no Batismo e na vida da graça. Deus não se contenta com uma reforma exterior: quer transformar a raiz dos desejos, para que a obediência nasça do amor. Quem recebe o Espírito aprende a andar nos caminhos do Senhor com liberdade de filho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 37,
+    inicio: 4,
+    fim: 10,
+    titulo: 'Os ossos secos revivem',
+    texto:
+        'Num vale cheio de ossos ressequidos, Ezequiel profetiza e vê tendões, carne e pele formarem-se, até que o espírito entra nos corpos e eles se levantam como um grande exército. A imagem anuncia, primeiro, a restauração de Israel após o exílio, quando tudo parecia perdido. A fé cristã lê também aqui um sinal da ressurreição dos mortos e da força do Espírito que vivifica. Para Deus, nenhuma situação é definitiva demais: ele faz brotar vida onde só havia sepultura.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 37,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Abrirei os vossos sepulcros',
+    texto:
+        'O Senhor promete abrir os sepulcros do seu povo, fazê-lo sair deles e pôr nele o seu Espírito, para que viva e reconheça quem o salvou. No contexto, trata-se do regresso do exílio, descrito como uma verdadeira ressurreição nacional. A Igreja, porém, sempre viu nestas palavras um anúncio mais profundo da ressurreição final, realizada em Cristo e prometida aos que nele creem. A esperança cristã não é um desejo vago: apoia-se na palavra fiel de Deus que cumpre o que promete.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EZK',
+    capitulo: 47,
+    inicio: 1,
+    fim: 9,
+    titulo: 'O rio que sai do templo',
+    texto:
+        'Da soleira do templo novo brota um rio que cresce sem afluentes, desce ao vale e torna saudáveis até as águas do mar Morto, fazendo viver tudo por onde passa. É imagem da graça de Deus que se derrama a partir da sua presença e renova a criação inteira. A tradição cristã liga este rio às águas do Batismo e ao rio da vida do Apocalipse. Onde Deus habita, a esterilidade cede lugar à fecundidade e à vida abundante.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 1,
+    inicio: 8,
+    fim: 16,
+    titulo: 'Fidelidade na corte estrangeira',
+    texto:
+        'Jovem deportado para a Babilônia, Daniel decide no coração não se contaminar com a comida do rei e pede, com respeito e firmeza, um regime simples de legumes e água. Deus abençoa a sua fidelidade e a dos companheiros, que aparecem mais saudáveis e sábios que os demais. O episódio ensina que é possível viver num ambiente estranho à fé sem renunciar às próprias convicções. A coerência serena, sem arrogância, costuma abrir portas que a imposição não abre.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 2,
+    inicio: 44,
+    fim: 45,
+    titulo: 'O reino que não passará',
+    texto:
+        'Ao interpretar o sonho da estátua, Daniel anuncia que o Deus do céu suscitará um reino que jamais será destruído e que esmagará os impérios humanos, permanecendo para sempre. A pedra cortada sem mão de homem aponta, na leitura cristã, para Cristo e para o Reino que ele inaugura. Os poderes deste mundo sucedem-se e caem, mas o desígnio de Deus avança com segurança. Esta certeza sustenta os crentes em tempos de instabilidade: a última palavra da história pertence ao Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 3,
+    inicio: 16,
+    fim: 18,
+    titulo: 'Mesmo que ele não nos livre',
+    texto:
+        'Diante da ameaça da fornalha, os três jovens confessam que Deus pode livrá-los, mas acrescentam: mesmo que não o faça, não adorarão a estátua do rei. É uma das mais belas profissões de fé da Escritura, porque confia em Deus sem lhe impor condições. A fé madura não é uma troca de favores, e sim adesão fiel na alegria e na prova. Os mártires de todos os séculos aprenderam aqui a preferir a verdade à própria vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 5,
+    inicio: 25,
+    fim: 28,
+    titulo: 'Pesado na balança',
+    texto:
+        'Durante o banquete sacrílego de Baltasar, uma mão escreve na parede palavras que Daniel interpreta: o reino foi contado, pesado na balança e achado em falta, e será entregue a outros. O episódio adverte contra o orgulho que profana o que é santo e vive como se não houvesse juízo. Deus pesa as obras humanas com justiça perfeita, e nenhuma grandeza terrena escapa ao seu olhar. A sabedoria está em viver cada dia como quem prestará contas ao Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 6,
+    inicio: 22,
+    fim: 23,
+    titulo: 'Deus fechou a boca dos leões',
+    texto:
+        'Lançado na cova por causa da sua oração fiel, Daniel é protegido pelo anjo de Deus, que fecha a boca dos leões, e sai ileso porque confiou no seu Senhor. O rei pagão reconhece então a inocência do profeta e a grandeza do Deus vivo. A cena tornou-se imagem clássica da providência que guarda os justos no meio do perigo. Nem sempre Deus livra da prova, mas nunca abandona quem nele confia, e a fidelidade silenciosa acaba por dar testemunho diante de todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 7,
+    inicio: 13,
+    fim: 14,
+    titulo: 'O Filho do Homem',
+    texto:
+        'Na visão noturna, Daniel contempla alguém como um filho de homem que vem com as nuvens do céu e recebe do Ancião de dias domínio, honra e um reino eterno, servido por todos os povos. Jesus assumirá para si este título, Filho do Homem, unindo a humildade da sua condição humana à glória do juiz e rei universal. O reino de Cristo não se impõe pela violência dos impérios, mas pela verdade e pelo amor que servem até ao fim.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 9,
+    inicio: 24,
+    fim: 27,
+    titulo: 'As setenta semanas',
+    texto:
+        'Em resposta à oração penitente de Daniel, o anjo Gabriel anuncia um tempo determinado para pôr fim à transgressão, expiar a iniquidade e trazer a justiça eterna, com a vinda de um Ungido. A tradição cristã leu tradicionalmente esta profecia em chave messiânica, vendo nela um anúncio do tempo de Cristo e da sua obra redentora. Os números pedem leitura sóbria, sem cálculos curiosos: o centro da mensagem é que Deus conduz a história e cumpre, no seu tempo, a salvação prometida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'DAG',
+    capitulo: 12,
+    inicio: 2,
+    fim: 3,
+    titulo: 'Muitos despertarão do pó',
+    texto:
+        'No fim do livro, Daniel recebe a promessa de que muitos dos que dormem no pó da terra despertarão, uns para a vida eterna e outros para a vergonha, enquanto os sábios brilharão como o firmamento. É um dos textos mais claros do Antigo Testamento sobre a ressurreição dos mortos e o juízo final. A fé cristã recebe esta esperança e a vê confirmada na ressurreição de Cristo, primícia dos que dormem. Viver na justiça é preparar-se para esse amanhecer definitivo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 6,
+    inicio: 6,
+    fim: 6,
+    titulo: 'Misericórdia quero',
+    texto:
+        'O Senhor declara querer misericórdia e não sacrifício, conhecimento de Deus mais do que holocaustos. Jesus citará esta palavra duas vezes, para ensinar que o culto sem amor ao próximo se torna vazio e até ofensivo. Deus não rejeita a liturgia, mas exige que ela nasça de um coração convertido e se traduza em obras de compaixão. Conhecer a Deus, na linguagem bíblica, é amá-lo e viver segundo a sua vontade, sobretudo no cuidado pelos mais fracos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 11,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Com laços de amor os atraí',
+    texto:
+        'Deus recorda Israel criança, chamado do Egito, ensinado a andar, curado e atraído com laços de amor e cordas de ternura, como quem ergue um menino ao rosto. O evangelista Mateus aplicará o chamado do Egito a Jesus, novo Israel que recapitula a história do povo. O texto revela um Deus Pai de coração comovido, que não desiste dos filhos mesmo quando eles se afastam. A memória do amor recebido é o melhor remédio contra a ingratidão e o esquecimento espiritual.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 1,
+    inicio: 13,
+    fim: 14,
+    titulo: 'Um jejum santo',
+    texto:
+        'Diante da devastação causada pelos gafanhotos, Joel convoca sacerdotes e povo a vestir luto, jejuar e clamar ao Senhor em assembleia solene. A calamidade é lida como chamado à penitência, e não apenas como azar a lamentar. A Igreja conserva esta sabedoria nas suas liturgias de súplica e nos tempos de jejum e conversão. Quando a comunidade reconhece a sua fragilidade e se volta unida para Deus, a crise torna-se ocasião de graça e de recomeço.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 2,
+    inicio: 12,
+    fim: 13,
+    titulo: 'Rasgai o coração',
+    texto:
+        '«Convertei-vos a mim de todo o coração, com jejum, choro e luto; rasgai o coração e não as vestes», proclama o Senhor por Joel, porque ele é clemente, misericordioso e tardio em irar-se. A Igreja proclama este texto na Quarta-feira de Cinzas, no início da Quaresma, como programa de conversão verdadeira. Deus não se contenta com gestos exteriores: quer a mudança interior que depois se exprime em obras. E quem se volta para ele descobre sempre um Pai pronto a perdoar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 5,
+    inicio: 21,
+    fim: 24,
+    titulo: 'Corra a justiça como um rio',
+    texto:
+        'Amós denuncia um culto solene que convive com a opressão dos pobres: Deus rejeita festas, ofertas e cânticos quando falta a justiça, e pede que o direito corra como as águas e a justiça como um rio perene. A religião verdadeira não separa adoração e vida social, porque o mesmo Deus que recebe o louvor defende o órfão, a viúva e o estrangeiro. Sem justiça e caridade concretas, a piedade torna-se ruído; com elas, o culto agrada ao Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 9,
+    inicio: 11,
+    fim: 12,
+    titulo: 'A tenda de Davi reerguida',
+    texto:
+        'Depois de tantas palavras de juízo, Amós termina com uma promessa: Deus reerguerá a tenda caída de Davi, reparará as suas brechas e a levantará como nos dias antigos. Os apóstolos citarão esta profecia no concílio de Jerusalém para mostrar que a entrada dos gentios na Igreja estava anunciada nas Escrituras. A restauração do reino davídico cumpre-se em Cristo, filho de Davi, que reúne judeus e pagãos num só povo. Deus sabe reconstruir o que o pecado arruinou.',
+  ),
+  ComentarioVersiculo(
+    livro: 'OBA',
+    capitulo: 1,
+    inicio: 3,
+    fim: 4,
+    titulo: 'A soberba de Edom',
+    texto:
+        'Abdias anuncia o juízo sobre Edom, que se julgava inexpugnável nas fendas das rochas e dizia no coração: quem me derrubará? O Senhor responde que, mesmo voando alto como a águia e pondo o ninho entre as estrelas, de lá será precipitado. A palavra condena toda a soberba que se apoia na própria segurança e despreza o irmão em desgraça. A humildade reconhece que tudo é dom, e que só Deus é refúgio verdadeiramente seguro para a vida humana.',
+  ),
+  ComentarioVersiculo(
+    livro: 'OBA',
+    capitulo: 1,
+    inicio: 21,
+    fim: 21,
+    titulo: 'O reino será do Senhor',
+    texto:
+        'O pequeno livro de Abdias termina com uma afirmação solene: salvadores subirão ao monte Sião e o reino será do Senhor. Depois do juízo sobre a violência de Edom contra o irmão Jacó, a última palavra não é a vingança humana, mas a soberania de Deus que restabelece a justiça. A esperança cristã reconhece aqui um anúncio do Reino de Cristo, que vencerá definitivamente o mal. Consola saber que a história não termina nas mãos dos violentos, mas nas mãos de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 3,
+    inicio: 5,
+    fim: 10,
+    titulo: 'Nínive se converte',
+    texto:
+        'À pregação de Jonas, os ninivitas creem em Deus, proclamam jejum, vestem-se de saco e o próprio rei desce do trono para fazer penitência, afastando-se da violência. Vendo a conversão sincera, Deus revoga o castigo anunciado, porque o seu desejo é salvar e não destruir. O episódio mostra que nenhum povo está fora do alcance da misericórdia, nem mesmo a capital inimiga de Israel. Jesus apresentará os ninivitas como exemplo de penitência para a sua própria geração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 4,
+    inicio: 10,
+    fim: 11,
+    titulo: 'Não hei de ter compaixão?',
+    texto:
+        'Jonas irrita-se porque Deus perdoou Nínive e entristece-se pela planta que secou, mas não se comove com uma cidade inteira de pessoas e animais. O Senhor corrige o profeta com uma pergunta que encerra o livro e interpela cada leitor: se Jonas teve pena de uma planta, não terá Deus compaixão de tantos homens? A misericórdia divina é mais larga que os nossos ressentimentos e fronteiras. Aprender a alegrar-se com a salvação dos outros é sinal de coração convertido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 5,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Belém, de ti sairá o pastor',
+    texto:
+        'Miqueias anuncia que de Belém Efrata, pequena entre as aldeias de Judá, sairá aquele que há de reinar em Israel, cujas origens remontam aos dias antigos, e que apascentará o rebanho na força do Senhor. Os escribas citarão esta profecia a Herodes para indicar onde nasceria o Cristo, e o evangelho confirma o seu cumprimento no nascimento de Jesus. Deus escolhe a pequenez de Belém para confundir a grandeza humana: o Salvador vem como pastor humilde, e a sua paz alcança os confins da terra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 6,
+    inicio: 8,
+    fim: 8,
+    titulo: 'Praticar a justiça e amar a misericórdia',
+    texto:
+        'À pergunta sobre o que Deus espera, Miqueias responde com um resumo luminoso da vida religiosa: praticar a justiça, amar a misericórdia e andar humildemente com o teu Deus. Não se trata de multiplicar ofertas para comprar o favor divino, mas de uma existência inteira orientada pelo bem e pela humildade. Justiça sem misericórdia endurece; misericórdia sem justiça dissolve-se; ambas, vividas diante de Deus, formam o discípulo. É um programa simples de memorizar e exigente de cumprir todos os dias.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 1,
+    inicio: 2,
+    fim: 3,
+    titulo: 'Lento para a ira',
+    texto:
+        'Naum descreve o Senhor como Deus zeloso e vingador contra os adversários, mas ao mesmo tempo lento para a ira e grande em poder, que não deixa impune o culpado. As duas faces pertencem ao mesmo Deus santo: a sua paciência é real e longa, mas a injustiça obstinada não terá a última palavra. Para os oprimidos, isto é consolo; para quem pratica o mal, é aviso sério de conversão enquanto há tempo. A misericórdia de Deus nunca é cumplicidade com o pecado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 1,
+    inicio: 7,
+    fim: 7,
+    titulo: 'Refúgio no dia da angústia',
+    texto:
+        'No meio de um oráculo contra Nínive, Naum proclama que o Senhor é bom, fortaleza no dia da angústia, e conhece os que nele se refugiam. Deus não é indiferente ao sofrimento dos oprimidos: ele vê, conhece pelo nome e protege quem confia. A mesma justiça que derruba o império violento consola as suas vítimas e lhes devolve a esperança. Em qualquer tribulação, o crente pode repetir esta palavra com confiança, certo de que o Senhor conhece os seus e não os abandona.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 4,
+    fim: 4,
+    titulo: 'O justo viverá pela fé',
+    texto:
+        'Em contraste com o orgulhoso de alma inchada, Habacuc proclama que o justo viverá pela sua fé, isto é, pela fidelidade confiante em Deus mesmo quando a justiça parece tardar. São Paulo citará esta frase como chave da vida cristã: somos justificados pela fé em Cristo e por ela perseveramos. A fé não é otimismo superficial, mas apoio firme na palavra de Deus no meio da escuridão. Quem crê aprende a esperar o tempo do Senhor sem desistir do bem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 3,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Alegrar-me-ei no Senhor',
+    texto:
+        'Mesmo que a figueira não floresça, falte o fruto da videira e os campos nada produzam, Habacuc decide alegrar-se no Senhor e exultar no Deus da sua salvação, que lhe dá pés como os da corça. É a alegria da fé madura, que não depende das circunstâncias nem da prosperidade visível. O profeta não nega a escassez, mas coloca a sua confiança acima dela. Este cântico ensina os cristãos a louvar também na provação, certos de que Deus permanece e basta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 2,
+    inicio: 3,
+    fim: 3,
+    titulo: 'Buscai o Senhor, humildes da terra',
+    texto:
+        'Sofonias convoca os humildes da terra, que cumprem os preceitos do Senhor, a buscar a justiça e a humildade, para encontrarem abrigo no dia da ira. A salvação não pertence aos poderosos autossuficientes, mas ao resto humilde que confia em Deus e pratica o bem. Jesus proclamará bem-aventurados os pobres de espírito e os mansos, na mesma linha desta profecia. A humildade não é fraqueza: é a verdade sobre nós mesmos diante de Deus, que abre espaço para a sua graça agir.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 3,
+    inicio: 17,
+    fim: 17,
+    titulo: 'Ele se alegrará por ti',
+    texto:
+        'Sofonias anuncia que o Senhor, Deus poderoso no meio do seu povo, salvará, exultará de alegria por ele, renovará o seu amor e se alegrará com cânticos. É uma das imagens mais ternas da Escritura: Deus não apenas perdoa, mas celebra a salvação dos seus filhos como numa festa. A tradição cristã contempla aqui o amor do Pai revelado em Cristo, que faz festa pelo filho que volta. Saber-se amado assim cura o medo e devolve a coragem de recomeçar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 1,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Considerai os vossos caminhos',
+    texto:
+        'Ageu interpela os regressados do exílio que construíam as próprias casas enquanto a casa de Deus permanecia em ruínas, e convida-os a considerar os seus caminhos e a subir ao monte para reedificar o templo. O profeta liga a esterilidade dos esforços humanos à desordem das prioridades: quando Deus fica para depois, tudo o resto perde sentido. A palavra continua atual para quem adia a vida espiritual em nome de urgências menores. Pôr Deus em primeiro lugar ordena e fecunda todo o resto.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 9,
+    fim: 9,
+    titulo: 'A glória da casa futura',
+    texto:
+        'Aos que desanimavam comparando o templo reconstruído com a glória do antigo, Ageu promete que a glória da casa futura será maior que a da primeira, e que ali Deus dará a paz. A tradição cristã vê o cumprimento pleno desta promessa em Cristo, presença definitiva de Deus entre os homens, maior que qualquer templo de pedra. Também as nossas obras modestas, feitas com fidelidade, participam de uma glória que ainda não vemos. Deus não despreza os começos pequenos de quem o serve.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 9,
+    inicio: 9,
+    fim: 9,
+    titulo: 'O rei humilde sobre um jumentinho',
+    texto:
+        'Zacarias convida a filha de Sião a exultar, porque o seu rei vem justo e salvador, humilde e montado num jumentinho, filho de jumenta. Os evangelhos reconhecem o cumprimento desta profecia na entrada de Jesus em Jerusalém, aclamado pela multidão com ramos e hosanas. O Messias não entra como conquistador violento, mas como rei manso que traz a paz e desarma os carros de guerra. Segui-lo é aprender a sua mansidão e a sua forma de reinar servindo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 12,
+    inicio: 10,
+    fim: 10,
+    titulo: 'Olharão para aquele que traspassaram',
+    texto:
+        'Zacarias anuncia que Deus derramará sobre a casa de Davi um espírito de graça e de súplica, e olharão para aquele que traspassaram, chorando por ele como por um filho único. São João cita esta palavra diante de Cristo crucificado, cujo lado foi aberto pela lança. A contemplação do Crucificado, com arrependimento e amor, é fonte de conversão e de vida nova para a Igreja. Quem olha para a cruz com fé descobre ao mesmo tempo a gravidade do pecado e a imensidão do amor que o vence.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 1,
+    inicio: 11,
+    fim: 11,
+    titulo: 'Uma oferta pura',
+    texto:
+        'Malaquias anuncia que, do nascer ao pôr do sol, o nome do Senhor será grande entre as nações e em todo o lugar se oferecerá incenso e uma oferta pura. A leitura tradicional da Igreja viu aqui, com sobriedade, um anúncio do culto universal da nova aliança, centrado no sacrifício de Cristo celebrado entre os povos. Deus não se deixa encerrar num só lugar nem num só povo: o seu desígnio é reunir todas as nações na adoração verdadeira, em espírito e verdade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 3,
+    inicio: 1,
+    fim: 1,
+    titulo: 'Eis que envio o meu mensageiro',
+    texto:
+        'O Senhor anuncia que enviará o seu mensageiro para preparar o caminho diante dele, e que o Senhor a quem buscam virá de repente ao seu templo. Jesus aplicará esta palavra a João Batista, o precursor que preparou os corações para a vinda do Messias com o batismo de penitência. Deus costuma preparar as suas grandes obras com tempos de conversão e de espera vigilante. Também cada Advento, a Igreja escuta este anúncio e dispõe o coração para acolher o Senhor que vem.',
   ),
   ComentarioVersiculo(
     livro: 'MAT',

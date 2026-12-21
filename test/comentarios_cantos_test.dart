@@ -17,14 +17,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('comentários da Bíblia', () {
-    test('segunda leva cobre 30 livros além dos Evangelhos', () {
-      expect(livrosComComentario.length, 30);
+    test('terceira leva cobre os 73 livros', () {
+      expect(livrosComComentario.length, 73);
       expect(
         livrosComComentario,
-        containsAll(['GEN', 'EXO', 'PSA', 'MAT', 'ACT', 'ROM', 'HEB', 'REV']),
+        containsAll(['GEN', 'DEU', 'PSA', 'ISA', 'EZK', 'MAL', 'MAT', 'ACT', 'ROM', 'HEB', 'REV']),
       );
-      expect(comentariosBiblia.length, greaterThanOrEqualTo(490));
-      expect(versiculosComComentario, greaterThan(3800));
+      expect(comentariosBiblia.length, greaterThanOrEqualTo(840));
+      expect(versiculosComComentario, greaterThan(5500));
       for (final livro in ['MAT', 'MRK', 'LUK', 'JHN']) {
         expect(
           comentariosBiblia.where((c) => c.livro == livro).length,

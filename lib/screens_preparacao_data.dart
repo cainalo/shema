@@ -36,7 +36,9 @@ class _ChipVidro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cor = selecionado ? corSelecionado : ShemaColors.superficie;
+    final cor = selecionado
+        ? corSelecionado
+        : ShemaColors.superficieLimpa;
     final frente = selecionado
         ? corTextoSobre(corSelecionado)
         : ShemaColors.marfim;
@@ -54,8 +56,10 @@ class _ChipVidro extends StatelessWidget {
             decoration: decoracaoVidro(
               cor: cor,
               raio: raio,
-              alphaTopo: selecionado ? .94 : .60,
-              alphaBase: selecionado ? .84 : .44,
+              // Selecionado preenchido chapado, como o chip
+              // das intenções; demais na superfície escura.
+              alphaTopo: selecionado ? null : .88,
+              alphaBase: selecionado ? null : .88,
               elevacao: selecionado ? 1.15 : .55,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

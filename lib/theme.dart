@@ -1,4 +1,4 @@
-/// Identidade visual do Shemá: noite profunda e dourado luminoso, na
+/// Identidade visual do Dabar: noite profunda e dourado luminoso, na
 /// linguagem frontal dos ícones — traço firme, cor chapada, figuras
 /// simples de frente, arco e halo. Inspiração só de linguagem associada
 /// às obras do Kiko Argüello; nenhuma obra, ícone ou texto é copiado,
@@ -20,6 +20,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 
 import 'marca.dart';
@@ -86,7 +87,319 @@ bool estiloLimpoAtivo = true;
 /// Folga que as páginas principais reservam embaixo para a barra
 /// inferior flutuante: o conteúdo rola por baixo dela (translúcida)
 /// e o último item para acima dela com esta folga dentro da lista.
-const folgaBarraInferior = 84.0;
+const folgaBarraInferior = 96.0;
+
+/// Sombra em degradê nas duas pontas de uma rolagem vertical: os
+/// elementos passam por baixo dos elementos flutuantes do topo e
+/// da barra inferior, sumindo aos poucos na sombra natural das
+/// bordas, em cima e embaixo.
+///
+/// Degradê suave, com a sombra do topo um pouco mais presente
+/// atrás dos filtros (ajuste do Cainã, 2026-12-21, depois de
+/// aprovar os cards passando atrás dos flutuantes): sem essa
+/// sombra os elementos flutuando ficavam estranhos sobre os
+/// cards. Transição espalhada em várias paradas, para o
+/// conteúdo continuar visível passando por baixo — o topo um
+/// fio mais leve que a base, onde a barra inferior pede um
+/// pouco mais de sombra para o conteúdo não brigar com ela.
+class DegradeRolagem extends StatelessWidget {
+  const DegradeRolagem({
+    super.key,
+    required this.child,
+    this.alturaTopo = 56,
+    this.alturaBase = 84,
+  });
+  final Widget child;
+  final double alturaTopo;
+  final double alturaBase;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget faixa(double altura, bool topo) => IgnorePointer(
+      child: Container(
+        height: altura,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: topo ? Alignment.topCenter : Alignment.bottomCenter,
+            end: topo ? Alignment.bottomCenter : Alignment.topCenter,
+            colors: [
+              for (final alfa
+                  in topo
+                      ? const [.44, .32, .20, .09, 0.0]
+                      : const [.58, .43, .27, .12, 0.0])
+                ShemaColors.fundoLimpo.withValues(alpha: alfa),
+            ],
+            stops: const [0, .24, .48, .72, 1],
+          ),
+        ),
+      ),
+    );
+    return Stack(
+      children: [
+        // Toda rolagem vertical com degradê alimenta a regra dos
+        // flutuantes que somem e voltam (ver [cabecalhoPaginaVisivel]).
+        NotificationListener<ScrollNotification>(
+          onNotification: _ouvirRolagemCabecalho,
+          child: child,
+        ),
+        Positioned(left: 0, right: 0, top: 0, child: faixa(alturaTopo, true)),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: faixa(alturaBase, false),
+        ),
+      ],
+    );
+  }
+}
+
+/// Regra do Cainã para o app inteiro (2026-12-21, correção
+/// que substitui a anterior): os elementos gerais do app —
+/// logo Dabar, perfil, configurações e barra inferior — ficam
+/// **sempre visíveis**. Quem recolhe é o cabeçalho da própria
+/// página: título, filtros/categorias e botões da página
+/// recolhem ao rolar para cima (conteúdo subindo) e voltam ao
+/// rolar para baixo; os cards passam por trás da logo, do
+/// perfil e das configurações. Todos os cabeçalhos de página
+/// ouvem este sinal, alimentado pelas notificações de rolagem
+/// vertical do [DegradeRolagem]. Gesto lateral (troca de
+/// página) não mexe aqui.
+final cabecalhoPaginaVisivel = ValueNotifier<bool>(true);
+
+ScrollDirection _ultimaDirecaoRolagem = ScrollDirection.idle;
+
+bool _ouvirRolagemCabecalho(ScrollNotification n) {
+  if (n.metrics.axis != Axis.vertical) return false;
+  if (n is UserScrollNotification) {
+    _ultimaDirecaoRolagem = n.direction;
+    if (n.direction == ScrollDirection.forward) {
+      cabecalhoPaginaVisivel.value = true;
+    } else if (n.direction == ScrollDirection.reverse &&
+        n.metrics.pixels > 24) {
+      cabecalhoPaginaVisivel.value = false;
+    }
+  } else if (n is ScrollUpdateNotification) {
+    if (n.metrics.pixels <= 0) {
+      cabecalhoPaginaVisivel.value = true;
+    } else if (_ultimaDirecaoRolagem == ScrollDirection.reverse &&
+        n.metrics.pixels > 24) {
+      cabecalhoPaginaVisivel.value = false;
+    }
+  } else if (n is ScrollEndNotification) {
+    _ultimaDirecaoRolagem = ScrollDirection.idle;
+    if (n.metrics.pixels <= 0) cabecalhoPaginaVisivel.value = true;
+  }
+  return false;
+}
+
+/// Cabeçalho/botão da página que recolhe ao rolar para cima
+/// (conteúdo subindo) e volta ao rolar para baixo, no lugar
+/// dele — desvanece e desliza um fio para fora, sem receber
+/// toque enquanto recolhido. Continua na árvore, então a
+/// folga da lista não muda e nada pula. A casca do app
+/// (logo, perfil, configurações, barra inferior) não usa
+/// isto: fica sempre visível.
+class CabecalhoQueRecolhe extends StatelessWidget {
+  const CabecalhoQueRecolhe({
+    super.key,
+    required this.child,
+    this.paraBaixo = false,
+  });
+
+  final Widget child;
+
+  /// Botão da base da página: recolhe deslizando para baixo
+  /// em vez de para cima.
+  final bool paraBaixo;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: cabecalhoPaginaVisivel,
+      builder: (context, visivel, filho) => IgnorePointer(
+        ignoring: !visivel,
+        child: AnimatedSlide(
+          offset: visivel ? Offset.zero : Offset(0, paraBaixo ? .45 : -.45),
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOut,
+          child: AnimatedOpacity(
+            opacity: visivel ? 1 : 0,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOut,
+            child: filho,
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Rolagem de página com cabeçalho que recolhe (correção do
+/// Cainã, 2026-12-21): título, filtros/categorias e botões da
+/// página recolhem ao rolar para cima (conteúdo subindo) e
+/// voltam ao rolar para baixo. A lista ocupa a tela inteira —
+/// os cards passam por trás do cabeçalho da página e também
+/// por trás da logo, do perfil e das configurações, que ficam
+/// sempre visíveis. A altura do [topo] e da [base] é medida e
+/// entregue como folga, para o primeiro e o último item
+/// nascerem inteiros abaixo/acima deles.
+class RolagemFlutuante extends StatefulWidget {
+  const RolagemFlutuante({
+    super.key,
+    required this.builder,
+    this.topo,
+    this.base,
+    this.margem = 18,
+    this.deslocTopo = 8,
+    this.deslocBase = 18,
+    this.respiroTopo = 8,
+    this.respiroBase = 12,
+    this.folgaTopoInicial = 120,
+    this.folgaBaseInicial = folgaBarraInferior,
+  });
+
+  /// Constrói a rolagem com as folgas: o conteúdo usa
+  /// `folgaTopo`/`folgaBase` como padding da lista.
+  final Widget Function(
+    BuildContext context,
+    double folgaTopo,
+    double folgaBase,
+  )
+  builder;
+
+  /// Título, filtros e categorias da página: recolhem ao
+  /// rolar para cima e voltam ao rolar para baixo.
+  final Widget? topo;
+
+  /// Botões de ação da base da página: recolhem junto.
+  final Widget? base;
+  final double margem;
+  final double deslocTopo;
+  final double deslocBase;
+  final double respiroTopo;
+  final double respiroBase;
+  final double folgaTopoInicial;
+  final double folgaBaseInicial;
+
+  @override
+  State<RolagemFlutuante> createState() => _RolagemFlutuanteState();
+}
+
+class _RolagemFlutuanteState extends State<RolagemFlutuante> {
+  final _chaveTopo = GlobalKey();
+  final _chaveBase = GlobalKey();
+  double? _alturaTopo;
+  double? _alturaBase;
+  bool _paginaEmpurrada = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _medir());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _paginaEmpurrada = Navigator.of(context).canPop();
+  }
+
+  @override
+  void dispose() {
+    // Voltando de uma página aberta, o cabeçalho da página de
+    // trás reaparece em vez de ficar recolhido.
+    if (_paginaEmpurrada) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => cabecalhoPaginaVisivel.value = true,
+      );
+    }
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(RolagemFlutuante old) {
+    super.didUpdateWidget(old);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _medir());
+  }
+
+  void _medir() {
+    if (!mounted) return;
+    double? altura(GlobalKey chave) {
+      final caixa = chave.currentContext?.findRenderObject() as RenderBox?;
+      return (caixa != null && caixa.hasSize) ? caixa.size.height : null;
+    }
+
+    final topo = altura(_chaveTopo);
+    final base = altura(_chaveBase);
+    final mudouTopo =
+        topo != null &&
+        (_alturaTopo == null || (topo - _alturaTopo!).abs() > .5);
+    final mudouBase =
+        base != null &&
+        (_alturaBase == null || (base - _alturaBase!).abs() > .5);
+    if (mudouTopo || mudouBase) {
+      setState(() {
+        if (mudouTopo) _alturaTopo = topo;
+        if (mudouBase) _alturaBase = base;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final respiro = MediaQuery.paddingOf(context);
+    final folgaBase = widget.base == null || _alturaBase == null
+        ? widget.folgaBaseInicial
+        : widget.deslocBase + _alturaBase! + widget.respiroBase;
+    final folgaTopo = widget.topo == null
+        ? respiro.top + widget.respiroTopo
+        : _alturaTopo == null
+        ? widget.folgaTopoInicial
+        : 2 * respiro.top +
+              widget.deslocTopo +
+              _alturaTopo! +
+              widget.respiroTopo;
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        // A lista sobe até o topo da tela: os cards passam por
+        // trás do cabeçalho da página e da casca do app (logo,
+        // perfil, configurações), sempre visível.
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -respiro.top,
+          bottom: 0,
+          child: DegradeRolagem(
+            child: widget.builder(context, folgaTopo, folgaBase),
+          ),
+        ),
+        if (widget.topo != null)
+          Positioned(
+            left: widget.margem,
+            right: widget.margem,
+            top: respiro.top + widget.deslocTopo,
+            child: CabecalhoQueRecolhe(
+              child: KeyedSubtree(key: _chaveTopo, child: widget.topo!),
+            ),
+          ),
+        if (widget.base != null)
+          Positioned(
+            left: widget.margem,
+            right: widget.margem,
+            bottom: widget.deslocBase,
+            child: CabecalhoQueRecolhe(
+              paraBaixo: true,
+              child: KeyedSubtree(key: _chaveBase, child: widget.base!),
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 /// Motivo gráfico vetorial que decora o fundo conforme o tempo.
 /// Decoração cristã, nunca mascote de festa comercial.
@@ -104,7 +417,7 @@ enum MotivoLiturgico {
 }
 
 /// Paleta do dia: a cor litúrgica tinge acentos, arco, céu e colinas
-/// sobre a base escura/dourada, sem trocar a identidade do Shemá.
+/// sobre a base escura/dourada, sem trocar a identidade do Dabar.
 class PaletaLiturgica {
   const PaletaLiturgica({
     required this.nomeCor,
@@ -466,11 +779,19 @@ BoxDecoration decoracaoVidro({
   double elevacao = 1,
 }) {
   if (estiloLimpoAtivo) {
+    // Flutuante relativamente transparente (Cainã, 2026-12-21):
+    // quem pede alfa de vidro recebe esse alfa também no limpo,
+    // para o conteúdo aparecer por trás e dar a sensação de
+    // flutuar de verdade. Sem alfa pedido, continua chapado.
+    final alfa = alphaTopo == null
+        ? null
+        : ((alphaTopo + (alphaBase ?? alphaTopo)) / 2).clamp(0.0, 1.0);
     return decoracaoLimpa(
       cor: cor,
       raio: raio,
       sombra: sombra,
       elevacao: elevacao,
+      alpha: alfa,
     );
   }
   final clara = cor.computeLuminance() > 0.32;
@@ -568,7 +889,11 @@ class Vidro extends StatelessWidget {
           cor: cor,
           raio: raio,
           sombra: false,
-          alpha: desfoque > 0 ? 0.72 : null,
+          alpha: desfoque > 0
+              ? 0.58
+              : alphaTopo == null
+              ? null
+              : ((alphaTopo! + (alphaBase ?? alphaTopo!)) / 2).clamp(0.0, 1.0),
         ),
         child: child,
       );
@@ -808,7 +1133,7 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
   }
 }
 
-/// Símbolo do Shemá — ver marca.dart (sol nascente no arco).
+/// Símbolo do Dabar — ver marca.dart (sol nascente no arco).
 class SimboloShema extends StatelessWidget {
   const SimboloShema({super.key, this.tamanho = 120, this.corSol});
   final double tamanho;
@@ -820,9 +1145,13 @@ class SimboloShema extends StatelessWidget {
 
 /// Fundo de página: interior de caverna desenhado só com vetor em
 /// código — boca de pedra irregular, estratos, estalactites,
-/// estalagmites, fissuras e grão mineral. A cor do tempo litúrgico
-/// tinge a pedra e a luz que entra; o centro fica escuro e quieto
-/// para o conteúdo ler bem. Nenhuma imagem de fundo.
+/// estalagmites, fissuras e grão mineral. Fundo padrão de todas
+/// as páginas (decisão do Cainã, 2026-12-21, pelo print dos
+/// Cantos roxo ao lado de Minhas intenções preta): a mesma
+/// caverna preta/escura de Minhas intenções em todo o app, sem
+/// tingimento do tempo litúrgico nem cor própria de página —
+/// a cor do tempo fica nos detalhes e acentos, não no fundo.
+/// Nenhuma imagem de fundo.
 class FundoShema extends StatelessWidget {
   const FundoShema({
     super.key,
@@ -830,9 +1159,14 @@ class FundoShema extends StatelessWidget {
     this.corCeu,
     this.forcaCaverna = 1,
     this.cavernaRealista = false,
+    this.seguroTopo = true,
   });
 
   final Widget child;
+
+  /// Mantido só para as chamadas existentes não quebrarem: o
+  /// fundo padrão é o mesmo em todas as páginas e esta cor não
+  /// tinge mais a caverna.
   final Color? corCeu;
 
   /// 1 é a caverna suave do estilo limpo; acima disso a pedra e
@@ -845,27 +1179,64 @@ class FundoShema extends StatelessWidget {
   /// sem tingir pela cor do tempo litúrgico.
   final bool cavernaRealista;
 
+  /// Páginas com rolagem flutuante desligam o recorte do topo:
+  /// a lista atravessa a tela inteira e passa por trás dos
+  /// elementos flutuantes, em vez de ser cortada abaixo deles.
+  final bool seguroTopo;
+
   @override
   Widget build(BuildContext context) {
-    final paleta = TemaLiturgicoScope.de(context);
-    final ceu = corCeu == null
-        ? paleta.ceu
-        : Color.lerp(corCeu, paleta.ceu, 0.45)!;
+    // Paleta fixa do fundo padrão: a mesma combinação que
+    // Minhas intenções tinha no print aprovado (paleta dourada
+    // com céu vinho profundo), agora em todas as páginas —
+    // nada de roxo do Advento nas laterais dos Cantos.
+    const paleta = PaletaLiturgica.dourada;
+    // Preto/acinzentado de Minhas intenções em todas as
+    // páginas (Cainã, 2026-12-21): céu neutro, sem azulado
+    // nem vinho tingindo o fundo.
+    final ceu = estiloLimpoAtivo
+        ? ShemaColors.superficieLimpa
+        : Color.lerp(ShemaColors.pastelVinho, paleta.ceu, 0.45)!;
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(
-          child: CustomPaint(
-            painter: _FundoPainter(
-              ceu,
-              paleta,
-              suave: estiloLimpoAtivo,
-              forcaCaverna: forcaCaverna,
-              realista: cavernaRealista,
+        // Teste pedido pelo Cainã (2026-12-21): fundo do app
+        // inteiro com a caverna do story 1, entrada um pouco
+        // mais escura e véu preto para leitura, no lugar do
+        // vetorizado. Aguardando aprovação pelos prints.
+        if (estiloLimpoAtivo) ...[
+          Image.asset(
+            'assets/fundo/caverna.webp',
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x59000000),
+                  Color(0x73000000),
+                  Color(0x8C000000),
+                ],
+                stops: [0, 0.45, 1],
+              ),
             ),
           ),
-        ),
-        SafeArea(child: child),
+        ] else
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: _FundoPainter(
+                ceu,
+                paleta,
+                suave: estiloLimpoAtivo,
+                forcaCaverna: forcaCaverna,
+                realista: cavernaRealista,
+              ),
+            ),
+          ),
+        SafeArea(top: seguroTopo, child: child),
       ],
     );
   }
@@ -905,7 +1276,7 @@ class _FundoPainter extends CustomPainter {
     final rect = Offset.zero & size;
     var pedraClara = Color.lerp(paleta.colina, paleta.acento, .34)!;
     var pedra = Color.lerp(paleta.colina, paleta.acento, .18)!;
-    var pedraFunda = Color.lerp(ShemaColors.noite, paleta.colina, .58)!;
+    var pedraFunda = Color.lerp(const Color(0xFF0B0B0C), paleta.colina, .58)!;
     var luz = Color.lerp(corCeu, paleta.acento, .42)!;
     if (realista) {
       // Tons de pedra molhada: cinzas frios sobre preto, sem
@@ -919,10 +1290,28 @@ class _FundoPainter extends CustomPainter {
       // sem competir com o conteúdo. Com forcaCaverna maior a
       // mistura recua e a gruta aparece mais.
       final recuo = (forcaCaverna - 1).clamp(0.0, 1.0) * .30;
-      pedraClara = Color.lerp(pedraClara, ShemaColors.fundoLimpo, .62 - recuo)!;
-      pedra = Color.lerp(pedra, ShemaColors.fundoLimpo, .68 - recuo)!;
-      pedraFunda = Color.lerp(pedraFunda, ShemaColors.fundoLimpo, .55 - recuo)!;
-      luz = Color.lerp(luz, ShemaColors.fundoLimpo, .78 - recuo)!;
+      // Pedra cinza neutra (preto/acinzentado das intenções),
+      // sem o tingimento quente/azulado da paleta.
+      pedraClara = Color.lerp(
+        const Color(0xFF9A9DA2),
+        ShemaColors.fundoLimpo,
+        .62 - recuo,
+      )!;
+      pedra = Color.lerp(
+        const Color(0xFF43464B),
+        ShemaColors.fundoLimpo,
+        .68 - recuo,
+      )!;
+      pedraFunda = Color.lerp(
+        const Color(0xFF1B1C1F),
+        ShemaColors.fundoLimpo,
+        .55 - recuo,
+      )!;
+      luz = Color.lerp(
+        const Color(0xFF232428),
+        ShemaColors.fundoLimpo,
+        .78 - recuo,
+      )!;
     }
 
     if (realista) {
@@ -957,8 +1346,8 @@ class _FundoPainter extends CustomPainter {
                   ]
                 : [
                     Color.lerp(luz, paleta.acentoClaro, .14)!,
-                    Color.lerp(corCeu, ShemaColors.noite, .42)!,
-                    ShemaColors.noite,
+                    Color.lerp(corCeu, const Color(0xFF0B0B0C), .42)!,
+                    const Color(0xFF0B0B0C),
                   ],
             stops: const [0, .52, 1],
           ).createShader(rect),
@@ -1133,7 +1522,7 @@ class _FundoPainter extends CustomPainter {
     }
     canvas.drawPath(
       formas,
-      Paint()..color = Color.lerp(pedra, ShemaColors.noite, .28)!,
+      Paint()..color = Color.lerp(pedra, const Color(0xFF0B0B0C), .28)!,
     );
     canvas.drawPath(
       fios,
@@ -1286,11 +1675,14 @@ class _FundoPainter extends CustomPainter {
       canvas.drawPath(
         forma,
         Paint()
-          ..color = (i.isEven ? pedraClara : ShemaColors.noite).withValues(
-            alpha:
-                (realista ? (i.isEven ? .085 : .16) : (i.isEven ? .055 : .10)) *
-                _forca,
-          ),
+          ..color = (i.isEven ? pedraClara : const Color(0xFF0B0B0C))
+              .withValues(
+                alpha:
+                    (realista
+                        ? (i.isEven ? .085 : .16)
+                        : (i.isEven ? .055 : .10)) *
+                    _forca,
+              ),
       );
     }
   }
@@ -1318,7 +1710,7 @@ class _FundoPainter extends CustomPainter {
       canvas.drawPath(
         forma,
         Paint()
-          ..color = (claro ? pedraClara : ShemaColors.noite).withValues(
+          ..color = (claro ? pedraClara : const Color(0xFF0B0B0C)).withValues(
             alpha: (claro ? .16 : .20) * _forca,
           ),
       );
@@ -1448,99 +1840,162 @@ class ListaCardsAjustada extends StatelessWidget {
   }
 }
 
-/// Cabeçalho flutuante: barra translúcida arredondada sobre o fundo.
-/// Simétrico (decisão do Cainã, 2026-12-21): título ao centro,
-/// voltar à esquerda e ação à direita com a mesma largura reservada.
-/// Nas páginas principais da casca não há voltar — quem navega é a
-/// barra inferior e o gesto lateral.
+/// Cabeçalho sem barra (decisão do Cainã, 2026-12-21): nada de
+/// card enchendo a largura. Título da página **sem card atrás**
+/// (correção dele pelos prints de Cantos e Minhas intenções):
+/// o título fica solto, centralizado sobre o fundo, em todas as
+/// páginas. Voltar e cada ação continuam elementos separados,
+/// cada um no seu próprio fundo flutuante — Minhas intenções e
+/// o + seguem dois elementos distintos.
 class Cabecalho extends StatelessWidget {
   const Cabecalho({
     super.key,
     required this.titulo,
     this.acao,
+    this.acoes = const [],
     this.compacto = false,
     this.centro,
   });
   final String titulo;
+
+  /// Uma ação só, no seu próprio fundo flutuante.
   final Widget? acao;
 
-  /// Quando presente, ocupa o centro no lugar do texto do título
-  /// — no terço, só o ícone dourado de Nossa Senhora Aparecida,
-  /// sem "Terço guiado" escrito (pedido do Cainã, 2026-12-21).
+  /// Várias ações: cada uma no seu próprio fundo, separadas.
+  final List<Widget> acoes;
+
+  /// Quando presente, ocupa o centro no lugar do texto do título.
   final Widget? centro;
 
   /// Versão baixa para telas que precisam devolver o topo ao
   /// conteúdo — no terço, a volta das contas sobe até o título.
   final bool compacto;
+
+  /// Ações efetivas: uma [Row] passada em [acao] se divide nos
+  /// seus elementos, para nenhum fundo abrigar dois botões.
+  List<Widget> get _acoes {
+    final lista = <Widget>[];
+    void juntar(Widget? w) {
+      if (w == null) return;
+      if (w is Row) {
+        for (final filho in w.children) {
+          if (filho is! SizedBox) juntar(filho);
+        }
+      } else {
+        lista.add(w);
+      }
+    }
+
+    juntar(acao);
+    for (final a in acoes) {
+      juntar(a);
+    }
+    return lista;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final paleta = TemaLiturgicoScope.de(context);
     final podeVoltar = Navigator.of(context).canPop();
     final baixa = MediaQuery.sizeOf(context).height < 520;
-    return Container(
-      margin: EdgeInsets.fromLTRB(
-        2,
-        compacto ? 1 : (baixa ? 2 : 6),
-        2,
-        compacto ? 3 : (baixa ? 6 : 12),
+    final lado = compacto ? 38.0 : 44.0;
+    final acoes = _acoes;
+
+    Widget flutuante(Widget filho, {EdgeInsets? padding}) => Vidro(
+      cor: ShemaColors.superficieLimpa,
+      raio: BorderRadius.circular(999),
+      // Flutua sobre o conteúdo: aqui o desfoque se vê.
+      desfoque: 10,
+      padding: padding ?? EdgeInsets.all(compacto ? 1 : 2),
+      child: IconButtonTheme(
+        data: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            visualDensity: VisualDensity.compact,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            minimumSize: Size(compacto ? 34 : 40, compacto ? 34 : 40),
+            padding: EdgeInsets.zero,
+          ),
+        ),
+        child: filho,
       ),
-      child: Vidro(
-        cor: Color.lerp(ShemaColors.superficie, paleta.acento, .16)!,
-        raio: BorderRadius.circular(999),
-        // Cabeçalho flutua sobre o conteúdo: aqui o desfoque se vê.
-        desfoque: 10,
-        padding: EdgeInsets.symmetric(
-          horizontal: compacto ? 5 : 8,
-          vertical: compacto ? 1 : (baixa ? 2 : 6),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Row(
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: compacto ? 40 : 48),
-                  child: podeVoltar
-                      ? IconButton(
-                          visualDensity: VisualDensity.compact,
-                          constraints: BoxConstraints.tightFor(
-                            width: compacto ? 34 : 40,
-                            height: compacto ? 34 : 40,
-                          ),
-                          icon: Icon(
-                            Icons.arrow_back,
-                            size: compacto ? 22 : 26,
-                          ),
-                          color: paleta.acentoClaro,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        )
-                      : null,
-                ),
-                const Spacer(),
-                ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: compacto ? 40 : 48),
-                  child: acao == null
-                      ? null
-                      : Align(alignment: Alignment.centerRight, child: acao),
-                ),
-              ],
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: compacto ? 46 : 56),
-              child:
-                  centro ??
-                  Text(
-                    titulo,
-                    textAlign: TextAlign.center,
-                    style: estiloTitulo(
-                      compacto ? (baixa ? 17 : 19) : (baixa ? 20 : 23),
+    );
+
+    return Container(
+      // Título e filtros baixos e perto do topo (print dos Cantos,
+      // 2026-12-21): margem mínima em cima e embaixo.
+      margin: EdgeInsets.fromLTRB(2, compacto ? 1 : 2, 2, compacto ? 3 : 6),
+      child: LayoutBuilder(
+        builder: (context, limites) {
+          // Reserva simétrica dos dois lados: o título fica no
+          // centro de verdade, mesmo com ações só de um lado.
+          final larguraAcoes = acoes.isEmpty
+              ? 0.0
+              : acoes.length * lado + (acoes.length - 1) * 8;
+          final reserva = [
+            podeVoltar ? lado : 0.0,
+            larguraAcoes,
+          ].reduce((a, b) => a > b ? a : b);
+          final larguraTitulo = limites.maxWidth.isFinite
+              ? (limites.maxWidth - 2 * reserva - 16).clamp(
+                  64.0,
+                  limites.maxWidth,
+                )
+              : null;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Row(
+                children: [
+                  if (podeVoltar)
+                    flutuante(
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        constraints: BoxConstraints.tightFor(
+                          width: compacto ? 34 : 40,
+                          height: compacto ? 34 : 40,
+                        ),
+                        icon: Icon(Icons.arrow_back, size: compacto ? 22 : 26),
+                        color: ShemaColors.douradoClaro,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  const Spacer(),
+                  for (var i = 0; i < acoes.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    flutuante(acoes[i]),
+                  ],
+                ],
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: larguraTitulo ?? double.infinity,
+                ),
+                // Título solto sobre o fundo, sem card atrás
+                // (Cainã, 2026-12-21); o respiro mantém a
+                // altura do cabeçalho e o título longe das
+                // ações separadas.
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compacto ? 14 : 18,
+                    vertical: compacto ? 5 : 7,
                   ),
-            ),
-          ],
-        ),
+                  child:
+                      centro ??
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          titulo,
+                          textAlign: TextAlign.center,
+                          style: estiloTitulo(
+                            compacto ? (baixa ? 17 : 19) : (baixa ? 19 : 21),
+                          ),
+                          maxLines: 1,
+                        ),
+                      ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,4 +1,4 @@
-/// Atualização obrigatória do Shemá — regra do Cainã (2026-12-19),
+/// Atualização obrigatória do Dabar — regra do Cainã (2026-12-19),
 /// igual à Turmora: modal bonito e dinâmico avisando, com prévia do
 /// que vai chegar, bloqueado até baixar; enquanto baixa, conteúdo do
 /// tempo litúrgico para ir vendo; depois de atualizar, tour do que
@@ -8,7 +8,7 @@
 /// `Shema-Novidades: item; item; item` do corpo da release.
 ///
 /// O APK baixa DENTRO do app (HTTP direto para o arquivo da release,
-/// com progresso) e o instalador do Android abre sobre o Shemá —
+/// com progresso) e o instalador do Android abre sobre o Dabar —
 /// nunca navegador nem página do GitHub (bug relatado em 2026-12-19:
 /// o botão usava `launchUrl` externo e jogava a pessoa para fora).
 library;
@@ -91,7 +91,7 @@ bool apkPareceValido(List<int> primeirosBytes, int tamanho) {
 
 /// Baixa o APK da release para [destino] dentro do app, avisando o
 /// progresso em bytes. Segue o redirecionamento do GitHub para o
-/// arquivo final sem sair do Shemá. Lança em erro de rede, HTTP
+/// arquivo final sem sair do Dabar. Lança em erro de rede, HTTP
 /// diferente de 200, tamanho divergente ou arquivo que não é APK;
 /// nesse caso nada fica salvo como se fosse a atualização.
 Future<File> baixarApkAtualizacao(
@@ -305,7 +305,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
   }
 
   /// Baixa o APK aqui dentro e, ao terminar, abre o instalador do
-  /// Android sobre o Shemá. Nada de navegador/GitHub no caminho.
+  /// Android sobre o Dabar. Nada de navegador/GitHub no caminho.
   Future<void> _baixar() async {
     if (_baixando) return;
     setState(() {
@@ -357,7 +357,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
   }
 
   /// Abre o instalador do Android com o APK já baixado, sem baixar
-  /// outra vez. Sem a permissão de instalar pelo Shemá, o lado
+  /// outra vez. Sem a permissão de instalar pelo Dabar, o lado
   /// nativo abre a tela de permissão do sistema e, ao voltar, o
   /// [didChangeAppLifecycleState] tenta de novo sozinho. Se algo
   /// falhar, a tela diz que falhou — toque mudo nunca mais.
@@ -410,7 +410,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
           ),
           const SizedBox(height: 12),
           Text(
-            'Tem Shemá novo!',
+            'Tem Dabar novo!',
             textAlign: TextAlign.center,
             style: estiloTitulo(30, cor: d.paleta.acentoClaro),
           ),
@@ -579,7 +579,7 @@ class _ModalAtualizacaoState extends State<ModalAtualizacao>
                   '${formatarTamanho(_recebido)} de '
                   '${formatarTamanho(_total)}',
       _EstadoDownload.pronto => 'Pronto para instalar',
-      _EstadoDownload.semPermissao => 'Permita instalar pelo Shemá',
+      _EstadoDownload.semPermissao => 'Permita instalar pelo Dabar',
       _EstadoDownload.erroInstalar => 'Não deu para abrir o instalador',
       _EstadoDownload.erro => 'Não deu para baixar',
       _EstadoDownload.parado => '',

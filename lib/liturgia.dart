@@ -1,12 +1,14 @@
-/// Liturgia Diária do Shemá: calendário litúrgico calculado no aparelho.
+/// Liturgia Diária do Dabar: calendário litúrgico calculado no aparelho.
 ///
-/// Honestidade de fonte: o Shemá **não** embute tradução bíblica nem
-/// texto litúrgico protegido. Ele calcula tempo, semana, cor, ciclo e
-/// celebrações principais, mostra **referências** do Lecionário quando
-/// elas estão numa base verificada e escreve reflexão/propósito com
-/// redação original. O texto completo das leituras fica na Liturgia
-/// Diária oficial das Edições CNBB, aberta por botão na tela.
+/// O app calcula tempo, semana, cor, ciclos (A/B/C e I/II) e
+/// celebrações, pega as **referências** do Lecionário Romano nas
+/// tabelas de [refsLiturgia] e resolve cada referência no texto da
+/// Bíblia embutida do próprio app — nunca texto copiado da internet
+/// nem de tradução protegida. Reflexão e propósito são redação
+/// original do Dabar.
 library;
+
+import 'liturgia_refs.dart';
 
 class LeituraLiturgica {
   const LeituraLiturgica(this.rotulo, this.referencia, [this.titulo = '']);
@@ -96,13 +98,6 @@ const _meses = [
   'novembro',
   'dezembro',
 ];
-
-const fonteLiturgia =
-    'Referências do Lecionário romano no Brasil. O texto completo, na '
-    'tradução oficial, está na Liturgia Diária das Edições CNBB. '
-    'Reflexão e propósito são textos originais do Shemá.';
-
-const urlLiturgiaCnbb = 'https://liturgiadiaria.edicoescnbb.com.br/';
 
 DateTime _dia(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime _somar(DateTime d, int dias) => d.add(Duration(days: dias));
@@ -198,7 +193,7 @@ const _fixas = <String, _CelebracaoFixa>{
   '6-24': _CelebracaoFixa('Natividade de São João Batista', 'Solenidade'),
   '7-3': _CelebracaoFixa('São Tomé, apóstolo', 'Festa', 'Vermelho'),
   '7-11': _CelebracaoFixa('São Bento', 'Memória'),
-  '7-16': _CelebracaoFixa('Nossa Senhora do Carmo', 'Memória facultativa'),
+  '7-16': _CelebracaoFixa('Nossa Senhora do Carmo', 'Festa'),
   '7-22': _CelebracaoFixa('Santa Maria Madalena', 'Festa'),
   '7-25': _CelebracaoFixa('São Tiago, apóstolo', 'Festa', 'Vermelho'),
   '7-26': _CelebracaoFixa('São Joaquim e Sant’Ana', 'Memória'),
@@ -216,7 +211,7 @@ const _fixas = <String, _CelebracaoFixa>{
   '10-4': _CelebracaoFixa('São Francisco de Assis', 'Memória'),
   '10-7': _CelebracaoFixa('Nossa Senhora do Rosário', 'Memória'),
   '10-12': _CelebracaoFixa(
-    'Nossa Senhora Aparecida, padroeira do Brasil',
+    'Nossa Senhora da Conceição Aparecida, padroeira do Brasil',
     'Solenidade',
   ),
   '10-18': _CelebracaoFixa('São Lucas, evangelista', 'Festa', 'Vermelho'),
@@ -246,6 +241,286 @@ const _fixas = <String, _CelebracaoFixa>{
   '12-27': _CelebracaoFixa('São João, evangelista', 'Festa'),
   '12-28': _CelebracaoFixa('Santos Inocentes', 'Festa', 'Vermelho'),
   '12-31': _CelebracaoFixa('São Silvestre I', 'Memória facultativa'),
+  // Próprio do Brasil e memórias principais do calendário geral:
+  // o santo do dia aparece com botão para a história, sem apagar a
+  // féria (memória) nem a celebração do tempo.
+  '1-7': _CelebracaoFixa('São Raimundo de Penafort', 'Memória facultativa'),
+  '1-13': _CelebracaoFixa('Santo Hilário de Poitiers', 'Memória facultativa'),
+  '1-17': _CelebracaoFixa('Santo Antão, abade', 'Memória'),
+  '1-20': _CelebracaoFixa('São Sebastião', 'Memória facultativa', 'Vermelho'),
+  '1-21': _CelebracaoFixa('Santa Inês', 'Memória', 'Vermelho'),
+  '1-24': _CelebracaoFixa('São Francisco de Sales', 'Memória'),
+  '1-26': _CelebracaoFixa('São Timóteo e São Tito', 'Memória'),
+  '1-28': _CelebracaoFixa('Santo Tomás de Aquino', 'Memória'),
+  '1-31': _CelebracaoFixa('São João Bosco', 'Memória'),
+  '2-3': _CelebracaoFixa('São Brás', 'Memória facultativa', 'Vermelho'),
+  '2-5': _CelebracaoFixa('Santa Águeda', 'Memória', 'Vermelho'),
+  '2-6': _CelebracaoFixa(
+    'São Paulo Miki e companheiros',
+    'Memória',
+    'Vermelho',
+  ),
+  '2-8': _CelebracaoFixa('Santa Josefina Bakhita', 'Memória facultativa'),
+  '2-10': _CelebracaoFixa('Santa Escolástica', 'Memória'),
+  '2-11': _CelebracaoFixa('Nossa Senhora de Lourdes', 'Memória facultativa'),
+  '2-14': _CelebracaoFixa('São Cirilo e São Metódio', 'Memória'),
+  '2-21': _CelebracaoFixa('São Pedro Damião', 'Memória facultativa'),
+  '2-23': _CelebracaoFixa('São Policarpo', 'Memória', 'Vermelho'),
+  '3-7': _CelebracaoFixa('Santas Perpétua e Felicidade', 'Memória', 'Vermelho'),
+  '3-8': _CelebracaoFixa('São João de Deus', 'Memória facultativa'),
+  '3-9': _CelebracaoFixa('Santa Francisca Romana', 'Memória facultativa'),
+  '3-17': _CelebracaoFixa('São Patrício', 'Memória facultativa'),
+  '3-18': _CelebracaoFixa('São Cirilo de Jerusalém', 'Memória facultativa'),
+  '3-23': _CelebracaoFixa('São Turíbio de Mongrovejo', 'Memória facultativa'),
+  '4-2': _CelebracaoFixa('São Francisco de Paula', 'Memória facultativa'),
+  '4-4': _CelebracaoFixa('Santo Isidoro de Sevilha', 'Memória facultativa'),
+  '4-5': _CelebracaoFixa('São Vicente Ferrer', 'Memória facultativa'),
+  '4-7': _CelebracaoFixa('São João Batista de La Salle', 'Memória'),
+  '4-11': _CelebracaoFixa('Santo Estanislau', 'Memória', 'Vermelho'),
+  '4-13': _CelebracaoFixa('São Martinho I', 'Memória facultativa', 'Vermelho'),
+  '4-21': _CelebracaoFixa('Santo Anselmo', 'Memória facultativa'),
+  '4-23': _CelebracaoFixa('São Jorge', 'Memória facultativa', 'Vermelho'),
+  '4-24': _CelebracaoFixa(
+    'São Fidélis de Sigmaringen',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '4-28': _CelebracaoFixa(
+    'São Pedro Chanel',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '4-29': _CelebracaoFixa('Santa Catarina de Sena', 'Memória'),
+  '4-30': _CelebracaoFixa('São Pio V', 'Memória facultativa'),
+  '5-2': _CelebracaoFixa('Santo Atanásio', 'Memória'),
+  '5-10': _CelebracaoFixa('São João de Ávila', 'Memória facultativa'),
+  '5-12': _CelebracaoFixa(
+    'Santos Nereu e Aquiles; São Pancrácio',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '5-13': _CelebracaoFixa('Nossa Senhora de Fátima', 'Memória facultativa'),
+  '5-15': _CelebracaoFixa('Santo Isidoro Lavrador', 'Memória facultativa'),
+  '5-18': _CelebracaoFixa('São João I', 'Memória facultativa', 'Vermelho'),
+  '5-20': _CelebracaoFixa('São Bernardino de Sena', 'Memória facultativa'),
+  '5-21': _CelebracaoFixa(
+    'São Cristóvão Magallanes e companheiros',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '5-22': _CelebracaoFixa('Santa Rita de Cássia', 'Memória facultativa'),
+  '5-25': _CelebracaoFixa(
+    'São Beda, o Venerável; São Gregório VII; Santa Maria Madalena de Pazzi',
+    'Memória facultativa',
+  ),
+  '5-26': _CelebracaoFixa('São Filipe Néri', 'Memória'),
+  '5-27': _CelebracaoFixa(
+    'Santo Agostinho de Cantuária',
+    'Memória facultativa',
+  ),
+  '5-29': _CelebracaoFixa('São Paulo VI', 'Memória facultativa'),
+  '6-1': _CelebracaoFixa('São Justino', 'Memória', 'Vermelho'),
+  '6-2': _CelebracaoFixa(
+    'Santos Marcelino e Pedro',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '6-3': _CelebracaoFixa(
+    'São Carlos Lwanga e companheiros',
+    'Memória',
+    'Vermelho',
+  ),
+  '6-5': _CelebracaoFixa('São Bonifácio', 'Memória', 'Vermelho'),
+  '6-6': _CelebracaoFixa('São Norberto', 'Memória facultativa'),
+  '6-9': _CelebracaoFixa('São José de Anchieta', 'Memória'),
+  '6-12': _CelebracaoFixa('Santo Onofre', 'Memória facultativa'),
+  '6-19': _CelebracaoFixa('São Romualdo', 'Memória facultativa'),
+  '6-20': _CelebracaoFixa(
+    'Bem-aventurada Margarida Ebner',
+    'Memória facultativa',
+  ),
+  '6-21': _CelebracaoFixa('São Luís Gonzaga', 'Memória'),
+  '6-22': _CelebracaoFixa(
+    'São Paulino de Nola; Santos João Fisher e Tomás More',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '6-27': _CelebracaoFixa('São Cirilo de Alexandria', 'Memória facultativa'),
+  '6-28': _CelebracaoFixa('Santo Ireneu', 'Memória', 'Vermelho'),
+  '6-30': _CelebracaoFixa(
+    'Santos Protomártires de Roma',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '7-1': _CelebracaoFixa('Santo Aarão', 'Memória facultativa'),
+  '7-4': _CelebracaoFixa('Santa Isabel de Portugal', 'Memória facultativa'),
+  '7-5': _CelebracaoFixa('Santo Antônio Maria Zacarias', 'Memória facultativa'),
+  '7-6': _CelebracaoFixa(
+    'Santa Maria Goretti',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '7-9': _CelebracaoFixa(
+    'Santa Paulina do Coração Agonizante de Jesus',
+    'Memória',
+  ),
+  '7-13': _CelebracaoFixa('Santo Henrique', 'Memória facultativa'),
+  '7-14': _CelebracaoFixa('São Camilo de Lellis', 'Memória facultativa'),
+  '7-15': _CelebracaoFixa('São Boaventura', 'Memória'),
+  '7-17': _CelebracaoFixa(
+    'Bem-aventurado Inácio de Azevedo e companheiros mártires',
+    'Memória',
+    'Vermelho',
+  ),
+  '7-20': _CelebracaoFixa(
+    'Santo Apolinário',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '7-21': _CelebracaoFixa('São Lourenço de Brindisi', 'Memória facultativa'),
+  '7-23': _CelebracaoFixa('Santa Brígida', 'Memória'),
+  '7-24': _CelebracaoFixa('São Charbel Makhlouf', 'Memória facultativa'),
+  '7-30': _CelebracaoFixa('São Pedro Crisólogo', 'Memória facultativa'),
+  '7-31': _CelebracaoFixa('Santo Inácio de Loyola', 'Memória'),
+  '8-1': _CelebracaoFixa('Santo Afonso Maria de Ligório', 'Memória'),
+  '8-2': _CelebracaoFixa(
+    'Santo Eusébio de Vercelli; São Pedro Julião Eymard',
+    'Memória facultativa',
+  ),
+  '8-4': _CelebracaoFixa('São João Maria Vianney', 'Memória'),
+  '8-5': _CelebracaoFixa(
+    'Dedicação da Basílica de Santa Maria Maior',
+    'Memória facultativa',
+  ),
+  '8-7': _CelebracaoFixa(
+    'São Sisto II e companheiros; São Caetano',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '8-8': _CelebracaoFixa('São Domingos de Gusmão', 'Memória'),
+  '8-9': _CelebracaoFixa(
+    'Santa Teresa Benedita da Cruz',
+    'Memória',
+    'Vermelho',
+  ),
+  '8-11': _CelebracaoFixa('Santa Clara de Assis', 'Memória'),
+  '8-12': _CelebracaoFixa(
+    'Santa Joana Francisca de Chantal',
+    'Memória facultativa',
+  ),
+  '8-13': _CelebracaoFixa('Santa Dulce Lopes Pontes', 'Memória'),
+  '8-14': _CelebracaoFixa('São Maximiliano Maria Kolbe', 'Memória', 'Vermelho'),
+  '8-16': _CelebracaoFixa('Santo Estêvão da Hungria', 'Memória facultativa'),
+  '8-19': _CelebracaoFixa('São João Eudes', 'Memória facultativa'),
+  '8-20': _CelebracaoFixa('São Bernardo de Claraval', 'Memória'),
+  '8-21': _CelebracaoFixa('São Pio X', 'Memória'),
+  '8-22': _CelebracaoFixa('Nossa Senhora Rainha', 'Memória'),
+  '8-23': _CelebracaoFixa('Santa Rosa de Lima', 'Memória'),
+  '8-25': _CelebracaoFixa(
+    'São Luís, rei; São José de Calasanz',
+    'Memória facultativa',
+  ),
+  '8-27': _CelebracaoFixa('Santa Mônica', 'Memória'),
+  '8-29': _CelebracaoFixa(
+    'Martírio de São João Batista',
+    'Memória',
+    'Vermelho',
+  ),
+  '9-3': _CelebracaoFixa('São Gregório Magno', 'Memória'),
+  '9-5': _CelebracaoFixa('Santa Teresa de Calcutá', 'Memória facultativa'),
+  '9-9': _CelebracaoFixa('São Pedro Claver', 'Memória facultativa'),
+  '9-12': _CelebracaoFixa('Santíssimo Nome de Maria', 'Memória facultativa'),
+  '9-13': _CelebracaoFixa('São João Crisóstomo', 'Memória'),
+  '9-15': _CelebracaoFixa('Nossa Senhora das Dores', 'Memória'),
+  '9-16': _CelebracaoFixa('Santos Cornélio e Cipriano', 'Memória', 'Vermelho'),
+  '9-17': _CelebracaoFixa('São Roberto Belarmino', 'Memória facultativa'),
+  '9-19': _CelebracaoFixa('São Januário', 'Memória facultativa', 'Vermelho'),
+  '9-20': _CelebracaoFixa(
+    'Santos André Kim Taegon, Paulo Chong Hasang e companheiros',
+    'Memória',
+    'Vermelho',
+  ),
+  '9-23': _CelebracaoFixa('São Pio de Pietrelcina', 'Memória'),
+  '9-26': _CelebracaoFixa(
+    'Santos Cosme e Damião',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '9-27': _CelebracaoFixa('São Vicente de Paulo', 'Memória'),
+  '9-28': _CelebracaoFixa(
+    'São Venceslau; Santos Lourenço Ruiz e companheiros',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '9-30': _CelebracaoFixa('São Jerônimo', 'Memória'),
+  '10-3': _CelebracaoFixa(
+    'Santos André de Soveral, Ambrósio Francisco Ferro, Mateus Moreira e companheiros mártires',
+    'Memória',
+    'Vermelho',
+  ),
+  '10-5': _CelebracaoFixa('São Benedito, o Negro', 'Memória'),
+  '10-6': _CelebracaoFixa('São Bruno', 'Memória facultativa'),
+  '10-9': _CelebracaoFixa(
+    'Santos Dionísio e companheiros; São João Leonardi',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '10-11': _CelebracaoFixa('São João XXIII', 'Memória facultativa'),
+  '10-14': _CelebracaoFixa('São Calisto I', 'Memória facultativa', 'Vermelho'),
+  '10-15': _CelebracaoFixa('Santa Teresa de Jesus', 'Memória'),
+  '10-16': _CelebracaoFixa(
+    'Santa Edviges; Santa Margarida Maria Alacoque',
+    'Memória facultativa',
+  ),
+  '10-17': _CelebracaoFixa('Santo Inácio de Antioquia', 'Memória', 'Vermelho'),
+  '10-19': _CelebracaoFixa('São Pedro de Alcântara', 'Memória'),
+  '10-22': _CelebracaoFixa('São João Paulo II', 'Memória facultativa'),
+  '10-23': _CelebracaoFixa('São João de Capistrano', 'Memória facultativa'),
+  '10-24': _CelebracaoFixa('Santo Antônio Maria Claret', 'Memória facultativa'),
+  '10-25': _CelebracaoFixa('Santo Antônio de Sant’Ana Galvão', 'Memória'),
+  '11-3': _CelebracaoFixa('São Martinho de Porres', 'Memória facultativa'),
+  '11-4': _CelebracaoFixa('São Carlos Borromeu', 'Memória'),
+  '11-10': _CelebracaoFixa('São Leão Magno', 'Memória'),
+  '11-11': _CelebracaoFixa('São Martinho de Tours', 'Memória'),
+  '11-12': _CelebracaoFixa('São Josafá', 'Memória', 'Vermelho'),
+  '11-15': _CelebracaoFixa('Santo Alberto Magno', 'Memória facultativa'),
+  '11-16': _CelebracaoFixa(
+    'Santa Margarida da Escócia; Santa Gertrudes',
+    'Memória facultativa',
+  ),
+  '11-17': _CelebracaoFixa('Santa Isabel da Hungria', 'Memória'),
+  '11-19': _CelebracaoFixa(
+    'São Roque González, Santo Afonso Rodríguez e São João del Castillo',
+    'Memória',
+    'Vermelho',
+  ),
+  '11-22': _CelebracaoFixa('Santa Cecília', 'Memória', 'Vermelho'),
+  '11-23': _CelebracaoFixa(
+    'São Clemente I; São Columbano',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '11-24': _CelebracaoFixa(
+    'Santos André Dung-Lac e companheiros',
+    'Memória',
+    'Vermelho',
+  ),
+  '11-25': _CelebracaoFixa(
+    'Santa Catarina de Alexandria',
+    'Memória facultativa',
+    'Vermelho',
+  ),
+  '12-4': _CelebracaoFixa('São João Damasceno', 'Memória facultativa'),
+  '12-9': _CelebracaoFixa('São Juan Diego', 'Memória facultativa'),
+  '12-10': _CelebracaoFixa('Nossa Senhora de Loreto', 'Memória facultativa'),
+  '12-11': _CelebracaoFixa('São Dâmaso I', 'Memória facultativa'),
+  '12-21': _CelebracaoFixa('São Pedro Canísio', 'Memória facultativa'),
+  '12-23': _CelebracaoFixa('São João de Kęty', 'Memória facultativa'),
+  '12-29': _CelebracaoFixa(
+    'São Tomás Becket',
+    'Memória facultativa',
+    'Vermelho',
+  ),
 };
 
 const _antifonasO = <int, String>{
@@ -274,9 +549,58 @@ class _Refs {
 LeituraLiturgica _l(String rotulo, String ref, [String titulo = '']) =>
     LeituraLiturgica(rotulo, ref, titulo);
 
-/// Base verificada de referências. Fora dela, o app não inventa:
-/// mostra a estrutura do dia e manda ao texto oficial da CNBB.
-_Refs? _referencias(DateTime d, String tempo, int semana, String ciclo) {
+/// Monta as leituras de uma linha das tabelas de referências.
+/// Domingos e santoral: primeira|salmo|segunda|evangelho.
+/// Férias: primeira|salmo|evangelho.
+_Refs? _daTabela(String chave) {
+  final dados = refsLiturgia[chave];
+  if (dados == null) return null;
+  final campos = dados.split('|');
+  if (campos.length == 4) {
+    final evangelho = campos[3];
+    // Domingo de Ramos: entrada e Paixão são duas proclamações.
+    if (evangelho.contains('Paixão:')) {
+      final partes = evangelho.split('; Paixão:');
+      return _Refs([
+        _l('Primeira leitura', campos[0]),
+        if (campos[2].isNotEmpty) _l('Segunda leitura', campos[2]),
+        _l(
+          'Evangelho da entrada',
+          partes[0].replaceFirst('Entrada: ', '').trim(),
+        ),
+        _l('Paixão do Senhor', partes[1].trim()),
+      ], campos[1]);
+    }
+    return _Refs([
+      _l('Primeira leitura', campos[0]),
+      if (campos[2].isNotEmpty) _l('Segunda leitura', campos[2]),
+      _l('Evangelho', evangelho),
+    ], campos[1]);
+  }
+  if (campos.length == 3) {
+    return _Refs([
+      _l('Primeira leitura', campos[0]),
+      _l('Evangelho', campos[2]),
+    ], campos[1]);
+  }
+  return null;
+}
+
+/// Referências do dia: dias próprios escritos à mão (17-24 de
+/// dezembro, Advento dominical, Natal, Epifania, Batismo, Cinzas,
+/// Tríduo, Páscoa e Pentecostes) e, para todo o resto, as tabelas
+/// completas do Lecionário em [refsLiturgia] — domingos A/B/C,
+/// férias dos tempos fortes, férias do Tempo Comum nos anos I/II
+/// e santoral. Fora das tabelas, devolve null e a tela diz que a
+/// referência ainda não entrou, sem inventar.
+_Refs? _referencias(
+  DateTime d,
+  String tempo,
+  int semana,
+  String ciclo,
+  String cicloSemanal,
+  String titulo,
+) {
   final domingo = d.weekday == DateTime.sunday;
 
   // Dias 17–24 de dezembro: leituras próprias, iguais todo ano
@@ -469,6 +793,34 @@ _Refs? _referencias(DateTime d, String tempo, int semana, String ciclo) {
       _l('Paixão do Senhor', 'Jo 18,1–19,42'),
     ], 'Sl 30(31),2.6.12-13.15-16.17.25 (R. Lc 23,46)');
   }
+  if (d == _somar(pascoa, -1)) {
+    // Vigília Pascal: as sete leituras do Antigo Testamento com
+    // seus salmos, a Epístola e o Evangelho do ano.
+    final evangelho = switch (ciclo) {
+      'A' => 'Mt 28,1-10',
+      'B' => 'Mc 16,1-7',
+      _ => 'Lc 24,1-12',
+    };
+    return _Refs([
+      _l('Primeira leitura', 'Gn 1,1-2,2'),
+      _l('Salmo responsorial', 'Sl 103(104),1-2a.5-6.10.12.13-14.24.35'),
+      _l('Segunda leitura', 'Gn 22,1-18'),
+      _l('Salmo responsorial', 'Sl 15(16),5.8.9-10.11'),
+      _l('Terceira leitura', 'Ex 14,15-15,1'),
+      _l('Cântico', 'Ex 15,1-6.17-18'),
+      _l('Quarta leitura', 'Is 54,5-14'),
+      _l('Salmo responsorial', 'Sl 29(30),2.4.5-6.11.12a.13b'),
+      _l('Quinta leitura', 'Is 55,1-11'),
+      _l('Cântico', 'Is 12,2-3.4bcd.5-6'),
+      _l('Sexta leitura', 'Br 3,9-15.32-4,4'),
+      _l('Salmo responsorial', 'Sl 18(19),8.9.10.11'),
+      _l('Sétima leitura', 'Ez 36,16-17a.18-28'),
+      _l('Salmo responsorial', 'Sl 41(42),3.5bcd; 42(43),3.4'),
+      _l('Epístola', 'Rm 6,3-11'),
+      _l('Salmo responsorial', 'Sl 117(118),1-2.16ab-17.22-23'),
+      _l('Evangelho', evangelho),
+    ], '');
+  }
   if (d == pascoa) {
     return _Refs(
       [
@@ -487,7 +839,84 @@ _Refs? _referencias(DateTime d, String tempo, int semana, String ciclo) {
       _l('Evangelho', 'Jo 20,19-23'),
     ], 'Sl 103(104),1ab.24ac.29bc-30.31.34 (R. cf. 30)');
   }
-  return null;
+
+  // Solenidades móveis e celebrações com título próprio.
+  final movel = switch (titulo) {
+    'Santíssima Trindade' => 'SOL|TRINDADE|$ciclo',
+    'Santíssimo Corpo e Sangue de Cristo (Corpus Christi)' =>
+      'SOL|CORPUS-CHRISTI|$ciclo',
+    'Sagrado Coração de Jesus' => 'SOL|SAGRADO-CORACAO|$ciclo',
+    'Ascensão do Senhor' => 'PAS|$ciclo|ASCENSAO',
+    'Sagrada Família de Jesus, Maria e José' => 'NAT|SAGRADA-FAMILIA|$ciclo',
+    'São Pedro e São Paulo, apóstolos' => 'SAN|6-29',
+    'Assunção de Maria' => 'SAN|8-15',
+    'Todos os Santos' => 'SAN|11-1',
+    _ => null,
+  };
+  if (movel != null) {
+    final refs = _daTabela(movel);
+    if (refs != null) return refs;
+  }
+
+  // Santoral: solenidade, festa ou comemoração que assumiu o título
+  // do dia usa as leituras próprias dela.
+  final fixa = _fixas['${d.month}-${d.day}'];
+  if (fixa != null &&
+      titulo == fixa.nome &&
+      (fixa.grau == 'Solenidade' ||
+          fixa.grau == 'Festa' ||
+          fixa.grau == 'Comemoração')) {
+    final refs = _daTabela('SAN|${d.month}-${d.day}');
+    if (refs != null) return refs;
+  }
+
+  final diaSemana = d.weekday; // 1=segunda ... 6=sábado, 7=domingo
+  if (domingo) {
+    return switch (tempo) {
+      'Quaresma' when semana == 6 => _daTabela('QUA|$ciclo|RAMOS'),
+      'Quaresma' => _daTabela('QUA|$ciclo|$semana'),
+      'Tempo Pascal' => _daTabela('PAS|$ciclo|$semana'),
+      'Tempo do Natal' => _daTabela('NAT|2-DOMINGO-NATAL|ABC'),
+      'Tempo Comum' => _daTabela('OT|$ciclo|$semana'),
+      _ => null,
+    };
+  }
+  return switch (tempo) {
+    'Advento' => _daTabela('ADV|$semana|$diaSemana'),
+    'Tempo do Natal' => _refsNatalFeria(d),
+    'Quaresma' when semana == 6 => _daTabela('SANTA|$diaSemana'),
+    'Quaresma' => _daTabela('QUA|$semana|$diaSemana'),
+    'Tempo Pascal' => _daTabela('PAS|$semana|$diaSemana'),
+    'Tempo Comum' => _refsTempoComumFeria(semana, diaSemana, cicloSemanal),
+    _ => null,
+  };
+}
+
+/// Férias do Tempo do Natal: 26-31 de dezembro e 2-5 de janeiro por
+/// data; depois da Epifania, pela ordem dos dias até o Batismo.
+_Refs? _refsNatalFeria(DateTime d) {
+  if (d.month == 12 && d.day >= 26) {
+    return _daTabela('NAT|12-${d.day.toString().padLeft(2, '0')}');
+  }
+  final epi = epifania(d.year);
+  if (d.isAfter(epi)) {
+    return _daTabela('NAT|EPI|${_diferenca(d, epi)}');
+  }
+  return _daTabela('NAT|01-${d.day.toString().padLeft(2, '0')}');
+}
+
+/// Férias do Tempo Comum: primeira leitura e salmo mudam entre os
+/// anos I e II; o Evangelho é o mesmo nos dois.
+_Refs? _refsTempoComumFeria(int semana, int diaSemana, String cicloSemanal) {
+  final dados = refsLiturgia['OTF|$semana|$diaSemana'];
+  if (dados == null) return null;
+  final campos = dados.split('|');
+  if (campos.length != 5) return null;
+  final anoI = cicloSemanal == 'I';
+  return _Refs([
+    _l('Primeira leitura', anoI ? campos[0] : campos[2]),
+    _l('Evangelho', campos[4]),
+  ], anoI ? campos[1] : campos[3]);
 }
 
 (String, String) _reflexaoProposito(
@@ -542,7 +971,7 @@ _Refs? _referencias(DateTime d, String tempo, int semana, String ciclo) {
       'No Tempo Comum, Deus fala no ritmo dos dias: trabalho, família, '
           'comunidade e escolhas pequenas. A Palavra de hoje é lâmpada '
           'para o passo de agora.',
-      'Releia o Evangelho do dia na fonte oficial e guarde uma frase '
+      'Releia o Evangelho do dia aqui mesmo e guarde uma frase '
           'para repetir durante o dia.',
     ),
   };
@@ -699,7 +1128,13 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
     cor = 'Verde';
     imagem = 'assets/capas/album.webp';
     if (d.isBefore(cinzas)) {
-      semana = _diferenca(d, batismo) ~/ 7 + 1;
+      // Batismo em segunda (Epifania em 7/8 de janeiro): o domingo
+      // seguinte já é o 2º do Tempo Comum.
+      semana =
+          (_diferenca(d, batismo) +
+                  (batismo.weekday == DateTime.monday ? 1 : 0)) ~/
+              7 +
+          1;
     } else {
       semana = 34 - ((_diferenca(cristoRei, d)) / 7).ceil();
       if (semana < 1) semana = 1;
@@ -717,6 +1152,11 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
       DateTime(d.year, 8, 12),
       DateTime(d.year, 8, 18),
     );
+    // No Brasil, Todos os Santos também vai para o domingo.
+    final todosSantos = _domingoEntre(
+      DateTime(d.year, 10, 30),
+      DateTime(d.year, 11, 5),
+    );
     if (d == trindade) {
       titulo = 'Santíssima Trindade';
       cor = 'Branco';
@@ -731,6 +1171,9 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
       cor = 'Vermelho';
     } else if (d == assuncao) {
       titulo = 'Assunção de Maria';
+      cor = 'Branco';
+    } else if (d == todosSantos) {
+      titulo = 'Todos os Santos';
       cor = 'Branco';
     } else if (d == cristoRei) {
       titulo = 'Nosso Senhor Jesus Cristo, Rei do Universo';
@@ -754,15 +1197,22 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
         'Sagrado Coração de Jesus',
         'São Pedro e São Paulo, apóstolos',
         'Assunção de Maria',
+        'Todos os Santos',
         'Nosso Senhor Jesus Cristo, Rei do Universo',
       ].contains(titulo)
       ? 'Solenidade'
       : '';
   if (fixa != null) {
     santo = fixa.nome;
-    grau = fixa.grau;
+    // Memória do dia não apaga a solenidade móvel que assumiu o
+    // título (Assunção no domingo, por exemplo).
+    if (grau != 'Solenidade' || fixa.grau == 'Solenidade') {
+      grau = fixa.grau;
+    }
     final solenidadeOuFesta =
-        grau == 'Solenidade' || grau == 'Festa' || grau == 'Comemoração';
+        fixa.grau == 'Solenidade' ||
+        fixa.grau == 'Festa' ||
+        fixa.grau == 'Comemoração';
     final tempoForte =
         tempo == 'Advento' ||
         tempo == 'Quaresma' ||
@@ -778,7 +1228,7 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
   }
 
   final antifonaEspecial = d.month == 12 ? (_antifonasO[d.day] ?? '') : '';
-  final refs = _referencias(d, tempo, semana, ciclo);
+  final refs = _referencias(d, tempo, semana, ciclo, cicloSem, titulo);
   final (reflexao, proposito) = _reflexaoProposito(
     tempo,
     titulo,
@@ -815,22 +1265,22 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
     cicloSemanal: cicloSem,
     santo: santo,
     grau: grau,
-    leituras:
-        refs?.leituras ??
-        [
-          _l('Primeira leitura', 'referência na Liturgia Diária da CNBB'),
-          if (domingo)
-            _l('Segunda leitura', 'referência na Liturgia Diária da CNBB'),
-          _l('Evangelho', 'referência na Liturgia Diária da CNBB'),
-        ],
-    salmo: refs?.salmo ?? 'Salmo responsorial: referência na CNBB',
-    refraoSalmo:
-        refs?.refrao ?? 'Refrão conforme o Lecionário; texto oficial na CNBB.',
+    // O salmo responsorial entra na ordem da celebração, entre a
+    // primeira e a segunda leitura, como leitura da página.
+    leituras: refs == null
+        ? const []
+        : [
+            refs.leituras.first,
+            if (refs.salmo.isNotEmpty) _l('Salmo responsorial', refs.salmo),
+            ...refs.leituras.skip(1),
+          ],
+    salmo: refs?.salmo ?? '',
+    refraoSalmo: refs?.refrao ?? '',
     aclamacao:
         refs?.aclamacao ??
         (tempo == 'Quaresma'
-            ? 'Aclamação ao Evangelho (sem Aleluia na Quaresma): versículo do Lecionário.'
-            : 'Aleluia. Versículo do Lecionário na fonte oficial.'),
+            ? 'Sem Aleluia na Quaresma: aclamamos a Palavra com o coração contrito.'
+            : 'Aleluia, aleluia, aleluia.'),
     antifonaEntrada: antifonaEntrada,
     antifonaComunhao: antifonaComunhao,
     antifonaEspecial: antifonaEspecial,

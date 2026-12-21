@@ -45,23 +45,22 @@ class _MuralScreenState extends State<MuralScreen> {
                   Cabecalho(
                     titulo: widget.sessao == null ? 'Mural' : 'Mural da sala',
                   ),
-                  SizedBox(
-                    height: 54,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      itemCount: categoriasMural.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) => _ChipVidro(
-                        texto: categoriasMural[i],
-                        selecionado: _filtro == categoriasMural[i],
-                        corSelecionado: ShemaColors.tijolo,
-                        onTap: () => setState(() {
-                          _filtro = categoriasMural[i];
-                          _pagina = 0;
-                        }),
-                      ),
-                    ),
+                  TagsSimetricas(
+                    larguraMinima: 78,
+                    espaco: 8,
+                    espacoFileiras: 8,
+                    children: [
+                      for (final categoria in categoriasMural)
+                        _ChipVidro(
+                          texto: categoria,
+                          selecionado: _filtro == categoria,
+                          corSelecionado: ShemaColors.tijolo,
+                          onTap: () => setState(() {
+                            _filtro = categoria;
+                            _pagina = 0;
+                          }),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Expanded(
@@ -564,23 +563,19 @@ class _PartilharScreenState extends State<PartilharScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                SizedBox(
-                  height: 54,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    itemCount: categoriasMural.length - 1,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, i) {
-                      final categoria = categoriasMural[i + 1];
-                      return _ChipVidro(
+                TagsSimetricas(
+                  larguraMinima: 78,
+                  espaco: 8,
+                  espacoFileiras: 8,
+                  children: [
+                    for (final categoria in categoriasMural.skip(1))
+                      _ChipVidro(
                         texto: categoria,
                         selecionado: _categoria == categoria,
                         corSelecionado: ShemaColors.tijolo,
                         onTap: () => setState(() => _categoria = categoria),
-                      );
-                    },
-                  ),
+                      ),
+                  ],
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -734,7 +729,7 @@ class _ChipVidro extends StatelessWidget {
               alphaBase: selecionado ? .84 : .44,
               elevacao: selecionado ? 1.15 : .55,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
@@ -774,40 +769,43 @@ class AlbumScreen extends StatelessWidget {
         return Scaffold(
           body: FundoShema(
             corCeu: ShemaColors.pastelDourado,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-              child: Column(
-                children: [
-                  const Cabecalho(titulo: 'Meu álbum'),
-                  Expanded(
-                    child: store.album.isEmpty
-                        ? const _Vazio(
-                            icone: Icons.auto_stories,
-                            texto: 'Álbum vazio',
-                          )
-                        : GridView.count(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 0.82,
-                            children: [
-                              for (final partilha in store.album.take(12))
-                                _CardPartilha(
+            seguroTopo: false,
+            child: RolagemFlutuante(
+              folgaTopoInicial: 90,
+              folgaBaseInicial: 24,
+              topo: const Cabecalho(titulo: 'Meu álbum'),
+              builder: (context, folgaTopo, folgaBase) => store.album.isEmpty
+                  ? const _Vazio(
+                      icone: Icons.auto_stories,
+                      texto: 'Álbum vazio',
+                    )
+                  : GridView.count(
+                      // Os cartões passam atrás do título flutuante.
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        folgaTopo,
+                        18,
+                        folgaBase,
+                      ),
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.82,
+                      children: [
+                        for (final partilha in store.album.take(12))
+                          _CardPartilha(
+                            partilha: partilha,
+                            aoTocar: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => PartilhaDetalheScreen(
+                                  store: store,
                                   partilha: partilha,
-                                  aoTocar: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => PartilhaDetalheScreen(
-                                        store: store,
-                                        partilha: partilha,
-                                      ),
-                                    ),
-                                  ),
                                 ),
-                            ],
+                              ),
+                            ),
                           ),
-                  ),
-                ],
-              ),
+                      ],
+                    ),
             ),
           ),
         );
@@ -995,20 +993,19 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
                   ),
                 ),
               SizedBox(height: baixa ? 6 : 12),
-              SizedBox(
-                height: baixa ? 44 : 54,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  itemCount: momentosCanto.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) => _ChipVidro(
-                    texto: momentosCanto[i],
-                    selecionado: _momento == momentosCanto[i],
-                    corSelecionado: ShemaColors.azul,
-                    onTap: () => setState(() => _momento = momentosCanto[i]),
-                  ),
-                ),
+              TagsSimetricas(
+                larguraMinima: 78,
+                espaco: 8,
+                espacoFileiras: 8,
+                children: [
+                  for (final momento in momentosCanto)
+                    _ChipVidro(
+                      texto: momento,
+                      selecionado: _momento == momento,
+                      corSelecionado: ShemaColors.azul,
+                      onTap: () => setState(() => _momento = momento),
+                    ),
+                ],
               ),
               CheckboxListTile(
                 dense: baixa,

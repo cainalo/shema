@@ -1,4 +1,4 @@
-/// Shemá — a vida do Caminho, partilhada.
+/// Dabar — a vida do Caminho, partilhada.
 library;
 
 import 'dart:async';
@@ -17,6 +17,10 @@ import 'update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Tela inteira (decisão do Cainã, 2026-12-21): as barras do
+  // Android recolhem e voltam ao passar o dedo na borda, sumindo
+  // de novo sozinhas — immersiveSticky é exatamente esse gesto.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.landscapeLeft,
@@ -71,6 +75,8 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
         estado == AppLifecycleState.inactive) {
       ShemaSom.instancia.pararTrilha();
     } else if (estado == AppLifecycleState.resumed) {
+      // Voltando ao app, as barras do Android recolhem de novo.
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       ShemaSom.instancia.trilhaHome();
     }
   }
@@ -79,7 +85,7 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final decoracao = decoracaoDoDia();
     return MaterialApp(
-      title: 'Shemá',
+      title: 'Dabar',
       debugShowCheckedModeBanner: false,
       theme: shemaTheme(decoracao.paleta),
       builder: (context, child) => TemaLiturgicoScope(

@@ -1,4 +1,4 @@
-/// Orações tradicionais e terço guiado do Shemá.
+/// Orações tradicionais e terço guiado do Dabar.
 ///
 /// Textos de fórmulas antigas de domínio público, em português e
 /// latim. A grafia latina segue a forma litúrgica sem acentos de
@@ -282,6 +282,57 @@ const oracaoOhMeuJesus = Oracao(
       'misericordia tua maxime indigent.',
 );
 
+const oracaoImaculada = Oracao(
+  id: 'imaculada',
+  titulo: 'Imaculada do Espírito Santo',
+  tituloLatim: 'Immaculata Spiritus Sancti',
+  simbolo: 'pomba',
+  portugues:
+      'Imaculada do Espírito Santo, pelo poder que o eterno Pai te '
+      'deu sobre os anjos e arcanjos, enviai fileiras de anjos com o '
+      'chefe São Miguel Arcanjo para livrar-nos do maligno e '
+      'curar-nos, amém.',
+  latim:
+      'Immaculata Spiritus Sancti, per potestatem quam Pater '
+      'aeternus tibi dedit super angelos et archangelos, mitte '
+      'agmina angelorum cum duce Sancto Michaele Archangelo, ut nos '
+      'a maligno liberent et sanent. Amen.',
+);
+
+const oracaoProvidencia = Oracao(
+  id: 'providencia-santissima',
+  titulo: 'Providência Santíssima',
+  tituloLatim: 'Providentia Sanctissima',
+  simbolo: 'sol',
+  portugues:
+      'Providência Santíssima do Eterno Onipotente e '
+      'misericordiosíssimo Deus, que tudo tendes providenciado, '
+      'providenciareis para o nosso bem. Providenciai em todas as '
+      'nossas necessidades, assim creio, assim espero. Seja sempre '
+      'feita a vossa santíssima vontade. Amém.',
+  latim:
+      'Providentia Sanctissima aeterni, omnipotentis et '
+      'misericordiosissimi Dei, qui omnia providisti, providebis in '
+      'bonum nostrum; provide in omnibus necessitatibus nostris. '
+      'Sic credo, sic spero, fiat semper sanctissima voluntas tua. '
+      'Amen.',
+);
+
+/// Ó meu Jesus como o Cainã reza depois de cada Glória, com o
+/// Abençoai Santo Padre em seguida, numa só oração.
+const textoOhMeuJesusTerco =
+    'Ó meu Jesus, perdoai-nos e livrai-nos do fogo do inferno, '
+    'levai as almas todas para o céu e socorrei principalmente '
+    'aquelas que mais precisarem. Abençoai o Santo Padre o Papa, '
+    'nosso bispo e todo o clero. Abençoai e santificai as nossas '
+    'famílias e dai-nos a paz.';
+const textoOhMeuJesusTercoLatim =
+    'O mi Iesu, dimitte nobis debita nostra, libera nos ab igne '
+    'inferni, perduc in caelum omnes animas, praesertim eas quae '
+    'misericordia tua maxime indigent. Benedic Sanctum Patrem '
+    'Papam, episcopum nostrum, totum clerum; benedic et sanctifica '
+    'familias nostras et da nobis pacem.';
+
 const oracoesConhecidas = <Oracao>[
   oracaoPaiNosso,
   oracaoAveMaria,
@@ -295,6 +346,8 @@ const oracoesConhecidas = <Oracao>[
   oracaoAtoDeContricao,
   oracaoSinalDaCruz,
   oracaoOhMeuJesus,
+  oracaoImaculada,
+  oracaoProvidencia,
 ];
 
 Oracao oracaoPorId(String id) => oracoesConhecidas.firstWhere(
@@ -653,9 +706,11 @@ enum TipoPassoTerco {
   gloria,
   misterio,
   ohMeuJesus,
+  imaculada,
+  intencoes,
   agradecimento,
+  providencia,
   salveRainha,
-  intencoesPapa,
   conclusao,
 }
 
@@ -721,13 +776,43 @@ PassoTerco _passoOracao(
   oracaoId: oracao.id,
 );
 
-/// Terço completo: oferecimento, Credo, Pai Nosso, três Ave
-/// Marias e Glória no pendente; depois do entremeio, cada dezena
-/// começa direto com o anúncio e as dez Ave Marias — sem outro
-/// Pai Nosso abrindo a dezena. O Pai Nosso azul fica só entre
-/// uma dezena e outra (quatro na volta), fechando a anterior
-/// depois do Glória e do Ó meu Jesus.
-List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
+PassoTerco _passoOhMeuJesus({int? dezena, Misterio? misterio}) => PassoTerco(
+  tipo: TipoPassoTerco.ohMeuJesus,
+  titulo: 'Ó meu Jesus',
+  tituloLatim: 'O mi Iesu',
+  // Texto inteiro, com o Abençoai Santo Padre: sem oracaoId, para
+  // a voz ler tudo (a gravação é só da forma curta do catálogo).
+  texto: textoOhMeuJesusTerco,
+  textoLatim: textoOhMeuJesusTercoLatim,
+  dezena: dezena,
+  misterio: misterio,
+);
+
+PassoTerco _passoImaculada({int? dezena, Misterio? misterio}) => PassoTerco(
+  tipo: TipoPassoTerco.imaculada,
+  titulo: oracaoImaculada.titulo,
+  tituloLatim: oracaoImaculada.tituloLatim,
+  texto: oracaoImaculada.portugues,
+  textoLatim: oracaoImaculada.latim,
+  dezena: dezena,
+  misterio: misterio,
+);
+
+/// Terço completo, na ordem que o Cainã reza: oferecimento,
+/// Credo, Pai Nosso, três Ave Marias e Glória no pendente, com
+/// Ó meu Jesus (e o Abençoai Santo Padre) e a Imaculada depois
+/// de cada Glória — na abertura e em cada dezena. Conferido na
+/// versão mais recente do Rede Católica (só consulta, a pedido
+/// dele): cada dezena é mistério, Pai Nosso, dez Ave Marias,
+/// Glória, Ó meu Jesus e Imaculada; as intenções anotadas em
+/// Orações aparecem depois do primeiro mistério, antes do Pai
+/// Nosso da primeira dezena. No fim: Infinitas graças, Salve
+/// Rainha, Providência Santíssima e o sinal da cruz. O
+/// oferecimento fica no início, como ele pediu.
+List<PassoTerco> passosDoTerco(
+  ConjuntoMisterios conjunto, {
+  List<String> intencoes = const [],
+}) {
   final passos = <PassoTerco>[
     _passoOracao(oracaoSinalDaCruz, TipoPassoTerco.sinalDaCruz),
     const PassoTerco(
@@ -756,18 +841,37 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
     ('Ave Maria · Esperança', 'Ave Maria · Spes'),
     ('Ave Maria · Caridade', 'Ave Maria · Caritas'),
   ];
+  // Invocações do Angelus antes de cada uma das três Ave Marias,
+  // como na versão mais recente do Rede Católica (consulta).
+  const invocacoes = [
+    (
+      'O anjo anunciou a Maria e ela concebeu do Espírito Santo.',
+      'Angelus Domini nuntiavit Mariae, et concepit de Spiritu Sancto.',
+    ),
+    (
+      'Eis aqui a escrava do Senhor. Faça-se em mim segundo a vossa palavra.',
+      'Ecce ancilla Domini; fiat mihi secundum verbum tuum.',
+    ),
+    (
+      'E o Verbo divino se fez carne e habitou entre nós.',
+      'Et Verbum caro factum est, et habitavit in nobis.',
+    ),
+  ];
   for (var i = 0; i < 3; i++) {
     passos.add(
-      _passoOracao(
-        oracaoAveMaria,
-        TipoPassoTerco.aveMaria,
-        conta: i + 1,
+      PassoTerco(
+        tipo: TipoPassoTerco.aveMaria,
         titulo: virtudes[i].$1,
         tituloLatim: virtudes[i].$2,
+        texto: '${invocacoes[i].$1}\n\n${oracaoAveMaria.portugues}',
+        textoLatim: '${invocacoes[i].$2}\n\n${oracaoAveMaria.latim}',
+        conta: i + 1,
       ),
     );
   }
   passos.add(_passoOracao(oracaoGloria, TipoPassoTerco.gloria));
+  passos.add(_passoOhMeuJesus());
+  passos.add(_passoImaculada());
 
   final misterios = misteriosDoTerco[conjunto]!;
   for (var d = 0; d < misterios.length; d++) {
@@ -787,6 +891,35 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
         textoLatim:
             '${misterio.tituloLatim}. ${misterio.explicacaoLatim} '
             'Fructus mysterii: ${misterio.frutoLatim}.',
+        dezena: dezena,
+        misterio: misterio,
+      ),
+    );
+    if (dezena == 1 && intencoes.isNotEmpty) {
+      final lista = intencoes.map((i) => i.trim()).where((i) => i.isNotEmpty);
+      if (lista.isNotEmpty) {
+        passos.add(
+          PassoTerco(
+            tipo: TipoPassoTerco.intencoes,
+            titulo: 'Intenções',
+            tituloLatim: 'Intentiones',
+            texto: lista.join('\n'),
+            // Intenção é anotação dele: fica como ele escreveu,
+            // também no latim.
+            textoLatim: lista.join('\n'),
+            dezena: 1,
+            misterio: misterio,
+          ),
+        );
+      }
+    }
+    // O Pai Nosso pertence ao mistério que acabou de ser
+    // apresentado: depois dele (e das intenções, na primeira
+    // dezena) e antes das dez Ave Marias.
+    passos.add(
+      _passoOracao(
+        oracaoPaiNosso,
+        TipoPassoTerco.paiNosso,
         dezena: dezena,
         misterio: misterio,
       ),
@@ -812,21 +945,8 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
         misterio: misterio,
       ),
     );
-    passos.add(
-      _passoOracao(
-        oracaoOhMeuJesus,
-        TipoPassoTerco.ohMeuJesus,
-        dezena: dezena,
-        misterio: misterio,
-      ),
-    );
-    // Conta grande entre as dezenas: o Pai Nosso fecha a dezena
-    // que terminou. Na última não há Pai Nosso: volta ao entremeio.
-    if (dezena < 5) {
-      passos.add(
-        _passoOracao(oracaoPaiNosso, TipoPassoTerco.paiNosso, dezena: dezena),
-      );
-    }
+    passos.add(_passoOhMeuJesus(dezena: dezena, misterio: misterio));
+    passos.add(_passoImaculada(dezena: dezena, misterio: misterio));
   }
 
   passos.addAll([
@@ -835,11 +955,11 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
       titulo: 'Agradecimento',
       tituloLatim: 'Gratiarum actio',
       texto:
-          'Infinitas graças vos damos, soberana Rainha, pelos '
+          'Infinitas graças vos damos, Soberana Rainha, pelos '
           'benefícios que todos os dias recebemos de vossas mãos '
           'liberais. Dignai-vos, agora e para sempre, tomar-nos '
           'debaixo do vosso poderoso amparo e, para mais vos obrigar, '
-          'vos saudamos com uma Salve Rainha.',
+          'vos saudamos com uma Salve-Rainha.',
       textoLatim:
           'Infinitas tibi gratias agimus, Regina clementissima, pro '
           'beneficiis quae quotidie e liberalibus manibus tuis '
@@ -847,32 +967,12 @@ List<PassoTerco> passosDoTerco(ConjuntoMisterios conjunto) {
           'praesidio tuo custodire; teque Salve Regina salutamus.',
     ),
     _passoOracao(oracaoSalveRainha, TipoPassoTerco.salveRainha),
-    const PassoTerco(
-      tipo: TipoPassoTerco.intencoesPapa,
-      titulo: 'Pelas intenções do Papa',
-      tituloLatim: 'Pro intentionibus Papae',
-      texto: 'Pai Nosso, Ave Maria e Glória pelas intenções do Papa.',
-      textoLatim:
-          'Pater noster, Ave Maria et Gloria Patri pro intentionibus '
-          'Papae.',
-    ),
-    _passoOracao(
-      oracaoPaiNosso,
-      TipoPassoTerco.paiNosso,
-      titulo: 'Pai Nosso · Papa',
-      tituloLatim: 'Pater noster · Papa',
-    ),
-    _passoOracao(
-      oracaoAveMaria,
-      TipoPassoTerco.aveMaria,
-      titulo: 'Ave Maria · Papa',
-      tituloLatim: 'Ave Maria · Papa',
-    ),
-    _passoOracao(
-      oracaoGloria,
-      TipoPassoTerco.gloria,
-      titulo: 'Glória · Papa',
-      tituloLatim: 'Gloria Patri · Papa',
+    PassoTerco(
+      tipo: TipoPassoTerco.providencia,
+      titulo: oracaoProvidencia.titulo,
+      tituloLatim: oracaoProvidencia.tituloLatim,
+      texto: oracaoProvidencia.portugues,
+      textoLatim: oracaoProvidencia.latim,
     ),
     _passoOracao(
       oracaoSinalDaCruz,
@@ -926,7 +1026,11 @@ ContaTerco contaDoPassoTerco(PassoTerco passo) {
     // entremeio, sem conta grande antes dela.
     final base = (dezena - 1) * 11;
     return switch (passo.tipo) {
-      TipoPassoTerco.misterio =>
+      TipoPassoTerco.intencoes => const ContaTerco(
+        LugarContaTerco.medalha,
+        grande: true,
+      ),
+      TipoPassoTerco.misterio || TipoPassoTerco.paiNosso =>
         dezena == 1
             ? const ContaTerco(LugarContaTerco.medalha, grande: true)
             : ContaTerco(LugarContaTerco.volta, indice: base - 1, grande: true),

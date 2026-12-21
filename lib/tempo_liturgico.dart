@@ -1,6 +1,6 @@
-/// O Shemá acompanha o tempo litúrgico: cor, decoração e conteúdo do
+/// O Dabar acompanha o tempo litúrgico: cor, decoração e conteúdo do
 /// dia sobre a base escura/dourada. Ao entrar, já se sabe a cor do
-/// tempo. Frases originais do Shemá; celebrações e títulos tradicionais.
+/// tempo. Frases originais do Dabar; celebrações e títulos tradicionais.
 library;
 
 import 'liturgia.dart';

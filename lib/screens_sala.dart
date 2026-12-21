@@ -465,47 +465,44 @@ class SalaScreen extends StatelessWidget {
 
   Widget _jogadores() {
     final jogadores = sessao.engine.jogadores.values.toList();
-    return Wrap(
-      spacing: 14,
-      runSpacing: 14,
-      alignment: WrapAlignment.center,
+    return TagsSimetricas(
+      larguraMinima: 86,
+      espaco: 14,
+      espacoFileiras: 14,
       children: [
         for (final jogador in jogadores)
-          SizedBox(
-            width: 76,
-            child: Column(
-              children: [
-                AvatarJogador(
-                  estilo: EstiloAvatar.decodificar(jogador.estilo),
-                  tamanho: 62,
-                  animado: jogador.conectado,
+          Column(
+            children: [
+              AvatarJogador(
+                estilo: EstiloAvatar.decodificar(jogador.estilo),
+                tamanho: 62,
+                animado: jogador.conectado,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                jogador.nome,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  jogador.nome,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                  ),
+              ),
+              Text(
+                jogador.bot
+                    ? 'BOT'
+                    : jogador.id == sessao.engine.anfitriaoId
+                    ? 'anfitrião'
+                    : jogador.conectado
+                    ? '${jogador.pontosEncontro} pts'
+                    : 'reconectar…',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
                 ),
-                Text(
-                  jogador.bot
-                      ? 'BOT'
-                      : jogador.id == sessao.engine.anfitriaoId
-                      ? 'anfitrião'
-                      : jogador.conectado
-                      ? '${jogador.pontosEncontro} pts'
-                      : 'reconectar…',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
       ],
     );
@@ -1051,8 +1048,8 @@ class QrSalaScreen extends StatelessWidget {
                 child: PageView(
                   children: [
                     _PaginaQr(
-                      tituloQr: '1. Instalar o Shemá',
-                      texto: 'Instalar o Shemá',
+                      tituloQr: '1. Instalar o Dabar',
+                      texto: 'Instalar o Dabar',
                       dados: sessao.qrInstalar,
                     ),
                     _PaginaQr(

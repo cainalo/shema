@@ -1,4 +1,9 @@
-# Shemá — desenho completo do app
+# Dabar — desenho completo do app
+
+> **Nome novo (2026-12-21): Dabar**, a Palavra (antes Shemá).
+> Marca nova: dalet (ד) como porta aberta da gruta, chama viva
+> na cor do tempo sobre o livro aberto; wordmark "dabar" com o d
+> na cor do tempo. O restante do desenho segue valendo.
 
 > Documento de desenho do app. Direção aprovada pelo Cainã em
 > 2026-12-19, incluindo o **nome final: Shemá** (o desenho nasceu com o

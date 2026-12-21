@@ -1,4 +1,4 @@
-/// Ícones vetoriais próprios das áreas do Shemá, desenhados em
+/// Ícones vetoriais próprios das áreas do Dabar, desenhados em
 /// [CustomPaint] — nenhum ícone Material, nenhuma imagem.
 ///
 /// Linguagem: gravura fina de missal/ficha. Contorno firme de canto
@@ -15,7 +15,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-/// As sete áreas do Shemá que têm ícone próprio.
+/// As sete áreas do Dabar que têm ícone próprio.
 enum IconeArea { liturgia, mural, preparacao, cantos, festival, desafio, album }
 
 /// Resolve o id textual de uma área (`'liturgia'`, `'mural'`, …) para

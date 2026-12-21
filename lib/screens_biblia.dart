@@ -116,9 +116,12 @@ class _BibliaScreenState extends State<BibliaScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-          child: Column(
+        seguroTopo: false,
+        child: RolagemFlutuante(
+          respiroTopo: 2,
+          folgaTopoInicial: 240,
+          topo: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               const Cabecalho(titulo: 'Bíblia'),
               ListenableBuilder(
@@ -194,92 +197,88 @@ class _BibliaScreenState extends State<BibliaScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: FutureBuilder<Biblia>(
-                  future: _biblia,
-                  builder: (context, foto) {
-                    if (!foto.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final livros = foto.data!.livros;
-                    // 46 livros do Antigo Testamento, 27 do Novo.
-                    final antigo = livros.take(46).toList();
-                    final novo = livros.skip(46).toList();
-                    Widget secao(String titulo, List<LivroBiblia> lista) =>
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-                              child: Center(
-                                child: Text(titulo, style: estiloTitulo(21)),
+            ],
+          ),
+          builder: (context, folgaTopo, folgaBase) => FutureBuilder<Biblia>(
+            future: _biblia,
+            builder: (context, foto) {
+              if (!foto.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final livros = foto.data!.livros;
+              // 46 livros do Antigo Testamento, 27 do Novo.
+              final antigo = livros.take(46).toList();
+              final novo = livros.skip(46).toList();
+              Widget secao(String titulo, List<LivroBiblia> lista) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+                    child: Center(child: Text(titulo, style: estiloTitulo(21))),
+                  ),
+                  for (final livro in lista)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: SizedBox(
+                        height: 54,
+                        child: ShemaCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => _CapitulosScreen(
+                                livro: livro,
+                                store: widget.store,
                               ),
                             ),
-                            for (final livro in lista)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                                child: SizedBox(
-                                  height: 54,
-                                  child: ShemaCard(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 4,
-                                    ),
-                                    onTap: () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => _CapitulosScreen(
-                                          livro: livro,
-                                          store: widget.store,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Selo(texto: livro.abrev),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            livro.nome,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w900,
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${livro.capitulos.length}',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            color: ShemaColors.areia,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                          ),
+                          child: Row(
+                            children: [
+                              Selo(texto: livro.abrev),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  livro.nome,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
                                   ),
                                 ),
                               ),
-                          ],
-                        );
-                    return ListView(
-                      // Livros rolam por baixo da barra inferior
-                      // flutuante translúcida; folga no fim para o
-                      // último livro parar acima dela.
-                      padding: const EdgeInsets.only(
-                        bottom: folgaBarraInferior,
+                              Text(
+                                '${livro.capitulos.length}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: ShemaColors.areia,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      children: [
-                        secao('Antigo Testamento', antigo),
-                        secao('Novo Testamento', novo),
-                        const SizedBox(height: 8),
-                      ],
-                    );
-                  },
+                    ),
+                ],
+              );
+              return ListView(
+                // Os livros passam atrás do título e dos
+                // botões flutuantes ao rolar.
+                padding: EdgeInsets.fromLTRB(
+                  18,
+                  folgaTopo,
+                  18,
+                  folgaBarraInferior,
                 ),
-              ),
-            ],
+                children: [
+                  secao('Antigo Testamento', antigo),
+                  secao('Novo Testamento', novo),
+                  const SizedBox(height: 8),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -798,50 +797,27 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-          child: Column(
-            children: [
-              Cabecalho(
-                titulo: widget.titulo,
-                acao: IconButton(
-                  icon: const Icon(Icons.bookmark, size: 27),
-                  tooltip: 'Marcações',
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _MarcacoesScreen(store: widget.store),
-                    ),
-                  ),
+        seguroTopo: false,
+        child: RolagemFlutuante(
+          margem: 20,
+          folgaTopoInicial: 90,
+          folgaBaseInicial: 110,
+          topo: Cabecalho(
+            titulo: widget.titulo,
+            acao: IconButton(
+              icon: const Icon(Icons.bookmark, size: 27),
+              tooltip: 'Marcações',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => _MarcacoesScreen(store: widget.store),
                 ),
               ),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _marcacoes,
-                  builder: (context, _) => widget.versiculos.isEmpty
-                      ? const _Vazio(icone: Icons.menu_book, texto: 'Sem texto')
-                      : ShemaCard(
-                          padding: const EdgeInsets.all(14),
-                          // Coluna inteira, não lista preguiçosa: abrir
-                          // já num versículo (busca, marcações, canto)
-                          // precisa dele montado para rolar até ele, e
-                          // um capítulo cabe montado de uma vez.
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                for (final versiculo in widget.versiculos)
-                                  _blocoVersiculo(versiculo),
-                              ],
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-              if (_selecionandoFaixa) ...[
-                const SizedBox(height: 10),
-                _barraDaFaixa(),
-              ] else if (livro != null && capitulo != null) ...[
-                const SizedBox(height: 10),
-                Row(
+            ),
+          ),
+          base: _selecionandoFaixa
+              ? _barraDaFaixa()
+              : (livro != null && capitulo != null)
+              ? Row(
                   children: [
                     Expanded(
                       child: BotaoPrincipal(
@@ -877,9 +853,32 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
                       ),
                     ),
                   ],
-                ),
-              ],
-            ],
+                )
+              : null,
+          builder: (context, folgaTopo, folgaBase) => ListenableBuilder(
+            listenable: _marcacoes,
+            builder: (context, _) => widget.versiculos.isEmpty
+                ? const _Vazio(icone: Icons.menu_book, texto: 'Sem texto')
+                : SingleChildScrollView(
+                    // O card da leitura passa atrás do cabeçalho e
+                    // dos botões flutuantes ao rolar; as folgas
+                    // medidas fazem o começo e o fim pararem
+                    // inteiros.
+                    padding: EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase),
+                    child: ShemaCard(
+                      padding: const EdgeInsets.all(14),
+                      // Coluna inteira, não lista preguiçosa: abrir
+                      // já num versículo (busca, marcações, canto)
+                      // precisa dele montado para rolar até ele, e
+                      // um capítulo cabe montado de uma vez.
+                      child: Column(
+                        children: [
+                          for (final versiculo in widget.versiculos)
+                            _blocoVersiculo(versiculo),
+                        ],
+                      ),
+                    ),
+                  ),
           ),
         ),
       ),
@@ -2400,16 +2399,16 @@ class CreditosScreen extends StatelessWidget {
     ),
     (
       'Imagens',
-      'Ilustrações originais do Shemá, inspiradas na linguagem dos '
+      'Ilustrações originais do Dabar, inspiradas na linguagem dos '
           'ícones. Nenhuma obra do Kiko Argüello é copiada.',
     ),
     (
       'Comentários',
-      'Comentários dos versículos: redação do Shemá, na tradição da '
+      'Comentários dos versículos: redação do Dabar, na tradição da '
           'Igreja. Citações dos cantos: a passagem de onde cada canto '
           'nasceu.',
     ),
-    ('Sons', 'Trilha e efeitos originais sintetizados para o Shemá.'),
+    ('Sons', 'Trilha e efeitos originais sintetizados para o Dabar.'),
   ];
 
   @override
@@ -2774,9 +2773,13 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-          child: Column(
+        seguroTopo: false,
+        child: RolagemFlutuante(
+          margem: 20,
+          folgaTopoInicial: 110,
+          folgaBaseInicial: 160,
+          topo: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Cabecalho(titulo: '${widget.livro.nome} $_capitulo'),
               if (!widget.selecao.vazia) ...[
@@ -2787,94 +2790,11 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                 ),
                 const SizedBox(height: 10),
               ],
-              Expanded(
-                child: ShemaCard(
-                  padding: const EdgeInsets.all(14),
-                  child: ListView(
-                    controller: _rolagem,
-                    children: [
-                      for (final versiculo in versiculos)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              key: Key('versiculo-${versiculo.numero}'),
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () => setState(() {
-                                if (!_escolhidos.remove(versiculo.numero)) {
-                                  _escolhidos.add(versiculo.numero);
-                                }
-                              }),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 7,
-                                ),
-                                // Sem anel: escolhido acende em vidro
-                                // dourado com halo e ganha o check no
-                                // fim do versículo.
-                                decoration:
-                                    _escolhidos.contains(versiculo.numero)
-                                    ? decoracaoVidro(
-                                        cor: Color.lerp(
-                                          ShemaColors.dourado,
-                                          ShemaColors.noite,
-                                          0.38,
-                                        )!,
-                                        raio: BorderRadius.circular(16),
-                                        alphaTopo: 0.94,
-                                        alphaBase: 0.84,
-                                        elevacao: 1.1,
-                                      )
-                                    : BoxDecoration(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                child: RichText(
-                                  textAlign: TextAlign.justify,
-                                  text: TextSpan(
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      color: ShemaColors.marfim,
-                                      fontSize: 17,
-                                      height: 1.45,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: '${versiculo.numero} ',
-                                        style: const TextStyle(
-                                          color: ShemaColors.douradoClaro,
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      TextSpan(text: versiculo.texto.trim()),
-                                      if (_escolhidos.contains(
-                                        versiculo.numero,
-                                      )) ...[
-                                        const TextSpan(text: ' '),
-                                        const WidgetSpan(
-                                          alignment:
-                                              PlaceholderAlignment.middle,
-                                          child: Icon(
-                                            Icons.check_circle,
-                                            size: 19,
-                                            color: ShemaColors.douradoClaro,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
+            ],
+          ),
+          base: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Row(
                 children: [
                   Expanded(
@@ -2946,6 +2866,94 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+          builder: (context, folgaTopo, folgaBase) => ListView(
+            controller: _rolagem,
+            padding: EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase),
+            children: [
+              ShemaCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    for (final versiculo in versiculos)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            key: Key('versiculo-${versiculo.numero}'),
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => setState(() {
+                              if (!_escolhidos.remove(versiculo.numero)) {
+                                _escolhidos.add(versiculo.numero);
+                              }
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 7,
+                              ),
+                              // Sem anel: escolhido acende em vidro
+                              // dourado com halo e ganha o check no
+                              // fim do versículo.
+                              decoration: _escolhidos.contains(versiculo.numero)
+                                  ? decoracaoVidro(
+                                      cor: Color.lerp(
+                                        ShemaColors.dourado,
+                                        ShemaColors.noite,
+                                        0.38,
+                                      )!,
+                                      raio: BorderRadius.circular(16),
+                                      alphaTopo: 0.94,
+                                      alphaBase: 0.84,
+                                      elevacao: 1.1,
+                                    )
+                                  : BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                              child: RichText(
+                                textAlign: TextAlign.justify,
+                                text: TextSpan(
+                                  style: const TextStyle(
+                                    fontFamily: 'Roboto',
+                                    color: ShemaColors.marfim,
+                                    fontSize: 17,
+                                    height: 1.45,
+                                  ),
+                                  children: [
+                                    TextSpan(
+                                      text: '${versiculo.numero} ',
+                                      style: const TextStyle(
+                                        color: ShemaColors.douradoClaro,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    TextSpan(text: versiculo.texto.trim()),
+                                    if (_escolhidos.contains(
+                                      versiculo.numero,
+                                    )) ...[
+                                      const TextSpan(text: ' '),
+                                      const WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: Icon(
+                                          Icons.check_circle,
+                                          size: 19,
+                                          color: ShemaColors.douradoClaro,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

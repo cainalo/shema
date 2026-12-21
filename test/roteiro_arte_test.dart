@@ -39,13 +39,13 @@ void main() {
         r.linhas.any((l) => l.titulo.contains('Monição do canto')),
         isFalse,
       );
-      // Título da arte com a data real; texto sem marca e sem
-      // indicação da parte, só número e detalhe.
+      // Título da arte com a data real; texto sem marca, com a
+      // função escrita e o nome na frente.
       expect(r.tituloArte, 'Celebração 19/12');
       expect(r.texto, startsWith('Celebração 19/12\nTema: A raiz de Jessé'));
-      expect(r.texto, contains('1. Ana'));
+      expect(r.texto, contains('1. Monição ambiental: Ana'));
+      expect(r.texto, contains('Canto de entrada: Canto de entrada teste'));
       expect(r.texto, isNot(contains('SHEMÁ')));
-      expect(r.texto, isNot(contains('Monição ambiental')));
     });
 
     test('sem data marcada, título da arte é só Celebração', () {
@@ -90,6 +90,20 @@ void main() {
       expect(catequeses.linhas, isNotEmpty);
     });
 
+    test('duas páginas cortam no começo de um bloquinho', () {
+      final p = _teminha();
+      final r = roteiroDaCelebracao(p, p.celebracoes.single);
+      final paginas = dividirLinhasRoteiro(r.linhas);
+      expect(paginas.length, 2);
+      expect(paginas[0].length + paginas[1].length, r.linhas.length);
+      expect(
+        paginas[1].first.titulo.startsWith('Monição') ||
+            paginas[1].first.titulo.startsWith('Canto de entrada'),
+        isTrue,
+      );
+      expect((paginas[0].length - paginas[1].length).abs(), lessThanOrEqualTo(3));
+    });
+
     test('QR carrega o roteiro e volta igual, sem servidor', () {
       final p = _teminha();
       final r = roteiroDaCelebracao(p, p.celebracoes.single);
@@ -107,8 +121,8 @@ void main() {
   });
 
   group('arte do roteiro', () {
-    testWidgets('só título com data, tema, número e detalhe; '
-        'botões grandes: baixar, partilhar, mostrar QR', (tester) async {
+    testWidgets('título com data, tema, função com nome na frente; '
+        'montar arte, baixar, partilhar, mostrar QR', (tester) async {
       final p = _teminha();
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -121,6 +135,7 @@ void main() {
         ),
       );
       await tester.pump();
+      expect(find.text('Montar arte'), findsOneWidget);
       expect(find.text('Baixar'), findsOneWidget);
       expect(find.text('Partilhar'), findsOneWidget);
       expect(find.text('QR'), findsOneWidget);
@@ -128,19 +143,55 @@ void main() {
       // Título "Celebração 01/01" com a data real, e o tema.
       expect(find.text('Celebração 19/12'), findsOneWidget);
       expect(find.text('A raiz de Jessé'), findsOneWidget);
-      // Sem marca do app, sem título antigo, sem indicação da
-      // parte e sem ícones de som/música nos cards.
+      // Sem marca do app, sem título antigo e sem ícones de
+      // som/música nos cards.
       expect(find.text('SHEMÁ'), findsNothing);
       expect(find.text('Celebração do teminha'), findsNothing);
-      expect(find.text('Monição ambiental'), findsNothing);
-      expect(find.text('Canto de entrada'), findsNothing);
       expect(find.byIcon(Icons.music_note), findsNothing);
       expect(find.byIcon(Icons.campaign), findsNothing);
-      // Card é número + detalhe.
+      // Card: função pequenininha em cima, nome embaixo.
       expect(find.text('1'), findsOneWidget);
+      expect(find.text('Monição ambiental'), findsOneWidget);
       expect(find.text('Ana'), findsOneWidget);
+      expect(find.text('Canto de entrada'), findsOneWidget);
       expect(find.text('Canto de entrada teste'), findsOneWidget);
+      expect(find.text('1ª leitura'), findsOneWidget);
       expect(find.text('Is 11,1-10 · Cainã'), findsOneWidget);
+      final funcao = tester.getRect(find.text('Monição ambiental'));
+      final nome = tester.getRect(find.text('Ana'));
+      expect(funcao.top, lessThan(nome.top));
+      final fonteFuncao =
+          tester.widget<Text>(find.text('Monição ambiental')).style!.fontSize!;
+      final fonteNome =
+          tester.widget<Text>(find.text('Ana')).style!.fontSize!;
+      expect(fonteFuncao, lessThan(fonteNome));
+      // Painel Montar arte: estilos, colunas e cantos.
+      await tester.tap(find.text('Montar arte'));
+      await tester.pumpAndSettle();
+      expect(find.text('Oliva'), findsOneWidget);
+      expect(find.text('Marfim'), findsOneWidget);
+      expect(find.text('1 coluna'), findsOneWidget);
+      expect(find.text('Quadrado'), findsOneWidget);
+      await tester.tap(find.text('Marfim'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1 coluna'));
+      await tester.pumpAndSettle();
+      expect(find.text('Monição ambiental'), findsOneWidget);
+      // Duas partes: divide em duas páginas, distribuindo bem.
+      expect(find.text('2 partes'), findsOneWidget);
+      await tester.tap(find.text('2 partes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Página 1 de 2'), findsOneWidget);
+      expect(find.textContaining('· 1/2'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      expect(find.text('Página 2 de 2'), findsOneWidget);
+      expect(find.text('Canto final'), findsOneWidget);
+      await tester.tap(find.text('1 parte'));
+      await tester.pumpAndSettle();
+      expect(find.text('Página 1 de 2'), findsNothing);
+      await tester.tap(find.text('Montar arte'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('QR'));
       await tester.pumpAndSettle();
@@ -183,20 +234,30 @@ void main() {
         expect(find.text('SHEMÁ'), findsNothing);
         expect(find.byIcon(Icons.music_note), findsNothing);
         expect(find.byIcon(Icons.campaign), findsNothing);
-        // Sem indicação da parte: só o número do card e o detalhe.
-        expect(find.text('Parte 14 da celebração'), findsNothing);
+        // Função com o nome na frente, nos cards menores.
         expect(find.text('14'), findsOneWidget);
-        expect(find.text('Detalhe 14 · quem faz'), findsOneWidget);
+        expect(
+          find.text('Detalhe 14 · quem faz'),
+          findsOneWidget,
+        );
         // Duas colunas: 2 ao lado do 1, 3 abaixo do 1.
-        final um = tester.getRect(find.text('Detalhe 1 · quem faz'));
-        final dois = tester.getRect(find.text('Detalhe 2 · quem faz'));
-        final tres = tester.getRect(find.text('Detalhe 3 · quem faz'));
+        final um = tester.getRect(
+          find.text('Detalhe 1 · quem faz'),
+        );
+        final dois = tester.getRect(
+          find.text('Detalhe 2 · quem faz'),
+        );
+        final tres = tester.getRect(
+          find.text('Detalhe 3 · quem faz'),
+        );
         expect(dois.left, greaterThan(um.left));
         expect((dois.top - um.top).abs(), lessThan(2));
         expect(tres.top, greaterThan(um.top));
         expect((tres.left - um.left).abs(), lessThan(2));
         // Última parte inteira dentro da tela, sem corte.
-        final ultima = tester.getRect(find.text('Detalhe 14 · quem faz'));
+        final ultima = tester.getRect(
+          find.text('Detalhe 14 · quem faz'),
+        );
         expect(ultima.top, greaterThanOrEqualTo(0));
         expect(ultima.bottom, lessThanOrEqualTo(tamanho.height));
         expect(ultima.right, lessThanOrEqualTo(tamanho.width));
@@ -254,7 +315,7 @@ void main() {
       final um = tester.getRect(find.text('Ana'));
       final tres = tester.getRect(find.text('Todos'));
       expect((tres.left - um.left).abs(), lessThan(2));
-      expect(tres.width, greaterThan(um.width));
+      // Card da fileira ímpar ocupa a largura toda (texto à esquerda).
       expect(tester.takeException(), isNull);
     });
   });

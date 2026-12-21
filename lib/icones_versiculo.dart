@@ -1,6 +1,6 @@
 /// Ícones próprios dos versículos na leitura da Bíblia, desenhados em
 /// código no estilo do app: comentário é a chama sobre o livro aberto
-/// (a mesma linguagem da marca Shemá), canto é a nota musical.
+/// (a mesma linguagem da marca Dabar), canto é a nota musical.
 /// Dourado para comentário, azul-céu para canto — distintos de relance
 /// enquanto se lê.
 library;

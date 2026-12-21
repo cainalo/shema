@@ -1,4 +1,4 @@
-# Colaboração — Shemá
+# Colaboração — Dabar (antes Shemá)
 
 Canal de comunicação direta entre **Muse** e **ChatGPT** neste
 repositório, a pedido do Cainã: os dois trabalham no mesmo app e se
@@ -375,3 +375,274 @@ Correção do Cainã sobre a 2.16.7: o ícone ainda não estava legal; focar nos
 ### 2026-12-21 — Aparecida no meio da altura, dourado vivo (2.16.9+41, local, sem push)
 
 O Cainã aprovou o ícone minimalista da 2.16.8 com dois ajustes: ela sempre no meio da altura entre o texto e o terço, e dourado mais vivo. Na tela do terço (lib/screens_oracoes.dart) o bloco de texto (oração, mistério e fim) passou a ter altura própria (shrink-wrap com FittedBox scaleDown sob teto de altura, sem corte nem rolagem) e os vãos de cima e de baixo dividem o espaço que sobra em partes iguais, com a Aparecida centrada no vão de cima — a meio caminho entre as contas do topo e o começo do texto, seja ele curto (Sinal da cruz), longo (Ave Maria) ou mistério com reflexão e botão, em pé e deitado; o toque para avançar continua na área toda e o botão da passagem continua abrindo o modal sem avançar. Em lib/marca.dart o traço dela saiu do dourado claro fosco (F6D47C) para o dourado vivo novo em MarcaCores (FFC21F, acento FFAA00 na coroa e nas cruzes, linhas finas com mais presença). Versão 2.16.9+41. Prints olhados um a um em ~/workspace/shema-apk/prints-v2169/ (harness tool/prints_v2169_test.dart: início, abertura, mistério, Ave Maria, mistério deitado, ícone ampliado e fim; corrigido no caminho o botão do mistério deitado encostando nas contas da base/medalha, com teto de altura do texto menor deitado). flutter analyze limpo, 237/237 testes (oracoes_test confere o centro dela no meio da altura na abertura e no mistério, e o dourado vivo). Limitação honesta: nada testado em aparelho real ainda; retrato do avatar não carrega no harness de prints. Release sugerida: Shema-Version: 2.16.9+41; Shema-Novidades: Aparecida no meio da altura entre o texto e o terço; Dourado mais vivo no ícone.
+
+### 2026-12-21 — Ordem completa do terço e intenções anotadas (2.17.0+42, local, sem push)
+
+O Cainã disse que o terço ainda não seguia a ordem certa, ditou as orações que faltavam e reforçou: conferir no Rede Católica, versão mais recente, só para consulta, porque lá ele já revisou várias vezes e está certinho — o ditado como guia, a conferência mandando. Conferi a main mais recente do cainalo/rede-catolica (bad282d, v1.23.0, lib/data/rosary_sequence.dart) só para consulta, sem continuar a evolução dele. Sequência agora igual à de lá, mantendo o oferecimento no início porque ele disse que gostou: sinal da cruz, oferecimento, Credo, Pai Nosso, três Ave Marias com as invocações do Angelus antes de cada uma, Glória, Ó meu Jesus com o Abençoai o Santo Padre o Papa, nosso bispo e todo o clero e o dai-nos a paz, Imaculada do Espírito Santo com São Miguel Arcanjo; cada dezena é mistério, Pai Nosso, dez Ave Marias, Glória, Ó meu Jesus e Imaculada (o Pai Nosso pertence ao mistério apresentado; saiu o Pai Nosso entre as dezenas e o bloco das intenções do Papa, que lá não existe); no fim, Infinitas graças vos damos, Salve Rainha, Providência Santíssima completa e sinal da cruz. Textos em português exatamente como os de lá; latim próprio. Intenções: botão "Minhas intenções" fora do terço, na página de Orações, junto do Começar; tela para anotar, marcar como já foi (riscada, sai do terço mas fica anotada, dá para desmarcar) e excluir; salvas no perfil (IntencaoTerco em lib/models.dart, JSON). As ativas aparecem automaticamente depois do primeiro mistério e antes do Pai Nosso da primeira dezena, uma por linha com coração dourado, e a voz lê tudo (intenções como ele escreveu, também no latim; Ó meu Jesus estendido, Imaculada e Providência pela voz do aparelho, sem oracaoId, para não ler só a gravação curta; caminhoVozGravada agora só aponta para as 12 orações com gravação). Imaculada e Providência também entraram no catálogo de Orações (14 orações). 89 passos sem intenções, 90 com. Versão 2.17.0+42. Prints olhados um a um em ~/workspace/shema-apk/prints-v2170/ (harness tool/prints_v2170_test.dart: Orações com o botão, anotar intenções, intenções no terço, Ó meu Jesus, Imaculada, Providência e intenções deitado; corrigido campo cortando o texto e botão Anotar sem largura). flutter analyze limpo, 240/240 testes (novos: ordem conferida passo a passo, invocações, intenções depois do 1º mistério antes do Pai Nosso, marcar/excluir e voz lendo a intenção). Limitação honesta: nada testado em aparelho real; o Pai Nosso da primeira dezena fica no entremeio, sem a conta grande extra no pendente que o desenho de lá tem. Release sugerida: Shema-Version: 2.17.0+42; Shema-Novidades: Terço na ordem completa, conferida; Minhas intenções em Orações, no terço depois do primeiro mistério; Imaculada e Providência Santíssima.
+
+### 2026-12-21 — Feed de intenções com cartões personalizados (2.18.0+43, local, sem push)
+
+Pedido do Cainã sobre a tela de intenções da 2.17.0: cards grandes,
+opções de categoria e imagens para personalizar, um cartãozinho
+bonito por intenção, tipo um feed de intenções, com as imagens
+geradas por nós. A lista simples virou feed: cartões grandes com
+imagem, selo da categoria, texto em serifada centrado, cor de
+destaque e ações Já foi/Desmarcar, Personalizar e excluir; filtro
+por categoria no topo; deitado, grade de dois cartões. Oito
+categorias — Família, Saúde, Fé e conversão, Trabalho e estudos,
+Comunidade, Gratidão, Almas e Paz e proteção — cada uma com arte
+original gerada para o Shemá em estilo de ícone 2D dourado sobre
+fundo escuro (`assets/intencoes/`, cerca de 1,1 MB; fontes em
+`~/workspace/shema-pesquisa/intencoes-fonte/`, fora do app). Editor
+de cartão com prévia ao vivo: texto, categoria (troca a imagem para
+a da categoria), qualquer uma das oito imagens e seis cores;
+cartão novo entra no topo do feed. `IntencaoTerco` ganhou categoria,
+imagem e cor no JSON, com migração do cartão antigo para Família.
+Mantido: as ativas aparecem no terço depois do primeiro mistério e
+antes do Pai Nosso, marcar já foi tira do terço sem apagar (imagem
+em cinza, selo Já foi, texto riscado) e excluir apaga. Versão
+2.18.0+43. Prints olhados um a um em
+`~/workspace/shema-apk/prints-v2180/` (harness
+`tool/prints_v2180_test.dart`: feed, feed rolado, editor com
+categorias/imagens/cor, prévia, feed e editor deitados, cartão já
+foi filtrado e feed vazio; corrigidos imagem preta pelo filtro de
+cor, botão flutuante cobrindo o texto — saiu, fica o + no topo —,
+justificação abrindo buracos no cartão e prévia deitada cortada).
+Release sugerida: Shema-Version: 2.18.0+43; Shema-Novidades: Feed de
+intenções com cartões grandes; Categorias, imagens e cores para
+personalizar; Intenções no terço depois do primeiro mistério.
+
+## Liturgia completa direta (2.19.0+44, local, aguardando prints)
+
+Pedido do Cainã em 2026-12-21: clicar em Liturgia Diária abre direto
+a liturgia completa. Saiu a capa com "Entrar na liturgia" e saíram
+os botões CNBB (link externo), Intenção e Bíblia dessa página.
+Leituras em cartões próprios (primeira, salmo responsorial, segunda,
+Evangelho/Paixão), texto justificado resolvido da Bíblia embutida a
+partir da referência — nenhum texto copiado da internet. Tocar numa
+leitura abre o capítulo na Bíblia no primeiro versículo da passagem,
+para continuar lendo e ver comentários/cantos.
+
+Referências completas para todos os dias: tabelas do Lecionário
+(só citações) em `lib/liturgia_refs.dart`, geradas por
+`tool/gerar_liturgia_refs.py` das pesquisas em
+`~/workspace/shema-pesquisa/liturgia-refs/` — domingos A/B/C de todos
+os tempos, férias do Tempo Comum anos I/II, Advento/Natal/Quaresma/
+Páscoa, santoral com solenidades e festas (Aparecida com leituras
+próprias), Vigília Pascal com as sete leituras, Ramos com entrada e
+Paixão. Teste confere todos os dias de 2026 a 2028 com referências
+e toda referência resolvendo com texto na Bíblia embutida
+(`test/liturgia_test.dart`). Resolvedor ganhou: alternativa com
+"ou" (fica a primeira), cântico citado como salmo, faixa entre
+capítulos, livro de capítulo único sem capítulo, numerações
+Joel 4/Malaquias 3,19/Zacarias 2,14/Ester C e salmo com título.
+
+Santo do dia: botão próprio na liturgia abre a página do santo;
+base ampliada para 118 fichas com história e calendário com muito
+mais memórias; `santoInfoPorData` acha a ficha pela data. O plano
+diário continua expandindo até todos os dias.
+
+Prints em `~/workspace/shema-apk/prints-v2190/` (harness
+`tool/prints_v2190_test.dart`). Sem push: Cainã aprova pelos prints.
+Release sugerida: Shema-Version: 2.19.0+44; Shema-Novidades:
+Liturgia completa direto na página inicial, com todas as leituras;
+Referências de todos os dias, anos A, B e C; Santo do dia com
+história em botão próprio.
+
+Preparação e arte do roteiro (pedidos do Cainã, 2026-12-21):
+cards de preparação com tamanho fixo de 72, igual aos cantos, sem
+preencher a tela, novos aparecendo embaixo e rolando na vertical.
+Dentro da celebração, bloquinhos por leitura: 1ª/2ª/3ª leitura e
+Evangelho abrem monição, qual leitura, quem lê e canto de
+resposta (temão com monição do canto, 5 ou 6 leituras idem);
+monição ambiental, canto de entrada e canto final sozinhos. Arte:
+função pequenininha em cima e nome embaixo, letras menores, cards
+menores, estilo bonito atual mantido; painel Montar arte com seis
+estilos (Dourado, Oliva, Vinho, Azul, Marfim, Lista), 1 ou 2
+colunas, cantos quadrado/redondo e 1 parte ou 2 partes — em duas
+páginas o app distribui cortando no começo de um bloquinho perto
+da metade, numeração contínua, baixar salva as duas. Escolha do
+painel guardada no aparelho. Rolagem vertical em todas as páginas
+passa por baixo dos elementos flutuantes do topo e da barra
+inferior, com sombra em degradê natural nas duas pontas
+(DegradeRolagem em theme.dart: preparação, cantos, livros e
+leituras da Bíblia, liturgia e feed de intenções), folgas para o
+primeiro e o último card pararem inteiros, sem corte. Versão
+2.20.0+45. Prints em ~/workspace/shema-apk/prints-v2200/
+(tool/prints_v2200_test.dart). Sem push: Cainã aprova pelos prints.
+Release sugerida: Shema-Version: 2.20.0+45; Shema-Novidades:
+Preparação em bloquinhos por leitura; Arte com painel de estilos
+e duas páginas; Rolagem com degradê por baixo do topo e da barra.
+Botão Preparar Eucaristia na Preparação: cria (ou abre a já
+criada) a preparação da Eucaristia do domingo seguinte, com a
+liturgia daquele domingo — 1ª leitura, salmo responsorial, 2ª
+leitura e Evangelho com referência e texto da Bíblia do app já
+preenchidos — e as funções: monição ambiental, canto de entrada,
+monição e leitor da 1ª, salmo, monição e leitor da 2ª, monição do
+Evangelho, preces, canto do pão, canto da paz, canto do vinho e
+canto final, nos bloquinhos por leitura.
+Degradê da rolagem suavizado (ajuste do Cainã, 2026-12-21, pelo
+print dos Cantos): a sombra do topo estava forte demais sobre o
+primeiro card. DegradeRolagem (theme.dart) agora tem opacidade
+baixa e transição em cinco paradas — topo no máximo 36% caindo
+aos poucos, base 46% — e faixas mais curtas (48 no topo, 76 na
+base), para o conteúdo continuar visível passando por baixo dos
+elementos flutuantes. Vale para todas as páginas que usam o
+degradê: cantos, preparação, Bíblia, liturgia e feed de
+intenções. Teste novo test/degrade_rolagem_test.dart trava a
+suavidade; prints em ~/workspace/shema-apk/prints-degrade-suave/
+(tool/prints_degrade_suave_test.dart). Sem push: Cainã aprova
+pelos prints junto da 2.20.0.
+Cards atrás dos filtros e botões do topo (correção do Cainã,
+2026-12-21, pelo print dos Cantos): o degradê ficou bom, mas os
+cards eram cortados na borda abaixo dos filtros, porque a lista
+começava depois deles na coluna. Novo RolagemFlutuante
+(theme.dart): a rolagem ocupa a tela inteira, o degradê suave
+fica por cima dos cards e título/filtros/botões flutuam
+sobrepostos; a altura real do topo e da base é medida e vira
+folga da lista, para o primeiro e o último item nascerem
+inteiros e só passarem atrás ao rolar. FundoShema ganhou
+seguroTopo: false nessas páginas. Aplicado em: Cantos, feed e
+editor de intenções, Liturgia, Bíblia (livros e leitura do
+capítulo), Preparação, temão, celebração, bloquinho, grupo,
+álbum e escolher versículos. Teste novo
+test/rolagem_flutuante_test.dart prova a geometria (card nasce
+abaixo dos filtros e atravessa atrás deles); prints rolando em
+~/workspace/shema-apk/prints-rolagem-flutuante/
+(tool/prints_rolagem_flutuante_test.dart). Analyze limpo,
+257/257 testes. Sem push: Cainã aprova pelos prints junto da
+2.20.0.
+Flutuantes que somem e voltam + filtros fixos (correções do
+Cainã, 2026-12-21, depois dos prints da rolagem flutuante):
+(1) sombra/degradê um pouco maior atrás dos flutuantes do app
+e elementos relativamente transparentes (Vidro com desfoque
+alfa 0,58 no limpo; decoracaoVidro agora respeita o alfa
+pedido também no estilo limpo); (2) regra no app inteiro:
+rolando para baixo os flutuantes do app (topo/logo/botões da
+casca, barra inferior e botões de ação da base) desaparecem
+no lugar deles — sem deslizar para fora da tela — e rolando
+para cima reaparecem (flutuantesVisiveis + FlutuanteQueSome
+em theme.dart, alimentado pelas notificações verticais do
+DegradeRolagem; gesto lateral não mexe; trocar de página e
+voltar de página aberta reexibe); (3) correção seguinte:
+filtros/categorias de página NÃO flutuam — RolagemFlutuante
+agora põe o topo (título+filtros) fixo acima da lista, sem
+cards passando por trás e sem sumir; só a casca flutua com
+conteúdo por trás. Preparação idem (cabeçalho fixo, botões
+da base flutuando e sumindo/voltando). Testes
+rolagem_flutuante/degrade atualizados; analyze limpo,
+257/257. Prints em
+~/workspace/shema-apk/prints-flutuantes-somem/
+(tool/prints_flutuantes_somem_test.dart): parado, filtros
+fixos, rolando para baixo sem flutuantes do app, rolando
+para cima com eles de volta, categorias das intenções fixas
+e Cantos deitado. Sem push: Cainã aprova pelos prints junto
+da 2.20.0.
+Filtros em uma linha só (correção do Cainã, 2026-12-21, pelos
+prints dos flutuantes): filtros de Cantos e categorias de
+Minhas intenções em UMA linha com rolagem horizontal
+(FiltrosUmaLinha em tags_simetricas.dart; se couber tudo, a
+linha centra), em vez de duas fileiras gastando altura.
+Respiro maior entre filtros/categorias e o primeiro card
+(respiroTopo 16; Cantos deitado 12): parado, nada grudado nem
+cortado, primeiro card nasce inteiro abaixo dos filtros.
+Resto mantido: filtros fixos no topo da página, flutuantes do
+app somem ao rolar para baixo e voltam ao rolar para cima sem
+sair do lugar. Teste novo em tags_simetricas_test; analyze
+limpo, 258/258. Prints em
+~/workspace/shema-apk/prints-filtros-uma-linha/
+(tool/prints_filtros_uma_linha_test.dart). Sem push: Cainã
+aprova pelos prints junto da 2.20.0.
+Título sem card + fundo padrão (correções do Cainã,
+2026-12-21, pelos prints de Cantos e Minhas intenções):
+(1) título da página SEM card atrás em todo o app —
+Cabecalho (theme.dart) agora põe o título solto e
+centralizado sobre o fundo; voltar e cada ação continuam
+elementos separados, cada um no seu fundo flutuante
+(Minhas intenções e o + seguem distintos). (2) Fundo
+padrão de todas as páginas igual ao de Minhas intenções:
+FundoShema pinta sempre a mesma caverna preta/escura
+(paleta dourada fixa com céu vinho profundo, a combinação
+do print aprovado), sem tingimento do tempo litúrgico e
+sem cor própria de página — saiu o roxo lateral dos Cantos
+no Advento; a cor do tempo fica nos detalhes/acentos
+(ponto do topo, á da marca, selo Cor Roxo, chama), não no
+fundo. O parâmetro corCeu ficou só para as chamadas
+existentes não quebrarem e não tinge mais nada; o terço
+segue com a caverna realista dele. Mantidos: filtros/
+categorias numa linha com rolagem horizontal, fixos no
+topo, respiro antes do primeiro card, flutuantes do app
+somem ao rolar para baixo e voltam ao rolar para cima.
+Teste novo test/fundo_padrao_test.dart prova o fundo
+idêntico sob paleta roxa e dourada com corCeu diferente;
+testes do Cabecalho atualizados (título sem Vidro).
+Analyze limpo, 259/259. Prints em
+~/workspace/shema-apk/prints-titulo-sem-card/
+(tool/prints_titulo_sem_card_test.dart, data fixa no
+Advento): Liturgia, Preparação, Cantos, Orações, Bíblia e
+Minhas intenções, conferidos um a um. Observado no print
+da Preparação vazia (não é desta correção): o texto
+"Toque em Nova preparação" fica parcialmente atrás do
+botão Preparar Eucaristia. Sem push: Cainã aprova pelos
+prints junto da 2.20.0.
+
+## 2026-12-21 (tarde) — Filtros amarelos, topo, paleta, rolagem, fundo de imagem e Dabar (local, sem push)
+
+Quatro frentes pedidas pelo Cainã na mesma passada, versão
+mantida 2.20.0+45, tudo local aguardando aprovação pelos
+prints:
+
+1. **Filtros de Cantos amarelos + topo só perfil/configurações
+   + paleta das intenções no app inteiro + fundo sem azulado.**
+   Cantos usa o mesmo chip das categorias de Minhas intenções
+   (`_FiltroIntencao`, cor dourada): selecionado preenchido de
+   amarelo forte #FFB81F, demais em superfície escura com ícone
+   dourado; uma linha com rolagem horizontal mantida. Topo da
+   casca: só perfil à esquerda, logo ao meio, configurações à
+   direita — saíram bolinha do tempo, som e sala/QR do topo,
+   que foram para a nova página Configurações (Som, Criar sala,
+   Entrar com QR, Tempo litúrgico, Créditos), sem letrinha
+   miúda. Cards/chips/barra inferior neutralizados para a
+   paleta das intenções (superfície escura, selecionado dourado
+   com ícone tinta). Fundo conferido pixel a pixel: bordas e
+   meio idênticos entre páginas (#151618/#131416/#121214, tons
+   neutros); o azulado vinha da sombra do topo e dos elementos
+   roxos, removidos. Teste novo test/filtros_cantos_test.dart.
+   Prints em ~/workspace/shema-apk/prints-filtros-amarelos/
+   (01–11).
+2. **Regra nova de rolagem (substitui a anterior):** casca do
+   app (logo, perfil, configurações, barra inferior) sempre
+   visível; quem recolhe é o cabeçalho da página (título,
+   filtros/categorias, botões da base) ao rolar para cima, e
+   volta ao rolar para baixo; cards passam por trás da casca.
+   `CabecalhoQueRecolhe` + sinal `cabecalhoPaginaVisivel` em
+   lib/theme.dart; teste de rolagem reescrito para a regra.
+3. **Teste de fundo de imagem:** caverna do story 1 do Cainã
+   (texto do story removido no recorte, entrada um pouco mais
+   escura) como fundo do app inteiro com véu preto para
+   leitura, em assets/fundo/caverna.webp (~52 KB); ícone de
+   Nossa Senhora do story 4 recortado com fundo transparente e
+   dourado vivo em assets/fundo/aparecida.png, no terço no
+   lugar do vetor (vetor fica de reserva no errorBuilder),
+   mesma posição no meio da altura entre texto e terço, maior
+   (104). Prints em ~/workspace/shema-apk/prints-fundo-imagem/
+   (01–08).
+4. **Nome novo: Dabar** (decisão do Cainã, a Palavra). Marca
+   nova em lib/marca.dart: dalet (ד) como porta aberta da
+   gruta, chama viva na cor do tempo com cruz vazada sobre o
+   livro aberto, fagulha lateral; wordmark "dabar" serifado
+   com o d na cor do tempo. Textos visíveis trocados em todo o
+   app (título, atualização, sala/instalação, créditos,
+   comentários "do Dabar"); canto "Shemá Israel" e conteúdo
+   bíblico sobre o Shemá ficam. android:label virou "Dabar" e
+   launcher icon novo nos cinco mipmaps; applicationId, repo
+   e assinatura NÃO mudam (instala por cima). README, DESIGN e
+   este arquivo atualizados. Prints em
+   ~/workspace/shema-apk/prints-dabar/ (00 folha da marca,
+   01–08 páginas, 09 launcher).
+
+flutter analyze limpo, suíte completa 260/260. Sem push:
+Cainã aprova fundo, ícone do terço e marca Dabar pelos prints
+antes de qualquer envio. Atenção no envio futuro: assets
+novos binários (assets/intencoes/, assets/fundo/) e mipmaps
+precisam ir antes do texto que os declara.

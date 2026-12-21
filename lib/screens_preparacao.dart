@@ -151,6 +151,77 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     }
   }
 
+  /// Domingo seguinte (se hoje é domingo, o da semana que vem).
+  static DateTime proximoDomingo(DateTime hoje) {
+    final dia = DateTime(hoje.year, hoje.month, hoje.day);
+    final faltam = (DateTime.sunday - dia.weekday) % 7;
+    return dia.add(Duration(days: faltam == 0 ? 7 : faltam));
+  }
+
+  Future<void> _prepararEucaristia() async {
+    final domingo = proximoDomingo(DateTime.now());
+    // Já existe a deste domingo? Abre a mesma, sem duplicar.
+    for (final existente in widget.store.preparacoes) {
+      final data = existente.celebracoes.firstOrNull?.dataHora;
+      if (existente.tipo == 'eucaristia' &&
+          data != null &&
+          data.year == domingo.year &&
+          data.month == domingo.month &&
+          data.day == domingo.day) {
+        _abrir(context, existente);
+        return;
+      }
+    }
+    final liturgia = liturgiaDoDia(domingo);
+    String referenciaDe(String trecho) => liturgia.leituras
+        .firstWhere(
+          (l) => l.rotulo.toLowerCase().contains(trecho),
+          orElse: () => const LeituraLiturgica('', ''),
+        )
+        .referencia;
+    String dois(int n) => n.toString().padLeft(2, '0');
+    final nova = Preparacao.eucaristia(
+      id: novoId(),
+      nome: 'Eucaristia — domingo ${dois(domingo.day)}/${dois(domingo.month)}',
+      tema: liturgia.titulo,
+      membros: [
+        if (widget.store.perfil.nome.isNotEmpty) widget.store.perfil.nome,
+      ],
+      domingo: domingo,
+      primeira: referenciaDe('primeira'),
+      salmo: liturgia.salmo,
+      segunda: referenciaDe('segunda'),
+      evangelho: referenciaDe('evangelho'),
+    );
+    // Texto das leituras da Bíblia do app entra em cada parte sem
+    // travar a abertura da preparação.
+    unawaited(() async {
+      try {
+        final biblia = await Biblia.carregar();
+        for (final parte in nova.partes) {
+          if (parte.referencia.isNotEmpty) {
+            parte.textoLeitura = biblia
+                .resolver(parte.referencia)
+                .map((v) => v.texto)
+                .join(' ');
+          }
+        }
+        widget.store.atualizar();
+      } catch (_) {
+        // Sem texto resolvido, a referência continua lá para abrir.
+      }
+    }());
+    if (widget.sessao != null) {
+      widget.sessao!.engine.preparacao = nova;
+      _salvar();
+    } else {
+      widget.store.preparacoes = [nova, ...widget.store.preparacoes];
+      widget.store.atualizar();
+      setState(() {});
+    }
+    _abrir(context, nova);
+  }
+
   Future<void> _excluir(Preparacao preparacao) async {
     final confirmar = await showDialog<bool>(
       context: context,
@@ -230,56 +301,112 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
         final lista = widget.sessao != null
             ? [widget.sessao!.engine.preparacao]
             : widget.store.preparacoes;
-        final visiveis = lista.take(6).toList();
+        final visiveis = lista;
         return Scaffold(
           body: FundoShema(
             corCeu: ShemaColors.pastelOliva,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, folgaBarraInferior),
-              child: Column(
-                children: [
-                  Cabecalho(
-                    titulo: 'Preparação',
-                    acao: IconButton(
-                      icon: const Icon(Icons.add, size: 30),
-                      tooltip: 'Nova preparação',
-                      onPressed: _novaPreparacao,
+            seguroTopo: false,
+            child: Stack(
+              children: [
+                // Cabeçalho fixo no topo da página (Cainã,
+                // 2026-12-21): a lista rola abaixo dele, sem
+                // cards passando por trás.
+                Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        MediaQuery.paddingOf(context).top + 8,
+                        18,
+                        0,
+                      ),
+                      child: Cabecalho(
+                        titulo: 'Preparação',
+                        acao: IconButton(
+                          icon: const Icon(Icons.add, size: 30),
+                          tooltip: 'Nova preparação',
+                          onPressed: _novaPreparacao,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+                        child: visiveis.isEmpty
+                            ? const Padding(
+                                // Respiro para o texto não ficar
+                                // atrás dos botões da base.
+                                padding: EdgeInsets.only(bottom: 150),
+                                child: _Vazio(
+                                  icone: Icons.church,
+                                  texto: 'Nenhuma preparação ainda.\nToque em Nova preparação.',
+                                ),
+                              )
+                            : DegradeRolagem(
+                                child: ListView.separated(
+                                  // Cards de tamanho fixo, igual aos
+                                  // cantos: não esticam para preencher
+                                  // a tela; as novas aparecem embaixo.
+                                  padding: const EdgeInsets.only(
+                                    top: 8,
+                                    bottom: folgaBarraInferior + 128,
+                                  ),
+                                  itemCount: visiveis.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 9),
+                                  itemBuilder: (context, i) {
+                                    final preparacao = visiveis[i];
+                                    return SizedBox(
+                                      height: 72,
+                                      child: _CardPreparacao(
+                                        icone: preparacao.tipo == 'temao'
+                                            ? Icons.celebration
+                                            : Icons.church,
+                                        titulo: preparacao.nome,
+                                        detalhe:
+                                            '${preparacao.rotuloTipo} · '
+                                            '${preparacao.prontas}/${preparacao.partes.length} prontas',
+                                        onTap: () =>
+                                            _abrir(context, preparacao),
+                                        aoExcluir: widget.sessao == null
+                                            ? () => _excluir(preparacao)
+                                            : null,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: folgaBarraInferior,
+                  child: CabecalhoQueRecolhe(
+                    paraBaixo: true,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BotaoPrincipal(
+                          texto: 'Preparar Eucaristia',
+                          icone: Icons.church,
+                          cor: ShemaColors.dourado,
+                          onPressed: _prepararEucaristia,
+                        ),
+                        const SizedBox(height: 8),
+                        BotaoPrincipal(
+                          texto: 'Nova preparação',
+                          icone: Icons.add,
+                          cor: ShemaColors.oliva,
+                          onPressed: _novaPreparacao,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: visiveis.isEmpty
-                        ? const _Vazio(
-                            icone: Icons.church,
-                            texto: 'Nenhuma preparação ainda.\nToque em Nova preparação.',
-                          )
-                        : ListaCardsAjustada(
-                            children: [
-                              for (final preparacao in visiveis)
-                                _CardPreparacao(
-                                  icone: preparacao.tipo == 'temao'
-                                      ? Icons.celebration
-                                      : Icons.church,
-                                  titulo: preparacao.nome,
-                                  detalhe:
-                                      '${preparacao.rotuloTipo} · '
-                                      '${preparacao.prontas}/${preparacao.partes.length} prontas',
-                                  onTap: () => _abrir(context, preparacao),
-                                  aoExcluir: widget.sessao == null
-                                      ? () => _excluir(preparacao)
-                                      : null,
-                                ),
-                            ],
-                          ),
-                  ),
-                  BotaoPrincipal(
-                    texto: 'Nova preparação',
-                    icone: Icons.add,
-                    cor: ShemaColors.oliva,
-                    onPressed: _novaPreparacao,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -308,73 +435,76 @@ class _TemaoScreen extends StatelessWidget {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelOliva,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-          child: Column(
-            children: [
-              Cabecalho(titulo: preparacao.nome),
-              const SizedBox(height: 10),
-              Expanded(
-                child: ListaCardsAjustada(
-                  colunasLargas: 3,
-                  children: [
+        seguroTopo: false,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+              child: _ListaCardsFixos(
+                folgaSuperior: MediaQuery.paddingOf(context).top + 68,
+                children: [
+                  _CardPreparacao(
+                    icone: Icons.groups,
+                    titulo: 'Grupo',
+                    detalhe: '${preparacao.membros.length} no grupo',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => _GrupoPreparacaoScreen(
+                          preparacao: preparacao,
+                          aoSalvar: aoSalvar,
+                        ),
+                      ),
+                    ),
+                  ),
+                  _CardPreparacao(
+                    icone: Icons.event,
+                    titulo: 'Datas',
+                    detalhe: marco == null
+                        ? 'Marcar datas'
+                        : '${formatarDataHora(marco.dataHora)} · '
+                              '${contagemCurta(marco.dataHora)}',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DataCelebracaoScreen(
+                          preparacao: preparacao,
+                          aoSalvar: aoSalvar,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final celebracao in preparacao.celebracoes)
                     _CardPreparacao(
-                      icone: Icons.groups,
-                      titulo: 'Grupo',
-                      detalhe: '${preparacao.membros.length} no grupo',
+                      icone: switch (celebracao.tipo) {
+                        'catequeses' => Icons.school,
+                        'questionario' => Icons.home,
+                        _ => Icons.church,
+                      },
+                      titulo: celebracao.titulo,
+                      detalhe:
+                          '${celebracao.prontas}/${celebracao.partes.length} prontas'
+                          '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => _GrupoPreparacaoScreen(
+                          builder: (_) => _CelebracaoScreen(
+                            store: store,
+                            sessao: sessao,
                             preparacao: preparacao,
+                            celebracao: celebracao,
                             aoSalvar: aoSalvar,
                           ),
                         ),
                       ),
                     ),
-                    _CardPreparacao(
-                      icone: Icons.event,
-                      titulo: 'Datas',
-                      detalhe: marco == null
-                          ? 'Marcar datas'
-                          : '${formatarDataHora(marco.dataHora)} · '
-                                '${contagemCurta(marco.dataHora)}',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => DataCelebracaoScreen(
-                            preparacao: preparacao,
-                            aoSalvar: aoSalvar,
-                          ),
-                        ),
-                      ),
-                    ),
-                    for (final celebracao in preparacao.celebracoes)
-                      _CardPreparacao(
-                        icone: switch (celebracao.tipo) {
-                          'catequeses' => Icons.school,
-                          'questionario' => Icons.home,
-                          _ => Icons.church,
-                        },
-                        titulo: celebracao.titulo,
-                        detalhe:
-                            '${celebracao.prontas}/${celebracao.partes.length} prontas'
-                            '${celebracao.dataHora == null ? '' : ' · ${formatarDataHora(celebracao.dataHora!)}'}',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => _CelebracaoScreen(
-                              store: store,
-                              sessao: sessao,
-                              preparacao: preparacao,
-                              celebracao: celebracao,
-                              aoSalvar: aoSalvar,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              top: MediaQuery.paddingOf(context).top + 8,
+              child: Cabecalho(titulo: preparacao.nome),
+            ),
+          ],
         ),
       ),
     );
@@ -422,7 +552,7 @@ class _CardPreparacao extends StatelessWidget {
                 ),
                 Text(
                   detalhe,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12.5,
@@ -494,93 +624,94 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
   @override
   Widget build(BuildContext context) {
     final preparacao = widget.preparacao;
-    final membros = preparacao.membros.take(8).toList();
+    final membros = preparacao.membros;
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelOliva,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-          child: Column(
-            children: [
-              Cabecalho(
-                titulo: 'Grupo',
-                acao: IconButton(
-                  icon: const Icon(Icons.person_add, size: 28),
-                  tooltip: 'Adicionar ao grupo',
-                  onPressed: _adicionar,
-                ),
-              ),
-              Expanded(
-                child: membros.isEmpty
-                    ? const _Vazio(
-                        icone: Icons.groups,
-                        texto: 'Ninguém no grupo ainda.\nToque em + para adicionar.',
-                      )
-                    : ListaCardsAjustada(
-                        children: [
-                          for (final membro in membros)
-                            ShemaCard(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 4,
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.person,
-                                    color: ShemaColors.oliva,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      membro,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.close, size: 20),
-                                    tooltip: 'Tirar do grupo',
-                                    onPressed: () {
-                                      preparacao.membros.remove(membro);
-                                      widget.aoSalvar();
-                                      setState(() {});
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-              const SizedBox(height: 10),
-              BotaoPrincipal(
-                texto: preparacao.responsavelComunidade.isEmpty
-                    ? 'Responsável da comunidade (Evangelho)'
-                    : 'Evangelho: ${preparacao.responsavelComunidade}',
-                icone: Icons.menu_book,
-                altura: 56,
-                cor: ShemaColors.dourado,
-                onPressed: () async {
-                  final nome = await _pedirTexto(
-                    context,
-                    'Responsável da comunidade',
-                    'Quem lê o Evangelho',
-                  );
-                  if (nome == null) return;
-                  preparacao.responsavelComunidade = nome.trim();
-                  for (final parte in preparacao.partes) {
-                    if (parte.categoria == 'evangelho') {
-                      parte.responsavel = nome.trim();
-                    }
-                  }
-                  widget.aoSalvar();
-                  setState(() {});
-                },
-              ),
-            ],
+        seguroTopo: false,
+        child: RolagemFlutuante(
+          folgaTopoInicial: 90,
+          folgaBaseInicial: 110,
+          topo: Cabecalho(
+            titulo: 'Grupo',
+            acao: IconButton(
+              icon: const Icon(Icons.person_add, size: 28),
+              tooltip: 'Adicionar ao grupo',
+              onPressed: _adicionar,
+            ),
           ),
+          base: BotaoPrincipal(
+            texto: preparacao.responsavelComunidade.isEmpty
+                ? 'Responsável da comunidade (Evangelho)'
+                : 'Evangelho: ${preparacao.responsavelComunidade}',
+            icone: Icons.menu_book,
+            altura: 56,
+            cor: ShemaColors.dourado,
+            onPressed: () async {
+              final nome = await _pedirTexto(
+                context,
+                'Responsável da comunidade',
+                'Quem lê o Evangelho',
+              );
+              if (nome == null) return;
+              preparacao.responsavelComunidade = nome.trim();
+              for (final parte in preparacao.partes) {
+                if (parte.categoria == 'evangelho') {
+                  parte.responsavel = nome.trim();
+                }
+              }
+              widget.aoSalvar();
+              setState(() {});
+            },
+          ),
+          builder: (context, folgaTopo, folgaBase) => membros.isEmpty
+              ? const _Vazio(
+                  icone: Icons.groups,
+                  texto: 'Ninguém no grupo ainda.\nToque em + para adicionar.',
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: _ListaCardsFixos(
+                    altura: 56,
+                    folgaSuperior: folgaTopo,
+                    folgaInferior: folgaBase,
+                    children: [
+                      for (final membro in membros)
+                        ShemaCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.person,
+                                color: ShemaColors.oliva,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  membro,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 20),
+                                tooltip: 'Tirar do grupo',
+                                onPressed: () {
+                                  preparacao.membros.remove(membro);
+                                  widget.aoSalvar();
+                                  setState(() {});
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
         ),
       ),
     );
@@ -605,25 +736,282 @@ class _CelebracaoScreen extends StatefulWidget {
   State<_CelebracaoScreen> createState() => _CelebracaoScreenState();
 }
 
-class _CelebracaoScreenState extends State<_CelebracaoScreen> {
-  int _pagina = 0;
-  static const _porPagina = 6;
+/// Lista de cards de tamanho fixo (igual aos cantos): não estica
+/// para preencher a tela; o que passa rola e aparece embaixo.
+class _ListaCardsFixos extends StatelessWidget {
+  const _ListaCardsFixos({
+    required this.children,
+    this.altura = 72,
+    this.folgaInferior = folgaBarraInferior + 64,
+    this.folgaSuperior = 96,
+  });
+  final List<Widget> children;
+  final double altura;
+  final double folgaInferior;
+
+  /// Espaço do cabeçalho flutuante: a lista rola por baixo dele.
+  final double folgaSuperior;
 
   @override
   Widget build(BuildContext context) {
-    final partes = widget.celebracao.partes;
-    final paginas = math.max(1, (partes.length / _porPagina).ceil());
-    final pagina = _pagina.clamp(0, paginas - 1);
-    final visiveis = partes.skip(pagina * _porPagina).take(_porPagina).toList();
+    return DegradeRolagem(
+      child: ListView.separated(
+        // Rola por baixo do cabeçalho, da barra inferior flutuante
+        // e do botão flutuante da tela, com sombra em degradê nas
+        // duas pontas; as folgas fazem o primeiro e o último card
+        // pararem inteiros, sem corte.
+        padding: EdgeInsets.only(top: folgaSuperior, bottom: folgaInferior),
+        itemCount: children.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 9),
+        itemBuilder: (context, i) =>
+            SizedBox(height: altura, child: children[i]),
+      ),
+    );
+  }
+}
+
+/// Um bloquinho da celebração: cada leitura junta monição, leitura,
+/// quem lê e canto de resposta (no temão, também a monição do canto
+/// de resposta); o Evangelho junta monição e Evangelho. As funções
+/// sozinhas — monição ambiental, canto de entrada, canto final —
+/// ficam sozinhas.
+class _BlocoCelebracao {
+  const _BlocoCelebracao(this.titulo, this.partes);
+  final String titulo;
+  final List<PartePreparacao> partes;
+
+  bool get ehLeitura => partes.length > 1;
+  int get prontas => partes.where((p) => p.estado == 'pronto').length;
+  bool get tudoPronto => partes.isNotEmpty && prontas == partes.length;
+}
+
+List<_BlocoCelebracao> _blocosDaCelebracao(List<PartePreparacao> partes) {
+  final blocos = <_BlocoCelebracao>[];
+  var i = 0;
+  while (i < partes.length) {
+    final parte = partes[i];
+    final proxima = i + 1 < partes.length ? partes[i + 1] : null;
+    final abreLeitura =
+        (parte.categoria == 'monicao' &&
+            proxima != null &&
+            (proxima.categoria == 'leitura' ||
+                proxima.categoria == 'evangelho')) ||
+        parte.categoria == 'leitura' ||
+        parte.categoria == 'evangelho';
+    if (!abreLeitura) {
+      blocos.add(_BlocoCelebracao(parte.nome, [parte]));
+      i++;
+      continue;
+    }
+    final grupo = <PartePreparacao>[parte];
+    i++;
+    // Monição + leitura/Evangelho, depois monição do canto de
+    // resposta e canto de resposta, quando existirem.
+    while (i < partes.length &&
+        (partes[i].categoria == 'leitura' ||
+            partes[i].categoria == 'evangelho' ||
+            partes[i].categoria == 'monicao-canto' ||
+            partes[i].categoria == 'canto-resposta')) {
+      grupo.add(partes[i]);
+      i++;
+      if (grupo.last.categoria == 'canto-resposta') break;
+    }
+    final leitura = grupo.firstWhere(
+      (p) => p.categoria == 'leitura' || p.categoria == 'evangelho',
+      orElse: () => grupo.first,
+    );
+    blocos.add(
+      _BlocoCelebracao(
+        leitura.categoria == 'evangelho' ? 'Evangelho' : leitura.nome,
+        grupo,
+      ),
+    );
+  }
+  return blocos;
+}
+
+/// Nome da função dentro do bloquinho da leitura.
+String _funcaoDaParte(PartePreparacao parte) => switch (parte.categoria) {
+  'monicao' => 'Monição',
+  'leitura' => 'Leitura',
+  'evangelho' => 'Evangelho',
+  'monicao-canto' => 'Monição do canto de resposta',
+  'canto-resposta' => 'Canto de resposta',
+  _ => parte.nome,
+};
+
+String _detalheDaParte(PartePreparacao parte) => [
+  if (parte.referencia.isNotEmpty) parte.referencia,
+  if (parte.canto.isNotEmpty) parte.canto,
+  if (parte.responsavel.isNotEmpty) parte.responsavel,
+].join(' · ');
+
+IconData _iconeDaParte(PartePreparacao parte) => switch (parte.categoria) {
+  'monicao' || 'monicao-canto' => Icons.campaign,
+  'canto' || 'canto-resposta' => Icons.music_note,
+  'leitura' => Icons.menu_book,
+  'evangelho' => Icons.auto_stories,
+  'salmo' => Icons.music_note,
+  'preces' => Icons.favorite,
+  'catequese' => Icons.school,
+  'questionario' => Icons.home,
+  _ => Icons.checklist,
+};
+
+class _CelebracaoScreenState extends State<_CelebracaoScreen> {
+  void _abrirParte(PartePreparacao parte) {
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => _ParteScreen(
+              store: widget.store,
+              sessao: widget.sessao,
+              preparacao: widget.preparacao,
+              celebracao: widget.celebracao,
+              parte: parte,
+              aoSalvar: () {
+                widget.aoSalvar();
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
+  }
+
+  void _abrirBloco(_BlocoCelebracao bloco) {
+    if (!bloco.ehLeitura) {
+      _abrirParte(bloco.partes.single);
+      return;
+    }
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => _BlocoLeituraScreen(
+              store: widget.store,
+              sessao: widget.sessao,
+              preparacao: widget.preparacao,
+              celebracao: widget.celebracao,
+              bloco: bloco,
+              aoSalvar: () {
+                widget.aoSalvar();
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
+  }
+
+  Widget _cardBloco(int indice, _BlocoCelebracao bloco) {
+    final solo = bloco.ehLeitura ? null : bloco.partes.single;
+    final canto = solo == null ? null : cantoDoCatalogo(solo.canto);
+    final detalhe = bloco.ehLeitura
+        ? [
+            for (final parte in bloco.partes)
+              if (_detalheDaParte(parte).isNotEmpty) _detalheDaParte(parte),
+            '${bloco.prontas}/${bloco.partes.length} prontas',
+          ].join(' · ')
+        : _detalheDaParte(solo!);
+    return ShemaCard(
+      cor: canto != null
+          ? Color(corFundoCanto(canto.cor))
+          : bloco.tudoPronto
+          ? Color.lerp(ShemaColors.pastelOliva, ShemaColors.oliva, .32)!
+          : ShemaColors.superficie,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+      onTap: () => _abrirBloco(bloco),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: decoracaoVidro(
+              cor: bloco.tudoPronto
+                  ? ShemaColors.oliva
+                  : ShemaColors.superficieAlta,
+              raio: BorderRadius.circular(999),
+              alphaTopo: .95,
+              alphaBase: .85,
+              elevacao: .6,
+            ),
+            child: bloco.tudoPronto
+                ? const Icon(Icons.check, size: 18, color: ShemaColors.tinta)
+                : Icon(
+                    _iconeDaParte(
+                      bloco.partes.firstWhere(
+                        (p) =>
+                            p.categoria == 'leitura' ||
+                            p.categoria == 'evangelho',
+                        orElse: () => bloco.partes.first,
+                      ),
+                    ),
+                    size: 18,
+                    color: ShemaColors.marfim,
+                  ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  bloco.titulo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                    color: canto != null
+                        ? ShemaColors.tinta
+                        : ShemaColors.marfim,
+                  ),
+                ),
+                if (detalhe.isNotEmpty)
+                  Text(
+                    detalhe,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: canto != null
+                          ? ShemaColors.tinta
+                          : ShemaColors.areia,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final blocos = _blocosDaCelebracao(widget.celebracao.partes);
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelOliva,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-          child: Column(
+        seguroTopo: false,
+        child: RolagemFlutuante(
+          folgaTopoInicial: 90,
+          folgaBaseInicial: 150,
+          topo: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Cabecalho(
-                titulo: widget.celebracao.titulo,
+                titulo: widget.celebracao.titulo == 'Celebração do teminha'
+                    ? 'Celebração'
+                    : widget.celebracao.titulo,
                 acao: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -654,162 +1042,36 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
               if (widget.celebracao.tipo == 'questionario') ...[
-                _CardPreparacao(
-                  icone: Icons.help,
-                  titulo: 'Perguntas do questionário',
-                  detalhe:
-                      '${widget.preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 definidas',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _QuestionarioScreen(
-                        preparacao: widget.preparacao,
-                        aoSalvar: () {
-                          widget.aoSalvar();
-                          setState(() {});
-                        },
+                const SizedBox(height: 9),
+                SizedBox(
+                  height: 72,
+                  child: _CardPreparacao(
+                    icone: Icons.help,
+                    titulo: 'Perguntas do questionário',
+                    detalhe:
+                        '${widget.preparacao.perguntas.where((p) => p.trim().isNotEmpty).length}/3 definidas',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => _QuestionarioScreen(
+                          preparacao: widget.preparacao,
+                          aoSalvar: () {
+                            widget.aoSalvar();
+                            setState(() {});
+                          },
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
               ],
-              Expanded(
-                child: ListaCardsAjustada(
-                  children: [
-                    for (final (indiceParte, parte) in visiveis.indexed)
-                      ShemaCard(
-                        cor: cantoDoCatalogo(parte.canto) != null
-                            ? Color(
-                                corFundoCanto(
-                                  cantoDoCatalogo(parte.canto)!.cor,
-                                ),
-                              )
-                            : parte.estado == 'pronto'
-                            ? Color.lerp(
-                                ShemaColors.pastelOliva,
-                                ShemaColors.oliva,
-                                .32,
-                              )!
-                            : ShemaColors.superficie,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 4,
-                        ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => _ParteScreen(
-                              store: widget.store,
-                              sessao: widget.sessao,
-                              preparacao: widget.preparacao,
-                              celebracao: widget.celebracao,
-                              parte: parte,
-                              aoSalvar: () {
-                                widget.aoSalvar();
-                                setState(() {});
-                              },
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 30,
-                              height: 30,
-                              alignment: Alignment.center,
-                              decoration: decoracaoVidro(
-                                cor: parte.estado == 'pronto'
-                                    ? ShemaColors.oliva
-                                    : ShemaColors.superficieAlta,
-                                raio: BorderRadius.circular(999),
-                                alphaTopo: .95,
-                                alphaBase: .85,
-                                elevacao: .6,
-                              ),
-                              child: parte.estado == 'pronto'
-                                  ? const Icon(
-                                      Icons.check,
-                                      size: 17,
-                                      color: ShemaColors.tinta,
-                                    )
-                                  : Text(
-                                      '${pagina * _porPagina + indiceParte + 1}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    parte.nome,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 15,
-                                      color:
-                                          cantoDoCatalogo(parte.canto) != null
-                                          ? ShemaColors.tinta
-                                          : ShemaColors.marfim,
-                                    ),
-                                  ),
-                                  Text(
-                                    [
-                                      if (parte.responsavel.isNotEmpty)
-                                        parte.responsavel,
-                                      if (parte.canto.isNotEmpty) parte.canto,
-                                      if (parte.referencia.isNotEmpty)
-                                        parte.referencia,
-                                    ].join(' · '),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color:
-                                          cantoDoCatalogo(parte.canto) != null
-                                          ? ShemaColors.tinta
-                                          : ShemaColors.areia,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.chevron_right),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (paginas > 1)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left, size: 30),
-                      onPressed: pagina == 0
-                          ? null
-                          : () => setState(() => _pagina = pagina - 1),
-                    ),
-                    Text('${pagina + 1} de $paginas'),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right, size: 30),
-                      onPressed: pagina >= paginas - 1
-                          ? null
-                          : () => setState(() => _pagina = pagina + 1),
-                    ),
-                  ],
-                ),
+            ],
+          ),
+          base: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               BotaoPrincipal(
-                texto: 'Arte do roteiro',
+                texto: 'Montar arte do roteiro',
                 icone: Icons.qr_code_2,
                 altura: 54,
                 cor: ShemaColors.oliva,
@@ -854,6 +1116,99 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                 ),
             ],
           ),
+          builder: (context, folgaTopo, folgaBase) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: _ListaCardsFixos(
+              folgaSuperior: folgaTopo,
+              folgaInferior: folgaBase,
+              children: [
+                for (final (indice, bloco) in blocos.indexed)
+                  _cardBloco(indice, bloco),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dentro do bloquinho da leitura: monição, leitura, quem lê e
+/// canto de resposta, cada um abrindo a sua parte.
+class _BlocoLeituraScreen extends StatefulWidget {
+  const _BlocoLeituraScreen({
+    required this.store,
+    required this.sessao,
+    required this.preparacao,
+    required this.celebracao,
+    required this.bloco,
+    required this.aoSalvar,
+  });
+  final ShemaStore store;
+  final SalaSessao? sessao;
+  final Preparacao preparacao;
+  final CelebracaoPreparacao celebracao;
+  final _BlocoCelebracao bloco;
+  final VoidCallback aoSalvar;
+
+  @override
+  State<_BlocoLeituraScreen> createState() => _BlocoLeituraScreenState();
+}
+
+class _BlocoLeituraScreenState extends State<_BlocoLeituraScreen> {
+  void _abrirParte(PartePreparacao parte) {
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => _ParteScreen(
+              store: widget.store,
+              sessao: widget.sessao,
+              preparacao: widget.preparacao,
+              celebracao: widget.celebracao,
+              parte: parte,
+              aoSalvar: () {
+                widget.aoSalvar();
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloco = widget.bloco;
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelOliva,
+        seguroTopo: false,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+              child: _ListaCardsFixos(
+                folgaSuperior: MediaQuery.paddingOf(context).top + 68,
+                children: [
+                  for (final parte in bloco.partes)
+                    _CardPreparacao(
+                      icone: _iconeDaParte(parte),
+                      titulo: _funcaoDaParte(parte),
+                      detalhe: _detalheDaParte(parte),
+                      onTap: () => _abrirParte(parte),
+                    ),
+                ],
+              ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              top: MediaQuery.paddingOf(context).top + 8,
+              child: Cabecalho(titulo: bloco.titulo),
+            ),
+          ],
         ),
       ),
     );
@@ -885,7 +1240,9 @@ class _ParteScreenState extends State<_ParteScreen> {
   bool get _ehCanto =>
       parte.categoria == 'canto' || parte.categoria == 'canto-resposta';
   bool get _ehLeitura =>
-      parte.categoria == 'leitura' || parte.categoria == 'evangelho';
+      parte.categoria == 'leitura' ||
+      parte.categoria == 'evangelho' ||
+      parte.categoria == 'salmo';
 
   Future<void> _escolherResponsavel() async {
     final membros = widget.preparacao.membros;
@@ -1324,140 +1681,52 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelAzul,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            18,
-            8,
-            18,
-            widget.escolher ? (baixa ? 10 : 18) : 0,
-          ),
-          child: Column(
+        // A lista atravessa a tela inteira e passa atrás do
+        // título e dos filtros flutuantes (correção do Cainã).
+        seguroTopo: false,
+        child: RolagemFlutuante(
+          deslocTopo: 2,
+          // Respiro entre filtros e o primeiro canto: nada
+          // grudado nem cortado no estado parado (Cainã).
+          respiroTopo: baixa ? 12 : 16,
+          folgaTopoInicial: baixa ? 150 : 210,
+          folgaBaseInicial: widget.escolher ? 150 : folgaBarraInferior,
+          topo: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Cabecalho(titulo: widget.titulo),
-              SizedBox(
-                height: baixa ? 44 : 54,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  itemCount: etapasCantos.length + 1,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final etapa = i == 0 ? '' : etapasCantos[i - 1];
-                    return _ChipVidro(
-                      texto: etapa.isEmpty ? 'Todas' : etapa,
+              // Filtros fixos no topo da página, em UMA linha
+              // com rolagem horizontal (Cainã): economiza
+              // altura e os cantos rolam abaixo deles. Mesmo
+              // chip das categorias de Minhas intenções
+              // (Cainã, 2026-12-21): o selecionado preenchido
+              // de amarelo forte/dourado — o Todas igual ao
+              // Todas de lá — e os demais na superfície escura.
+              FiltrosUmaLinha(
+                children: [
+                  for (final etapa in ['', ...etapasCantos])
+                    _FiltroIntencao(
+                      rotulo: etapa.isEmpty ? 'Todas' : etapa,
+                      icone: switch (etapa) {
+                        '' => Icons.library_music,
+                        'Pré-catecumenato' => Icons.eco,
+                        'Catecumenato' => Icons.menu_book,
+                        'Eleição' => Icons.local_fire_department,
+                        'Liturgia' => Icons.church,
+                        _ => Icons.music_note,
+                      },
+                      cor: ShemaColors.dourado,
                       selecionado: _etapa == etapa,
-                      corSelecionado: ShemaColors.azul,
                       onTap: () => setState(() {
                         _etapa = etapa;
                       }),
-                    );
-                  },
-                ),
+                    ),
+                ],
               ),
-              SizedBox(height: baixa ? 6 : 10),
-              Expanded(
-                child: cantos.isEmpty
-                    ? const _Vazio(
-                        icone: Icons.library_music,
-                        texto: 'Sem cantos',
-                      )
-                    : ListView.separated(
-                        // A lista rola por baixo da barra inferior
-                        // flutuante translúcida; a folga no fim faz
-                        // o último canto parar acima dela.
-                        padding: const EdgeInsets.only(
-                          bottom: folgaBarraInferior,
-                        ),
-                        itemCount: cantos.length + 1,
-                        separatorBuilder: (_, _) =>
-                            SizedBox(height: baixa ? 6 : 9),
-                        itemBuilder: (context, i) {
-                          if (i == cantos.length) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                '${cantos.length} cantos',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: ShemaColors.areia,
-                                ),
-                              ),
-                            );
-                          }
-                          final canto = cantos[i];
-                          return SizedBox(
-                            height: baixa ? 52 : 72,
-                            child: ShemaCard(
-                              cor: Color(corFundoCanto(canto.cor)),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 13,
-                                vertical: 4,
-                              ),
-                              onTap: () async {
-                                final escolhido = await Navigator.of(context)
-                                    .push<String>(
-                                      MaterialPageRoute<String>(
-                                        builder: (_) => _CantoCaminhoScreen(
-                                          canto: canto,
-                                          escolher: widget.escolher,
-                                          store: widget.store,
-                                          sessao: widget.sessao,
-                                        ),
-                                      ),
-                                    );
-                                if (escolhido != null &&
-                                    escolhido.isNotEmpty &&
-                                    context.mounted) {
-                                  Navigator.of(context).pop(escolhido);
-                                }
-                              },
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.music_note,
-                                    color: ShemaColors.tinta,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          canto.nome,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            color: ShemaColors.tinta,
-                                          ),
-                                        ),
-                                        if (!baixa)
-                                          Text(
-                                            canto.momento.isEmpty
-                                                ? '${canto.cor} · ${canto.etapa}'
-                                                : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: ShemaColors.tinta,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-              if (widget.escolher)
-                FilledButton.icon(
+            ],
+          ),
+          base: widget.escolher
+              ? FilledButton.icon(
                   onPressed: () async {
                     final navegador = Navigator.of(context);
                     final nome = await _pedirTexto(
@@ -1472,9 +1741,118 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                   icon: const Icon(Icons.edit),
                   label: const Text('Escrever outro canto'),
                   style: _estiloBotaoVidro(),
+                )
+              : null,
+          deslocBase: baixa ? 10 : 18,
+          builder: (context, folgaTopo, folgaBase) => cantos.isEmpty
+              ? const _Vazio(icone: Icons.library_music, texto: 'Sem cantos')
+              : ListView.separated(
+                  // Tela inteira: ao subir, cada canto passa atrás
+                  // dos filtros e do título e aparece por trás
+                  // deles; as folgas medidas fazem o primeiro e o
+                  // último nascerem inteiros.
+                  padding: EdgeInsets.fromLTRB(
+                    18,
+                    folgaTopo,
+                    18,
+                    widget.escolher ? folgaBase : folgaBarraInferior,
+                  ),
+                  itemCount: cantos.length + 1,
+                  separatorBuilder: (_, _) => SizedBox(height: baixa ? 6 : 9),
+                  itemBuilder: (context, i) {
+                    if (i == cantos.length) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          '${cantos.length} cantos',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: ShemaColors.areia,
+                          ),
+                        ),
+                      );
+                    }
+                    final canto = cantos[i];
+                    return SizedBox(
+                      height: baixa ? 52 : 72,
+                      child: ShemaCard(
+                        // Card escuro das intenções (Cainã,
+                        // 2026-12-21): a cor do canto fica no
+                        // selo do ícone, não no fundo claro.
+                        cor: ShemaColors.superficieLimpa,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 4,
+                        ),
+                        onTap: () async {
+                          final escolhido = await Navigator.of(context)
+                              .push<String>(
+                                MaterialPageRoute<String>(
+                                  builder: (_) => _CantoCaminhoScreen(
+                                    canto: canto,
+                                    escolher: widget.escolher,
+                                    store: widget.store,
+                                    sessao: widget.sessao,
+                                  ),
+                                ),
+                              );
+                          if (escolhido != null &&
+                              escolhido.isNotEmpty &&
+                              context.mounted) {
+                            Navigator.of(context).pop(escolhido);
+                          }
+                        },
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Color(corFundoCanto(canto.cor)),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Icon(
+                                Icons.music_note,
+                                size: 20,
+                                color: ShemaColors.tinta,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    canto.nome,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      color: ShemaColors.marfim,
+                                    ),
+                                  ),
+                                  if (!baixa)
+                                    Text(
+                                      canto.momento.isEmpty
+                                          ? '${canto.cor} · ${canto.etapa}'
+                                          : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: ShemaColors.areia,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
-            ],
-          ),
         ),
       ),
     );

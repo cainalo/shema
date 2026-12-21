@@ -1,4 +1,4 @@
-/// Avatares vivos do Shemá: retratos gerados em estilo de ícone 2D
+/// Avatares vivos do Dabar: retratos gerados em estilo de ícone 2D
 /// (fundo dourado, contorno forte, manto padronizado, auréola),
 /// originais e só inspirados na linguagem dos ícones do Caminho —
 /// sem copiar obra de nenhum artista. Embutidos no app, com

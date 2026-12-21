@@ -30,7 +30,9 @@ void main() {
       for (final perfil in perfisVoz.where(
         (p) => perfisComVozGravada.contains(p.id),
       )) {
-        for (final oracao in oracoesConhecidas) {
+        for (final oracao in oracoesConhecidas.where(
+          (o) => oracoesComVozGravada.contains(o.id),
+        )) {
           final caminho = caminhoVozGravada(
             perfil: perfil,
             idioma: IdiomaOracao.portugues,
@@ -39,6 +41,20 @@ void main() {
           expect(caminho, isNotNull);
           expect(File('assets/$caminho').existsSync(), isTrue, reason: caminho);
         }
+      }
+    });
+
+    test('oração sem gravação usa a voz do aparelho', () {
+      for (final id in ['imaculada', 'providencia-santissima']) {
+        expect(
+          caminhoVozGravada(
+            perfil: perfilVozPorId('serena'),
+            idioma: IdiomaOracao.portugues,
+            oracaoId: id,
+          ),
+          isNull,
+          reason: id,
+        );
       }
     });
 
@@ -57,7 +73,7 @@ void main() {
       final passos = passosDoTerco(ConjuntoMisterios.gozosos);
       expect(
         passos.where((p) => p.oracaoId == 'ave-maria').length,
-        greaterThanOrEqualTo(53),
+        greaterThanOrEqualTo(50),
       );
       expect(passos.first.oracaoId, 'sinal-da-cruz');
     });

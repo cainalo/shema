@@ -582,6 +582,292 @@ const santosBase = <SantoInfo>[
     ],
     incerteza: 'Lendas posteriores ligam Silvestre ao batismo/cura de Constantino, sem base histórica segura.',
   ),
+  // Memórias principais acrescentadas em 2026-12-21, a pedido do
+  // Cainã: mais santos com história no dia certo. Fatos curtos e
+  // verificáveis; tradição tardia marcada como incerteza.
+  SantoInfo('Santo Antão, abade', '1-17', 'Memória', [
+    'Eremita egípcio (c. 251-356), pai do monaquismo: vendeu os bens e retirou-se ao deserto.',
+    'Sua vida, escrita por Santo Atanásio, inspirou gerações de monges no Oriente e no Ocidente.',
+    'Morreu com mais de cem anos, segundo a tradição, depois de aconselhar multidões no deserto.',
+  ]),
+  SantoInfo(
+    'São Sebastião',
+    '1-20',
+    'Memória facultativa',
+    [
+      'Mártir romano dos primeiros séculos, venerado como protetor contra a peste.',
+      'A tradição o apresenta como soldado da guarda imperial executado por ser cristão.',
+      'É padroeiro da cidade do Rio de Janeiro, fundada em seu dia em 1565.',
+    ],
+    incerteza: 'Os detalhes do martírio vêm de atas tardias; o culto antigo é o dado seguro.',
+  ),
+  SantoInfo('Santa Inês', '1-21', 'Memória', [
+    'Jovem mártir romana, morta por volta do ano 304, na perseguição de Diocleciano.',
+    'Seu nome, ligado a «cordeiro» em latim (agnus), deu origem à bênção dos cordeiros em sua festa.',
+    'É uma das santas nomeadas no Cânon Romano da Missa.',
+  ]),
+  SantoInfo('São Francisco de Sales', '1-24', 'Memória', [
+    'Bispo de Genebra (1567-1622), mestre da vida espiritual para leigos.',
+    'Escreveu a Introdução à Vida Devota (Filoteia), clássico da espiritualidade.',
+    'Doutor da Igreja e padroeiro dos jornalistas e escritores.',
+  ], frase: '«Nada pela força, tudo pelo amor» (atribuída).'),
+  SantoInfo('São Timóteo e São Tito', '1-26', 'Memória', [
+    'Discípulos e colaboradores de São Paulo, destinatários das cartas pastorais.',
+    'Timóteo foi bispo de Éfeso; Tito, bispo de Creta, segundo a tradição.',
+    'Acompanharam Paulo em viagens missionárias e na fundação de comunidades.',
+  ]),
+  SantoInfo('Santo Tomás de Aquino', '1-28', 'Memória', [
+    'Dominicano italiano (1225-1274), maior teólogo da escolástica medieval.',
+    'Sua Suma Teológica uniu fé e razão com rigor ainda estudado hoje.',
+    'Doutor da Igreja, chamado Doutor Angélico; padroeiro das universidades católicas.',
+  ]),
+  SantoInfo('São João Bosco', '1-31', 'Memória', [
+    'Sacerdote italiano (1815-1888), fundador dos Salesianos e das Filhas de Maria Auxiliadora.',
+    'Dedicou a vida aos jovens pobres de Turim, com o método preventivo: razão, religião e amor.',
+    'Padroeiro dos jovens e dos aprendizes.',
+  ], frase: '«Basta que sejais jovens para eu vos amar» (atribuída).'),
+  SantoInfo('Santa Águeda', '2-5', 'Memória', [
+    'Mártir de Catânia, na Sicília, morta por volta de 251, na perseguição de Décio.',
+    'É uma das santas nomeadas no Cânon Romano.',
+    'Venerada como protetora contra incêndios e erupções do Etna.',
+  ]),
+  SantoInfo('Santa Josefina Bakhita', '2-8', 'Memória facultativa', [
+    'Nascida no Sudão (c. 1869), raptada e escravizada ainda criança.',
+    'Liberta na Itália, fez-se religiosa canossiana e viveu perdoando os que a escravizaram.',
+    'Canonizada em 2000; padroeira das vítimas de tráfico humano.',
+  ]),
+  SantoInfo('Santa Escolástica', '2-10', 'Memória', [
+    'Irmã gêmea de São Bento (c. 480-543), fundadora do ramo feminino beneditino.',
+    'A tradição conta que sua oração fez cair uma tempestade para prolongar a última conversa com o irmão.',
+    'Morreu poucos dias depois desse encontro, em 543.',
+  ]),
+  SantoInfo('Nossa Senhora de Lourdes', '2-11', 'Memória facultativa', [
+    'Em 1858, a jovem Bernadette Soubirous relatou aparições de Maria na gruta de Massabielle, em Lourdes, França.',
+    'Maria se apresentou como a Imaculada Conceição, dogma definido quatro anos antes.',
+    'Lourdes tornou-se um dos maiores santuários marianos, ligado aos doentes.',
+  ]),
+  SantoInfo('São Cirilo e São Metódio', '2-14', 'Memória', [
+    'Irmãos de Tessalônica (século IX), apóstolos dos eslavos.',
+    'Criaram um alfabeto para traduzir a Bíblia e a liturgia para a língua eslava.',
+    'Co-padroeiros da Europa, proclamados por João Paulo II em 1980.',
+  ]),
+  SantoInfo('São Policarpo', '2-23', 'Memória', [
+    'Bispo de Esmirna (c. 69-155), discípulo do apóstolo João segundo a tradição.',
+    'Morreu mártir idoso, recusando-se a renegar Cristo: «Oitenta e seis anos o sirvo».',
+    'Sua carta aos Filipenses é um dos textos cristãos mais antigos fora do Novo Testamento.',
+  ]),
+  SantoInfo('Santas Perpétua e Felicidade', '3-7', 'Memória', [
+    'Mártires de Cartago, mortas em 203 na perseguição de Sétimo Severo.',
+    'Perpétua, jovem mãe, deixou um diário da prisão, dos textos cristãos mais antigos escritos por uma mulher.',
+    'Felicidade, escravizada e grávida, deu à luz na prisão dias antes do martírio.',
+  ]),
+  SantoInfo('São Patrício', '3-17', 'Memória facultativa', [
+    'Missionário britânico (século V) que evangelizou a Irlanda.',
+    'Escravizado na juventude, fugiu, formou-se e voltou como bispo missionário.',
+    'Padroeiro da Irlanda; o trevo ligado ao seu nome é tradição posterior.',
+  ]),
+  SantoInfo(
+    'São Jorge',
+    '4-23',
+    'Memória facultativa',
+    [
+      'Mártir venerado desde os primeiros séculos, provavelmente morto em Lida, na Palestina.',
+      'A lenda do dragão é medieval e simboliza a vitória do bem sobre o mal.',
+      'Padroeiro de muitos lugares; no Brasil, devoção forte no Rio de Janeiro e na Bahia.',
+    ],
+    incerteza: 'Quase nada se sabe com segurança de sua vida; o culto antigo é o dado firme.',
+  ),
+  SantoInfo('Santa Catarina de Sena', '4-29', 'Memória', [
+    'Dominicana italiana (1347-1380), mística e conselheira de papas.',
+    'Trabalhou pelo retorno do papado de Avinhão a Roma.',
+    'Doutora da Igreja e co-padroeira da Europa; suas cartas e O Diálogo são clássicos espirituais.',
+  ]),
+  SantoInfo('Santo Atanásio', '5-2', 'Memória', [
+    'Bispo de Alexandria (c. 296-373), grande defensor da divindade de Cristo contra o arianismo.',
+    'Foi exilado várias vezes por sustentar a fé do Concílio de Niceia.',
+    'Doutor da Igreja; escreveu a Vida de Santo Antão.',
+  ]),
+  SantoInfo('Nossa Senhora de Fátima', '5-13', 'Memória facultativa', [
+    'Em 1917, três pastorinhos relataram aparições de Maria na Cova da Iria, em Fátima, Portugal.',
+    'A mensagem pede oração, especialmente o terço, e conversão.',
+    'Fátima é um dos santuários marianos mais visitados do mundo.',
+  ]),
+  SantoInfo('Santa Rita de Cássia', '5-22', 'Memória facultativa', [
+    'Agostiniana italiana (1381-1457), casada, viúva e depois religiosa.',
+    'Conhecida pela paciência no sofrimento e pela devoção à Paixão de Cristo.',
+    'Invocada nas causas impossíveis e desesperadas.',
+  ]),
+  SantoInfo('São Filipe Néri', '5-26', 'Memória', [
+    'Sacerdote romano (1515-1595), fundador do Oratório.',
+    'Apostolado marcado pela alegria, pelo humor e pelo cuidado com os jovens de Roma.',
+    'Chamado «apóstolo de Roma» e padroeiro da alegria cristã.',
+  ]),
+  SantoInfo('São Justino', '6-1', 'Memória', [
+    'Filósofo e mártir (c. 100-165), primeiro grande apologista cristão.',
+    'Escreveu as Apologias e o Diálogo com Trifão, defendendo a fé diante do Império.',
+    'Morreu mártir em Roma, sob Marco Aurélio.',
+  ]),
+  SantoInfo('São Carlos Lwanga e companheiros', '6-3', 'Memória', [
+    'Mártires de Uganda, mortos entre 1885 e 1887 por se recusarem a renegar a fé.',
+    'Eram jovens da corte do rei Mwanga, vários deles catequistas.',
+    'Canonizados em 1964; santuário de Namugongo é centro de peregrinação africana.',
+  ]),
+  SantoInfo('São Bonifácio', '6-5', 'Memória', [
+    'Monge inglês (c. 675-754), apóstolo da Alemanha.',
+    'Organizou a Igreja entre os povos germânicos e fundou mosteiros como Fulda.',
+    'Morreu mártir na Frísia, já idoso, em missão.',
+  ]),
+  SantoInfo('São Luís Gonzaga', '6-21', 'Memória', [
+    'Jovem jesuíta italiano (1568-1591), morreu cuidando de doentes na peste de Roma.',
+    'Renunciou à herança nobre para entrar na Companhia de Jesus.',
+    'Padroeiro da juventude e dos estudantes.',
+  ]),
+  SantoInfo('Santo Ireneu', '6-28', 'Memória', [
+    'Bispo de Lião (c. 130-202), teólogo contra as heresias gnósticas.',
+    'Escreveu Contra as Heresias, defendendo a tradição apostólica.',
+    'Declarado Doutor da Igreja pelo papa Francisco em 2022.',
+  ]),
+  SantoInfo('Santa Maria Goretti', '7-6', 'Memória facultativa', [
+    'Jovem italiana (1890-1902), morta aos 11 anos resistindo a uma tentativa de estupro.',
+    'Perdoou o agressor antes de morrer; ele se converteu na prisão.',
+    'Canonizada em 1950, padroeira da pureza e das vítimas de violência.',
+  ]),
+  SantoInfo('São Camilo de Lellis', '7-14', 'Memória facultativa', [
+    'Italiano (1550-1614), fundador dos Camilianos, dedicados aos doentes.',
+    'Ex-soldado e jogador, converteu-se e passou a servir os enfermos como ao próprio Cristo.',
+    'Padroeiro dos doentes, hospitais e profissionais de saúde.',
+  ]),
+  SantoInfo('São Boaventura', '7-15', 'Memória', [
+    'Franciscano italiano (c. 1217-1274), teólogo e ministro geral da Ordem.',
+    'Chamado Doutor Seráfico; escreveu a vida oficial de São Francisco.',
+    'Morreu durante o Concílio de Lião, do qual participava como cardeal.',
+  ]),
+  SantoInfo('Santa Brígida', '7-23', 'Memória', [
+    'Mística sueca (c. 1303-1373), mãe de oito filhos e fundadora de ordem religiosa.',
+    'Suas Revelações influenciaram a espiritualidade do fim da Idade Média.',
+    'Co-padroeira da Europa.',
+  ]),
+  SantoInfo('Santo Inácio de Loyola', '7-31', 'Memória', [
+    'Espanhol (1491-1556), fundador da Companhia de Jesus.',
+    'Ferido em batalha, converteu-se lendo a vida de Cristo e dos santos.',
+    'Autor dos Exercícios Espirituais, caminho de discernimento usado até hoje.',
+  ], frase: '«Em tudo amar e servir» (Exercícios Espirituais).'),
+  SantoInfo('Santo Afonso Maria de Ligório', '8-1', 'Memória', [
+    'Napolitano (1696-1787), fundador dos Redentoristas.',
+    'Mestre da teologia moral e da devoção popular, autor de As Glórias de Maria.',
+    'Doutor da Igreja e padroeiro dos confessores e moralistas.',
+  ]),
+  SantoInfo('São João Maria Vianney', '8-4', 'Memória', [
+    'Pároco de Ars, na França (1786-1859), conhecido como Cura d’Ars.',
+    'Passava horas no confessionário; multidões vinham de longe para se confessar com ele.',
+    'Padroeiro dos párocos e sacerdotes.',
+  ]),
+  SantoInfo('São Domingos de Gusmão', '8-8', 'Memória', [
+    'Espanhol (1170-1221), fundador da Ordem dos Pregadores, os dominicanos.',
+    'Pregou contra a heresia cátara com estudo, pobreza e palavra.',
+    'A devoção do rosário é tradicionalmente ligada à sua ordem.',
+  ]),
+  SantoInfo('Santa Clara de Assis', '8-11', 'Memória', [
+    'Discípula de São Francisco (1194-1253), fundadora das Clarissas.',
+    'Defendeu o privilégio da pobreza para sua ordem até a morte.',
+    'Padroeira da televisão, por ter visto a Missa à distância segundo o relato de sua canonização.',
+  ]),
+  SantoInfo('São Maximiliano Maria Kolbe', '8-14', 'Memória', [
+    'Franciscano polonês (1894-1941), morto no campo de Auschwitz.',
+    'Ofereceu-se para morrer no lugar de um pai de família condenado.',
+    'Fundador da Milícia da Imaculada e de uma grande editora católica.',
+  ]),
+  SantoInfo('São Bernardo de Claraval', '8-20', 'Memória', [
+    'Monge cisterciense francês (1090-1153), pregador e mestre espiritual.',
+    'Fundou Claraval e influenciou papas e reis de seu tempo.',
+    'Doutor da Igreja, chamado Doutor Melífluo pela doçura da escrita.',
+  ]),
+  SantoInfo('Santa Rosa de Lima', '8-23', 'Memória', [
+    'Primeira santa canonizada das Américas (1586-1617), dominicana peruana.',
+    'Viveu em oração e penitência numa cela no jardim de casa, em Lima.',
+    'Padroeira do Peru e da América Latina.',
+  ]),
+  SantoInfo('Santa Mônica', '8-27', 'Memória', [
+    'Mãe de Santo Agostinho (331-387), rezou anos pela conversão do filho.',
+    'Morreu em Óstia, a caminho de volta à África, depois de vê-lo batizado.',
+    'Padroeira das mães e dos casamentos difíceis.',
+  ]),
+  SantoInfo('São Gregório Magno', '9-3', 'Memória', [
+    'Papa de 590 a 604, monge beneditino e grande organizador da Igreja.',
+    'Enviou missionários à Inglaterra e cuidou dos pobres de Roma em tempo de peste e fome.',
+    'Doutor da Igreja; o canto gregoriano leva seu nome por tradição.',
+  ]),
+  SantoInfo('Santa Teresa de Calcutá', '9-5', 'Memória facultativa', [
+    'Religiosa albanesa (1910-1997), fundadora das Missionárias da Caridade.',
+    'Serviu os mais pobres de Calcutá, na Índia, por quase cinquenta anos.',
+    'Prêmio Nobel da Paz em 1979; canonizada em 2016.',
+  ], frase: '«O fruto do silêncio é a oração» (atribuída).'),
+  SantoInfo('Nossa Senhora das Dores', '9-15', 'Memória', [
+    'Memória das dores de Maria junto à cruz de Jesus (Jo 19,25-27).',
+    'Celebrada no dia seguinte à Exaltação da Santa Cruz.',
+    'Devoção forte no Brasil, com procissões e o Ofício das Dores na Semana Santa.',
+  ]),
+  SantoInfo('São Pio de Pietrelcina', '9-23', 'Memória', [
+    'Capuchinho italiano (1887-1968), conhecido como Padre Pio.',
+    'Confessor incansável em San Giovanni Rotondo; recebeu os estigmas em 1918.',
+    'Fundou um hospital, a Casa Alívio do Sofrimento.',
+  ], frase: '«Reza, espera e não te preocupes» (atribuída).'),
+  SantoInfo('São Vicente de Paulo', '9-27', 'Memória', [
+    'Sacerdote francês (1581-1660), organizador da caridade moderna.',
+    'Fundou os Lazaristas e, com Santa Luísa de Marillac, as Filhas da Caridade.',
+    'Padroeiro das obras de caridade; sua espiritualidade inspira os vicentinos.',
+  ]),
+  SantoInfo('São Jerônimo', '9-30', 'Memória', [
+    'Tradutor da Bíblia para o latim, a Vulgata (c. 347-420).',
+    'Viveu anos em Belém, estudando as Escrituras nas línguas originais.',
+    'Doutor da Igreja e padroeiro dos biblistas e tradutores.',
+  ], frase: '«Ignorar as Escrituras é ignorar Cristo» (comentário a Isaías).'),
+  SantoInfo('Santa Teresa de Jesus', '10-15', 'Memória', [
+    'Carmelita espanhola (1515-1582), reformadora do Carmelo com São João da Cruz.',
+    'Autora de O Castelo Interior e do Livro da Vida, clássicos da mística.',
+    'Primeira mulher declarada Doutora da Igreja, em 1970.',
+  ], frase: '«Só Deus basta» (poema Nada te perturbe).'),
+  SantoInfo('Santo Inácio de Antioquia', '10-17', 'Memória', [
+    'Bispo de Antioquia, mártir em Roma por volta de 107.',
+    'No caminho do martírio escreveu sete cartas às igrejas, tesouro da Igreja antiga.',
+    'Chamou a Igreja de «católica» pela primeira vez num texto que chegou até nós.',
+  ]),
+  SantoInfo(
+    'São João Paulo II',
+    '10-22',
+    'Memória facultativa',
+    [
+      'Karol Wojtyła, papa de 1978 a 2005, o primeiro polonês e um dos pontificados mais longos.',
+      'Viajou o mundo inteiro, criou as Jornadas Mundiais da Juventude e pediu perdão pelos erros históricos da Igreja.',
+      'Canonizado em 2014; sua festa é no dia em que iniciou o pontificado.',
+    ],
+    frase: '«Não tenhais medo! Abri as portas a Cristo» (início do pontificado, 1978).',
+  ),
+  SantoInfo('São Martinho de Tours', '11-11', 'Memória', [
+    'Soldado romano convertido (c. 316-397), bispo de Tours, na França.',
+    'A tradição conta que partilhou o manto com um pobre e depois viu Cristo vestido com ele.',
+    'Um dos santos mais populares da Idade Média europeia.',
+  ]),
+  SantoInfo('Santa Cecília', '11-22', 'Memória', [
+    'Mártir romana dos primeiros séculos, venerada como padroeira da música sacra.',
+    'A tradição a apresenta cantando a Deus no coração no dia do casamento.',
+    'Seu culto em Roma é muito antigo, com basílica em seu nome.',
+  ], incerteza: 'Os detalhes de sua vida vêm de atas tardias.'),
+  SantoInfo('Santos André Dung-Lac e companheiros', '11-24', 'Memória', [
+    'Mártires do Vietnã, mortos entre os séculos XVII e XIX nas perseguições.',
+    'São 117 canonizados juntos em 1988: bispos, padres e leigos vietnamitas e missionários.',
+    'André Dung-Lac era padre vietnamita, executado em 1839.',
+  ]),
+  SantoInfo('São Pedro Canísio', '12-21', 'Memória facultativa', [
+    'Jesuíta holandês (1521-1597), grande catequista da Reforma Católica.',
+    'Seu catecismo formou gerações na Alemanha e em toda a Europa.',
+    'Doutor da Igreja.',
+  ]),
+  SantoInfo('São Tomás Becket', '12-29', 'Memória facultativa', [
+    'Arcebispo de Cantuária, assassinado na catedral em 1170 por defender a liberdade da Igreja.',
+    'Fora chanceler do rei Henrique II antes de se tornar arcebispo.',
+    'Seu túmulo virou um dos maiores centros de peregrinação da Inglaterra medieval.',
+  ]),
 ];
 
 /// Procura pelo nome do calendário; sem ficha, devolve null e a tela
@@ -597,6 +883,16 @@ SantoInfo? santoInfoPorNome(String nome) {
         candidato.contains(alvo)) {
       return santo;
     }
+  }
+  return null;
+}
+
+/// Ficha pelo dia do calendário ('mes-dia'), para a tela do santo
+/// do dia achar a história mesmo quando o nome da celebração varia.
+SantoInfo? santoInfoPorData(DateTime data) {
+  final chave = '${data.month}-${data.day}';
+  for (final santo in santosBase) {
+    if (santo.data == chave) return santo;
   }
   return null;
 }

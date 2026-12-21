@@ -8,9 +8,9 @@
 /// Terceira leva (2.14.0): todos os livros restantes do Antigo
 /// Testamento — Levítico a Malaquias, deuterocanônicos,
 /// sapienciais e profetas — e mais Salmos, nas passagens
-/// centrais. Agora os 73 livros têm comentário. Os textos são redação própria do Shemá, fiéis à tradição
+/// centrais. Agora os 73 livros têm comentário. Os textos são redação própria do Dabar, fiéis à tradição
 /// da Igreja, e a folha do versículo diz isso com todas as letras
-/// ("Comentário do Shemá") — nada copiado de obra protegida, nada
+/// ("Comentário do Dabar") — nada copiado de obra protegida, nada
 /// atribuído a santo ou Padre sem fonte. A estrutura guarda autor e
 /// fonte por comentário para as próximas levas entrarem livro a livro
 /// (Atos, cartas, Salmos...) e, um dia, comentários patrísticos em
@@ -27,8 +27,8 @@ class ComentarioVersiculo {
     required this.fim,
     required this.titulo,
     required this.texto,
-    this.autor = 'Comentário do Shemá',
-    this.fonte = 'Redação do Shemá, na tradição da Igreja',
+    this.autor = 'Comentário do Dabar',
+    this.fonte = 'Redação do Dabar, na tradição da Igreja',
   });
 
   /// Código do livro na Bíblia do app (MAT, MRK, LUK, JHN...).

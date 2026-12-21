@@ -1,4 +1,4 @@
-/// Vozes de leitura do Shemá: síntese de voz do próprio aparelho,
+/// Vozes de leitura do Dabar: síntese de voz do próprio aparelho,
 /// sem servidor e sem enviar texto para fora. No Android, a ponte
 /// nativa usa o TextToSpeech instalado; as vozes reais dependem do
 /// aparelho, e os perfis abaixo ajustam tom e ritmo sobre elas.
@@ -87,6 +87,23 @@ abstract interface class VozLeitura {
 /// O latim usa a voz do aparelho, sem distorcer o tom.
 const perfisComVozGravada = {'serena', 'forte'};
 
+/// Orações com gravação embutida. As demais (Imaculada,
+/// Providência e as que entrarem) são lidas pela voz do aparelho.
+const oracoesComVozGravada = {
+  'pai-nosso',
+  'ave-maria',
+  'gloria',
+  'credo',
+  'salve-rainha',
+  'anjo-de-deus',
+  'vinde-espirito-santo',
+  'alma-de-cristo',
+  'lembrai-vos',
+  'ato-de-contricao',
+  'sinal-da-cruz',
+  'oh-meu-jesus',
+};
+
 String? caminhoVozGravada({
   required PerfilVoz perfil,
   required IdiomaOracao idioma,
@@ -94,6 +111,7 @@ String? caminhoVozGravada({
 }) {
   if (idioma != IdiomaOracao.portugues || oracaoId == null) return null;
   if (!perfisComVozGravada.contains(perfil.id)) return null;
+  if (!oracoesComVozGravada.contains(oracaoId)) return null;
   return 'audio/oracoes/${perfil.id}-$oracaoId.ogg';
 }
 
@@ -134,7 +152,7 @@ class VozLeituraAparelho implements VozLeitura {
     } on MissingPluginException {
       return const [];
     } on PlatformException catch (e) {
-      debugPrint('Shemá voz: ${e.message}');
+      debugPrint('Dabar voz: ${e.message}');
       return const [];
     }
   }
@@ -164,7 +182,7 @@ class VozLeituraAparelho implements VozLeitura {
         }
         return true;
       } catch (e) {
-        debugPrint('Shemá voz gravada: $e');
+        debugPrint('Dabar voz gravada: $e');
       }
     }
     final limpo = textoParaVoz(texto);
@@ -181,7 +199,7 @@ class VozLeituraAparelho implements VozLeitura {
     } on MissingPluginException {
       return false;
     } on PlatformException catch (e) {
-      debugPrint('Shemá voz: ${e.message}');
+      debugPrint('Dabar voz: ${e.message}');
       return false;
     }
   }

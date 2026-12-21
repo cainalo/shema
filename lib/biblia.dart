@@ -143,7 +143,17 @@ class Biblia {
   }
 
   LivroBiblia? porAbrev(String abrev) {
-    final limpa = abrev.replaceAll('.', '').trim();
+    var limpa = abrev.replaceAll('.', '').trim();
+    // Abreviaturas alternativas comuns nas referências do Lecionário.
+    limpa =
+        const {
+          'Sir': 'Eclo',
+          'Ecli': 'Eclo',
+          'Cant': 'Ct',
+          'Habac': 'Hab',
+          '1Coríntios': '1Cor',
+        }[limpa] ??
+        limpa;
     for (final livro in livros) {
       if (livro.abrev == limpa) return livro;
     }
@@ -225,7 +235,25 @@ class Biblia {
   List<Versiculo> resolver(String referencia) {
     final resultado = <Versiculo>[];
     LivroBiblia? livroAtual;
-    for (final segmentoBruto in referencia.split(';')) {
+    // Referência do Lecionário pode trazer o refrão "(R. ...)" e
+    // leitura alternativa com "ou": fica a primeira forma, que é a
+    // proclamada quando não se escolhe a alternativa.
+    var limpa = referencia.replaceAll(RegExp(r'\(R\.[^)]*\)'), '').trim();
+    final alternativa = limpa.indexOf(' ou ');
+    if (alternativa > 0) limpa = limpa.substring(0, alternativa).trim();
+    // Cântico responsorial citado como salmo: "Sl Lc 1,46-50",
+    // "Sl Is 12,2-6", "Sl 1Sm 2,1-8" — o livro é o segundo nome.
+    limpa = limpa.replaceFirstMapped(
+      RegExp(r'^Sl\s+([1-3]?[A-Za-zÀ-ÿ]{1,4})\s+(\d)'),
+      (m) => '${m.group(1)} ${m.group(2)}',
+    );
+    // Ester C (acréscimo grego da oração) mora em Ester 4,18ss na
+    // Bíblia embutida: desloca os versículos +17.
+    if (limpa.startsWith('Est C,')) {
+      limpa =
+          'Est 4,${limpa.substring(6).replaceAllMapped(RegExp(r'\d+'), (m) => '${int.parse(m.group(0)!) + 17}')}';
+    }
+    for (final segmentoBruto in limpa.split(';')) {
       var segmento = segmentoBruto.trim();
       if (segmento.isEmpty) continue;
       // Trecho pode trazer o livro ("Lc 1,5-7") ou só o capítulo
@@ -251,12 +279,46 @@ class Biblia {
       var resto = segmento;
       // Salmo com numeração dupla: Sl 70(71),... a BPM segue a
       // numeração hebraica, o número entre parênteses.
-      final salmoDuplo = RegExp(r'^(\d+)\((\d+)\)').firstMatch(resto);
+      final salmoDuplo = RegExp(r'^(\d+)[AB]?\((\d+)\)').firstMatch(resto);
       if (livro.codigo == 'PSA' && salmoDuplo != null) {
         resto = resto.replaceFirst(
-          RegExp(r'^\d+\(\d+\)'),
+          RegExp(r'^\d+[AB]?\(\d+\)'),
           salmoDuplo.group(2)!,
         );
+      }
+      // Diferenças de numeração entre o Lecionário (Vulgata) e a
+      // Bíblia embutida: Joel 4 = Joel 3; Malaquias 3,19ss =
+      // Malaquias 4,1ss; Zacarias 2,14-17 = Zacarias 2,10-13;
+      // Ester C (acréscimo grego) mora em Ester 4,18ss na BPM;
+      // livro de capítulo único (Fm, 2Jo, 3Jo, Jd) vem sem
+      // capítulo: "Fm 7-20" é Filêmon 1,7-20.
+      if (livro.codigo == 'JOL') {
+        resto = resto.replaceFirst(RegExp(r'^4,'), '3,');
+      } else if (livro.codigo == 'MAL') {
+        resto = resto.replaceFirstMapped(RegExp(r'^3,(\d+)(?:-(\d+))?'), (m) {
+          final ini = int.parse(m.group(1)!);
+          if (ini <= 18) return m.group(0)!;
+          final fim = m.group(2) == null
+              ? ''
+              : '-${int.parse(m.group(2)!) - 18}';
+          return '4,${ini - 18}$fim';
+        });
+      } else if (livro.codigo == 'ZEC') {
+        resto = resto.replaceFirstMapped(RegExp(r'^2,(\d+)(?:-(\d+))?'), (m) {
+          final ini = int.parse(m.group(1)!);
+          if (ini <= 13) return m.group(0)!;
+          final fim = m.group(2) == null
+              ? ''
+              : '-${int.parse(m.group(2)!) - 4}';
+          return '2,${ini - 4}$fim';
+        });
+      } else if (livro.codigo == 'ESG' && resto.startsWith('C,')) {
+        // Todos os versículos são do acréscimo C: desloca +17.
+        resto =
+            '4,${resto.substring(2).replaceAllMapped(RegExp(r'\d+'), (m) => '${int.parse(m.group(0)!) + 17}')}';
+      }
+      if (livro.capitulos.length == 1 && !resto.contains(',')) {
+        resto = '1,$resto';
       }
       int? capituloAtual;
       for (final trecho in resto.split('.')) {
@@ -264,9 +326,44 @@ class Biblia {
         if (limpo.isEmpty) continue;
         // Capítulo novo: "13,2-7" ou só versículos "24-25a" no mesmo
         // capítulo, ou capítulo inteiro "Sl 23".
-        final comCapitulo = RegExp(r'^(\d+)(?:,(\d+)[a-z]*(?:-(\d+)[a-z]*)?)?$')
-            .firstMatch(limpo);
-        final soVersiculos = RegExp(r'^(\d+)[a-z]*(?:-(\d+)[a-z]*)?$')
+        // Faixa atravessando capítulos: "Is 52,13–53,12",
+        // "Jo 18,1–19,42", "1Ts 3,12–4,2".
+        final entreCapitulos = RegExp(
+          r'^(\d+),(\d+)[a-z]*[-–](\d+),(\d+)[a-z]*$',
+        ).firstMatch(limpo);
+        if (entreCapitulos != null) {
+          final capIni = int.parse(entreCapitulos.group(1)!);
+          final verIni = int.parse(entreCapitulos.group(2)!);
+          final capFim = int.parse(entreCapitulos.group(3)!);
+          final verFim = int.parse(entreCapitulos.group(4)!);
+          for (var cap = capIni; cap <= capFim; cap++) {
+            if (cap < 1 || cap > livro.capitulos.length) continue;
+            final versos = livro.capitulos[cap - 1];
+            final de = cap == capIni ? verIni : 1;
+            final ate = cap == capFim ? verFim : versos.length;
+            for (var v = de; v <= ate && v <= versos.length; v++) {
+              final texto = versos[v - 1].trim();
+              if (texto.isNotEmpty) {
+                resultado.add(
+                  Versiculo(
+                    cap,
+                    v,
+                    texto,
+                    livroCodigo: livro.codigo,
+                    livroNome: livro.nome,
+                    livroAbrev: livro.abrev,
+                  ),
+                );
+              }
+            }
+          }
+          capituloAtual = capFim;
+          continue;
+        }
+        final comCapitulo = RegExp(
+          r'^(\d+)(?:,(\d+)[a-z]*(?:[-–](\d+)[a-z]*)?)?$',
+        ).firstMatch(limpo);
+        final soVersiculos = RegExp(r'^(\d+)[a-z]*(?:[-–](\d+)[a-z]*)?$')
             .firstMatch(limpo);
         int inicio;
         int fim;
@@ -288,6 +385,12 @@ class Biblia {
           continue;
         }
         final versiculos = livro.capitulos[capituloAtual - 1];
+        // Salmo com título contado como versículo na numeração do
+        // Lecionário: desloca para caber no texto embutido.
+        if (livro.codigo == 'PSA' && inicio > versiculos.length) {
+          inicio -= 2;
+          fim -= 2;
+        }
         for (var v = inicio; v <= fim && v <= versiculos.length; v++) {
           final texto = versiculos[v - 1].trim();
           if (texto.isNotEmpty) {

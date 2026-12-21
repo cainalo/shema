@@ -1,13 +1,12 @@
-/// Marca Shemá — identidade vetorial em código, sem imagem de IA.
+/// Marca Dabar — identidade vetorial em código, sem imagem de IA.
 ///
-/// Conceito novo (refeito do zero em 2026-12-20, depois de o Cainã
-/// rejeitar o sol nascente no arco): **a chama tripla que escuta**.
-/// Shemá é "escuta" (Dt 6,4) e começa pela letra hebraica shin (ש),
-/// três hastes que sobem de um mesmo pé. O símbolo desenha esse shin
-/// como três chamas — a do meio mais alta, na cor do tempo
-/// litúrgico, com uma cruz vazada — nascendo de um livro aberto, a
-/// Palavra escutada. Wordmark "shemá" em minúsculas serifadas, com o
-/// acento do á na cor do tempo: a chama pequena da palavra.
+/// Dabar (דָּבָר) é a Palavra: a Palavra que Deus fala e que se
+/// cumpre, tema de catequese do Caminho. O símbolo desenha a letra
+/// hebraica dalet (ד) — o traço do topo e a haste que desce, uma
+/// porta aberta — como o arco da gruta; dentro dela arde a chama da
+/// Palavra viva, na cor do tempo litúrgico, com uma cruz vazada,
+/// nascendo do livro aberto. Wordmark "dabar" em minúsculas
+/// serifadas, com o d inicial — o dalet — na cor do tempo.
 ///
 /// Variantes: símbolo, wordmark, logo completa, horizontal, ícone do
 /// app, selo circular e monocromáticas (marfim e tinta).
@@ -31,7 +30,7 @@ class MarcaCores {
   static const tinta = Color(0xFF17110C);
 }
 
-/// Símbolo: shin de três chamas sobre o livro aberto.
+/// Símbolo: dalet-porta com a chama da Palavra sobre o livro aberto.
 class MarcaSimbolo extends StatelessWidget {
   const MarcaSimbolo({
     super.key,
@@ -43,10 +42,10 @@ class MarcaSimbolo extends StatelessWidget {
 
   final double tamanho;
 
-  /// Cor da chama central; acompanha o tempo litúrgico.
+  /// Cor da chama; acompanha o tempo litúrgico.
   final Color corSol;
 
-  /// Cor das chamas laterais e do livro (padrão: dourado claro).
+  /// Cor do dalet, da fagulha e do livro (padrão: dourado claro).
   final Color? corArco;
   final Color corCruz;
 
@@ -113,67 +112,60 @@ class _MarcaPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final centro = w / 2;
-    final pe = h * 0.74; // onde as chamas assentam
+    final pe = h * 0.76; // onde a chama assenta, sobre o livro
 
-    // Hastes do shin: três curvas que descem das chamas ao pé comum.
-    final haste = Paint()
+    // Dalet (ד): traço do topo e haste que desce à direita, em
+    // traço grosso arredondado — a porta aberta da Palavra, o arco
+    // da gruta. O canto superior direito é o ângulo da letra.
+    final dalet = Paint()
       ..color = corLateral
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.045
-      ..strokeCap = StrokeCap.round;
-    for (final lado in [-1.0, 1.0]) {
-      final caminho = Path()
-        ..moveTo(centro + lado * w * 0.27, pe - h * 0.04)
-        ..cubicTo(
-          centro + lado * w * 0.26,
-          pe + h * 0.08,
-          centro + lado * w * 0.10,
-          pe + h * 0.10,
-          centro,
-          pe + h * 0.11,
-        );
-      canvas.drawPath(caminho, haste);
-    }
+      ..strokeWidth = w * 0.085
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final porta = Path()
+      ..moveTo(w * 0.16, h * 0.14)
+      ..lineTo(w * 0.82, h * 0.14)
+      ..quadraticBezierTo(w * 0.88, h * 0.14, w * 0.88, h * 0.22)
+      ..lineTo(w * 0.88, pe + h * 0.04);
+    canvas.drawPath(porta, dalet);
 
-    // Chamas laterais, inclinadas para fora.
+    // Fagulha à esquerda da chama: a Palavra que se espalha.
     canvas.drawPath(
-      _chama(centro - w * 0.27, h * 0.30, pe, w * 0.20, -w * 0.035),
-      Paint()..color = corLateral,
-    );
-    canvas.drawPath(
-      _chama(centro + w * 0.27, h * 0.30, pe, w * 0.20, w * 0.035),
+      _chama(centro - w * 0.24, h * 0.42, pe, w * 0.13, -w * 0.02),
       Paint()..color = corLateral,
     );
 
-    // Chama central, mais alta, na cor do tempo.
+    // Chama central da Palavra viva, na cor do tempo.
     canvas.drawPath(
-      _chama(centro, h * 0.04, pe + h * 0.02, w * 0.26, w * 0.02),
+      _chama(centro + w * 0.02, h * 0.26, pe + h * 0.02, w * 0.30, w * 0.02),
       Paint()..color = corChama,
     );
 
-    // Cruz vazada na chama central.
+    // Cruz vazada na chama.
+    final cx = centro + w * 0.02;
     final cw = w * 0.026;
-    final cruzTopo = h * 0.34;
-    final cruzBase = h * 0.66;
-    final bracoY = h * 0.46;
-    final bracoMeia = w * 0.075;
+    final cruzTopo = h * 0.44;
+    final cruzBase = h * 0.70;
+    final bracoY = h * 0.54;
+    final bracoMeia = w * 0.07;
     final cruz = Path()
-      ..moveTo(centro - cw, cruzTopo)
-      ..lineTo(centro + cw, cruzTopo)
-      ..lineTo(centro + cw, bracoY - cw)
-      ..lineTo(centro + bracoMeia, bracoY - cw)
-      ..lineTo(centro + bracoMeia, bracoY + cw)
-      ..lineTo(centro + cw, bracoY + cw)
-      ..lineTo(centro + cw, cruzBase)
-      ..lineTo(centro - cw, cruzBase)
-      ..lineTo(centro - cw, bracoY + cw)
-      ..lineTo(centro - bracoMeia, bracoY + cw)
-      ..lineTo(centro - bracoMeia, bracoY - cw)
-      ..lineTo(centro - cw, bracoY - cw)
+      ..moveTo(cx - cw, cruzTopo)
+      ..lineTo(cx + cw, cruzTopo)
+      ..lineTo(cx + cw, bracoY - cw)
+      ..lineTo(cx + bracoMeia, bracoY - cw)
+      ..lineTo(cx + bracoMeia, bracoY + cw)
+      ..lineTo(cx + cw, bracoY + cw)
+      ..lineTo(cx + cw, cruzBase)
+      ..lineTo(cx - cw, cruzBase)
+      ..lineTo(cx - cw, bracoY + cw)
+      ..lineTo(cx - bracoMeia, bracoY + cw)
+      ..lineTo(cx - bracoMeia, bracoY - cw)
+      ..lineTo(cx - cw, bracoY - cw)
       ..close();
     canvas.drawPath(cruz, Paint()..color = corCruz);
 
-    // Livro aberto: duas páginas sob o pé do shin.
+    // Livro aberto: duas páginas sob a chama.
     final livro = Paint()
       ..color = corLateral
       ..style = PaintingStyle.stroke
@@ -181,10 +173,10 @@ class _MarcaPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final paginas = Path()
-      ..moveTo(centro, h * 0.90)
-      ..cubicTo(w * 0.34, h * 0.82, w * 0.18, h * 0.82, w * 0.07, h * 0.86)
-      ..moveTo(centro, h * 0.90)
-      ..cubicTo(w * 0.66, h * 0.82, w * 0.82, h * 0.82, w * 0.93, h * 0.86);
+      ..moveTo(centro, h * 0.92)
+      ..cubicTo(w * 0.34, h * 0.84, w * 0.18, h * 0.84, w * 0.07, h * 0.88)
+      ..moveTo(centro, h * 0.92)
+      ..cubicTo(w * 0.66, h * 0.84, w * 0.82, h * 0.84, w * 0.93, h * 0.88);
     canvas.drawPath(paginas, livro);
   }
 
@@ -217,9 +209,17 @@ class IconeNossaSenhoraAparecida extends StatelessWidget {
     return Semantics(
       label: 'Nossa Senhora Aparecida',
       child: SizedBox(
-        width: altura * 0.72,
+        width: altura * 0.68,
         height: altura,
-        child: const CustomPaint(painter: _AparecidaPainter()),
+        // Teste Cainã (2026-12-21): ícone de Nossa Senhora do
+        // story 4, recortado com fundo transparente e dourado
+        // vivo, no lugar do vetor; vetor fica de reserva.
+        child: Image.asset(
+          'assets/fundo/aparecida.png',
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) =>
+              const CustomPaint(painter: _AparecidaPainter()),
+        ),
       ),
     );
   }
@@ -382,7 +382,7 @@ class _AparecidaPainter extends CustomPainter {
   bool shouldRepaint(_AparecidaPainter old) => false;
 }
 
-/// Wordmark "shemá": minúsculas serifadas, acento do á na cor do tempo.
+/// Wordmark "dabar": minúsculas serifadas, d (dalet) na cor do tempo.
 class MarcaWordmark extends StatelessWidget {
   const MarcaWordmark({
     super.key,
@@ -409,11 +409,11 @@ class MarcaWordmark extends StatelessWidget {
       text: TextSpan(
         style: estilo,
         children: [
-          const TextSpan(text: 'shem'),
           TextSpan(
-            text: 'á',
+            text: 'd',
             style: estilo.copyWith(color: corAcento),
           ),
+          const TextSpan(text: 'abar'),
         ],
       ),
     );
@@ -593,8 +593,8 @@ class FolhaDaMarca extends StatelessWidget {
               ),
               const Spacer(),
               const Text(
-                'A chama tripla que escuta: o shin de Shemá, três chamas '
-                'nascendo do livro aberto, a do meio na cor do tempo.',
+                'Dabar, a Palavra: o dalet como porta aberta da gruta, '
+                'a chama viva na cor do tempo nascendo do livro aberto.',
                 style: TextStyle(
                   color: MarcaCores.marfim,
                   fontWeight: FontWeight.w700,

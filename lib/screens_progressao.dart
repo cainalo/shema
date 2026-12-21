@@ -38,38 +38,52 @@ class _RankingScreenState extends State<RankingScreen> {
               child: Column(
                 children: [
                   const Cabecalho(titulo: 'Ranking geral'),
-                  SizedBox(
-                    height: 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _filtros.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) => ChoiceChip(
-                        label: Text(_filtros[i].$2),
-                        selected: _area == _filtros[i].$1,
-                        backgroundColor: ShemaColors.superficie.withValues(
-                          alpha: .72,
+                  TagsSimetricas(
+                    larguraMinima: 78,
+                    espaco: 8,
+                    espacoFileiras: 8,
+                    children: [
+                      for (var i = 0; i < _filtros.length; i++)
+                        ChoiceChip(
+                          label: SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              _filtros[i].$2,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          selected: _area == _filtros[i].$1,
+                          backgroundColor: ShemaColors.superficie.withValues(
+                            alpha: .72,
+                          ),
+                          selectedColor: Color.lerp(
+                            ShemaColors.pastelOliva,
+                            ShemaColors.oliva,
+                            .42,
+                          ),
+                          side: BorderSide.none,
+                          elevation: 3,
+                          shadowColor: const Color(0x66000000),
+                          selectedShadowColor: ShemaColors.oliva.withValues(
+                            alpha: .8,
+                          ),
+                          showCheckmark: false,
+                          shape: const StadiumBorder(),
+                          labelPadding: const EdgeInsets.symmetric(
+                            horizontal: 2,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 7,
+                          ),
+                          checkmarkColor: ShemaColors.douradoClaro,
+                          labelStyle: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _area = _filtros[i].$1),
                         ),
-                        selectedColor: Color.lerp(
-                          ShemaColors.pastelOliva,
-                          ShemaColors.oliva,
-                          .42,
-                        ),
-                        side: BorderSide.none,
-                        elevation: 3,
-                        shadowColor: const Color(0x66000000),
-                        selectedShadowColor: ShemaColors.oliva.withValues(
-                          alpha: .8,
-                        ),
-                        showCheckmark: true,
-                        checkmarkColor: ShemaColors.douradoClaro,
-                        labelStyle: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                        ),
-                        onSelected: (_) =>
-                            setState(() => _area = _filtros[i].$1),
-                      ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 14),
                   Expanded(

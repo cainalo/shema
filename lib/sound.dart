@@ -1,4 +1,4 @@
-/// Sons do Shemá em canal de mídia (nunca som de toque), com mudo lembrado.
+/// Sons do Dabar em canal de mídia (nunca som de toque), com mudo lembrado.
 library;
 
 import 'package:audioplayers/audioplayers.dart';

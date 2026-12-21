@@ -149,3 +149,26 @@ Observações:
 - **Ícones dos versículos:** chama sobre o livro aberto (comentário)
   e nota musical (canto), vetor original em
   `lib/icones_versiculo.dart`, na linguagem da marca Shemá.
+
+## 2.18.0 — Cartões das intenções
+
+- **Imagens das categorias:** oito ilustrações originais geradas para
+  o Shemá em estilo de ícone 2D dourado sobre fundo escuro — Família,
+  Saúde, Fé e conversão, Trabalho e estudos, Comunidade, Gratidão,
+  Almas e Paz e proteção — em `assets/intencoes/`, cerca de 1,1 MB
+  no total. Nenhuma obra, ícone, pintura ou foto de terceiros é
+  copiada.
+
+## 2.20.0 (teste local) — Fundo de caverna e Aparecida dos stories
+
+- **Fundo do app:** ilustração original gerada para o projeto
+  (story 1 do Cainã, 2026-12-21), recortada sem o texto do
+  story e escurecida na entrada da caverna, em
+  `assets/fundo/caverna.webp`. Nenhuma obra de terceiros.
+- **Ícone de Nossa Senhora do terço:** ilustração original
+  gerada para o projeto (story 4 do Cainã, 2026-12-21),
+  recortada com fundo transparente em
+  `assets/fundo/aparecida.png`. O vetor original anterior fica
+  de reserva no código.
+- **Marca Dabar e launcher icon:** vetor original em código
+  (`lib/marca.dart`) e PNGs gerados do mesmo desenho.

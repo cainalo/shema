@@ -2,7 +2,7 @@
 ///
 /// Decisão de 2026-12-20: por enquanto o caminho principal é
 /// simples e confiável — escanear a ficha inteira na câmera do
-/// Shemá (ou escolher da galeria), ajustar os cantos, recortar,
+/// Dabar (ou escolher da galeria), ajustar os cantos, recortar,
 /// endireitar e tratar luz/nitidez. O que fica guardado, só no
 /// celular dele, é a própria foto da ficha bem tratada e legível,
 /// com as notas. Sem etapas por coluna, sem reconstrução digital
@@ -2892,7 +2892,7 @@ typedef AnalisadorFicha = Future<ResultadoAnaliseFicha> Function(
 );
 
 /// Galeria, opção secundária. Fotografar é na câmera do próprio
-/// Shemá — nunca no app de câmera do celular.
+/// Dabar — nunca no app de câmera do celular.
 Future<Uint8List?> _escolherFoto(bool camera) async {
   final escolhida = await ImagePicker().pickImage(
     source: ImageSource.gallery,
@@ -2956,7 +2956,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
       Uint8List? bytes;
       CantosFicha? cantosAoVivo;
       if (camera && widget.seletorFoto == null) {
-        // Câmera do próprio Shemá, uma captura só da ficha
+        // Câmera do próprio Dabar, uma captura só da ficha
         // inteira: automática quando está firme e nítida, ou no
         // botão redondo. Sem etapas por coluna — era ali que o
         // escaneamento travava no aparelho dele.
@@ -3174,7 +3174,7 @@ class _RecorteFichaScreen extends StatefulWidget {
   final CantoCaminho canto;
   final Uint8List bytesFoto;
 
-  /// Cantos vistos ao vivo na câmera do Shemá, quando houver.
+  /// Cantos vistos ao vivo na câmera do Dabar, quando houver.
   final CantosFicha? cantosIniciais;
   final Directory? base;
   final TranscritorFicha? transcritor;

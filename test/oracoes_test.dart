@@ -106,19 +106,58 @@ void main() {
         );
         expect(
           passos.where((p) => p.tipo == TipoPassoTerco.aveMaria),
-          hasLength(54), // 3 iniciais + 50 + intenções do Papa
+          hasLength(53), // 3 iniciais + 50
         );
         expect(
           passos.where((p) => p.tipo == TipoPassoTerco.paiNosso),
-          hasLength(6), // abertura + 4 entre dezenas + Papa
+          hasLength(6), // abertura + uma por dezena
         );
         expect(
           passos.where((p) => p.tipo == TipoPassoTerco.gloria),
-          hasLength(7),
+          hasLength(6), // abertura + uma por dezena
         );
+        // Depois de cada Glória: Ó meu Jesus com o Abençoai Santo
+        // Padre e a Imaculada — abertura + cinco dezenas.
         expect(
           passos.where((p) => p.tipo == TipoPassoTerco.ohMeuJesus),
-          hasLength(5),
+          hasLength(6),
+        );
+        expect(
+          passos.where((p) => p.tipo == TipoPassoTerco.imaculada),
+          hasLength(6),
+        );
+        expect(
+          passos.where((p) => p.tipo == TipoPassoTerco.providencia),
+          hasLength(1),
+        );
+        for (var i = 0; i < passos.length; i++) {
+          if (passos[i].tipo == TipoPassoTerco.gloria &&
+              passos[i].titulo == 'Glória') {
+            expect(passos[i + 1].tipo, TipoPassoTerco.ohMeuJesus);
+            expect(
+              passos[i + 1].texto,
+              contains('Abençoai o Santo Padre o Papa'),
+            );
+            expect(passos[i + 1].texto, contains('todo o clero'));
+            expect(passos[i + 1].texto, contains('dai-nos a paz'));
+            expect(passos[i + 2].tipo, TipoPassoTerco.imaculada);
+            expect(passos[i + 2].texto, contains('São Miguel Arcanjo'));
+          }
+        }
+        // Fim: Infinitas graças, Salve Rainha, Papa, Providência.
+        final tipos = [for (final p in passos) p.tipo];
+        expect(
+          tipos.indexOf(TipoPassoTerco.agradecimento),
+          lessThan(tipos.indexOf(TipoPassoTerco.salveRainha)),
+        );
+        expect(
+          tipos.indexOf(TipoPassoTerco.salveRainha),
+          lessThan(tipos.indexOf(TipoPassoTerco.providencia)),
+        );
+        expect(tipos.indexOf(TipoPassoTerco.providencia), passos.length - 2);
+        expect(
+          passos[tipos.indexOf(TipoPassoTerco.providencia)].texto,
+          contains('assim creio, assim espero'),
         );
         for (var dezena = 1; dezena <= 5; dezena++) {
           final contas = passos
@@ -129,9 +168,9 @@ void main() {
               .toList();
           expect(contas, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         }
-        // Depois do entremeio a dezena começa direto nas dez Ave
-        // Marias: nenhum Pai Nosso antes da primeira Ave Maria de
-        // cada dezena; ele fica só entre uma dezena e outra.
+        // Ordem conferida no Rede Católica mais recente: cada
+        // dezena é mistério, Pai Nosso, dez Ave Marias, Glória,
+        // Ó meu Jesus e Imaculada.
         for (var i = 0; i < passos.length; i++) {
           final passo = passos[i];
           if (passo.tipo == TipoPassoTerco.aveMaria &&
@@ -139,12 +178,20 @@ void main() {
               passo.conta == 1) {
             expect(
               passos[i - 1].tipo,
-              TipoPassoTerco.misterio,
-              reason: 'dezena ${passo.dezena} sem Pai Nosso antes',
+              TipoPassoTerco.paiNosso,
+              reason: 'dezena ${passo.dezena} abre com Pai Nosso',
             );
+            expect(passos[i - 2].tipo, TipoPassoTerco.misterio);
           }
         }
-        expect(passos, hasLength(84));
+        // Invocações do Angelus nas três Ave Marias iniciais.
+        final iniciais = passos
+            .where((p) => p.tipo == TipoPassoTerco.aveMaria && p.dezena == null)
+            .toList();
+        expect(iniciais[0].texto, contains('O anjo anunciou a Maria'));
+        expect(iniciais[1].texto, contains('Eis aqui a escrava do Senhor'));
+        expect(iniciais[2].texto, contains('E o Verbo divino se fez carne'));
+        expect(passos, hasLength(89));
       }
     });
 
@@ -215,6 +262,50 @@ void main() {
       },
     );
 
+    test('intenções aparecem depois do primeiro mistério', () {
+      final sem = passosDoTerco(ConjuntoMisterios.gozosos);
+      expect(sem.where((p) => p.tipo == TipoPassoTerco.intencoes), isEmpty);
+      final com = passosDoTerco(
+        ConjuntoMisterios.gozosos,
+        intencoes: ['Pela minha família', '  Pela saúde da vó  '],
+      );
+      final i = com.indexWhere((p) => p.tipo == TipoPassoTerco.intencoes);
+      expect(i, greaterThan(0));
+      expect(com[i - 1].tipo, TipoPassoTerco.misterio);
+      expect(com[i - 1].dezena, 1);
+      expect(com[i + 1].tipo, TipoPassoTerco.paiNosso);
+      expect(com[i + 2].tipo, TipoPassoTerco.aveMaria);
+      expect(com[i + 2].conta, 1);
+      expect(com[i].texto, contains('Pela minha família'));
+      expect(com[i].texto, contains('Pela saúde da vó'));
+      expect(contaDoPassoTerco(com[i]).lugar, LugarContaTerco.medalha);
+      expect(com, hasLength(90));
+      // Marcada como já foi, sai do terço mas fica anotada.
+      final perfil = Perfil(
+        intencoesTerco: [
+          IntencaoTerco(
+            texto: 'Pela família',
+            categoria: 'familia',
+            imagem: 'paz-protecao',
+            cor: 2,
+          ),
+          IntencaoTerco(texto: 'Já atendida', feita: true),
+        ],
+      );
+      expect(perfil.intencoesAtivas, ['Pela família']);
+      final lido = Perfil.fromJson(perfil.toJson());
+      expect(lido.intencoesTerco, hasLength(2));
+      expect(lido.intencoesAtivas, ['Pela família']);
+      expect(lido.intencoesTerco.first.categoria, 'familia');
+      expect(lido.intencoesTerco.first.imagem, 'paz-protecao');
+      expect(lido.intencoesTerco.first.cor, 2);
+      // Cartão antigo, sem categoria/imagem/cor, continua abrindo.
+      final antigo = IntencaoTerco.fromJson({'texto': 'Antiga'});
+      expect(antigo.categoria, 'familia');
+      expect(antigo.imagem, 'familia');
+      expect(antigo.cor, 0);
+    });
+
     test('cada passo cai na sua conta do terço em volta da tela', () {
       final passos = passosDoTerco(ConjuntoMisterios.gozosos);
       ContaTerco conta(TipoPassoTerco tipo, {int? dezena, int? conta}) =>
@@ -255,9 +346,11 @@ void main() {
           expect(c.lugar, LugarContaTerco.volta);
           expect(c.indice, base + i - 1);
         }
-        if (d < 5) {
-          final pai = conta(TipoPassoTerco.paiNosso, dezena: d);
-          expect(pai.indice, base + 10);
+        final pai = conta(TipoPassoTerco.paiNosso, dezena: d);
+        if (d == 1) {
+          expect(pai.lugar, LugarContaTerco.medalha);
+        } else {
+          expect(pai.indice, base - 1);
           expect(pai.grande, isTrue);
         }
       }
@@ -599,11 +692,11 @@ void main() {
       await tester.tap(find.text('Fechar'));
       await tester.pumpAndSettle();
       expect(find.text('Ler a passagem · Lc 1,26-38'), findsOneWidget);
-      // Avançar lê a Ave Maria; voltar relê a reflexão do mistério.
+      // Avançar lê o Pai Nosso da dezena; voltar relê a reflexão.
       await tester.tap(find.text('Próxima conta'));
       await tester.pump();
       await tester.pump();
-      expect(voz.falas.last.texto, contains('cheia de graça'));
+      expect(voz.falas.last.texto, contains('Pai nosso, que estais'));
       await tester.tap(find.byTooltip('Conta anterior'));
       await tester.pump();
       await tester.pump();
@@ -670,6 +763,132 @@ void main() {
       await tester.tap(find.text('Forte'));
       await tester.pump();
       expect(store.perfil.vozPerfil, 'forte');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('feed de intenções personalizado entra no terço', (
+      tester,
+    ) async {
+      await aparelho(tester, const Size(390, 844));
+      final store = ShemaStore();
+      final voz = _VozFalsa();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: shemaTheme(),
+          home: OracoesScreen(
+            store: store,
+            agora: DateTime(2026, 12, 21),
+            voz: voz,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Minhas intenções'), findsOneWidget);
+      await tester.tap(find.text('Minhas intenções'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nenhuma intenção aqui'), findsOneWidget);
+
+      Future<void> criar(
+        String texto, {
+        required String categoria,
+        required String imagem,
+        required int cor,
+      }) async {
+        await tester.tap(find.byKey(const ValueKey('nova-intencao')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('campo-intencao')),
+          texto,
+        );
+        await tester.ensureVisible(
+          find.byKey(ValueKey('categoria-$categoria')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('categoria-$categoria')));
+        await tester.pump();
+        await tester.ensureVisible(find.byKey(ValueKey('imagem-$imagem')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('imagem-$imagem')));
+        await tester.pump();
+        await tester.ensureVisible(find.byKey(ValueKey('cor-intencao-$cor')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('cor-intencao-$cor')));
+        await tester.pump();
+        await tester.tap(find.text('Guardar intenção'));
+        await tester.pumpAndSettle();
+      }
+
+      await criar(
+        'Pela minha família',
+        categoria: 'familia',
+        imagem: 'paz-protecao',
+        cor: 2,
+      );
+      expect(find.text('Pela minha família'), findsOneWidget);
+      expect(find.text('Família'), findsWidgets);
+      expect(store.perfil.intencoesAtivas, ['Pela minha família']);
+      expect(store.perfil.intencoesTerco.first.imagem, 'paz-protecao');
+      expect(store.perfil.intencoesTerco.first.cor, 2);
+
+      await criar(
+        'Já foi atendida',
+        categoria: 'gratidao',
+        imagem: 'gratidao',
+        cor: 0,
+      );
+      expect(store.perfil.intencoesTerco, hasLength(2));
+      // A mais nova abre o feed; marcar como já foi tira do terço,
+      // sem apagar o cartão.
+      await tester.tap(find.text('Já foi').first);
+      await tester.pump();
+      expect(store.perfil.intencoesAtivas, ['Pela minha família']);
+      expect(find.text('Já foi atendida'), findsOneWidget);
+      expect(find.text('Desmarcar'), findsOneWidget);
+      // Excluir apaga de vez.
+      await tester.tap(find.byTooltip('Excluir intenção').first);
+      await tester.pump();
+      expect(store.perfil.intencoesTerco, hasLength(1));
+      expect(tester.takeException(), isNull);
+
+      // Personalizar o cartão que ficou troca categoria e imagem.
+      await tester.tap(find.text('Personalizar'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('categoria-fe')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('categoria-fe')));
+      await tester.pump();
+      await tester.tap(find.text('Guardar intenção'));
+      await tester.pumpAndSettle();
+      expect(store.perfil.intencoesTerco.first.categoria, 'fe');
+      expect(store.perfil.intencoesTerco.first.imagem, 'fe');
+
+      // No terço, depois do primeiro mistério, ela aparece e a
+      // voz lê a intenção.
+      final passos = passosDoTerco(
+        ConjuntoMisterios.gozosos,
+        intencoes: store.perfil.intencoesAtivas,
+      );
+      final indice = passos.indexWhere(
+        (p) => p.tipo == TipoPassoTerco.intencoes,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          theme: shemaTheme(),
+          home: TercoScreen(
+            store: store,
+            conjunto: ConjuntoMisterios.gozosos,
+            passoInicial: indice,
+            voz: voz,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Intenções'), findsOneWidget);
+      expect(find.text('Pela minha família'), findsOneWidget);
+      await tester.tap(find.text('Ouvir · Serena'));
+      await tester.pump();
+      expect(voz.falas.last.texto, contains('Pela minha família'));
       expect(tester.takeException(), isNull);
     });
 

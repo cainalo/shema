@@ -161,7 +161,7 @@ void main() {
     expect(moldura.width / moldura.height, closeTo(1.02, 0.01));
   });
 
-  testWidgets('câmera do Shemá: moldura, bordas e captura dentro do app', (
+  testWidgets('câmera do Dabar: moldura, bordas e captura dentro do app', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);

@@ -78,7 +78,7 @@ void main() {
   ) async {
     final chamadas = <MethodCall>[];
     await abrirModal(tester, ['permissao', 'instalador'], chamadas);
-    expect(find.text('Permita instalar pelo Shemá'), findsOneWidget);
+    expect(find.text('Permita instalar pelo Dabar'), findsOneWidget);
     expect(find.text('Permitir e instalar'), findsOneWidget);
     expect(chamadas, hasLength(1));
     expect(chamadas.single.method, 'instalarApk');

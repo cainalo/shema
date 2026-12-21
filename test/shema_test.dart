@@ -321,17 +321,15 @@ void main() {
       );
     });
 
-    test('fora da base verificada não inventa referência', () {
+    test('féria do Tempo Comum tem referências das tabelas', () {
       final l = liturgiaDoDia(DateTime(2026, 6, 1));
-      expect(l.referenciasCompletas, isFalse);
-      expect(l.leituras.first.referencia, contains('CNBB'));
+      expect(l.referenciasCompletas, isTrue);
+      expect(l.leituras.length, greaterThanOrEqualTo(3));
       expect(l.reflexao, isNotEmpty);
       expect(l.proposito, isNotEmpty);
     });
 
-    testWidgets('navega dias, entra na liturgia e prepara a celebração', (
-      tester,
-    ) async {
+    testWidgets('navega dias e já abre na liturgia completa', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -352,25 +350,24 @@ void main() {
       expect(find.text('4º Domingo do Advento'), findsOneWidget);
       await tester.tap(find.byTooltip('Dia anterior'));
       await tester.pump();
-      // Sem as 4 páginas antigas: tocar entra na liturgia em si,
-      // com leituras, salmo e reflexão numa página só.
-      expect(find.text('Próxima'), findsNothing);
-      await tester.tap(find.text('Entrar na liturgia'));
-      await tester.pumpAndSettle();
-      expect(find.text('Leituras'), findsOneWidget);
-      expect(find.textContaining('Lc 1,5-25'), findsOneWidget);
-      expect(find.text('Salmo e antífonas'), findsOneWidget);
-      expect(find.text('Reflexão e propósito'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Preparar a celebração'));
-      await tester.pumpAndSettle();
-      expect(store.preparacoes.first.nome, contains('Liturgia'));
-      expect(
-        store.preparacoes.first.partes
-            .firstWhere((p) => p.categoria == 'evangelho')
-            .referencia,
-        'Lc 1,5-25',
+      // Direto na liturgia completa: leituras com texto na página,
+      // sem botão de entrar, sem CNBB, intenção ou Bíblia.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
       );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Entrar na liturgia'), findsNothing);
+      expect(find.text('CNBB'), findsNothing);
+      expect(find.text('Intenção'), findsNothing);
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Primeira leitura'), findsOneWidget);
+      expect(find.textContaining('Jz 13,2-7.24-25a'), findsOneWidget);
+      for (var i = 0; i < 6 && find.text('Evangelho').evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -700));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.textContaining('Lc 1,5-25'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -400,8 +397,8 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: HomeScreen(store: store)));
       await tester.pump();
       // Wordmark novo em minúsculas e Liturgia como primeira página.
-      expect(find.text('shemá', findRichText: true), findsOneWidget);
-      expect(find.text('Entrar na liturgia'), findsOneWidget);
+      expect(find.text('dabar', findRichText: true), findsOneWidget);
+      expect(find.text('Entrar na liturgia'), findsNothing);
       expect(find.text('Início'), findsNothing);
       expect(find.text('Paz, Cainã!'), findsNothing);
       // Barra inferior fina só com ícones exclusivos (rótulo só no
@@ -409,13 +406,22 @@ void main() {
       expect(find.byType(IconePrincipalDesenho), findsNWidgets(5));
       expect(find.text('Preparação'), findsNothing);
       expect(find.text('Cantos'), findsNothing);
-      // Sala continua acessível pelo elemento flutuante do topo.
-      await tester.tap(find.bySemanticsLabel('Sala com a turma'));
-      await tester.pump(const Duration(milliseconds: 600));
+      // Topo só com perfil, logo e configurações (Cainã):
+      // sem bolinha do tempo, sem sala e sem som.
+      expect(find.bySemanticsLabel('Configurações'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sala com a turma'), findsNothing);
+      // Sala continua acessível dentro de Configurações.
+      await tester.tap(find.bySemanticsLabel('Configurações'));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('Configurações'), findsOneWidget);
       expect(find.text('Criar sala'), findsOneWidget);
       expect(find.text('Entrar com QR'), findsOneWidget);
-      await tester.tapAt(const Offset(195, 120));
-      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       // Fora por enquanto (decisão do Cainã): sem mural, festival,
       // desafio, álbum nem ranking na navegação.
       expect(find.text('Mural'), findsNothing);
@@ -438,7 +444,7 @@ void main() {
       final store = await storePronta();
       await tester.pumpWidget(MaterialApp(home: HomeScreen(store: store)));
       await tester.pump();
-      expect(find.text('Entrar na liturgia'), findsOneWidget);
+      expect(find.text('Entrar na liturgia'), findsNothing);
       await tester.drag(find.byType(PageView), const Offset(-360, 0));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -673,10 +679,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('shemá', findRichText: true), findsOneWidget);
+      expect(find.text('dabar', findRichText: true), findsOneWidget);
       expect(find.text('Advento · Roxo'), findsOneWidget);
-      // Sem imagem de fundo: abertura é vetor em código.
-      expect(find.byType(Image), findsNothing);
+      // Fundo de imagem da caverna (story 1, teste Cainã).
+      expect(find.byType(Image), findsWidgets);
       await tester.tap(find.text('Entrar'));
       expect(entrou, isTrue);
       expect(tester.takeException(), isNull);

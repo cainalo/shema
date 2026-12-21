@@ -92,8 +92,16 @@ void main() {
     expect(find.textContaining('Lucas 1,39'), findsOneWidget);
 
     // Toca no 55: a faixa estende e conta os comentários juntos.
-    await tester.ensureVisible(
-      find.textContaining('como ele falou aos nossos pais', findRichText: true),
+    // Rola o versículo para o meio da tela: a barra da seleção
+    // flutua na base e o toque é acima dela.
+    await Scrollable.ensureVisible(
+      tester.element(
+        find.textContaining(
+          'como ele falou aos nossos pais',
+          findRichText: true,
+        ),
+      ),
+      alignment: 0.35,
     );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(

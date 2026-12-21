@@ -1,9 +1,54 @@
-/// Modelos do Shemá: perfil, mural, cantos, preparação, ranking e bots.
+/// Modelos do Dabar: perfil, mural, cantos, preparação, ranking e bots.
 library;
 
 import 'dart:convert';
 
 import 'avatar.dart';
+
+/// Intenção anotada para o terço: aparece depois do primeiro
+/// mistério enquanto não for marcada como já foi nem excluída.
+class IntencaoTerco {
+  IntencaoTerco({
+    required this.texto,
+    this.feita = false,
+    this.categoria = 'familia',
+    String? imagem,
+    this.cor = 0,
+  }) : imagem = imagem ?? categoria;
+
+  String texto;
+  bool feita;
+
+  /// Categoria do cartão: familia, saude, fe, trabalho-estudos,
+  /// comunidade, gratidao, almas ou paz-protecao.
+  String categoria;
+
+  /// Arte escolhida para o cartão. Começa sendo a da categoria, mas
+  /// pode ser trocada por qualquer uma das artes das intenções.
+  String imagem;
+
+  /// Cor de destaque do cartão, na paleta das intenções.
+  int cor;
+
+  Map<String, dynamic> toJson() => {
+    'texto': texto,
+    'feita': feita,
+    'categoria': categoria,
+    'imagem': imagem,
+    'cor': cor,
+  };
+
+  static IntencaoTerco fromJson(Map<String, dynamic> j) {
+    final categoria = j['categoria'] as String? ?? 'familia';
+    return IntencaoTerco(
+      texto: j['texto'] as String? ?? '',
+      feita: j['feita'] as bool? ?? false,
+      categoria: categoria,
+      imagem: j['imagem'] as String? ?? categoria,
+      cor: (j['cor'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
 
 class Perfil {
   Perfil({
@@ -24,8 +69,10 @@ class Perfil {
     this.tercoIdioma = 'portugues',
     this.versaoVista = '',
     this.areasVisitadas = const {},
+    List<IntencaoTerco>? intencoesTerco,
   }) : favoritos = favoritos ?? {},
-       pontosPorArea = pontosPorArea ?? {};
+       pontosPorArea = pontosPorArea ?? {},
+       intencoesTerco = intencoesTerco ?? [];
 
   String nome;
   EstiloAvatar estilo;
@@ -44,6 +91,13 @@ class Perfil {
   String tercoIdioma;
   String versaoVista;
   Set<String> areasVisitadas;
+  final List<IntencaoTerco> intencoesTerco;
+
+  /// Intenções que ainda entram no terço.
+  List<String> get intencoesAtivas => [
+    for (final i in intencoesTerco)
+      if (!i.feita && i.texto.trim().isNotEmpty) i.texto.trim(),
+  ];
 
   Map<String, dynamic> toJson() => {
     'nome': nome,
@@ -63,6 +117,7 @@ class Perfil {
     'tercoIdioma': tercoIdioma,
     'versaoVista': versaoVista,
     'areasVisitadas': areasVisitadas.toList(),
+    'intencoesTerco': [for (final i in intencoesTerco) i.toJson()],
   };
 
   static Perfil fromJson(Map<String, dynamic> j) => Perfil(
@@ -86,6 +141,10 @@ class Perfil {
     tercoIdioma: j['tercoIdioma'] as String? ?? 'portugues',
     versaoVista: j['versaoVista'] as String? ?? '',
     areasVisitadas: {...?(j['areasVisitadas'] as List?)?.map((e) => '$e')},
+    intencoesTerco: [
+      for (final e in (j['intencoesTerco'] as List?) ?? const [])
+        if (e is Map) IntencaoTerco.fromJson(Map<String, dynamic>.from(e)),
+    ],
   );
 
   /// Registra o dia de uso (sequência), sem moeda nem recompensa.
@@ -409,6 +468,47 @@ List<PartePreparacao> partesTemaoPrimeira(int leituras) => [
   _parte('Canto final', 'canto'),
 ];
 
+/// Estrutura da Eucaristia do domingo, com as referências da
+/// liturgia daquele dia já preenchidas nas leituras, no salmo e no
+/// Evangelho.
+List<PartePreparacao> partesEucaristia({
+  String primeira = '',
+  String salmo = '',
+  String segunda = '',
+  String evangelho = '',
+}) => [
+  _parte('Monição ambiental', 'monicao'),
+  _parte('Canto de entrada', 'canto'),
+  _parte('Monição da 1ª leitura', 'monicao'),
+  PartePreparacao(
+    nome: '1ª leitura',
+    categoria: 'leitura',
+    referencia: primeira,
+  ),
+  PartePreparacao(
+    nome: 'Salmo responsorial',
+    categoria: 'salmo',
+    referencia: salmo,
+  ),
+  _parte('Monição da 2ª leitura', 'monicao'),
+  PartePreparacao(
+    nome: '2ª leitura',
+    categoria: 'leitura',
+    referencia: segunda,
+  ),
+  _parte('Monição do Evangelho', 'monicao'),
+  PartePreparacao(
+    nome: 'Evangelho',
+    categoria: 'evangelho',
+    referencia: evangelho,
+  ),
+  _parte('Preces', 'preces'),
+  _parte('Canto do pão', 'canto'),
+  _parte('Canto da paz', 'canto'),
+  _parte('Canto do vinho', 'canto'),
+  _parte('Canto final', 'canto'),
+];
+
 /// Entende o `data` antigo: ISO, "20/12/2026", "20/12/2026 19:30",
 /// "20/12 19h". Texto livre ("sábado que vem") devolve null.
 DateTime? interpretarDataPreparacao(String texto, {DateTime? agora}) {
@@ -503,6 +603,36 @@ class Preparacao {
       CelebracaoPreparacao(
         titulo: 'Celebração do teminha',
         partes: partesTeminha(),
+      ),
+    ],
+  );
+
+  factory Preparacao.eucaristia({
+    required String id,
+    required String nome,
+    String tema = '',
+    List<String> membros = const [],
+    DateTime? domingo,
+    String primeira = '',
+    String salmo = '',
+    String segunda = '',
+    String evangelho = '',
+  }) => Preparacao(
+    id: id,
+    nome: nome,
+    tipo: 'eucaristia',
+    tema: tema,
+    membros: [...membros],
+    celebracoes: [
+      CelebracaoPreparacao(
+        titulo: 'Eucaristia',
+        dataHora: domingo,
+        partes: partesEucaristia(
+          primeira: primeira,
+          salmo: salmo,
+          segunda: segunda,
+          evangelho: evangelho,
+        ),
       ),
     ],
   );
@@ -616,6 +746,7 @@ class Preparacao {
   String get rotuloTipo => switch (tipo) {
     'temao' => 'Temão · 4 celebrações',
     'teminha' => 'Teminha · 1 celebração',
+    'eucaristia' => 'Eucaristia · domingo',
     _ => 'Preparação livre',
   };
 

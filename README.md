@@ -1,6 +1,10 @@
-# Shemá
+# Dabar
 
-**Shemá — a vida do Caminho, partilhada.**
+**Dabar — a Palavra, a vida do Caminho partilhada.**
+
+> Nome novo decidido pelo Cainã em 2026-12-21: o app chamava-se
+> Shemá e passa a **Dabar** (דָּבָר, a Palavra). Repositório,
+> `applicationId` e assinatura não mudam, para instalar por cima.
 
 App do pessoal do Caminho Neocatecumenal para compartilhar a vida do
 Caminho: fotos, vídeos e áudios, preparação de celebrações em conjunto,

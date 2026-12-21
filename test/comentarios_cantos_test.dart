@@ -36,8 +36,8 @@ void main() {
 
     test('todo comentário é redação própria atribuída, com título', () {
       for (final comentario in comentariosBiblia) {
-        expect(comentario.autor, 'Comentário do Shemá');
-        expect(comentario.fonte, contains('Redação do Shemá'));
+        expect(comentario.autor, 'Comentário do Dabar');
+        expect(comentario.fonte, contains('Redação do Dabar'));
         expect(comentario.titulo.trim(), isNotEmpty);
         expect(comentario.texto.trim().split(' ').length, greaterThan(35));
         expect(comentario.inicio, lessThanOrEqualTo(comentario.fim));
@@ -161,7 +161,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byType(IconeComentarioVersiculo).at(12));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Comentário do Shemá'), findsOneWidget);
+    expect(find.text('Comentário do Dabar'), findsOneWidget);
     expect(find.text('Vós sois a luz do mundo'), findsWidgets);
     // Marcações continuam na mesma folha.
     await tester.scrollUntilVisible(

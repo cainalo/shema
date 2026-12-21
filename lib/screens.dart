@@ -1,4 +1,4 @@
-/// Telas do Shemá: home, capas, áreas, sala, ranking e álbum.
+/// Telas do Dabar: home, capas, áreas, sala, ranking e álbum.
 /// Regras da casa: uma decisão por tela, sem rolagem vertical, botão
 /// principal embaixo, cards de vidro flutuante sem borda.
 library;
@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'avatar.dart';
 import 'avisos.dart';
@@ -38,6 +37,7 @@ import 'santos_base.dart';
 import 'roteiro_arte.dart';
 import 'sound.dart';
 import 'store.dart';
+import 'tags_simetricas.dart';
 import 'tempo_liturgico.dart';
 import 'theme.dart';
 import 'voz_leitura.dart';
@@ -536,14 +536,6 @@ class SantoScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                BotaoPrincipal(
-                  texto: 'Partilhar intenção',
-                  icone: Icons.favorite,
-                  cor: ShemaColors.azul,
-                  onPressed: () =>
-                      abrirArea(context, store, areaPorId('liturgia')),
-                ),
               ],
             ),
           ),
@@ -702,6 +694,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    cabecalhoPaginaVisivel.value = true;
     // A Bíblia (1,4 MB comprimidos) é lida e interpretada uma vez;
     // adiantar aqui tira esse custo da primeira entrada na página.
     unawaited(Biblia.carregar().then((_) {}, onError: (_) {}));
@@ -781,60 +774,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _abrirSala() async {
-    final escolha = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => Vidro(
-        cor: Color.lerp(
-          ShemaColors.superficie,
-          TemaLiturgicoScope.de(context).acento,
-          .14,
-        )!,
-        raio: const BorderRadius.vertical(top: Radius.circular(28)),
-        alphaTopo: .94,
-        alphaBase: .88,
-        elevacao: 1.3,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BotaoPrincipal(
-                  texto: 'Criar sala',
-                  icone: Icons.qr_code_2,
-                  onPressed: () => Navigator.of(context).pop('criar'),
-                ),
-                const SizedBox(height: 10),
-                BotaoPrincipal(
-                  texto: 'Entrar com QR',
-                  icone: Icons.qr_code_scanner,
-                  cor: ShemaColors.azul,
-                  onPressed: () => Navigator.of(context).pop('entrar'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || escolha == null) return;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => escolha == 'criar'
-            ? CriarSalaScreen(store: widget.store)
-            : EntrarSalaScreen(store: widget.store),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
@@ -855,7 +794,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // própria lista/coluna para o último item parar acima dela.
         final inset = MediaQuery.paddingOf(context);
         final respiro = EdgeInsets.only(
-          top: inset.top + (deitado ? 56 : 70),
+          top: inset.top + (deitado ? 48 : 58),
           bottom: inset.bottom,
           left: inset.left,
           right: inset.right,
@@ -871,7 +810,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   data: MediaQuery.of(context).copyWith(padding: respiro),
                   child: PageView(
                     controller: _controlador,
-                    onPageChanged: (p) => _pagina.value = p,
+                    onPageChanged: (p) {
+                      _pagina.value = p;
+                      // Página nova nasce com o cabeçalho à vista.
+                      cabecalhoPaginaVisivel.value = true;
+                    },
                     // Vizinhas pré-construídas: o gesto só desliza
                     // camadas prontas, sem construir página no meio.
                     allowImplicitScrolling: true,
@@ -881,10 +824,36 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: _paginas,
                   ),
                 ),
+                // Sombra em degradê atrás do topo da casca
+                // (Cainã, 2026-12-21): logo, perfil e
+                // configurações sempre visíveis, com os cards
+                // passando por trás deles.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Container(
+                      height: inset.top + 104,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            for (final alfa in const [.58, .44, .28, .13, 0.0])
+                              ShemaColors.fundoLimpo.withValues(alpha: alfa),
+                          ],
+                          stops: const [0, .28, .52, .76, 1],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 // Topo sem barra (decisão do Cainã, 2026-12-21):
-                // logo ao meio e elementos flutuantes distribuídos
-                // simetricamente nas duas extremidades — avatar e
-                // cor do tempo à esquerda, sala e som à direita.
+                // logo ao meio, só perfil à esquerda e
+                // configurações à direita — sem bolinha do tempo,
+                // sem sala/baixar e sem som no topo (foram para
+                // dentro de Configurações).
                 Positioned(
                   top: 0,
                   left: 14,
@@ -898,53 +867,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _flutuante(
-                                  rotulo: 'Meu perfil',
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          PerfilScreen(store: store),
-                                    ),
-                                  ),
-                                  child: AvatarJogador(
-                                    estilo: store.perfil.estilo,
-                                    tamanho: tamanhoTopo - 10,
-                                    animado: true,
-                                  ),
+                            child: _flutuante(
+                              rotulo: 'Meu perfil',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => PerfilScreen(store: store),
                                 ),
-                                const SizedBox(width: 8),
-                                _flutuante(
-                                  rotulo:
-                                      'Tempo litúrgico: ${decoracao.nomeTempo}, cor ${decoracao.nomeCor}',
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => TempoScreen(
-                                        store: store,
-                                        agora: widget.agora,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Container(
-                                    width: tamanhoTopo - 10,
-                                    height: tamanhoTopo - 10,
-                                    decoration: decoracaoVidro(
-                                      cor: paleta.acento,
-                                      raio: BorderRadius.circular(999),
-                                      alphaTopo: .98,
-                                      alphaBase: .88,
-                                      elevacao: .5,
-                                    ),
-                                    child: Icon(
-                                      Icons.circle,
-                                      size: 12,
-                                      color: corTextoSobre(paleta.acento),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
+                              child: AvatarJogador(
+                                estilo: store.perfil.estilo,
+                                tamanho: tamanhoTopo - 10,
+                                animado: true,
+                              ),
                             ),
                           ),
                           _flutuante(
@@ -963,52 +897,25 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _flutuante(
-                                  rotulo: 'Sala com a turma',
-                                  onTap: _abrirSala,
-                                  child: SizedBox(
-                                    width: tamanhoTopo - 10,
-                                    height: tamanhoTopo - 10,
-                                    child: Icon(
-                                      Icons.qr_code_2,
-                                      size: tamanhoTopo - 22,
-                                      color: paleta.acentoClaro,
-                                    ),
+                            child: _flutuante(
+                              rotulo: 'Configurações',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ConfiguracoesScreen(
+                                    store: store,
+                                    agora: widget.agora,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                _flutuante(
-                                  rotulo: store.perfil.somLigado
-                                      ? 'Desligar o som'
-                                      : 'Ligar o som',
-                                  onTap: () {
-                                    store.perfil.somLigado =
-                                        !store.perfil.somLigado;
-                                    ShemaSom.instancia.ligado =
-                                        store.perfil.somLigado;
-                                    if (store.perfil.somLigado) {
-                                      ShemaSom.instancia.trilhaHome();
-                                    } else {
-                                      ShemaSom.instancia.pararTrilha();
-                                    }
-                                    store.atualizar();
-                                  },
-                                  child: SizedBox(
-                                    width: tamanhoTopo - 10,
-                                    height: tamanhoTopo - 10,
-                                    child: Icon(
-                                      store.perfil.somLigado
-                                          ? Icons.volume_up
-                                          : Icons.volume_off,
-                                      size: tamanhoTopo - 22,
-                                      color: paleta.acentoClaro,
-                                    ),
-                                  ),
+                              ),
+                              child: SizedBox(
+                                width: tamanhoTopo - 10,
+                                height: tamanhoTopo - 10,
+                                child: Icon(
+                                  Icons.settings,
+                                  size: tamanhoTopo - 22,
+                                  color: ShemaColors.douradoClaro,
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ],
@@ -1016,7 +923,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                // Barra inferior fina, só ícones exclusivos.
+                // Barra inferior fina, só ícones exclusivos,
+                // sempre visível, um pouco mais para cima:
+                // confortável para o dedo sem encostar na
+                // borda (decisão do Cainã).
                 Positioned(
                   bottom: 0,
                   left: 14,
@@ -1024,13 +934,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: SafeArea(
                     top: false,
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 22),
                       child: Vidro(
-                        cor: Color.lerp(
-                          ShemaColors.superficie,
-                          paleta.acento,
-                          .16,
-                        )!,
+                        cor: ShemaColors.superficieLimpa,
                         raio: BorderRadius.circular(999),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -1101,12 +1007,12 @@ class _ItemMenuPrincipal extends StatelessWidget {
               curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
               decoration: BoxDecoration(
-                color: selecionado ? cor : Colors.transparent,
+                color: selecionado ? ShemaColors.dourado : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: selecionado
                     ? [
                         BoxShadow(
-                          color: cor.withValues(alpha: .65),
+                          color: ShemaColors.dourado.withValues(alpha: .65),
                           offset: const Offset(0, 3),
                           blurRadius: 14,
                           spreadRadius: 1,
@@ -1116,7 +1022,7 @@ class _ItemMenuPrincipal extends StatelessWidget {
               ),
               child: IconePrincipalDesenho(
                 icone: icone,
-                cor: selecionado ? corTextoSobre(cor) : cor,
+                cor: selecionado ? ShemaColors.tinta : cor,
                 tamanho: 24,
               ),
             ),
@@ -1130,6 +1036,98 @@ class _ItemMenuPrincipal extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Perfil e editor de personagem
 // ---------------------------------------------------------------------------
+
+/// Configurações simples, sem letrinha miúda: som, sala com a
+/// turma e tempo litúrgico — que saíram do topo (Cainã,
+/// 2026-12-21: no topo só perfil, logo e configurações).
+class ConfiguracoesScreen extends StatelessWidget {
+  const ConfiguracoesScreen({super.key, required this.store, this.agora});
+  final ShemaStore store;
+  final DateTime? agora;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final som = store.perfil.somLigado;
+        return Scaffold(
+          body: FundoShema(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Cabecalho(titulo: 'Configurações'),
+                  const SizedBox(height: 18),
+                  BotaoPrincipal(
+                    texto: som ? 'Som ligado' : 'Som desligado',
+                    icone: som ? Icons.volume_up : Icons.volume_off,
+                    cor: ShemaColors.dourado,
+                    onPressed: () {
+                      store.perfil.somLigado = !som;
+                      ShemaSom.instancia.ligado = store.perfil.somLigado;
+                      if (store.perfil.somLigado) {
+                        ShemaSom.instancia.trilhaHome();
+                      } else {
+                        ShemaSom.instancia.pararTrilha();
+                      }
+                      store.atualizar();
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  BotaoPrincipal(
+                    texto: 'Criar sala',
+                    icone: Icons.qr_code_2,
+                    cor: ShemaColors.vinho,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CriarSalaScreen(store: store),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  BotaoPrincipal(
+                    texto: 'Entrar com QR',
+                    icone: Icons.qr_code_scanner,
+                    cor: ShemaColors.azul,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => EntrarSalaScreen(store: store),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  BotaoPrincipal(
+                    texto: 'Tempo litúrgico',
+                    icone: Icons.circle,
+                    cor: ShemaColors.oliva,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TempoScreen(store: store, agora: agora),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  BotaoPrincipal(
+                    texto: 'Créditos',
+                    icone: Icons.info,
+                    cor: ShemaColors.terracota,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CreditosScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
 
 class PerfilScreen extends StatelessWidget {
   const PerfilScreen({super.key, required this.store});
@@ -1438,25 +1436,21 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               Cabecalho(
                 titulo: 'Meu avatar',
-                acao: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.undo),
-                      tooltip: 'Desfazer',
-                      onPressed: _historico.isEmpty
-                          ? null
-                          : () => setState(
-                              () => _estilo = _historico.removeLast(),
-                            ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.casino),
-                      tooltip: 'Aleatorizar',
-                      onPressed: _aleatorizar,
-                    ),
-                  ],
-                ),
+                acoes: [
+                  IconButton(
+                    icon: const Icon(Icons.undo),
+                    tooltip: 'Desfazer',
+                    onPressed: _historico.isEmpty
+                        ? null
+                        : () =>
+                              setState(() => _estilo = _historico.removeLast()),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.casino),
+                    tooltip: 'Aleatorizar',
+                    onPressed: _aleatorizar,
+                  ),
+                ],
               ),
               AvatarJogador(
                 estilo: _estilo,
@@ -1513,35 +1507,44 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                 ),
               ),
               SizedBox(height: baixa ? 6 : 12),
-              SizedBox(
-                height: baixa ? 32 : 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _abas.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) => ChoiceChip(
-                    label: Text(_abas[i]),
-                    selected: _aba == i,
-                    backgroundColor: ShemaColors.superficie.withValues(
-                      alpha: .72,
+              TagsSimetricas(
+                larguraMinima: 78,
+                espaco: 8,
+                espacoFileiras: 8,
+                children: [
+                  for (var i = 0; i < _abas.length; i++)
+                    ChoiceChip(
+                      label: SizedBox(
+                        width: double.infinity,
+                        child: Text(_abas[i], textAlign: TextAlign.center),
+                      ),
+                      selected: _aba == i,
+                      backgroundColor: ShemaColors.superficie.withValues(
+                        alpha: .72,
+                      ),
+                      selectedColor: Color.lerp(
+                        ShemaColors.pastelDourado,
+                        ShemaColors.dourado,
+                        .42,
+                      ),
+                      side: BorderSide.none,
+                      elevation: 3,
+                      shadowColor: const Color(0x66000000),
+                      selectedShadowColor: ShemaColors.dourado.withValues(
+                        alpha: .8,
+                      ),
+                      showCheckmark: false,
+                      shape: const StadiumBorder(),
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 7,
+                      ),
+                      checkmarkColor: ShemaColors.douradoClaro,
+                      labelStyle: const TextStyle(fontWeight: FontWeight.w900),
+                      onSelected: (_) => setState(() => _aba = i),
                     ),
-                    selectedColor: Color.lerp(
-                      ShemaColors.pastelDourado,
-                      ShemaColors.dourado,
-                      .42,
-                    ),
-                    side: BorderSide.none,
-                    elevation: 3,
-                    shadowColor: const Color(0x66000000),
-                    selectedShadowColor: ShemaColors.dourado.withValues(
-                      alpha: .8,
-                    ),
-                    showCheckmark: true,
-                    checkmarkColor: ShemaColors.douradoClaro,
-                    labelStyle: const TextStyle(fontWeight: FontWeight.w900),
-                    onSelected: (_) => setState(() => _aba = i),
-                  ),
-                ),
+                ],
               ),
               SizedBox(height: baixa ? 6 : 12),
               Expanded(child: _conteudoAba()),
@@ -1582,14 +1585,15 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
   @override
   Widget build(BuildContext context) {
     final d = widget.decoracao;
-    final info = santoInfoPorNome(d.liturgia.santo);
+    final info =
+        santoInfoPorNome(d.liturgia.santo) ?? santoInfoPorData(d.liturgia.data);
     final paginas = <(String, List<String>)>[];
     if (info == null) {
       paginas.add((
         'O que se sabe',
         [
           'Hoje a Igreja celebra ${d.liturgia.santo}.',
-          'A história completa ainda não entrou na base do Shemá.',
+          'A história completa ainda não entrou na base do Dabar.',
         ],
       ));
     } else {

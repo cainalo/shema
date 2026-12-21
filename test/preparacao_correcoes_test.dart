@@ -68,7 +68,18 @@ void main() {
     await tester.tap(find.text('Teminha — X'));
     await tester.pumpAndSettle();
     expect(find.textContaining('sem responsável'), findsNothing);
+    // Bloquinho da leitura: monição, leitura e canto de resposta
+    // juntos; funções sozinhas ficam sozinhas.
+    expect(find.text('Monição ambiental'), findsOneWidget);
+    expect(find.text('Canto de entrada'), findsOneWidget);
+    expect(find.text('Monição da 1ª leitura'), findsNothing);
+    expect(find.text('Canto de resposta da 1ª leitura'), findsNothing);
     await tester.tap(find.text('1ª leitura'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monição'), findsOneWidget);
+    expect(find.text('Leitura'), findsOneWidget);
+    expect(find.text('Canto de resposta'), findsOneWidget);
+    await tester.tap(find.text('Leitura'));
     await tester.pumpAndSettle();
     expect(find.text('Minhas anotações'), findsOneWidget);
     expect(find.textContaining('Escrever a leitura'), findsNothing);
@@ -76,6 +87,62 @@ void main() {
     expect(find.textContaining('ninguém ainda'), findsNothing);
     expect(find.textContaining('Gravar'), findsNothing);
     expect(find.textContaining('ensaio'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('eucaristia tem todas as funções com referências do domingo', () {
+    final partes = partesEucaristia(
+      primeira: 'Is 11,1-10',
+      salmo: 'Sl 72',
+      segunda: 'Rm 15,4-9',
+      evangelho: 'Mt 3,1-12',
+    );
+    expect(partes.map((p) => p.nome), [
+      'Monição ambiental',
+      'Canto de entrada',
+      'Monição da 1ª leitura',
+      '1ª leitura',
+      'Salmo responsorial',
+      'Monição da 2ª leitura',
+      '2ª leitura',
+      'Monição do Evangelho',
+      'Evangelho',
+      'Preces',
+      'Canto do pão',
+      'Canto da paz',
+      'Canto do vinho',
+      'Canto final',
+    ]);
+    expect(partes[3].referencia, 'Is 11,1-10');
+    expect(partes[4].referencia, 'Sl 72');
+    expect(partes[8].referencia, 'Mt 3,1-12');
+  });
+
+  testWidgets('Preparar Eucaristia traz a liturgia do domingo seguinte', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ShemaStore();
+    await store.carregar();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
+    await tester.pump();
+    expect(find.text('Preparar Eucaristia'), findsOneWidget);
+    await tester.tap(find.text('Preparar Eucaristia'));
+    await tester.pumpAndSettle();
+    expect(store.preparacoes.single.tipo, 'eucaristia');
+    final domingo = store.preparacoes.single.celebracoes.single.dataHora!;
+    expect(domingo.weekday, DateTime.sunday);
+    expect(domingo.isAfter(DateTime.now()), isTrue);
+    expect(find.text('Monição ambiental'), findsOneWidget);
+    expect(find.text('1ª leitura'), findsOneWidget);
+    expect(find.text('Salmo responsorial'), findsOneWidget);
+    final primeira = store.preparacoes.single.partes.firstWhere(
+      (p) => p.nome == '1ª leitura',
+    );
+    expect(primeira.referencia, isNotEmpty);
     expect(tester.takeException(), isNull);
   });
 

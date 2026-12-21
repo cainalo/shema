@@ -1,4 +1,4 @@
-/// Ícones exclusivos das páginas principais do Shemá, desenhados em
+/// Ícones exclusivos das páginas principais do Dabar, desenhados em
 /// vetor no código: traço grosso arredondado, um acento cheio por
 /// ícone, mesma família visual da marca (chama, ficha, pauta, livro).
 library;

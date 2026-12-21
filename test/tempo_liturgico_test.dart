@@ -181,7 +181,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Tem Shemá novo!'), findsOneWidget);
+      expect(find.text('Tem Dabar novo!'), findsOneWidget);
       expect(find.text('Tempo do Natal · Branco'), findsOneWidget);
       await tester.tap(find.text('Próximo'));
       await tester.pump();
@@ -304,7 +304,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Teminha de sábado'));
       await tester.pumpAndSettle();
-      expect(find.text('Celebração do teminha'), findsOneWidget);
+      expect(find.text('Celebração'), findsOneWidget);
       expect(find.text('Monição ambiental'), findsOneWidget);
       expect(find.text('Canto de entrada'), findsOneWidget);
       expect(tester.takeException(), isNull);

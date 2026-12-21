@@ -1,4 +1,4 @@
-/// Câmera do próprio Shemá para escanear a ficha do canto.
+/// Câmera do próprio Dabar para escanear a ficha do canto.
 ///
 /// Pedido do Cainã (2026-12-19, reforçado em 2026-12-20): ele não
 /// quer tirar foto — o próprio app escaneia enquanto a câmera roda.
@@ -22,6 +22,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ficha_canto.dart';
+import 'tags_simetricas.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -822,7 +823,7 @@ class ResultadoCameraFicha {
 }
 
 // ---------------------------------------------------------------------------
-// Tela da câmera do Shemá
+// Tela da câmera do Dabar
 // ---------------------------------------------------------------------------
 
 class CameraFichaScreen extends StatefulWidget {
@@ -1922,9 +1923,10 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   /// falta clareza, apagada ainda não coletada. É onde ele vê,
   /// sem ler texto, o que o app já conferiu e o que falta.
   Widget _chipsClareza() {
-    return Wrap(
-      spacing: 7,
-      runSpacing: 7,
+    return TagsSimetricas(
+      larguraMinima: 104,
+      espaco: 7,
+      espacoFileiras: 7,
       children: [
         for (final etapa in _etapas.skip(1))
           Builder(
@@ -1952,28 +1954,31 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   alphaBase: atual ? 0.84 : 0.70,
                   elevacao: atual ? 1.25 : 0.55,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      clareza == null
-                          ? Icons.hourglass_empty
-                          : clareza >= 0.80
-                          ? Icons.check_circle
-                          : Icons.visibility_off,
-                      color: cor,
-                      size: 17,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      etapa.rotuloCurto,
-                      style: TextStyle(
-                        color: ShemaColors.marfim,
-                        fontSize: 14.5,
-                        fontWeight: atual ? FontWeight.w800 : FontWeight.w600,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        clareza == null
+                            ? Icons.hourglass_empty
+                            : clareza >= 0.80
+                            ? Icons.check_circle
+                            : Icons.visibility_off,
+                        color: cor,
+                        size: 17,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Text(
+                        etapa.rotuloCurto,
+                        style: TextStyle(
+                          color: ShemaColors.marfim,
+                          fontSize: 14.5,
+                          fontWeight: atual ? FontWeight.w800 : FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shema/cantos_caminho.dart';
 import 'package:shema/models.dart';
+import 'package:shema/roteiro_arte.dart';
 import 'package:shema/screens.dart';
 import 'package:shema/store.dart';
 
@@ -23,7 +24,15 @@ void main() {
     expect(store.preparacoes, isEmpty);
     expect(find.textContaining('Nenhuma preparação ainda'), findsOneWidget);
     expect(find.text('Teminha de sábado'), findsNothing);
-    expect(find.text('Nova preparação'), findsWidgets);
+    // Só um jeito de criar: o + redondo no canto direito,
+    // 64x64 na mesma altura do escanear dos Cantos.
+    expect(find.text('Nova preparação'), findsNothing);
+    expect(find.bySemanticsLabel('Nova preparação'), findsOneWidget);
+    final botao = tester.getRect(find.bySemanticsLabel('Nova preparação'));
+    expect(botao.width, 64);
+    expect(botao.height, 64);
+    expect(botao.right, 390 - 18);
+    expect(botao.bottom, 844 - 88);
     expect(tester.takeException(), isNull);
   });
 
@@ -130,16 +139,18 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
     await tester.pump();
     expect(find.text('Preparar Eucaristia'), findsNothing);
-    await tester.tap(find.text('Nova preparação').last);
+    await tester.tap(find.bySemanticsLabel('Nova preparação'));
     await tester.pumpAndSettle();
     expect(find.text('Teminha'), findsOneWidget);
     expect(find.text('Temão'), findsOneWidget);
     await tester.tap(find.text('Eucaristia'));
     await tester.pumpAndSettle();
     expect(store.preparacoes.single.tipo, 'eucaristia');
-    final domingo = store.preparacoes.single.celebracoes.single.dataHora!;
-    expect(domingo.weekday, DateTime.sunday);
-    expect(domingo.isAfter(DateTime.now()), isTrue);
+    // Celebração no sábado à noite, liturgia do domingo.
+    final sabado = store.preparacoes.single.celebracoes.single.dataHora!;
+    expect(sabado.weekday, DateTime.saturday);
+    expect(sabado.hour, 19);
+    expect(store.preparacoes.single.nome, contains('sábado'));
     expect(find.text('Monição ambiental'), findsOneWidget);
     expect(find.text('1ª leitura'), findsOneWidget);
     expect(find.text('Salmo responsorial'), findsOneWidget);
@@ -151,6 +162,19 @@ void main() {
       (p) => p.nome == '2ª leitura',
     );
     expect(segunda.referencia, isNotEmpty);
+    // Sem alternativas facultativas despejadas na preparação.
+    for (final parte in store.preparacoes.single.partes) {
+      expect(parte.referencia, isNot(contains(' ou ')), reason: parte.nome);
+    }
+    // Arte do roteiro: salmo com a citação, como as leituras.
+    final prep = store.preparacoes.single;
+    final roteiro = roteiroDaCelebracao(prep, prep.celebracoes.single);
+    final linhaSalmo =
+        roteiro.linhas.firstWhere((l) => l.titulo == 'Salmo responsorial');
+    final salmo = prep.partes.firstWhere((p) => p.nome == 'Salmo responsorial');
+    expect(linhaSalmo.detalhe, contains(salmo.referencia));
+    expect(roteiro.tituloArte,
+        'Celebração ${sabado.day.toString().padLeft(2, '0')}/${sabado.month.toString().padLeft(2, '0')}');
     expect(tester.takeException(), isNull);
   });
 
@@ -322,7 +346,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
     await tester.pump();
-    await tester.tap(find.text('Nova preparação').last);
+    await tester.tap(find.bySemanticsLabel('Nova preparação'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Eucaristia'));
     await tester.pumpAndSettle();

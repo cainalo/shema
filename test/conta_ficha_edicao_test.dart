@@ -121,7 +121,9 @@ void main() {
     expect(relida?.texto, contains('prometida a José'));
   });
 
-  testWidgets('botão Corrigir frase nas abas Digital e Versos', (tester) async {
+  testWidgets('Corrigir frase pelas configurações, sem barra na página', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -162,9 +164,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Transcrita'));
     await tester.pump();
-    expect(find.bySemanticsLabel('Corrigir frase'), findsOneWidget);
+    // Sem barra de ferramentas na página do canto.
+    expect(find.bySemanticsLabel('Corrigir frase'), findsNothing);
     expect(find.text('Galeria'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Corrigir frase'));
+    // Configurações do canto chamam o método público do painel.
+    final painel = tester.state<FichaCantoPainelState>(
+      find.byType(FichaCantoPainel),
+    );
+    painel.corrigirFrase().ignore();
     await tester.pumpAndSettle();
     expect(find.text('Salvar correção'), findsOneWidget);
     final campo = find.byType(TextField).last;
@@ -206,7 +213,7 @@ void main() {
     expect(chamouIa, 0);
     await tester.tap(find.text('Digital'));
     await tester.pump();
-    expect(find.bySemanticsLabel('Corrigir frase'), findsOneWidget);
+    expect(find.bySemanticsLabel('Corrigir frase'), findsNothing);
     expect(find.text('Galeria'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -251,7 +258,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      ShemaApp(store: ShemaStore(), clienteConta: _ClienteFake(tem: true)),
+      ShemaApp(
+        store: ShemaStore(),
+        clienteConta: _ClienteFake(tem: true),
+        checagemAbertura: (_, _) async {},
+      ),
     );
     await tester.pump();
     await tester.tap(find.text('Entrar'));

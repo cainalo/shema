@@ -129,36 +129,39 @@ void main() {
       }
     }
 
-    await tester.runAsync(() async {
-      await tester.tap(find.bySemanticsLabel('Escanear ficha'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await espera('Ajusta os cantos');
-    expect(find.text('Ajusta os cantos'), findsOneWidget);
-    expect(find.text('Tratar a ficha'), findsOneWidget);
-
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Tratar a ficha'));
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
+    // Escanear sai das configurações do canto (método público
+    // do painel); a página só mostra versões + Gravar.
+    tester
+        .state<FichaCantoPainelState>(find.byType(FichaCantoPainel))
+        .escanearDeNovo()
+        .ignore();
+    // Recorte automático + tratamento + tentativa de IA sem
+    // sessão: cai direto na revisão antes de salvar.
     await espera('Confere a ficha');
     expect(find.text('Confere a ficha'), findsOneWidget);
     expect(find.text('Ajustar cantos'), findsOneWidget);
-    expect(find.text('Salvar e reconstruir'), findsOneWidget);
-    expect(find.text('Editar ficha'), findsNothing);
+    expect(find.text('Salvar na página do canto'), findsOneWidget);
+    for (final rotulo in [
+      'Escanear de novo',
+      'Reconstruir com IA',
+      'Apagar ficha',
+    ]) {
+      expect(find.bySemanticsLabel(rotulo), findsOneWidget);
+    }
     expect(find.byType(Image), findsWidgets);
+    // Nada gravado antes do salvar final.
+    expect(
+      await tester.runAsync(() => carregarFicha('Shemá Israel', base)),
+      isNull,
+    );
 
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Salvar e reconstruir'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    // Login único: sem sessão salva, a ficha NÃO pede conta;
-    // avisa para entrar uma vez na abertura e mantém só a
-    // ficha tratada salva, sem enviar foto nem gastar crédito.
-    await espera('Escanear de novo');
+    await tester.tap(find.text('Salvar na página do canto'));
+    await espera('Escaneada');
+    // Login único: sem sessão salva, a ficha NÃO pede conta.
     expect(find.text('Conta da IA'), findsNothing);
     expect(find.text('Criar tua conta'), findsNothing);
-    expect(find.bySemanticsLabel('Escanear de novo'), findsOneWidget);
+    // De volta à página: só versões, sem barra de ferramentas.
+    expect(find.bySemanticsLabel('Escanear de novo'), findsNothing);
     expect(find.text('Galeria'), findsNothing);
     expect(find.text('Ler o texto'), findsNothing);
     expect(find.byType(Image), findsWidgets);

@@ -98,7 +98,7 @@ void main() {
       );
     }
     expect(qualidade!.pronto, isTrue);
-    expect(qualidade.mensagem, 'Coletando…');
+    expect(qualidade.mensagem, 'Verde: toca para fotografar');
   });
 
   test('analisador de região pede luz e texto', () {

@@ -56,7 +56,8 @@ void main() {
           theme: shemaTheme(),
           home: RepaintBoundary(
             key: chave,
-            child: ModalAtualizacao(key: UniqueKey(),
+            child: TelaAtualizacao(
+              key: UniqueKey(),
               agora: DateTime(2026, 12, 19),
               atualizacao: const AtualizacaoInfo(
                 versao: '1.6.2+10',

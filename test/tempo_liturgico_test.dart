@@ -134,14 +134,27 @@ void main() {
   });
 
   group('atualização com prévia e espera', () {
-    test('prévia vem da release', () {
+    test('prévia vem da release, bloco novo e linha antiga', () {
       expect(
         novidadesDaRelease(
           'Shema-Version: 1.6.0+8\n'
           'Shema-Novidades: A cor do tempo; Festas decoradas; Santo do dia',
-        ),
+        ).map((n) => n.titulo),
         ['A cor do tempo', 'Festas decoradas', 'Santo do dia'],
       );
+      final bloco = novidadesDaRelease(
+        'Shema-Version: 2.26.0+51\n'
+        'Shema-Novidades:\n'
+        '- Ficha no teu tom | Todas as notas acompanham. | '
+        'assets/novidades/ficha-tom-bracadeira.webp\n'
+        '- Canto limpo | Só as três versões e Gravar. | '
+        'assets/novidades/canto-vidro.webp\n'
+        '\n## Dabar\n',
+      );
+      expect(bloco, hasLength(2));
+      expect(bloco.first.titulo, 'Ficha no teu tom');
+      expect(bloco.first.descricao, 'Todas as notas acompanham.');
+      expect(bloco.first.imagem, 'assets/novidades/ficha-tom-bracadeira.webp');
       expect(novidadesDaRelease('sem linha'), isEmpty);
     });
 
@@ -164,34 +177,52 @@ void main() {
       expect(apkPareceValido([0x50, 0x4B, 0x03, 0x04], 500), isFalse);
     });
 
-    testWidgets('modal mostra prévia e não fecha no voltar', (tester) async {
+    testWidgets('tela inteira opaca, stories e baixar sempre visível', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          home: ModalAtualizacao(
+          home: TelaAtualizacao(
             agora: DateTime(2026, 12, 25),
             atualizacao: const AtualizacaoInfo(
-              versao: '1.6.0+8',
+              versao: '2.26.0+51',
               urlDownload: 'https://example.com/Shema.apk',
-              novidades: ['A cor do tempo', 'Festas decoradas'],
+              novidades: [
+                NovidadeAtualizacao(
+                  titulo: 'Ficha no teu tom',
+                  descricao: 'Todas as notas acompanham.',
+                  imagem: 'assets/intencoes/fe.webp',
+                ),
+                NovidadeAtualizacao(
+                  titulo: 'Canto limpo',
+                  descricao: 'Só as três versões e Gravar.',
+                  imagem: 'assets/intencoes/comunidade.webp',
+                ),
+              ],
             ),
           ),
         ),
       );
       await tester.pump();
       expect(find.text('Tem Dabar novo!'), findsOneWidget);
-      expect(find.text('Tempo do Natal · Branco'), findsOneWidget);
-      await tester.tap(find.text('Próximo'));
-      await tester.pump();
-      expect(find.text('A cor do tempo'), findsOneWidget);
-      await tester.tap(find.text('Próximo'));
-      await tester.pump();
-      expect(find.text('Festas decoradas'), findsOneWidget);
-      await tester.tap(find.text('Próximo'));
-      await tester.pump();
+      expect(find.text('Versão 2.26.0'), findsOneWidget);
+      expect(find.text('Ficha no teu tom'), findsOneWidget);
+      // Baixar não fica escondido atrás das stories.
       expect(find.text('Baixar atualização'), findsOneWidget);
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, ShemaColors.fundoLimpo);
+      expect(find.byType(Dialog), findsNothing);
+      // Tocar no lado direito passa a story, como stories.
+      await tester.tapAt(const Offset(340, 420));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Canto limpo'), findsOneWidget);
+      expect(find.text('Baixar atualização'), findsOneWidget);
+      // Voltar não sai da tela de atualização.
+      final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+      expect(popScope.canPop, isFalse);
       expect(tester.takeException(), isNull);
     });
   });

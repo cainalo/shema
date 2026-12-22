@@ -229,7 +229,7 @@ void main() {
     expect(qualidade!.estado, EstadoEscaneamento.quase);
     expect(qualidade.mensagem, 'Quase…');
     expect(qualidade.progresso, greaterThan(0.5));
-    // Sexto quadro bom seguido: captura automática liberada.
+    // Sexto quadro bom seguido: reconhecida, verde aceso.
     qualidade = analisador.analisar(quadro, 640, 480);
     qualidade = analisador.analisar(quadro, 640, 480);
     expect(qualidade.pronto, isTrue);
@@ -237,7 +237,7 @@ void main() {
     expect(qualidade.progresso, 1);
   });
 
-  test('mexendo, desfocado, escuro ou longe: não captura', () {
+  test('mexendo, desfocado, escuro ou longe: não reconhece', () {
     // Tremendo: cantos pulando entre quadros.
     final tremendo = AnalisadorEscaneamento();
     for (var i = 0; i < 14; i++) {
@@ -285,7 +285,9 @@ void main() {
     expect(perdido.sequencia, 0);
   });
 
-  testWidgets('captura automática sem apertar botão', (tester) async {
+  testWidgets('sem foto automática: verde indica, botão manual fotografa', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -320,7 +322,14 @@ void main() {
       ),
     );
     await tester.tap(find.text('abrir'));
-    // Sem nenhum toque: os quadros estáveis disparam a captura.
+    // Quadros estáveis só acendem o verde: nada de foto sozinha.
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    expect(find.text('Verde: toca para fotografar'), findsOneWidget);
+    expect(resultado, isNull);
+    // A foto é manual, no botão focado.
+    await tester.tap(find.bySemanticsLabel('Fotografar ficha'));
     for (var i = 0; i < 30 && resultado == null; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
@@ -355,7 +364,7 @@ void main() {
               .reduce((a, b) => a > b ? a : b);
     expect(erroSemCor, greaterThan(0.08));
 
-    // E o analisador aprova a captura automática nesse cenário.
+    // E o analisador reconhece (verde) nesse cenário.
     final analisador = AnalisadorEscaneamento();
     QualidadeQuadro? qualidade;
     for (var i = 0; i < 8; i++) {
@@ -414,7 +423,7 @@ void main() {
       EtapaGuiada.colunaEsquerda,
     );
     expect(qualidade.pronto, isTrue);
-    expect(qualidade.mensagem, 'Coletando…');
+    expect(qualidade.mensagem, 'Verde: toca para fotografar');
     // Linhas de comprimentos variados (verso curto, verso
     // longo) não inventam calha: nada de reprovar coluna boa.
     final irregular = alimentar(
@@ -474,7 +483,7 @@ void main() {
       EtapaGuiada.cabecalho,
     );
     expect(qualidade.pronto, isTrue);
-    expect(qualidade.mensagem, 'Coletando…');
+    expect(qualidade.mensagem, 'Verde: toca para fotografar');
   });
 
   test('identidade: título com versos entrando reprova', () {

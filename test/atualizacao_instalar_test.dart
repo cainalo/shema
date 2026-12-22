@@ -23,7 +23,7 @@ void main() {
     expect(resultadoInstalarDe(null), ResultadoInstalar.erro);
   });
 
-  Future<void> abrirModal(
+  Future<void> abrirTela(
     WidgetTester tester,
     List<Object?> respostas,
     List<MethodCall> chamadas,
@@ -45,7 +45,7 @@ void main() {
     addTearDown(() => pasta.deleteSync(recursive: true));
     await tester.pumpWidget(
       MaterialApp(
-        home: ModalAtualizacao(
+        home: TelaAtualizacao(
           agora: DateTime(2026, 12, 19),
           atualizacao: const AtualizacaoInfo(
             versao: '1.6.2+10',
@@ -61,8 +61,6 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('Próximo'));
-    await tester.pump();
     // Download falso mexe em arquivo de verdade: toque e espera
     // fora do relógio falso do teste.
     await tester.runAsync(() async {
@@ -77,7 +75,7 @@ void main() {
     tester,
   ) async {
     final chamadas = <MethodCall>[];
-    await abrirModal(tester, ['permissao', 'instalador'], chamadas);
+    await abrirTela(tester, ['permissao', 'instalador'], chamadas);
     expect(find.text('Permita instalar pelo Dabar'), findsOneWidget);
     expect(find.text('Permitir e instalar'), findsOneWidget);
     expect(chamadas, hasLength(1));
@@ -101,7 +99,7 @@ void main() {
     tester,
   ) async {
     final chamadas = <MethodCall>[];
-    await abrirModal(tester, ['erro', 'instalador'], chamadas);
+    await abrirTela(tester, ['erro', 'instalador'], chamadas);
     expect(find.text('Não deu para abrir o instalador'), findsOneWidget);
     expect(find.text('Tentar instalar de novo'), findsOneWidget);
     expect(find.text('Permitir e instalar'), findsNothing);

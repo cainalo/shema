@@ -102,21 +102,23 @@ void main() {
     for (final rotulo in ['Escaneada', 'Digital', 'Transcrita']) {
       expect(find.text(rotulo), findsOneWidget);
     }
-    // Barra de ferramentas só de ícones, sem galeria.
+    // Página do canto só tem versões + Gravar: ferramentas
+    // ficam na revisão antes de salvar e nas configurações.
     for (final rotulo in [
       'Corrigir frase',
       'Escanear de novo',
       'Reconstruir com IA',
+      'Tom e braçadeira',
       'Apagar ficha',
     ]) {
-      expect(find.bySemanticsLabel(rotulo), findsOneWidget);
+      expect(find.bySemanticsLabel(rotulo), findsNothing);
     }
     expect(find.text('Galeria'), findsNothing);
     final yIcone = tester.getCenter(find.text('Digital')).dy;
     final yGravar = tester.getCenter(find.text('Gravar')).dy;
     expect(yIcone, lessThan(yGravar));
-    // Versões em botões normais sólidos do app, sem fundo
-    // transparente inventado; só a escolhida marcada.
+    // Versões em botões de vidro translúcido do app, como a
+    // barra inferior; só a escolhida marcada.
     final botoesVersoes = tester
         .widgetList<BotaoPrincipal>(find.byType(BotaoPrincipal))
         .where((b) => ['Escaneada', 'Digital', 'Transcrita'].contains(b.texto))

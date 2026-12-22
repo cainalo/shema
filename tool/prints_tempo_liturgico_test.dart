@@ -86,7 +86,9 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
       await tester.pump();
       await expectLater(
         find.byType(MaterialApp),
@@ -157,12 +159,16 @@ void main() {
       data: DateTime(2026, 12, 26),
     );
     await foto(
-      ModalAtualizacao(
+      TelaAtualizacao(
         agora: natal,
         atualizacao: const AtualizacaoInfo(
           versao: '1.6.0+8',
           urlDownload: 'https://example.com/Shema.apk',
-          novidades: ['A cor do tempo', 'Festas decoradas', 'Santo do dia'],
+          novidades: [
+            NovidadeAtualizacao(titulo: 'A cor do tempo'),
+            NovidadeAtualizacao(titulo: 'Festas decoradas'),
+            NovidadeAtualizacao(titulo: 'Santo do dia'),
+          ],
         ),
       ),
       '11-atualizacao-previa',
@@ -176,7 +182,11 @@ void main() {
       data: advento,
     );
     final temao = store.preparacoes.first;
-    temao.perguntas.setAll(0, ['Quem é Jesus para ti?', 'O que te impede?', 'E agora?']);
+    temao.perguntas.setAll(0, [
+      'Quem é Jesus para ti?',
+      'O que te impede?',
+      'E agora?',
+    ]);
     temao.celebracoes[0].dataHora = DateTime(2026, 12, 20, 19, 30);
     temao.celebracoes[0].partes[0].responsavel = 'Ana';
     temao.celebracoes[0].partes[3].responsavel = 'Cainã';

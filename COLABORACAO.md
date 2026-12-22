@@ -677,3 +677,52 @@ auréola/flor saíram). Moldura acompanha o arco da imagem.
 Assets em assets/avatares/ (88 arquivos, ~4,7 MB); fontes em
 ~/workspace/shema-pesquisa/avatares-fonte/. No envio, binários
 antes do texto.
+
+## 2026-12-22 — Atualização tela inteira + tour stories (local, sem push)
+
+Pedido do Cainã: a tela de atualização estava transparente sobre a
+tela inicial, ilegível. Agora `TelaAtualizacao` (lib/update.dart)
+é tela inteira e opaca na caverna do Dabar, marca e cor do tempo,
+sem saída (voltar não fecha), botão Baixar sempre visível e as
+novidades daquela versão em stories com print da tela nova,
+tocando nos lados/arrastando/barrinhas. A abertura espera a
+checagem (`AberturaShema.aguardando`, "Preparando o Dabar") para
+ninguém entrar no app antes da atualização aparecer. Download,
+progresso, permissão e instalador mantidos; baixando guarda as
+novidades no perfil (`tourPendenteVersao/Novidades`).
+
+Tour refeito: saiu a lista histórica fixa de 14 páginas.
+`TourAtualizacao` é stories em tela inteira opaca, só com as
+novidades DAQUELA versão, imagem da tela nova, Próximo/Começar e
+Pular sempre visível. Aparece na primeira abertura depois de
+atualizar; visto ou pulado, marca `versaoVista` e não repete.
+Fonte das novidades: `NOVIDADES.md` na raiz (versão + linhas
+`- Título | descrição | assets/novidades/print.webp`); o CI copia
+para o corpo da release só se a versão bater com o pubspec.
+Prints das telas novas ficam em `assets/novidades/` (embutidos na
+versão nova; a antiga busca o mesmo caminho no GitHub na prévia).
+Toda versão nova precisa atualizar NOVIDADES.md + prints, senão a
+release sai sem novidades (aviso no CI) e o tour cai para uma
+story só da versão. NOVIDADES.md atual está para 2.26.0+51:
+ajustar se o bump final for outro. `assets/capas/` e
+`assets/novidades/` entraram no pubspec.
+
+Prints em ~/workspace/shema-apk/prints-atualizacao-tour/ (01–07:
+atualização story 1/2, baixando 37%, tour story 1/2, tour e
+atualização deitados), harness tool/prints_atualizacao_tour_test.dart.
+Testes novos test/atualizacao_tour_test.dart; grupo de atualização
+de test/tempo_liturgico_test.dart reescrito. Sem bump, sem push,
+sem APK: Cainã aprova pelos prints. Ressalva: download/instalação
+e tour após instalar de verdade só no aparelho dele.
+
+## 2026-12-22 — Dabar 2.26.0+51 (envio aprovado pelo Cainã)
+
+Pacote aprovado pelos prints ("Ficou bom!"): ficha no tom com
+braçadeira, transcrita agrupada transparente, escanear manual com
+recorte automático e revisão antes de salvar, botões de vidro,
+preparação só com +, salmo na arte do roteiro, Eucaristia no
+sábado com liturgia de domingo, atualização em tela inteira e
+tour em stories só da última versão. Prints das novidades vão no
+repo em `assets/novidades_b64/*.b64`; o CI materializa os
+`assets/novidades/*.webp` antes de testar/compilar, e a prévia na
+versão antiga busca o `.b64` no GitHub e decodifica.

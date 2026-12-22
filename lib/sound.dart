@@ -15,6 +15,9 @@ class ShemaSom {
   AudioPlayer get _efeitos => _efeitosPlayer ??= AudioPlayer();
   AudioPlayer get _trilha => _trilhaPlayer ??= AudioPlayer();
   bool ligado = true;
+
+  /// Só para teste: registra cada som pedido.
+  void Function(String nome)? aoTocarTeste;
   bool _contextoPronto = false;
 
   Future<void> _preparar() async {
@@ -37,6 +40,7 @@ class ShemaSom {
   }
 
   Future<void> tocar(String nome) async {
+    aoTocarTeste?.call(nome);
     if (!ligado) return;
     try {
       await _preparar();

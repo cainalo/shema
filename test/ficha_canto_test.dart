@@ -150,15 +150,12 @@ void main() {
       await tester.tap(find.text('Salvar e reconstruir'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
-    // Sem sessão da IA, pede a conta; "Agora não" mantém só a
+    // Login único: sem sessão salva, a ficha NÃO pede conta;
+    // avisa para entrar uma vez na abertura e mantém só a
     // ficha tratada salva, sem enviar foto nem gastar crédito.
-    await espera('Conta da IA');
-    expect(find.text('Conta da IA'), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Agora não'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
     await espera('Escanear de novo');
+    expect(find.text('Conta da IA'), findsNothing);
+    expect(find.text('Criar tua conta'), findsNothing);
     expect(find.text('Escanear de novo'), findsOneWidget);
     expect(find.text('Ler o texto'), findsNothing);
     expect(find.byType(Image), findsWidgets);

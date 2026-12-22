@@ -372,32 +372,29 @@ Future<bool> _confirmar(
 ) async {
   final resposta = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      backgroundColor: ShemaColors.superficie.withValues(alpha: .92),
-      surfaceTintColor: Colors.transparent,
-      elevation: 18,
-      shadowColor: ShemaColors.dourado.withValues(alpha: .35),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(titulo, style: estiloTitulo(22)),
-      content: Text(texto),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Voltar'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: ShemaColors.tijolo.withValues(alpha: .94),
-            foregroundColor: ShemaColors.marfim,
-            elevation: 8,
-            shadowColor: ShemaColors.tijolo.withValues(alpha: .5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
+    builder: (context) => ModalDabar(
+      titulo: titulo,
+      icone: Icons.delete_outline,
+      corIcone: ShemaColors.tijolo,
+      conteudo: Text(
+        texto,
+        textAlign: TextAlign.justify,
+        style: const TextStyle(fontSize: 15.5, height: 1.45),
+      ),
+      acoes: [
+        BotaoPrincipal(
+          texto: 'Apagar',
+          icone: Icons.delete_outline,
+          altura: 54,
+          cor: ShemaColors.tijolo,
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Apagar'),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: BotaoModalTexto(
+            texto: 'Voltar',
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
         ),
       ],
     ),
@@ -820,46 +817,40 @@ Future<String?> _pedirTexto(
   String dica,
 ) async {
   final controlador = TextEditingController();
-  return showDialog<String>(
+  final resultado = await showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      backgroundColor: ShemaColors.superficie.withValues(alpha: .92),
-      surfaceTintColor: Colors.transparent,
-      elevation: 18,
-      shadowColor: ShemaColors.dourado.withValues(alpha: .35),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(tituloDialogo, style: estiloTitulo(22)),
-      content: Vidro(
-        raio: BorderRadius.circular(18),
-        child: TextField(
-          controller: controlador,
-          autofocus: true,
-          maxLength: 60,
-          decoration: _decoracaoCampo(dica),
-        ),
+    builder: (context) => ModalDabar(
+      titulo: tituloDialogo,
+      icone: Icons.edit_outlined,
+      conteudo: CampoDabar(
+        rotulo: dica,
+        controller: controlador,
+        dica: dica,
+        autofocus: true,
+        maxLength: 60,
+        aoEnviar: (texto) => Navigator.of(context).pop(texto.trim()),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Voltar'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: ShemaColors.oliva.withValues(alpha: .94),
-            foregroundColor: ShemaColors.tinta,
-            elevation: 8,
-            shadowColor: ShemaColors.oliva.withValues(alpha: .5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
+      acoes: [
+        BotaoPrincipal(
+          texto: 'Salvar',
+          icone: Icons.check,
+          altura: 54,
+          cor: ShemaColors.oliva,
           onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
-          child: const Text('Salvar'),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: BotaoModalTexto(
+            texto: 'Voltar',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
       ],
     ),
   );
+  // Dispose depois da animação de saída do modal.
+  Future<void>.delayed(const Duration(milliseconds: 600), controlador.dispose);
+  return resultado;
 }
 
 // ---------------------------------------------------------------------------
@@ -869,9 +860,19 @@ Future<String?> _pedirTexto(
 /// Página principal de Cantos: mostra os cantos do Caminho (catálogo
 /// por etapa, cor do cartão). Gravar é dentro da página de cada canto.
 class CantosScreen extends StatelessWidget {
-  const CantosScreen({super.key, required this.store, this.sessao});
+  const CantosScreen({
+    super.key,
+    required this.store,
+    this.sessao,
+    this.baseFicha,
+    this.seletorFotoFicha,
+    this.reconstrutorIa,
+  });
   final ShemaStore store;
   final SalaSessao? sessao;
+  final Directory? baseFicha;
+  final SeletorFotoFicha? seletorFotoFicha;
+  final ReconstrutorIa? reconstrutorIa;
 
   @override
   Widget build(BuildContext context) => _CatalogoCantosScreen(
@@ -879,6 +880,9 @@ class CantosScreen extends StatelessWidget {
     titulo: 'Cantos',
     store: store,
     sessao: sessao,
+    baseFicha: baseFicha,
+    seletorFotoFicha: seletorFotoFicha,
+    reconstrutorIa: reconstrutorIa,
   );
 }
 

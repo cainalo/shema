@@ -17,6 +17,7 @@ class PerfilVoz {
     required this.tom,
     required this.ritmo,
     required this.personagem,
+    required this.descricao,
   });
 
   final String id;
@@ -28,22 +29,31 @@ class PerfilVoz {
 
   /// Personagem que apresenta a voz na tela.
   final String personagem;
+
+  /// Feminina profunda ou masculina profunda.
+  final String descricao;
 }
 
 const perfisVoz = <PerfilVoz>[
+  // As duas vozes boas de antes, gravadas e profundas: Serena
+  // feminina e Forte masculina. O tom/ritmo abaixo só vale para
+  // o texto sem gravação (mistérios, intenções, latim), na mesma
+  // direção profunda, sem distorcer.
   PerfilVoz(
     id: 'serena',
     nome: 'Serena',
-    tom: 1.0,
-    ritmo: 0.90,
+    tom: 0.90,
+    ritmo: 0.88,
     personagem: 'peregrina',
+    descricao: 'Feminina profunda',
   ),
   PerfilVoz(
     id: 'forte',
     nome: 'Forte',
-    tom: 0.90,
-    ritmo: 0.88,
+    tom: 0.80,
+    ritmo: 0.86,
     personagem: 'profeta',
+    descricao: 'Masculina profunda',
   ),
 ];
 

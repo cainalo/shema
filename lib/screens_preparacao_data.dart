@@ -36,9 +36,7 @@ class _ChipVidro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cor = selecionado
-        ? corSelecionado
-        : ShemaColors.superficieLimpa;
+    final cor = selecionado ? corSelecionado : ShemaColors.superficieLimpa;
     final frente = selecionado
         ? corTextoSobre(corSelecionado)
         : ShemaColors.marfim;
@@ -316,10 +314,10 @@ class _EncontroPreparacaoScreenState extends State<EncontroPreparacaoScreen> {
   Future<void> _escolherResponsavel(TarefaEncontro tarefa) async {
     final escolhido = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(tarefa.tarefa),
-        content: Column(
+      builder: (context) => ModalDabar(
+        titulo: tarefa.tarefa,
+        icone: Icons.person_outline,
+        conteudo: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final membro in preparacao.membros)
@@ -669,61 +667,40 @@ Future<String?> _pedirTextoCurto(
   String dica,
 ) async {
   final controlador = TextEditingController();
-  return showDialog<String>(
+  final resultado = await showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      title: Text(titulo),
-      content: Vidro(
-        raio: BorderRadius.circular(18),
-        child: TextField(
-          controller: controlador,
-          autofocus: true,
-          maxLength: 60,
-          decoration: InputDecoration(
-            hintText: dica,
-            counterText: '',
-            filled: true,
-            fillColor: ShemaColors.superficie.withValues(alpha: .35),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
+    builder: (context) => ModalDabar(
+      titulo: titulo,
+      icone: Icons.edit_outlined,
+      conteudo: CampoDabar(
+        rotulo: dica,
+        controller: controlador,
+        dica: dica,
+        autofocus: true,
+        maxLength: 60,
+        aoEnviar: (texto) => Navigator.of(context).pop(texto.trim()),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Voltar'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            elevation: 8,
-            shadowColor: const Color(0x80000000),
-            surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
+      acoes: [
+        BotaoPrincipal(
+          texto: 'Salvar',
+          icone: Icons.check,
+          altura: 54,
+          cor: ShemaColors.dourado,
           onPressed: () => Navigator.of(context).pop(controlador.text.trim()),
-          child: const Text('Salvar'),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: BotaoModalTexto(
+            texto: 'Voltar',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
       ],
     ),
   );
+  // Dispose depois da animação de saída do modal.
+  Future<void>.delayed(const Duration(milliseconds: 600), controlador.dispose);
+  return resultado;
 }
 
 /// Marcar a data de cada celebração (teminha: uma; temão: as quatro)

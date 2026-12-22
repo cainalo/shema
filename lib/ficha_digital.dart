@@ -940,7 +940,7 @@ const _papelFicha = Color(0xFFFFFEF9);
 /// canto, colunas com versos, indicações e notas vermelhas acima
 /// dos versos nas posições lidas. Escala para caber inteira sem
 /// corte; [zoom] permite aproximar para ler.
-class FichaDigitalView extends StatelessWidget {
+class FichaDigitalView extends StatefulWidget {
   const FichaDigitalView({
     super.key,
     required this.ficha,
@@ -955,7 +955,23 @@ class FichaDigitalView extends StatelessWidget {
   final Color? corPapel;
 
   @override
+  State<FichaDigitalView> createState() => _FichaDigitalViewState();
+}
+
+class _FichaDigitalViewState extends State<FichaDigitalView> {
+  final _zoomControle = TransformationController();
+  bool _ampliada = false;
+
+  @override
+  void dispose() {
+    _zoomControle.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ficha = widget.ficha;
+    final corPapel = widget.corPapel;
     final folha = LayoutBuilder(
       builder: (context, limites) {
         // A folha cabe inteira no espaço: em paisagem quem manda
@@ -1148,8 +1164,20 @@ class FichaDigitalView extends StatelessWidget {
         );
       },
     );
-    if (!zoom) return folha;
-    return InteractiveViewer(minScale: 1, maxScale: 3.2, child: folha);
+    if (!widget.zoom) return folha;
+    // Sem ampliar, arrastar para o lado troca a versão da ficha
+    // (Escaneada/Digital/Transcrita); ampliada, arrastar move a folha.
+    return InteractiveViewer(
+      transformationController: _zoomControle,
+      minScale: 1,
+      maxScale: 3.2,
+      panEnabled: _ampliada,
+      onInteractionUpdate: (_) {
+        final ampliada = _zoomControle.value.getMaxScaleOnAxis() > 1.01;
+        if (ampliada != _ampliada) setState(() => _ampliada = ampliada);
+      },
+      child: folha,
+    );
   }
 }
 

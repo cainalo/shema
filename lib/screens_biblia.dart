@@ -223,6 +223,9 @@ class _BibliaScreenState extends State<BibliaScreen> {
                       child: SizedBox(
                         height: 54,
                         child: ShemaCard(
+                          // Teste do Cainã: livro em card
+                          // transparente sobre a caverna.
+                          alpha: .26,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 4,
@@ -1061,7 +1064,7 @@ Future<void> _mostrarAcoesVersiculo(
                               Navigator.of(folha).pop();
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) => _CantoCaminhoScreen(
+                                  builder: (_) => CantoCaminhoScreen(
                                     canto: canto,
                                     store: store,
                                   ),
@@ -1248,7 +1251,7 @@ Future<void> _mostrarComentariosDaFaixa(
                           Navigator.of(folha).pop();
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => _CantoCaminhoScreen(
+                              builder: (_) => CantoCaminhoScreen(
                                 canto: canto,
                                 store: store,
                               ),
@@ -2198,25 +2201,24 @@ class _HistoricoScreenState extends State<_HistoricoScreen> {
     final marcacoes = BibliaMarcacoes.instancia;
     final limpar = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Limpar o histórico?'),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(shape: const StadiumBorder()),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Voltar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ShemaColors.dourado,
-              foregroundColor: ShemaColors.tinta,
-              shape: const StadiumBorder(),
-              elevation: 6,
-              shadowColor: ShemaColors.dourado.withValues(alpha: 0.5),
-            ),
+      builder: (context) => ModalDabar(
+        titulo: 'Limpar o histórico?',
+        icone: Icons.delete_sweep_outlined,
+        corIcone: ShemaColors.tijolo,
+        acoes: [
+          BotaoPrincipal(
+            texto: 'Limpar',
+            icone: Icons.delete_outline,
+            altura: 54,
+            cor: ShemaColors.tijolo,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Limpar'),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: BotaoModalTexto(
+              texto: 'Voltar',
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
           ),
         ],
       ),

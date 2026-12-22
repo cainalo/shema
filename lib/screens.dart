@@ -5,6 +5,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -736,14 +737,21 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  bool _pelaBarra = false;
+
   void _irPara(int pagina) {
     ShemaSom.instancia.tocar('abrir_area');
     ShemaSom.instancia.vibrarLeve();
-    _controlador.animateToPage(
-      pagina,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
+    // A animação atravessa páginas intermediárias: o som já
+    // tocou uma vez aqui, não repete a cada página passada.
+    _pelaBarra = true;
+    _controlador
+        .animateToPage(
+          pagina,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        )
+        .whenComplete(() => _pelaBarra = false);
   }
 
   /// Elemento flutuante do topo: vidro desfocado tingido pela cor
@@ -820,6 +828,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: PageView(
                         controller: _controlador,
                         onPageChanged: (p) {
+                          // Arrastar para o lado também faz o som
+                          // da troca de página, não só a barra.
+                          if (!_pelaBarra) {
+                            ShemaSom.instancia.tocar('abrir_area');
+                          }
                           _pagina.value = p;
                           // Página nova nasce com o cabeçalho à vista.
                           cabecalhoPaginaVisivel.value = true;

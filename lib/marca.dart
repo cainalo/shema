@@ -1,4 +1,4 @@
-/// Marca Dabar — identidade vetorial em código, sem imagem de IA.
+/// Marca Dabar — opção 1 (dalet na caverna) vetorizada em código.
 ///
 /// Dabar (דָּבָר) é a Palavra: a Palavra que Deus fala e que se
 /// cumpre, tema de catequese do Caminho. O símbolo desenha a letra
@@ -109,75 +109,134 @@ class _MarcaPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final centro = w / 2;
-    final pe = h * 0.76; // onde a chama assenta, sobre o livro
+    // Grade 100 x 88: dalet maciça em arco, chama em camadas com
+    // cruz vazada e livro aberto de linha dupla — a opção 1
+    // escolhida pelo Cainã, redesenhada em vetor.
+    canvas.scale(size.width / 100, size.height / 88);
+    final ouroClaro = Color.lerp(corLateral, const Color(0xFFFFF0C4), .55)!;
+    final ouroFundo = Color.lerp(corLateral, const Color(0xFF9A6A1F), .45)!;
+    Paint degrade(Color a, Color b, Rect r) => Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [a, b],
+      ).createShader(r);
 
-    // Dalet (ד): traço do topo e haste que desce à direita, em
-    // traço grosso arredondado — a porta aberta da Palavra, o arco
-    // da gruta. O canto superior direito é o ângulo da letra.
-    final dalet = Paint()
-      ..color = corLateral
+    // Dalet (ד) maciça: topo com a ponta virada à esquerda, arco
+    // interno descendo à esquerda e haste grossa à direita.
+    final dalet = Path()
+      ..moveTo(13, 21)
+      ..cubicTo(18, 12, 27, 9, 40, 9)
+      ..lineTo(71, 9)
+      ..cubicTo(82, 9, 88, 15, 88, 27)
+      ..lineTo(88, 73)
+      ..lineTo(73, 73)
+      ..lineTo(73, 31)
+      ..cubicTo(73, 24, 67, 21, 58, 21)
+      ..lineTo(49, 21)
+      ..cubicTo(39, 21, 33, 29, 33, 43)
+      ..lineTo(33, 69)
+      ..lineTo(20, 75)
+      ..cubicTo(26, 58, 27, 39, 24, 29)
+      ..cubicTo(22, 24, 18, 22, 13, 21)
+      ..close();
+    canvas.drawPath(
+      dalet,
+      Paint()
+        ..color = const Color(0x66000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
+    );
+    canvas.drawPath(
+      dalet,
+      degrade(ouroClaro, ouroFundo, const Rect.fromLTWH(10, 6, 82, 72)),
+    );
+
+    // Chama em camadas: halo, corpo laranja-dourado e miolo claro.
+    final halo = _chama(52, 27, 75, 40, 3);
+    canvas.drawPath(
+      halo,
+      Paint()
+        ..color = corChama.withValues(alpha: .38)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
+    canvas.drawPath(
+      _chama(52, 29, 75, 34, 3),
+      degrade(
+        Color.lerp(corChama, const Color(0xFFFFE29A), .35)!,
+        Color.lerp(corChama, const Color(0xFFD96C00), .55)!,
+        const Rect.fromLTWH(34, 27, 38, 50),
+      ),
+    );
+    canvas.drawPath(
+      _chama(50, 42, 74, 21, 2),
+      Paint()..color = Color.lerp(corChama, const Color(0xFFFFF3C4), .62)!,
+    );
+    canvas.drawPath(
+      _chama(61, 48, 74, 13, 1),
+      Paint()
+        ..color = Color.lerp(
+          corChama,
+          const Color(0xFFE07B00),
+          .35,
+        )!.withValues(alpha: .85),
+    );
+
+    // Curvas internas das línguas da chama.
+    final curvaChama = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.085
+      ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final porta = Path()
-      ..moveTo(w * 0.16, h * 0.14)
-      ..lineTo(w * 0.82, h * 0.14)
-      ..quadraticBezierTo(w * 0.88, h * 0.14, w * 0.88, h * 0.22)
-      ..lineTo(w * 0.88, pe + h * 0.04);
-    canvas.drawPath(porta, dalet);
-
-    // Fagulha à esquerda da chama: a Palavra que se espalha.
+      ..color = Color.lerp(
+        corChama,
+        const Color(0xFFB84E00),
+        .55,
+      )!.withValues(alpha: .55);
     canvas.drawPath(
-      _chama(centro - w * 0.24, h * 0.42, pe, w * 0.13, -w * 0.02),
-      Paint()..color = corLateral,
+      Path()
+        ..moveTo(43, 72)
+        ..cubicTo(38, 62, 40, 52, 46, 43),
+      curvaChama,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(62, 72)
+        ..cubicTo(67, 62, 65, 51, 58, 40),
+      curvaChama,
     );
 
-    // Chama central da Palavra viva, na cor do tempo.
-    canvas.drawPath(
-      _chama(centro + w * 0.02, h * 0.26, pe + h * 0.02, w * 0.30, w * 0.02),
-      Paint()..color = corChama,
-    );
-
-    // Cruz vazada na chama.
-    final cx = centro + w * 0.02;
-    final cw = w * 0.026;
-    final cruzTopo = h * 0.44;
-    final cruzBase = h * 0.70;
-    final bracoY = h * 0.54;
-    final bracoMeia = w * 0.07;
+    // Cruz vazada no coração da chama.
     final cruz = Path()
-      ..moveTo(cx - cw, cruzTopo)
-      ..lineTo(cx + cw, cruzTopo)
-      ..lineTo(cx + cw, bracoY - cw)
-      ..lineTo(cx + bracoMeia, bracoY - cw)
-      ..lineTo(cx + bracoMeia, bracoY + cw)
-      ..lineTo(cx + cw, bracoY + cw)
-      ..lineTo(cx + cw, cruzBase)
-      ..lineTo(cx - cw, cruzBase)
-      ..lineTo(cx - cw, bracoY + cw)
-      ..lineTo(cx - bracoMeia, bracoY + cw)
-      ..lineTo(cx - bracoMeia, bracoY - cw)
-      ..lineTo(cx - cw, bracoY - cw)
+      ..moveTo(50.2, 48)
+      ..lineTo(54.6, 48)
+      ..lineTo(54.6, 56)
+      ..lineTo(61, 56)
+      ..lineTo(61, 60.4)
+      ..lineTo(54.6, 60.4)
+      ..lineTo(54.6, 73)
+      ..lineTo(50.2, 73)
+      ..lineTo(50.2, 60.4)
+      ..lineTo(43.8, 60.4)
+      ..lineTo(43.8, 56)
+      ..lineTo(50.2, 56)
       ..close();
     canvas.drawPath(cruz, Paint()..color = corCruz);
 
-    // Livro aberto: duas páginas sob a chama.
-    final livro = Paint()
-      ..color = corLateral
+    // Livro aberto de linha dupla sob a chama.
+    Paint tracoLivro(double largura) => Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.05
+      ..strokeWidth = largura
       ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final paginas = Path()
-      ..moveTo(centro, h * 0.92)
-      ..cubicTo(w * 0.34, h * 0.84, w * 0.18, h * 0.84, w * 0.07, h * 0.88)
-      ..moveTo(centro, h * 0.92)
-      ..cubicTo(w * 0.66, h * 0.84, w * 0.82, h * 0.84, w * 0.93, h * 0.88);
-    canvas.drawPath(paginas, livro);
+      ..strokeJoin = StrokeJoin.round
+      ..shader = LinearGradient(colors: [ouroFundo, ouroClaro, ouroFundo])
+          .createShader(const Rect.fromLTWH(8, 72, 84, 16));
+    for (final (desce, largura) in [(0.0, 2.6), (4.6, 2.2)]) {
+      final paginas = Path()
+        ..moveTo(52, 80 + desce)
+        ..cubicTo(42, 74 + desce, 27, 73 + desce, 12, 78 + desce)
+        ..moveTo(52, 80 + desce)
+        ..cubicTo(62, 74 + desce, 77, 73 + desce, 92, 78 + desce);
+      canvas.drawPath(paginas, tracoLivro(largura));
+    }
   }
 
   @override

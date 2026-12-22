@@ -89,10 +89,7 @@ void main() {
     // estavam: a janela da lista atravessa o topo.
     await tester.drag(find.byType(ListView), const Offset(0, -220));
     await tester.pumpAndSettle();
-    expect(
-      tester.getRect(find.byType(ListView)).top,
-      lessThan(filtros.bottom),
-    );
+    expect(tester.getRect(find.byType(ListView)).top, lessThan(filtros.bottom));
     expect(cabecalhoPaginaVisivel.value, isFalse);
     final opacidade = tester.widget<AnimatedOpacity>(
       find
@@ -117,6 +114,108 @@ void main() {
           .first,
     );
     expect(opacidadeVolta.opacity, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('topo que cresce depois remedido, lista não sobrepõe', (
+    tester,
+  ) async {
+    // Como na Bíblia: o botão Continuar só aparece quando o
+    // histórico carrega, depois da primeira medição do topo.
+    final continuar = ValueNotifier<bool>(false);
+    addTearDown(continuar.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: shemaTheme(),
+        home: Scaffold(
+          body: FundoShema(
+            seguroTopo: false,
+            child: RolagemFlutuante(
+              recortarAbaixoCabecalho: true,
+              respiroTopo: 2,
+              folgaTopoInicial: 240,
+              topo: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Cabecalho(titulo: 'Bíblia'),
+                  ValueListenableBuilder<bool>(
+                    valueListenable: continuar,
+                    builder: (context, mostrar, _) => mostrar
+                        ? Container(
+                            key: const ValueKey('continuar'),
+                            height: 56,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            decoration: BoxDecoration(
+                              color: ShemaColors.dourado,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text('Continuar · Lucas 1'),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  Container(
+                    key: const ValueKey('botoes'),
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: ShemaColors.azul,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text('Buscar · Marcações · Histórico'),
+                  ),
+                ],
+              ),
+              builder: (context, folgaTopo, folgaBase) => ListView(
+                padding: EdgeInsets.fromLTRB(18, folgaTopo, 18, folgaBase),
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(4, 14, 4, 8),
+                    child: Center(child: Text('Antigo Testamento')),
+                  ),
+                  Container(
+                    key: const ValueKey('genesis'),
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: ShemaColors.marfim,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text('Gênesis'),
+                  ),
+                  for (var i = 0; i < 12; i++)
+                    Container(
+                      height: 61,
+                      margin: const EdgeInsets.only(top: 7),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text('Antigo Testamento')).top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.byKey(const ValueKey('botoes'))).bottom,
+      ),
+    );
+
+    continuar.value = true;
+    await tester.pumpAndSettle();
+    final botoesBase = tester
+        .getRect(find.byKey(const ValueKey('botoes')))
+        .bottom;
+    expect(
+      tester.getRect(find.text('Antigo Testamento')).top,
+      greaterThanOrEqualTo(botoesBase),
+    );
+    expect(
+      tester.getRect(find.byKey(const ValueKey('genesis'))).top,
+      greaterThanOrEqualTo(botoesBase),
+    );
     expect(tester.takeException(), isNull);
   });
 }

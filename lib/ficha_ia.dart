@@ -165,8 +165,12 @@ class ClienteIaFicha {
   static const _kToken = 'dabar_ia_token';
   static const _kRefresh = 'dabar_ia_refresh';
   static const _kExpira = 'dabar_ia_expira';
+  static const _kEmail = 'dabar_ia_email';
 
-  Future<void> _guardarSessao(Map<String, Object?> json) async {
+  Future<void> _guardarSessao(
+    Map<String, Object?> json, {
+    String? email,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final token = json['access_token'] as String?;
     if (token == null) return;
@@ -174,6 +178,11 @@ class ClienteIaFicha {
     final refresh = json['refresh_token'] as String?;
     if (refresh != null) await prefs.setString(_kRefresh, refresh);
     final expiresIn = (json['expires_in'] as num?)?.toInt() ?? 3600;
+    final emailSalvo =
+        email?.trim() ?? ((json['user'] as Map?)?['email'] as String?);
+    if (emailSalvo != null && emailSalvo.isNotEmpty) {
+      await prefs.setString(_kEmail, emailSalvo);
+    }
     await prefs.setInt(
       _kExpira,
       DateTime.now().add(Duration(seconds: expiresIn)).millisecondsSinceEpoch,
@@ -185,6 +194,7 @@ class ClienteIaFicha {
     await prefs.remove(_kToken);
     await prefs.remove(_kRefresh);
     await prefs.remove(_kExpira);
+    await prefs.remove(_kEmail);
   }
 
   Future<Map<String, Object?>> _auth(
@@ -244,7 +254,7 @@ class ClienteIaFicha {
         'Não consegui entrar. Confere e-mail e senha.',
       );
     }
-    await _guardarSessao(json);
+    await _guardarSessao(json, email: email);
   }
 
   /// Cria a conta da IA. Se o Supabase pedir confirmação por
@@ -259,7 +269,15 @@ class ClienteIaFicha {
         'Conta criada. Confirma no e-mail e depois entra aqui.',
       );
     }
-    await _guardarSessao(json);
+    await _guardarSessao(json, email: email);
+  }
+
+  /// Login único: sessão salva neste celular, renovada sozinha.
+  /// Só some se o servidor recusar a renovação de verdade —
+  /// falta de internet nunca apaga o login.
+  Future<String?> emailSalvo() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kEmail);
   }
 
   Future<bool> temSessao() async {
@@ -284,8 +302,14 @@ class ClienteIaFicha {
       });
       await _guardarSessao(json);
       return json['access_token'] as String?;
-    } on FormatException {
-      await _limparSessao();
+    } on FormatException catch (e) {
+      final msg = e.message.toLowerCase();
+      final recusado =
+          msg.contains('invalid') ||
+          msg.contains('expired') ||
+          msg.contains('revoked') ||
+          msg.contains('not found');
+      if (recusado) await _limparSessao();
       return null;
     }
   }
@@ -310,7 +334,7 @@ class ClienteIaFicha {
     final token = await _tokenValido();
     if (token == null || token.isEmpty) {
       throw const FormatException(
-        'Entra na conta da IA para reconstruir a ficha.',
+        'A tua conta ainda não entrou. Fecha e abre o Dabar para entrar uma vez.',
       );
     }
     final fronteira = 'dabar-${DateTime.now().microsecondsSinceEpoch}';

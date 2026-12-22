@@ -343,40 +343,54 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         body: FundoShema(
           seguroTopo: false,
           child: RolagemFlutuante(
-            deslocTopo: 6,
-            respiroTopo: 14,
+            // Setas e Hoje/data saíram do topo: ficam logo
+            // acima da barra inferior, esquerda na extremidade
+            // esquerda, direita na extremidade direita e a
+            // data centralizada com pequeno espaço (Cainã).
+            margem: 14,
+            deslocBase: 88,
+            // Sem topo próprio, o respiro compensa a casca
+            // (logo/perfil/configurações) para o símbolo não
+            // nascer atrás da logo.
+            respiroTopo: 72,
             folgaTopoInicial: 130,
-            folgaBaseInicial: deitado ? 66 : folgaBarraInferior,
-            topo: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            folgaBaseInicial: 170,
+            base: Row(
               children: [
                 _chipDia(
                   const Icon(Icons.chevron_left, size: 24),
                   tooltip: 'Dia anterior',
                   onTap: () => _mudarDia(-1),
                 ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: _chipDia(
-                    Text(
-                      _ehHoje ? 'Hoje' : l.dataFormatada,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: ShemaColors.douradoClaro,
+                Expanded(
+                  child: Center(
+                    child: _chipDia(
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: deitado ? 380 : 228,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _ehHoje ? 'Hoje' : l.dataFormatada,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: ShemaColors.douradoClaro,
+                            ),
+                          ),
+                        ),
                       ),
+                      tooltip: 'Voltar a hoje',
+                      onTap: _ehHoje
+                          ? null
+                          : () => setState(() {
+                              final hoje = DateTime.now();
+                              _data = DateTime(hoje.year, hoje.month, hoje.day);
+                            }),
                     ),
-                    tooltip: 'Voltar a hoje',
-                    onTap: _ehHoje
-                        ? null
-                        : () => setState(() {
-                            final hoje = DateTime.now();
-                            _data = DateTime(hoje.year, hoje.month, hoje.day);
-                          }),
                   ),
                 ),
-                const SizedBox(width: 10),
                 _chipDia(
                   const Icon(Icons.chevron_right, size: 24),
                   tooltip: 'Dia seguinte',
@@ -389,14 +403,9 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
               builder: (context, foto) {
                 final biblia = foto.data;
                 return ListView(
-                  // As leituras passam atrás dos botões do dia
-                  // e da barra inferior ao rolar.
-                  padding: EdgeInsets.fromLTRB(
-                    18,
-                    folgaTopo,
-                    18,
-                    deitado ? 66 : folgaBarraInferior,
-                  ),
+                  // As leituras passam atrás das setas/data e
+                  // da barra inferior ao rolar.
+                  padding: EdgeInsets.fromLTRB(18, folgaTopo, 18, folgaBase),
                   children: [
                     _cabecalho(l, deitado),
                     const SizedBox(height: 16),

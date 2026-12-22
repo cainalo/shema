@@ -1015,3 +1015,13 @@ int corFundoCanto(String cor) => switch (cor) {
   'Amarelo' => 0xFFF2D98C,
   _ => 0xFF2A2E3D,
 };
+
+/// Borda viva do card transparente, na cor do cartão do canto:
+/// fina, mas chamativa sobre a caverna (teste do Cainã).
+int corBordaCanto(String cor) => switch (cor) {
+  'Branco' => 0xFFF7F1E3,
+  'Azul' => 0xFF2E9BFF,
+  'Verde' => 0xFF57D977,
+  'Amarelo' => 0xFFFFB81F,
+  _ => 0xFFD8C491,
+};

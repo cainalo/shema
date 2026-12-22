@@ -478,7 +478,8 @@ void main() {
       expect(perfilVozPorId('clara').id, 'serena');
       expect(perfilVozPorId('jovem').id, 'serena');
       for (final perfil in perfisVoz) {
-        expect(perfil.tom, inInclusiveRange(0.85, 1.05), reason: perfil.id);
+        // Vozes profundas, sem distorcer.
+        expect(perfil.tom, inInclusiveRange(0.78, 0.95), reason: perfil.id);
       }
     });
 
@@ -547,10 +548,18 @@ void main() {
       expect(find.text('Terço guiado'), findsOneWidget);
       expect(find.text('Mistérios gozosos'), findsOneWidget);
       expect(find.text('Pai Nosso'), findsOneWidget);
+      // Lista de orações: cards transparentes (Cainã).
+      final cardsLista = tester
+          .widgetList<ShemaCard>(find.byType(ShemaCard))
+          .toList();
+      expect(cardsLista, isNotEmpty);
+      expect(cardsLista.every((c) => c.alpha == .26), isTrue);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('Ave Maria').first);
       await tester.pumpAndSettle();
+      // Dentro da oração: nenhum card atrás do texto (Cainã).
+      expect(find.byType(ShemaCard), findsNothing);
       expect(find.textContaining('cheia de graça'), findsOneWidget);
       await tester.tap(find.text('Latim'));
       await tester.pump();
@@ -748,7 +757,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('início do terço escolhe voz Serena ou Forte', (tester) async {
+    testWidgets('início do terço sem configurar voz, só no perfil', (
+      tester,
+    ) async {
       await aparelho(tester, const Size(390, 844));
       final store = ShemaStore();
       await tester.pumpWidget(
@@ -766,11 +777,11 @@ void main() {
       expect(find.byType(Cabecalho), findsNothing);
       expect(find.text('Terço guiado'), findsNothing);
       expect(find.byType(IconeNossaSenhoraAparecida), findsOneWidget);
-      expect(find.text('Serena'), findsOneWidget);
-      expect(find.text('Forte'), findsOneWidget);
-      await tester.tap(find.text('Forte'));
-      await tester.pump();
-      expect(store.perfil.vozPerfil, 'forte');
+      // Sem escolha de voz no terço: configurar é só no perfil.
+      expect(find.text('Serena'), findsNothing);
+      expect(find.text('Forte'), findsNothing);
+      expect(find.byIcon(Icons.record_voice_over), findsNothing);
+      expect(find.text('Recomeçar'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -973,8 +984,8 @@ void main() {
       );
       await tester.pump();
       expect(find.textContaining('2º mistério'), findsOneWidget);
-      // Voz do mistério e da Ave Maria: mesmo perfil, sem
-      // gravação alternando com voz do aparelho.
+      // Voz do mistério e da Ave Maria: mesmo perfil profundo;
+      // a Ave Maria sai na gravação boa do Forte.
       await tester.tap(find.text('Ouvir · Forte'));
       await tester.pump();
       await tester.tap(
@@ -987,7 +998,8 @@ void main() {
       await tester.pump();
       expect(voz.falas, hasLength(2));
       expect(voz.falas.every((f) => f.perfil == 'forte'), isTrue);
-      expect(voz.falas.every((f) => f.oracaoId == null), isTrue);
+      expect(voz.falas.first.oracaoId, isNull);
+      expect(voz.falas.last.oracaoId, 'ave-maria');
       // Voltar embaixo sai sem avançar a conta.
       final passoAntes = store.perfil.tercoPasso;
       await tester.tap(find.byIcon(Icons.arrow_back));
@@ -997,7 +1009,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('vozes só Serena e Forte, sem lista do aparelho', (tester) async {
+    testWidgets('vozes só Serena e Forte, sem lista do aparelho', (
+      tester,
+    ) async {
       await aparelho(tester, const Size(390, 844));
       final store = ShemaStore();
       final vozFalsa = _VozFalsa();
@@ -1011,6 +1025,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Serena'), findsOneWidget);
       expect(find.text('Forte'), findsOneWidget);
+      expect(find.text('Feminina profunda'), findsOneWidget);
+      expect(find.text('Masculina profunda'), findsOneWidget);
       await tester.tap(find.text('Forte'));
       await tester.pump();
       expect(store.perfil.vozPerfil, 'forte');

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'avisos.dart';
+import 'conta_dabar.dart';
+import 'ficha_ia.dart';
 import 'biblia.dart';
 import 'screens.dart';
 import 'sound.dart';
@@ -35,8 +37,11 @@ Future<void> main() async {
 }
 
 class ShemaApp extends StatefulWidget {
-  const ShemaApp({super.key, required this.store});
+  const ShemaApp({super.key, required this.store, this.clienteConta});
   final ShemaStore store;
+
+  /// Só para teste e print.
+  final ClienteIaFicha? clienteConta;
 
   @override
   State<ShemaApp> createState() => _ShemaAppState();
@@ -46,11 +51,17 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   final _mensageiro = GlobalKey<ScaffoldMessengerState>();
   final _navegador = GlobalKey<NavigatorState>();
   bool _entrou = false;
+  bool? _contaPronta;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Login único: confere a sessão salva enquanto a abertura
+    // está na tela; com sessão, entra direto sem pedir nada.
+    (widget.clienteConta ?? ClienteIaFicha()).temSessao().then((tem) {
+      if (mounted) setState(() => _contaPronta = tem);
+    });
     // Enquanto a abertura está na tela, adiantar a leitura da Bíblia
     // (1,4 MB comprimidos): a página dela abre pronta, sem pagar
     // descompressão e interpretação no meio do gesto lateral.
@@ -94,10 +105,23 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
       ),
       scaffoldMessengerKey: _mensageiro,
       navigatorKey: _navegador,
-      // Abertura em tela inteira com a ilustração do tempo; tocou, entrou.
-      home: _entrou
+      // Abertura em tela inteira com a ilustração do tempo; tocou,
+      // entrou. Na primeira vez cria a conta (login único, salvo
+      // permanente); depois abre direto, sem pedir de novo.
+      home: !_entrou
+          ? AberturaShema(aoEntrar: () => setState(() => _entrou = true))
+          : _contaPronta == null
+          ? const Scaffold(
+              body: FundoShema(
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            )
+          : _contaPronta!
           ? HomeScreen(store: widget.store)
-          : AberturaShema(aoEntrar: () => setState(() => _entrou = true)),
+          : ContaDabarScreen(
+              cliente: widget.clienteConta,
+              aoEntrar: () => setState(() => _contaPronta = true),
+            ),
     );
   }
 }

@@ -310,7 +310,12 @@ class _RolagemFlutuanteState extends State<RolagemFlutuante> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _medir());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Página nova nasce com cabeçalho e botões visíveis; o
+      // recolhimento é só da rolagem dela.
+      cabecalhoPaginaVisivel.value = true;
+      _medir();
+    });
   }
 
   @override
@@ -374,58 +379,74 @@ class _RolagemFlutuanteState extends State<RolagemFlutuante> {
               widget.deslocTopo +
               _alturaTopo! +
               widget.respiroTopo;
-    return Stack(
-      fit: StackFit.expand,
-      clipBehavior: Clip.none,
-      children: [
-        // A lista sobe até o topo da tela: os cards passam por
-        // trás do cabeçalho da página e da casca do app (logo,
-        // perfil, configurações), sempre visível.
-        Positioned(
-          left: 0,
-          right: 0,
-          top: -respiro.top,
-          bottom: 0,
-          child: DegradeRolagem(
-            child: widget.recortarAbaixoCabecalho
-                ? ValueListenableBuilder<bool>(
-                    valueListenable: cabecalhoPaginaVisivel,
-                    builder: (context, visivel, filho) => ClipRect(
-                      clipper: _RecorteTopo(
-                        visivel
-                            ? respiro.top +
-                                  widget.deslocTopo +
-                                  (_alturaTopo ?? 120) +
-                                  10
-                            : 0,
+    // O topo pode crescer depois da primeira medição (ex.: na
+    // Bíblia, o botão Continuar aparece quando o histórico
+    // carrega): sem remediar, a folga fica velha e a lista
+    // nasce por baixo dos botões (Buscar/Marcações/Histórico
+    // sobre Antigo Testamento/Gênesis). Qualquer mudança de
+    // tamanho do topo/base agenda nova medição.
+    return NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _medir());
+        return false;
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          // A lista sobe até o topo da tela: os cards passam por
+          // trás do cabeçalho da página e da casca do app (logo,
+          // perfil, configurações), sempre visível.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: -respiro.top,
+            bottom: 0,
+            child: DegradeRolagem(
+              child: widget.recortarAbaixoCabecalho
+                  ? ValueListenableBuilder<bool>(
+                      valueListenable: cabecalhoPaginaVisivel,
+                      builder: (context, visivel, filho) => ClipRect(
+                        clipper: _RecorteTopo(
+                          visivel
+                              ? respiro.top +
+                                    widget.deslocTopo +
+                                    (_alturaTopo ?? 120) +
+                                    10
+                              : 0,
+                        ),
+                        child: filho,
                       ),
-                      child: filho,
-                    ),
-                    child: widget.builder(context, folgaTopo, folgaBase),
-                  )
-                : widget.builder(context, folgaTopo, folgaBase),
-          ),
-        ),
-        if (widget.topo != null)
-          Positioned(
-            left: widget.margem,
-            right: widget.margem,
-            top: respiro.top + widget.deslocTopo,
-            child: CabecalhoQueRecolhe(
-              child: KeyedSubtree(key: _chaveTopo, child: widget.topo!),
+                      child: widget.builder(context, folgaTopo, folgaBase),
+                    )
+                  : widget.builder(context, folgaTopo, folgaBase),
             ),
           ),
-        if (widget.base != null)
-          Positioned(
-            left: widget.margem,
-            right: widget.margem,
-            bottom: widget.deslocBase,
-            child: CabecalhoQueRecolhe(
-              paraBaixo: true,
-              child: KeyedSubtree(key: _chaveBase, child: widget.base!),
+          if (widget.topo != null)
+            Positioned(
+              left: widget.margem,
+              right: widget.margem,
+              top: respiro.top + widget.deslocTopo,
+              child: CabecalhoQueRecolhe(
+                child: SizeChangedLayoutNotifier(
+                  child: KeyedSubtree(key: _chaveTopo, child: widget.topo!),
+                ),
+              ),
             ),
-          ),
-      ],
+          if (widget.base != null)
+            Positioned(
+              left: widget.margem,
+              right: widget.margem,
+              bottom: widget.deslocBase,
+              child: CabecalhoQueRecolhe(
+                paraBaixo: true,
+                child: SizeChangedLayoutNotifier(
+                  child: KeyedSubtree(key: _chaveBase, child: widget.base!),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -685,10 +706,15 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: estiloLimpoAtivo
-          ? ShemaColors.superficieLimpa
+          ? Colors.white.withValues(alpha: .06)
           : ShemaColors.superficie.withValues(alpha: .55),
       hintStyle: const TextStyle(color: ShemaColors.areia),
       labelStyle: const TextStyle(color: ShemaColors.areia),
+      floatingLabelStyle: const TextStyle(
+        color: ShemaColors.douradoClaro,
+        fontWeight: FontWeight.w800,
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
       // Campo de vidro: sem borda, só o preenchimento translúcido.
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
@@ -706,17 +732,41 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     dialogTheme: DialogThemeData(
       backgroundColor: estiloLimpoAtivo
           ? ShemaColors.superficieLimpa
-          : ShemaColors.superficie.withValues(alpha: .92),
+          : ShemaColors.superficie.withValues(alpha: .96),
       surfaceTintColor: Colors.transparent,
-      elevation: 18,
-      shadowColor: const Color(0x99000000),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      titleTextStyle: estiloTitulo(24),
+      elevation: 24,
+      shadowColor: const Color(0xB3000000),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      titleTextStyle: estiloTitulo(25),
       contentTextStyle: const TextStyle(
         fontFamily: 'Roboto',
         color: ShemaColors.marfim,
         fontSize: 16,
-        height: 1.35,
+        height: 1.45,
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: ShemaColors.dourado,
+        foregroundColor: ShemaColors.tinta,
+        elevation: 6,
+        shadowColor: ShemaColors.dourado.withValues(alpha: .45),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        textStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 16,
+          fontWeight: FontWeight.w900,
+        ),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
@@ -806,6 +856,8 @@ BoxDecoration decoracaoVidro({
   double? alphaBase,
   bool sombra = true,
   double elevacao = 1,
+  Color? bordaCor,
+  double bordaLargura = 1.4,
 }) {
   if (estiloLimpoAtivo) {
     // Flutuante relativamente transparente (Cainã, 2026-12-21):
@@ -821,6 +873,8 @@ BoxDecoration decoracaoVidro({
       sombra: sombra,
       elevacao: elevacao,
       alpha: alfa,
+      bordaCor: bordaCor,
+      bordaLargura: bordaLargura,
     );
   }
   final clara = cor.computeLuminance() > 0.32;
@@ -838,6 +892,9 @@ BoxDecoration decoracaoVidro({
       ],
       stops: const [0, .45, 1],
     ),
+    border: bordaCor == null
+        ? null
+        : Border.all(color: bordaCor, width: bordaLargura),
     boxShadow: sombra ? sombrasFlutuantes(cor, elevacao: elevacao) : null,
   );
 }
@@ -852,6 +909,8 @@ BoxDecoration decoracaoLimpa({
   bool sombra = true,
   double elevacao = 1,
   double? alpha,
+  Color? bordaCor,
+  double bordaLargura = 1.4,
 }) {
   final hsl = HSLColor.fromColor(cor);
   final viva =
@@ -863,7 +922,11 @@ BoxDecoration decoracaoLimpa({
   return BoxDecoration(
     borderRadius: raio,
     color: alpha == null ? fundo : fundo.withValues(alpha: alpha),
-    border: viva ? null : Border.all(color: ShemaColors.bordaLimpa, width: 1),
+    border: bordaCor != null
+        ? Border.all(color: bordaCor, width: bordaLargura)
+        : viva
+        ? null
+        : Border.all(color: ShemaColors.bordaLimpa, width: 1),
     boxShadow: sombra ? sombrasFlutuantes(cor, elevacao: elevacao) : null,
   );
 }
@@ -894,6 +957,8 @@ class Vidro extends StatelessWidget {
     this.alphaTopo,
     this.alphaBase,
     this.elevacao = 1,
+    this.bordaCor,
+    this.bordaLargura = 1.4,
   });
 
   final Widget child;
@@ -905,6 +970,8 @@ class Vidro extends StatelessWidget {
   final double? alphaTopo;
   final double? alphaBase;
   final double elevacao;
+  final Color? bordaCor;
+  final double bordaLargura;
 
   @override
   Widget build(BuildContext context) {
@@ -923,6 +990,8 @@ class Vidro extends StatelessWidget {
               : alphaTopo == null
               ? null
               : ((alphaTopo! + (alphaBase ?? alphaTopo!)) / 2).clamp(0.0, 1.0),
+          bordaCor: bordaCor,
+          bordaLargura: bordaLargura,
         ),
         child: child,
       );
@@ -960,6 +1029,8 @@ class Vidro extends StatelessWidget {
         alphaTopo: alphaTopo,
         alphaBase: alphaBase,
         sombra: false,
+        bordaCor: bordaCor,
+        bordaLargura: bordaLargura,
       ),
       child: child,
     );
@@ -1000,6 +1071,8 @@ class ShemaCard extends StatelessWidget {
     this.rotacao = 0,
     this.alpha,
     this.elevacao = 1,
+    this.bordaCor,
+    this.bordaLargura = 1.4,
   });
 
   final Widget child;
@@ -1011,6 +1084,8 @@ class ShemaCard extends StatelessWidget {
   /// Transparência do fundo (0–1); nulo = padrão do vidro.
   final double? alpha;
   final double elevacao;
+  final Color? bordaCor;
+  final double bordaLargura;
 
   @override
   Widget build(BuildContext context) {
@@ -1032,6 +1107,8 @@ class ShemaCard extends StatelessWidget {
           alphaTopo: alpha,
           alphaBase: alpha == null ? null : (alpha! * .8).clamp(0.0, 1.0),
           elevacao: elevacao,
+          bordaCor: bordaCor,
+          bordaLargura: bordaLargura,
           child: child,
         );
         return limites.hasBoundedHeight
@@ -1085,6 +1162,8 @@ class BotaoPrincipal extends StatefulWidget {
     this.cor = ShemaColors.tijolo,
     this.icone,
     this.altura = 62,
+    this.selecionado = false,
+    this.compacto = false,
   });
 
   final String texto;
@@ -1092,6 +1171,14 @@ class BotaoPrincipal extends StatefulWidget {
   final Color cor;
   final IconData? icone;
   final double altura;
+
+  /// Botão normal escolhido entre opções: continua sólido na
+  /// própria cor, só ganha o fio claro de seleção.
+  final bool selecionado;
+
+  /// Três botões lado a lado: ícone e texto um fio menores
+  /// para os rótulos caberem no mesmo tamanho.
+  final bool compacto;
 
   @override
   State<BotaoPrincipal> createState() => _BotaoPrincipalState();
@@ -1136,14 +1223,22 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
                 alphaTopo: ativo ? .96 : .45,
                 alphaBase: ativo ? .88 : .38,
                 elevacao: _pressionado ? .45 : 1,
+                bordaCor: widget.selecionado ? ShemaColors.marfim : null,
+                bordaLargura: 2,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.compacto ? 6 : 10,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (widget.icone != null) ...[
-                    Icon(widget.icone, color: frente, size: 25),
-                    const SizedBox(width: 10),
+                    Icon(
+                      widget.icone,
+                      color: frente,
+                      size: widget.compacto ? 18 : 25,
+                    ),
+                    SizedBox(width: widget.compacto ? 4 : 10),
                   ],
                   Flexible(
                     child: FittedBox(
@@ -1154,7 +1249,7 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: frente,
-                          fontSize: 18,
+                          fontSize: widget.compacto ? 13.5 : 18,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.2,
                         ),
@@ -1169,6 +1264,225 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
       ),
     );
   }
+}
+
+/// Modal padrão do Dabar: folha escura flutuante, medalhão dourado,
+/// título centrado e respiro de verdade entre texto, campos e ações.
+/// Substitui o AlertDialog cru do Material nos diálogos do app —
+/// nada de rótulo colado no texto nem botão roxo padrão.
+class ModalDabar extends StatelessWidget {
+  const ModalDabar({
+    super.key,
+    required this.titulo,
+    this.icone,
+    this.corIcone = ShemaColors.dourado,
+    this.conteudo,
+    this.acoes = const [],
+    this.larguraMaxima = 440,
+  });
+
+  final String titulo;
+  final IconData? icone;
+  final Color corIcone;
+  final Widget? conteudo;
+  final List<Widget> acoes;
+  final double larguraMaxima;
+
+  @override
+  Widget build(BuildContext context) {
+    final teclado = MediaQuery.viewInsetsOf(context).bottom;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.fromLTRB(20, 24, 20, 24 + teclado * 0.35),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: larguraMaxima),
+        child: Vidro(
+          cor: Color.lerp(ShemaColors.superficieLimpa, corIcone, 0.07)!,
+          raio: BorderRadius.circular(30),
+          alphaTopo: 0.98,
+          alphaBase: 0.94,
+          elevacao: 1.5,
+          padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (icone != null) ...[
+                    Center(
+                      child: Container(
+                        width: 62,
+                        height: 62,
+                        decoration: decoracaoVidro(
+                          cor: corIcone,
+                          raio: BorderRadius.circular(999),
+                          alphaTopo: .97,
+                          alphaBase: .88,
+                          elevacao: .8,
+                        ),
+                        child: Icon(
+                          icone,
+                          size: 31,
+                          color: corTextoSobre(corIcone),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  Text(
+                    titulo,
+                    textAlign: TextAlign.center,
+                    style: estiloTitulo(26),
+                  ),
+                  if (conteudo != null) ...[
+                    const SizedBox(height: 18),
+                    conteudo!,
+                  ],
+                  if (acoes.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    ...acoes,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Campo do Dabar com o rótulo **acima** da caixa, nunca flutuando
+/// sobre o texto: rótulo, respiro, caixa alta com ícone e dica
+/// dentro. É o campo dos modais (Conta da IA e afins).
+class CampoDabar extends StatelessWidget {
+  const CampoDabar({
+    super.key,
+    required this.rotulo,
+    required this.controller,
+    this.dica,
+    this.icone,
+    this.obscuro = false,
+    this.teclado,
+    this.autofillHints,
+    this.autofocus = false,
+    this.maxLength,
+    this.acaoFinal,
+    this.aoEnviar,
+    this.aoMudar,
+  });
+
+  final String rotulo;
+  final TextEditingController controller;
+  final String? dica;
+  final IconData? icone;
+  final bool obscuro;
+  final TextInputType? teclado;
+  final List<String>? autofillHints;
+  final bool autofocus;
+  final int? maxLength;
+  final Widget? acaoFinal;
+  final ValueChanged<String>? aoEnviar;
+  final ValueChanged<String>? aoMudar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            rotulo,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              letterSpacing: .4,
+              color: ShemaColors.douradoClaro,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          obscureText: obscuro,
+          keyboardType: teclado,
+          autofillHints: autofillHints,
+          autofocus: autofocus,
+          maxLength: maxLength,
+          textInputAction: aoEnviar == null
+              ? TextInputAction.next
+              : TextInputAction.done,
+          onSubmitted: aoEnviar,
+          onChanged: aoMudar,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            color: ShemaColors.marfim,
+          ),
+          decoration: InputDecoration(
+            hintText: dica,
+            counterText: '',
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: .06),
+            prefixIcon: icone == null
+                ? null
+                : Icon(icone, color: ShemaColors.areia, size: 22),
+            suffixIcon: acaoFinal,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 17,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: const BorderSide(
+                color: ShemaColors.dourado,
+                width: 1.6,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Botão secundário de modal: texto claro, sem fundo, altura de toque.
+class BotaoModalTexto extends StatelessWidget {
+  const BotaoModalTexto({
+    super.key,
+    required this.texto,
+    required this.onPressed,
+  });
+  final String texto;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onPressed,
+    style: TextButton.styleFrom(
+      foregroundColor: ShemaColors.areia,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      textStyle: const TextStyle(
+        fontFamily: 'Roboto',
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+    child: Text(texto),
+  );
 }
 
 /// Símbolo do Dabar — ver marca.dart (sol nascente no arco).

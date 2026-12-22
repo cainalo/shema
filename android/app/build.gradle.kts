@@ -99,3 +99,35 @@ dependencies {
 flutter {
     source = "../.."
 }
+
+// Ícone do launcher (opção 1, dalet na caverna): os PNG viajam
+// como texto base64 em icon-b64/ (o envio ao GitHub é só de texto)
+// e são materializados aqui antes de qualquer build, incluindo o
+// foreground do adaptive icon e os mipmaps legados.
+val decodificarIconeDabar = tasks.register("decodificarIconeDabar") {
+    doLast {
+        val origem = layout.projectDirectory.dir("icon-b64").asFile
+        val res = layout.projectDirectory.dir("src/main/res").asFile
+        val arquivos = mapOf(
+            "ic_launcher-mdpi.b64" to "mipmap-mdpi/ic_launcher.png",
+            "ic_launcher-hdpi.b64" to "mipmap-hdpi/ic_launcher.png",
+            "ic_launcher-xhdpi.b64" to "mipmap-xhdpi/ic_launcher.png",
+            "ic_launcher-xxhdpi.b64" to "mipmap-xxhdpi/ic_launcher.png",
+            "ic_launcher-xxxhdpi.b64" to "mipmap-xxxhdpi/ic_launcher.png",
+            "ic_launcher_foreground.b64" to
+                "drawable-nodpi/ic_launcher_foreground_new.png"
+        )
+        arquivos.forEach { (nome, destinoRelativo) ->
+            val texto = origem.resolve(nome).readText()
+                .replace("\\s".toRegex(), "")
+            val destino = res.resolve(destinoRelativo)
+            destino.parentFile.mkdirs()
+            destino.writeBytes(java.util.Base64.getDecoder().decode(texto))
+        }
+    }
+}
+tasks.configureEach {
+    if (name == "preBuild") {
+        dependsOn(decodificarIconeDabar)
+    }
+}

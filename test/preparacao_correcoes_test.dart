@@ -192,7 +192,9 @@ void main() {
     expect(find.text('A cabana dos pastores'), findsOneWidget);
     expect(find.text('Branco · Pré-catecumenato'), findsOneWidget);
     expect(find.text('Gravar'), findsOneWidget);
-    expect(find.text('Escanear minha ficha'), findsOneWidget);
+    expect(find.text('Escanear minha ficha'), findsNothing);
+    expect(find.text('Minha ficha'), findsNothing);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(find.text('Letra oficial'), findsNothing);
     expect(find.text('App Ressuscitou'), findsNothing);
     // Só a gravação deste canto aparece, para ouvir.

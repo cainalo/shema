@@ -131,6 +131,31 @@ void main() {
       expect(find.textContaining('Lc 1,39-45'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+    testWidgets('setas e Hoje acima da barra inferior, nas extremidades', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final store = ShemaStore();
+      await store.carregar();
+      await tester.pumpWidget(MaterialApp(home: LiturgiaScreen(store: store)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final esquerda = tester.getRect(find.byIcon(Icons.chevron_left));
+      final direita = tester.getRect(find.byIcon(Icons.chevron_right));
+      final hoje = tester.getRect(find.text('Hoje'));
+      // Logo acima da barra inferior (que ocupa até ~80px da base),
+      // esquerda/direita nas extremidades e Hoje centralizado.
+      expect(esquerda.bottom, lessThan(844 - 80));
+      expect(esquerda.bottom, greaterThan(844 - 140));
+      expect(esquerda.left, lessThan(40));
+      expect(direita.right, greaterThan(350));
+      expect(hoje.center.dx, closeTo(195, 2));
+      expect(hoje.center.dy, closeTo(esquerda.center.dy, 2));
+      expect(tester.takeException(), isNull);
+    });
   });
 
   test('todo domingo tem primeira, salmo, segunda e Evangelho', () {

@@ -178,9 +178,9 @@ void main() {
     await foto('01-foto-tratada.png');
     await tester.tap(find.text('Digital'));
     await foto('02-reconstruida.png');
-    await tester.tap(find.text('Versos'));
+    await tester.tap(find.text('Transcrita'));
     await foto('03-versos.png');
-    await tester.tap(find.text('Ficha'));
+    await tester.tap(find.text('Escaneada'));
     await tester.pump();
     await tester.tap(find.text('Reconstruir com IA'));
     await tester.runAsync(

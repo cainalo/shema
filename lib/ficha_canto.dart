@@ -30,6 +30,7 @@ import 'ficha_ia.dart';
 import 'theme.dart';
 
 export 'ficha_digital.dart';
+export 'ficha_ia.dart' show ReconstrutorIa, ResultadoIaFicha;
 
 // ---------------------------------------------------------------------------
 // Guardado só no aparelho
@@ -159,6 +160,34 @@ Future<FichaGuardada> guardarFicha(
     texto: texto,
     digital: digital,
   );
+}
+
+/// Salva uma correção manual da frase **só no aparelho**, sem
+/// chamar a IA de novo: editar a Digital regenera os Versos e
+/// editar os Versos reaplica o texto na Digital preservando
+/// notas e S./A. A foto tratada fica como está.
+Future<FichaGuardada> salvarCorrecaoFicha({
+  required String nomeCanto,
+  required FichaGuardada atual,
+  FichaDigital? digitalEditada,
+  String? versosEditados,
+  Directory? base,
+}) async {
+  var digital = atual.digital;
+  var texto = atual.texto;
+  if (digitalEditada != null) {
+    digital = digitalEditada;
+    texto = transcricaoDaFichaDigital(digitalEditada);
+  } else if (versosEditados != null) {
+    texto = versosEditados.trim();
+    if (digital != null) {
+      digital = aplicarTranscricaoEditada(digital, texto);
+    }
+  }
+  final bytes =
+      atual.imagemBytes ??
+      (atual.imagem == null ? null : await atual.imagem!.readAsBytes());
+  return guardarFicha(nomeCanto, bytes, texto, base, digital);
 }
 
 Future<void> apagarFicha(String nomeCanto, [Directory? base]) async {
@@ -2910,100 +2939,6 @@ Future<Uint8List?> _escolherFoto(bool camera) async {
 Color _corPapelFicha(CantoCaminho canto) =>
     Color.lerp(Color(corFundoCanto(canto.cor)), Colors.white, 0.55)!;
 
-/// Conta da IA (Supabase do Shemá IA no Lovable): entrar ou criar.
-/// A foto tratada só sai do aparelho depois disso, com aviso de
-/// internet/créditos. "Agora não" mantém só a ficha tratada salva.
-Future<bool> _dialogoContaIa(
-  BuildContext context,
-  ClienteIaFicha cliente,
-) async {
-  final email = TextEditingController();
-  final senha = TextEditingController();
-  var criar = false;
-  var ocupado = false;
-  var erro = '';
-  final entrou = await showDialog<bool>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
-        title: Text(
-          criar ? 'Criar conta da IA' : 'Conta da IA',
-          style: const TextStyle(
-            fontFamily: 'Roboto',
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'A foto tratada vai para a IA reconstruir. '
-              'Precisa de internet e consome créditos.',
-              textAlign: TextAlign.justify,
-            ),
-            TextField(
-              controller: email,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'E-mail'),
-            ),
-            TextField(
-              controller: senha,
-              obscureText: true,
-              autofillHints: const [AutofillHints.password],
-              decoration: const InputDecoration(labelText: 'Senha'),
-            ),
-            if (erro.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(erro, textAlign: TextAlign.justify),
-            ],
-            TextButton(
-              onPressed: ocupado
-                  ? null
-                  : () => setState(() {
-                      criar = !criar;
-                      erro = '';
-                    }),
-              child: Text(criar ? 'Já tenho conta' : 'Ainda não tenho conta'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: ocupado ? null : () => Navigator.pop(context, false),
-            child: const Text('Agora não'),
-          ),
-          FilledButton(
-            onPressed: ocupado
-                ? null
-                : () async {
-                    setState(() {
-                      ocupado = true;
-                      erro = '';
-                    });
-                    try {
-                      if (criar) {
-                        await cliente.criarConta(email.text, senha.text);
-                      } else {
-                        await cliente.entrar(email.text, senha.text);
-                      }
-                      if (context.mounted) Navigator.pop(context, true);
-                    } on FormatException catch (e) {
-                      setState(() {
-                        ocupado = false;
-                        erro = e.message;
-                      });
-                    }
-                  },
-            child: Text(ocupado ? 'Entrando…' : (criar ? 'Criar' : 'Entrar')),
-          ),
-        ],
-      ),
-    ),
-  );
-  return entrou ?? false;
-}
-
 /// Reconstrói em cima da imagem JÁ tratada/salva e guarda foto +
 /// digital + versos juntos. Devolve null se ele disser "agora não".
 Future<FichaGuardada?> _reconstruirComIa({
@@ -3015,10 +2950,12 @@ Future<FichaGuardada?> _reconstruirComIa({
   void Function(String status)? aoStatus,
 }) async {
   final cliente = ClienteIaFicha();
+  // Login único na entrada do app: a ficha nunca pede conta.
+  // Sem sessão salva, avisa para fechar e abrir o Dabar uma vez.
   if (reconstrutorIa == null && !await cliente.temSessao()) {
-    if (!context.mounted) return null;
-    final entrou = await _dialogoContaIa(context, cliente);
-    if (!entrou) return null;
+    throw const FormatException(
+      'A tua conta ainda não entrou. Fecha e abre o Dabar para entrar uma vez.',
+    );
   }
   final reconstruir = reconstrutorIa ?? cliente.reconstruir;
   final resultado = await reconstruir(imagemTratada, aoStatus: aoStatus);
@@ -3031,7 +2968,7 @@ Future<FichaGuardada?> _reconstruirComIa({
   );
 }
 
-class FichaCantoScreen extends StatefulWidget {
+class FichaCantoScreen extends StatelessWidget {
   const FichaCantoScreen({
     super.key,
     required this.canto,
@@ -3043,38 +2980,118 @@ class FichaCantoScreen extends StatefulWidget {
   });
   final CantoCaminho canto;
   final ReconstrutorIa? reconstrutorIa;
-
-  /// Só para teste e print.
   final Directory? base;
   final SeletorFotoFicha? seletorFoto;
   final TranscritorFicha? transcritor;
   final AnalisadorFicha? analisador;
 
   @override
-  State<FichaCantoScreen> createState() => _FichaCantoScreenState();
+  Widget build(BuildContext context) => FichaCantoPainel(
+    canto: canto,
+    base: base,
+    seletorFoto: seletorFoto,
+    transcritor: transcritor,
+    analisador: analisador,
+    reconstrutorIa: reconstrutorIa,
+  );
 }
 
-class _FichaCantoScreenState extends State<FichaCantoScreen> {
+/// Painel da ficha na página do canto: as três versões —
+/// Escaneada, Digital e Transcrita — trocando ao arrastar para o
+/// lado, como as páginas iniciais, com três ícones embaixo.
+/// Embutido, sem botões
+/// próprios: as ações vivem nas configurações da página do canto
+/// (escanear de novo, editar o escaneado, galeria, IA, corrigir,
+/// apagar), chamadas pelos métodos públicos do estado.
+class FichaCantoPainel extends StatefulWidget {
+  const FichaCantoPainel({
+    super.key,
+    required this.canto,
+    this.base,
+    this.seletorFoto,
+    this.transcritor,
+    this.analisador,
+    this.reconstrutorIa,
+    this.embutido = false,
+    this.fichaInicial,
+    this.aoMudar,
+    this.topo,
+    this.rodape,
+  });
+  final CantoCaminho canto;
+  final ReconstrutorIa? reconstrutorIa;
+  final Directory? base;
+  final SeletorFotoFicha? seletorFoto;
+  final TranscritorFicha? transcritor;
+  final AnalisadorFicha? analisador;
+  final bool embutido;
+  final FichaGuardada? fichaInicial;
+  final ValueChanged<FichaGuardada?>? aoMudar;
+
+  /// Cabeçalho e rodapé da página do canto: flutuam sobre a
+  /// ficha, que atravessa a tela inteira e rola por baixo
+  /// deles, como na lista de cantos, nos livros da Bíblia e
+  /// na Liturgia Diária.
+  final Widget? topo;
+  final Widget? rodape;
+
+  @override
+  State<FichaCantoPainel> createState() => FichaCantoPainelState();
+}
+
+class FichaCantoPainelState extends State<FichaCantoPainel> {
   FichaGuardada? _ficha;
   bool _carregando = true;
   bool _ocupado = false;
-  int _aba = 0; // 0 foto tratada, 1 reconstruída, 2 versos
+  int _aba = 0; // 0 escaneada, 1 digital, 2 transcrita
+  FichaGuardada? get fichaAtual => _ficha;
+  int get abaAtual => _aba;
   String _statusIa = '';
+  final _paginas = PageController();
+  final _zoomFoto = TransformationController();
+  bool _fotoAmpliada = false;
+
+  @override
+  void dispose() {
+    _paginas.dispose();
+    _zoomFoto.dispose();
+    super.dispose();
+  }
+
+  void _irParaAba(int aba) {
+    if (_aba != aba) setState(() => _aba = aba);
+    if (_paginas.hasClients) {
+      _paginas.animateToPage(
+        aba,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _recarregar();
+    if (widget.fichaInicial != null) {
+      _ficha = widget.fichaInicial;
+      _carregando = false;
+    } else {
+      _recarregar();
+    }
+  }
+
+  void _definirFicha(FichaGuardada? ficha) {
+    if (!mounted) return;
+    setState(() {
+      _ficha = ficha;
+      _carregando = false;
+    });
+    widget.aoMudar?.call(ficha);
   }
 
   Future<void> _recarregar() async {
     final ficha = await carregarFicha(widget.canto.nome, widget.base);
-    if (mounted) {
-      setState(() {
-        _ficha = ficha;
-        _carregando = false;
-      });
-    }
+    _definirFicha(ficha);
   }
 
   Future<void> _escanear(bool camera) async {
@@ -3118,7 +3135,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
           ),
         ),
       );
-      if (guardada != null && mounted) setState(() => _ficha = guardada);
+      if (guardada != null) _definirFicha(guardada);
     } catch (_) {
       if (mounted) _aviso('Não consegui abrir a foto. Tenta de novo.');
     } finally {
@@ -3150,10 +3167,8 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
       );
       if (!mounted) return;
       if (guardada != null) {
-        setState(() {
-          _ficha = guardada;
-          _aba = 1;
-        });
+        _definirFicha(guardada);
+        _irParaAba(1);
       } else {
         _aviso('Ficha tratada salva, sem reconstrução por enquanto.');
       }
@@ -3173,51 +3188,97 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
     }
   }
 
+  /// Corrige a frase errada na mão, sem reenviar para a IA:
+  /// na Digital edita título/notas/versos; nos Versos edita o
+  /// poema. Salva só no aparelho e sincroniza a outra aba.
+  Future<void> _corrigirFrase() async {
+    final ficha = _ficha;
+    if (_ocupado || ficha == null) return;
+    FichaGuardada? corrigida;
+    if (_aba == 1 && ficha.digital != null) {
+      final editada = await Navigator.of(context).push<FichaDigital>(
+        MaterialPageRoute<FichaDigital>(
+          builder: (_) => _EditorFichaDigitalScreen(ficha: ficha.digital!),
+        ),
+      );
+      if (editada == null || !mounted) return;
+      corrigida = await salvarCorrecaoFicha(
+        nomeCanto: widget.canto.nome,
+        atual: ficha,
+        digitalEditada: editada,
+        base: widget.base,
+      );
+    } else if (_aba == 2 && ficha.texto.trim().isNotEmpty) {
+      final editados = await Navigator.of(context).push<String>(
+        MaterialPageRoute<String>(
+          builder: (_) => _EditorVersosScreen(texto: ficha.texto),
+        ),
+      );
+      if (editados == null || editados.trim().isEmpty || !mounted) return;
+      corrigida = await salvarCorrecaoFicha(
+        nomeCanto: widget.canto.nome,
+        atual: ficha,
+        versosEditados: editados,
+        base: widget.base,
+      );
+    }
+    if (corrigida != null && mounted) {
+      _definirFicha(corrigida);
+      _aviso('Correção salva neste celular.');
+    }
+  }
+
+  // Ações das configurações da página do canto.
+  Future<void> escanearDeNovo() => _escanear(true);
+  Future<void> escolherDaGaleria() => _escanear(false);
+  Future<void> reconstruirComIa() => _reconstruir();
+  Future<void> corrigirFrase() async {
+    if (_aba == 0) {
+      _irParaAba(_ficha?.digital != null ? 1 : 2);
+    }
+    await _corrigirFrase();
+  }
+
+  Future<void> apagar() async {
+    await apagarFicha(widget.canto.nome, widget.base);
+    _definirFicha(null);
+  }
+
+  /// Editar o escaneado: volta aos cantos sobre a foto tratada e
+  /// salva a edição sem reenviar para a IA, mantendo Digital e
+  /// Transcrita como estão.
+  Future<void> editarEscaneado() async {
+    final ficha = _ficha;
+    final bytes = ficha?.imagemBytes;
+    if (_ocupado || ficha == null || bytes == null) return;
+    final guardada = await Navigator.of(context).push<FichaGuardada>(
+      MaterialPageRoute<FichaGuardada>(
+        builder: (_) => _RecorteFichaScreen(
+          canto: widget.canto,
+          bytesFoto: bytes,
+          base: widget.base,
+          fichaExistente: ficha,
+        ),
+      ),
+    );
+    if (guardada != null) {
+      _definirFicha(guardada);
+      _irParaAba(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ficha = _ficha;
-    final deitado = MediaQuery.orientationOf(context) == Orientation.landscape;
-    final areaFicha = _carregando
-        ? const Center(child: CircularProgressIndicator())
-        : ficha == null
-        ? Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.document_scanner,
-                size: 84,
-                color: ShemaColors.douradoClaro,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Escaneia a tua ficha',
-                textAlign: TextAlign.center,
-                style: estiloTitulo(28),
-              ),
-            ],
-          )
-        : _aba == 1 && ficha.digital != null
-        ? Center(
-            child: FichaDigitalView(
-              ficha: ficha.digital!,
-              zoom: true,
-              corPapel: _corPapelFicha(widget.canto),
-            ),
-          )
-        : _aba == 2 && ficha.texto.trim().isNotEmpty
-        ? SingleChildScrollView(
-            child: SelectableText(
-              ficha.texto,
-              textAlign: TextAlign.justify,
-              style: const TextStyle(
-                fontSize: 19,
-                height: 1.55,
-                color: Colors.white,
-              ),
-            ),
-          )
-        : ficha.imagem != null
-        ? Container(
+    final temVersoes =
+        ficha != null &&
+        (ficha.digital != null || ficha.texto.trim().isNotEmpty);
+    Widget paginaEscaneada(double folgaTopo, double folgaBase) {
+      final respiro = EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase);
+      if (ficha!.imagem != null) {
+        return Padding(
+          padding: respiro,
+          child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               boxShadow: sombrasFlutuantes(ShemaColors.dourado),
@@ -3225,8 +3286,18 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: InteractiveViewer(
+                transformationController: _zoomFoto,
                 minScale: 1,
                 maxScale: 5,
+                // Sem ampliar, arrastar troca a versão; ampliada,
+                // arrastar move a foto.
+                panEnabled: _fotoAmpliada,
+                onInteractionUpdate: (_) {
+                  final ampliada = _zoomFoto.value.getMaxScaleOnAxis() > 1.01;
+                  if (ampliada != _fotoAmpliada) {
+                    setState(() => _fotoAmpliada = ampliada);
+                  }
+                },
                 child: ficha.imagemBytes != null
                     ? Image.memory(
                         ficha.imagemBytes!,
@@ -3242,40 +3313,163 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                       ),
               ),
             ),
-          )
-        : ficha.digital != null
-        // Ficha guardada pela versão anterior, ainda sem foto:
-        // continua visível até ele escanear de novo.
-        ? Center(
+          ),
+        );
+      }
+      if (ficha.digital != null) {
+        // Ficha guardada pela versão anterior, ainda sem foto.
+        return Padding(
+          padding: respiro,
+          child: Center(
             child: FichaDigitalView(
               ficha: ficha.digital!,
               zoom: true,
               corPapel: _corPapelFicha(widget.canto),
             ),
-          )
-        : const SizedBox.shrink();
-    final botoes = <Widget>[
-      if (ficha?.digital != null ||
-          (ficha?.texto.trim().isNotEmpty ?? false)) ...[
-        Row(
+          ),
+        );
+      }
+      return const SizedBox.shrink();
+    }
+
+    Widget semVersao(
+      IconData icone,
+      String texto,
+      double folgaTopo,
+      double folgaBase,
+    ) => Padding(
+      padding: EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (final (i, rotulo) in [
-              (0, 'Ficha'),
-              (1, 'Digital'),
-              (2, 'Versos'),
-            ])
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    label: Text(rotulo),
+            Icon(icone, size: 72, color: ShemaColors.areia),
+            const SizedBox(height: 14),
+            Text(texto, textAlign: TextAlign.center, style: estiloTitulo(24)),
+          ],
+        ),
+      ),
+    );
+
+    // A área atravessa a tela inteira: as folgas só posicionam
+    // o começo e o fim do conteúdo; ao rolar, a transcrita
+    // passa por baixo do cabeçalho e dos botões flutuantes.
+    Widget areaFicha(double folgaTopo, double folgaBase) => _carregando
+        ? const SizedBox.shrink()
+        : ficha == null
+        ? Padding(
+            padding: EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.document_scanner,
+                  size: 84,
+                  color: ShemaColors.douradoClaro,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Escaneia a tua ficha',
+                  textAlign: TextAlign.center,
+                  style: estiloTitulo(28),
+                ),
+              ],
+            ),
+          )
+        : !temVersoes
+        ? paginaEscaneada(folgaTopo, folgaBase)
+        : PageView(
+            controller: _paginas,
+            allowImplicitScrolling: true,
+            onPageChanged: (pagina) {
+              if (_aba != pagina) setState(() => _aba = pagina);
+            },
+            children: [
+              paginaEscaneada(folgaTopo, folgaBase),
+              ficha.digital != null
+                  ? Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        folgaTopo,
+                        20,
+                        folgaBase,
+                      ),
+                      child: Center(
+                        child: FichaDigitalView(
+                          ficha: ficha.digital!,
+                          zoom: true,
+                          corPapel: _corPapelFicha(widget.canto),
+                        ),
+                      ),
+                    )
+                  : semVersao(
+                      Icons.auto_awesome,
+                      'Sem digital',
+                      folgaTopo,
+                      folgaBase,
+                    ),
+              ficha.texto.trim().isNotEmpty
+                  ? VersosEstilizados(
+                      ficha: ficha,
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        folgaTopo,
+                        20,
+                        folgaBase,
+                      ),
+                    )
+                  : semVersao(
+                      Icons.text_snippet,
+                      'Sem transcrita',
+                      folgaTopo,
+                      folgaBase,
+                    ),
+            ],
+          );
+
+    // Três botões normais do app embaixo, acima do Gravar da
+    // página do canto: escaneada, digital e transcrita, sólidos
+    // na própria cor — nada de fundo transparente inventado.
+    // Tocar também troca, e o arrastar para o lado acompanha
+    // marcando o botão certo.
+    final iconesVersoes = !temVersoes
+        ? const SizedBox.shrink()
+        : Row(
+            children: [
+              for (final (i, icone, rotulo, cor) in [
+                (0, Icons.document_scanner, 'Escaneada', ShemaColors.azul),
+                (1, Icons.auto_awesome, 'Digital', ShemaColors.dourado),
+                (2, Icons.text_snippet, 'Transcrita', ShemaColors.oliva),
+              ]) ...[
+                if (i > 0) const SizedBox(width: 9),
+                Expanded(
+                  child: Semantics(
+                    button: true,
                     selected: _aba == i,
-                    onSelected: (_) => setState(() => _aba = i),
+                    label: rotulo,
+                    child: BotaoPrincipal(
+                      texto: rotulo,
+                      icone: icone,
+                      altura: 52,
+                      cor: cor,
+                      selecionado: _aba == i,
+                      compacto: true,
+                      onPressed: () => _irParaAba(i),
+                    ),
                   ),
                 ),
-              ),
-          ],
+              ],
+            ],
+          );
+    final botoes = <Widget>[
+      if ((_aba == 1 && ficha?.digital != null) ||
+          (_aba == 2 && (ficha?.texto.trim().isNotEmpty ?? false))) ...[
+        BotaoPrincipal(
+          texto: 'Corrigir frase',
+          icone: Icons.edit_outlined,
+          altura: 52,
+          cor: ShemaColors.vinho,
+          onPressed: _ocupado ? null : _corrigirFrase,
         ),
         const SizedBox(height: 9),
       ],
@@ -3325,7 +3519,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
             elevacao: 0.7,
             onTap: () async {
               await apagarFicha(widget.canto.nome, widget.base);
-              if (mounted) setState(() => _ficha = null);
+              _definirFicha(null);
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -3349,38 +3543,209 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
         ),
       ],
     ];
+    // Mesma regra da lista de cantos, dos livros da Bíblia e
+    // da Liturgia Diária: a ficha atravessa a tela inteira e
+    // rola por baixo do cabeçalho e dos botões flutuantes —
+    // versões e Gravar incluídos — que recolhem ao rolar para
+    // cima e voltam ao rolar para baixo.
+    Widget flutuante({required Widget? topo, required Widget base}) =>
+        RolagemFlutuante(
+          margem: 20,
+          deslocTopo: 8,
+          deslocBase: 20,
+          folgaTopoInicial: 170,
+          folgaBaseInicial: 170,
+          topo: topo,
+          base: base,
+          builder: (context, folgaTopo, folgaBase) =>
+              areaFicha(folgaTopo, folgaBase),
+        );
+    if (widget.embutido) {
+      return flutuante(
+        topo: widget.topo,
+        base: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_statusIa.isNotEmpty) ...[
+              Text(
+                _statusIa,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: ShemaColors.douradoClaro,
+                ),
+              ),
+              const SizedBox(height: 9),
+            ],
+            if (temVersoes) ...[iconesVersoes, const SizedBox(height: 9)],
+            if (widget.rodape != null) widget.rodape!,
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: FundoShema(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: deitado
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: areaFicha),
-                    const SizedBox(width: 16),
-                    SizedBox(
-                      width: 330,
-                      child: Column(
-                        children: [
-                          Cabecalho(titulo: widget.canto.nome),
-                          const Spacer(),
-                          ...botoes,
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    Cabecalho(titulo: widget.canto.nome),
-                    const SizedBox(height: 10),
-                    Expanded(child: areaFicha),
-                    const SizedBox(height: 14),
-                    ...botoes,
-                  ],
-                ),
+        seguroTopo: false,
+        child: flutuante(
+          topo: Cabecalho(titulo: widget.canto.nome),
+          base: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (temVersoes) ...[iconesVersoes, const SizedBox(height: 9)],
+              ...botoes,
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// Versos estilizados e justificados, simétricos de ponta a
+/// ponta. Cada estrofe é um
+/// card transparente na sua cor, o refrão vem delimitado em
+/// dourado com fonte serifada e S./A. ganham selo próprio.
+class VersosEstilizados extends StatelessWidget {
+  const VersosEstilizados({
+    super.key,
+    required this.ficha,
+    this.padding = const EdgeInsets.only(bottom: 4),
+  });
+  final FichaGuardada ficha;
+
+  /// Folgas da rolagem flutuante: a viewport atravessa a tela
+  /// e os cards passam por baixo dos botões ao rolar.
+  final EdgeInsets padding;
+
+  bool _ehRefrao(BlocoDigital bloco) => bloco.linhas.any((linha) {
+    if (linha.destaque) return true;
+    final letras = linha.texto.replaceAll(RegExp(r'[^A-Za-zÀ-ÖØ-öø-ÿ]'), '');
+    if (letras.length < 4) return false;
+    final maiusculas = letras.replaceAll(RegExp(r'[^A-ZÀ-Ö]'), '').length;
+    return maiusculas / letras.length > 0.72;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final digital = ficha.digital ?? fichaDigitalDaTranscricao(ficha.texto);
+    final blocos = [
+      for (final coluna in digital.colunas)
+        for (final bloco in coluna)
+          if (bloco.linhas.isNotEmpty) bloco,
+    ];
+    return SingleChildScrollView(
+      padding: padding,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (digital.titulo.isNotEmpty) ...[
+                Text(
+                  digital.titulo,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'ShemaSerif',
+                    fontSize: 25,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .5,
+                    color: ShemaColors.douradoClaro,
+                  ),
+                ),
+                if (digital.referencia != null &&
+                    digital.referencia!.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    digital.referencia!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'ShemaSerif',
+                      fontSize: 16,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w700,
+                      color: ShemaColors.areia,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+              ],
+              for (var i = 0; i < blocos.length; i++) ...[
+                if (i > 0) const SizedBox(height: 12),
+                _cardBloco(blocos[i]),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cardBloco(BlocoDigital bloco) {
+    final refrao = _ehRefrao(bloco);
+    final indicacao = bloco.indicacao;
+    final cor = refrao
+        ? ShemaColors.dourado
+        : indicacao == 'S.'
+        ? ShemaColors.azul
+        : indicacao == 'A.'
+        ? ShemaColors.oliva
+        : ShemaColors.vinho;
+    final selo = refrao ? 'Refrão' : indicacao;
+    return Vidro(
+      cor: cor,
+      raio: BorderRadius.circular(24),
+      alphaTopo: refrao ? .30 : .22,
+      alphaBase: refrao ? .20 : .14,
+      elevacao: .7,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+      child: Column(
+        children: [
+          if (selo != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              decoration: decoracaoVidro(
+                cor: cor,
+                raio: BorderRadius.circular(999),
+                alphaTopo: .97,
+                alphaBase: .88,
+                elevacao: .5,
+              ),
+              child: Text(
+                selo,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1,
+                  color: corTextoSobre(cor),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          SelectableText(
+            bloco.linhas.map((linha) => linha.texto.trim()).join(' '),
+            textAlign: TextAlign.justify,
+            style: refrao
+                ? const TextStyle(
+                    fontFamily: 'ShemaSerif',
+                    fontSize: 19,
+                    height: 1.42,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .3,
+                    color: ShemaColors.douradoClaro,
+                  )
+                : const TextStyle(
+                    fontSize: 18,
+                    height: 1.48,
+                    fontWeight: FontWeight.w600,
+                    color: ShemaColors.marfim,
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -3397,10 +3762,19 @@ class _RecorteFichaScreen extends StatefulWidget {
     this.transcritor,
     this.analisador,
     this.reconstrutorIa,
+    this.fichaExistente,
+    this.soTratar = false,
   });
   final CantoCaminho canto;
   final ReconstrutorIa? reconstrutorIa;
   final Uint8List bytesFoto;
+
+  /// Escanear ficha qualquer: devolve só a imagem tratada para
+  /// reconhecer o canto antes de salvar na página certa.
+  final bool soTratar;
+
+  /// Editando o escaneado que já existe: salva sem IA.
+  final FichaGuardada? fichaExistente;
 
   /// Cantos vistos ao vivo na câmera do Dabar, quando houver.
   final CantosFicha? cantosIniciais;
@@ -3454,6 +3828,10 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
     try {
       final tratada = await processarFichaEmIsolate(widget.bytesFoto, _cantos);
       if (!mounted) return;
+      if (widget.soTratar) {
+        Navigator.of(context).pop<Uint8List>(tratada);
+        return;
+      }
       final guardada = await Navigator.of(context).push<FichaGuardada>(
         MaterialPageRoute<FichaGuardada>(
           builder: (_) => _RevisaoFichaScreen(
@@ -3463,6 +3841,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
             transcritor: widget.transcritor,
             analisador: widget.analisador,
             reconstrutorIa: widget.reconstrutorIa,
+            fichaExistente: widget.fichaExistente,
           ),
         ),
       );
@@ -3620,10 +3999,12 @@ class _RevisaoFichaScreen extends StatefulWidget {
     this.transcritor,
     this.analisador,
     this.reconstrutorIa,
+    this.fichaExistente,
   });
   final CantoCaminho canto;
   final ReconstrutorIa? reconstrutorIa;
   final Uint8List imagemTratada;
+  final FichaGuardada? fichaExistente;
   final Directory? base;
 
   // Parâmetros do fluxo antigo, mantidos só para compatibilidade
@@ -3646,6 +4027,20 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
       _status = 'Salvando a ficha tratada…';
     });
     try {
+      // Editando o escaneado: salva a edição e mantém Digital e
+      // Transcrita, sem reenviar para a IA.
+      final existente = widget.fichaExistente;
+      if (existente != null) {
+        final guardada = await guardarFicha(
+          widget.canto.nome,
+          widget.imagemTratada,
+          existente.texto,
+          widget.base,
+          existente.digital,
+        );
+        if (mounted) Navigator.of(context).pop(guardada);
+        return;
+      }
       // 1) A imagem tratada/recortada fica salva primeiro.
       var guardada = await guardarFicha(
         widget.canto.nome,
@@ -3737,6 +4132,8 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
             child: BotaoPrincipal(
               texto: _salvando
                   ? (_status.isEmpty ? 'Salvando…' : _status)
+                  : widget.fichaExistente != null
+                  ? 'Salvar edição'
                   : 'Salvar e reconstruir',
               icone: Icons.check,
               altura: 54,
@@ -3879,7 +4276,7 @@ class _EditorFichaDigitalScreenState extends State<_EditorFichaDigitalScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child: Column(
             children: [
-              const Cabecalho(titulo: 'Editar ficha'),
+              const Cabecalho(titulo: 'Corrigir frase'),
               const SizedBox(height: 10),
               _campo(_titulo, 'Título'),
               const SizedBox(height: 9),
@@ -3909,7 +4306,7 @@ class _EditorFichaDigitalScreenState extends State<_EditorFichaDigitalScreen> {
               ),
               const SizedBox(height: 12),
               BotaoPrincipal(
-                texto: 'Pronto',
+                texto: 'Salvar correção',
                 icone: Icons.check,
                 altura: 58,
                 cor: ShemaColors.dourado,
@@ -3928,6 +4325,652 @@ class _EditorFichaDigitalScreenState extends State<_EditorFichaDigitalScreen> {
                     ),
                   );
                 },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Editor dos Versos: poema inteiro editável, sem notas nem S./A.
+/// Salvar reaplica na Digital preservando notas e indicações.
+class _EditorVersosScreen extends StatefulWidget {
+  const _EditorVersosScreen({required this.texto});
+  final String texto;
+
+  @override
+  State<_EditorVersosScreen> createState() => _EditorVersosScreenState();
+}
+
+class _EditorVersosScreenState extends State<_EditorVersosScreen> {
+  late final _controlador = TextEditingController(text: widget.texto);
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FundoShema(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Cabecalho(titulo: 'Corrigir frase'),
+              const SizedBox(height: 14),
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: sombrasFlutuantes(
+                      ShemaColors.dourado,
+                      elevacao: 0.65,
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _controlador,
+                    expands: true,
+                    maxLines: null,
+                    autofocus: true,
+                    textAlignVertical: TextAlignVertical.top,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      height: 1.55,
+                      color: ShemaColors.tinta,
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: ShemaColors.marfim.withValues(alpha: 0.97),
+                      hintText: 'Versos do canto',
+                      contentPadding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              BotaoPrincipal(
+                texto: 'Salvar correção',
+                icone: Icons.check,
+                altura: 58,
+                cor: ShemaColors.dourado,
+                onPressed: () =>
+                    Navigator.of(context).pop(_controlador.text.trim()),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Escanear ficha qualquer: reconhece o canto e salva na página certa
+// ---------------------------------------------------------------------------
+
+class CantoReconhecido {
+  const CantoReconhecido({required this.canto, required this.confianca});
+  final CantoCaminho canto;
+  final double confianca;
+}
+
+String _normalizarTitulo(String texto) {
+  var normalizado = texto.toLowerCase();
+  const acentos = {
+    'á': 'a',
+    'à': 'a',
+    'â': 'a',
+    'ã': 'a',
+    'ä': 'a',
+    'é': 'e',
+    'è': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'í': 'i',
+    'ì': 'i',
+    'î': 'i',
+    'ï': 'i',
+    'ó': 'o',
+    'ò': 'o',
+    'ô': 'o',
+    'õ': 'o',
+    'ö': 'o',
+    'ú': 'u',
+    'ù': 'u',
+    'û': 'u',
+    'ü': 'u',
+    'ç': 'c',
+    'ñ': 'n',
+  };
+  acentos.forEach((de, para) => normalizado = normalizado.replaceAll(de, para));
+  return normalizado
+      .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+      .trim()
+      .replaceAll(RegExp(r'\s+'), ' ');
+}
+
+double _similaridade(String a, String b) {
+  if (a.isEmpty || b.isEmpty) return 0;
+  if (a == b) return 1;
+  if (a.contains(b) || b.contains(a)) return 0.92;
+  final tokensA = a.split(' ').toSet();
+  final tokensB = b.split(' ').toSet();
+  final intersecao = tokensA.intersection(tokensB).length;
+  final uniao = tokensA.union(tokensB).length;
+  final jaccard = uniao == 0 ? 0.0 : intersecao / uniao;
+  // Distância de edição normalizada, para título lido com erro.
+  final linhas = List.generate(b.length + 1, (i) => i);
+  for (var i = 1; i <= a.length; i++) {
+    var anterior = linhas[0];
+    linhas[0] = i;
+    for (var j = 1; j <= b.length; j++) {
+      final custo = a[i - 1] == b[j - 1] ? 0 : 1;
+      final atual = math.min(
+        math.min(linhas[j] + 1, linhas[j - 1] + 1),
+        anterior + custo,
+      );
+      anterior = linhas[j];
+      linhas[j] = atual;
+    }
+  }
+  final edicao = 1 - linhas[b.length] / math.max(a.length, b.length);
+  return math.max(jaccard, edicao);
+}
+
+/// Reconhece a que canto do catálogo a ficha pertence pelo título
+/// lido pela IA, tolerando acento, caixa e erro pequeno de leitura.
+CantoReconhecido? reconhecerCantoDaFicha(
+  String titulo, [
+  List<CantoCaminho> catalogo = catalogoCantosCaminho,
+]) {
+  final alvo = _normalizarTitulo(titulo);
+  if (alvo.isEmpty) return null;
+  CantoReconhecido? melhor;
+  for (final canto in catalogo) {
+    final confianca = _similaridade(alvo, _normalizarTitulo(canto.nome));
+    if (melhor == null || confianca > melhor.confianca) {
+      melhor = CantoReconhecido(canto: canto, confianca: confianca);
+    }
+  }
+  return melhor;
+}
+
+/// Escanear uma ficha qualquer a partir da lista de cantos: trata,
+/// a IA reconstrói, o app reconhece o canto pelo título e salva
+/// escaneada + digital + transcrita na página certa dele.
+class EscanearFichaQualquerScreen extends StatefulWidget {
+  const EscanearFichaQualquerScreen({
+    super.key,
+    this.base,
+    this.seletorFoto,
+    this.reconstrutorIa,
+    this.catalogo = catalogoCantosCaminho,
+  });
+  final Directory? base;
+  final SeletorFotoFicha? seletorFoto;
+  final ReconstrutorIa? reconstrutorIa;
+  final List<CantoCaminho> catalogo;
+
+  @override
+  State<EscanearFichaQualquerScreen> createState() =>
+      _EscanearFichaQualquerScreenState();
+}
+
+class _EscanearFichaQualquerScreenState
+    extends State<EscanearFichaQualquerScreen> {
+  Uint8List? _tratada;
+  ResultadoIaFicha? _resultado;
+  CantoReconhecido? _reconhecido;
+  CantoCaminho? _escolhido;
+  bool _ocupado = false;
+  String _status = '';
+
+  CantoCaminho? get _cantoDestino => _escolhido ?? _reconhecido?.canto;
+
+  void _aviso(String texto) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  Future<void> _pegarFoto(bool camera) async {
+    if (_ocupado) return;
+    setState(() => _ocupado = true);
+    try {
+      Uint8List? bytes;
+      CantosFicha? cantosAoVivo;
+      if (camera && widget.seletorFoto == null) {
+        final resultado = await Navigator.of(context)
+            .push<ResultadoCameraFicha>(
+              MaterialPageRoute<ResultadoCameraFicha>(
+                builder: (_) => const CameraFichaScreen(),
+              ),
+            );
+        if (!mounted) return;
+        if (resultado?.usarGaleria ?? false) {
+          bytes = await _escolherFoto(false);
+        } else {
+          bytes = resultado?.bytesFoto;
+          cantosAoVivo = resultado?.cantos;
+        }
+      } else {
+        bytes = await (widget.seletorFoto ?? _escolherFoto)(camera);
+      }
+      if (bytes == null || !mounted) return;
+      final tratada = await Navigator.of(context).push<Uint8List>(
+        MaterialPageRoute<Uint8List>(
+          builder: (_) => _RecorteFichaScreen(
+            canto: const CantoCaminho(nome: 'Ficha', etapa: '', cor: 'Branco'),
+            bytesFoto: bytes!,
+            cantosIniciais: cantosAoVivo,
+            base: widget.base,
+            soTratar: true,
+          ),
+        ),
+      );
+      if (tratada != null && mounted) {
+        setState(() {
+          _tratada = tratada;
+          _resultado = null;
+          _reconhecido = null;
+          _escolhido = null;
+        });
+      }
+    } catch (_) {
+      if (mounted) _aviso('Não consegui abrir a foto. Tenta de novo.');
+    } finally {
+      if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  Future<void> _reconhecer() async {
+    final tratada = _tratada;
+    if (_ocupado || tratada == null) return;
+    setState(() {
+      _ocupado = true;
+      _status = 'Reconstruindo e reconhecendo…';
+    });
+    try {
+      final cliente = ClienteIaFicha();
+      if (widget.reconstrutorIa == null && !await cliente.temSessao()) {
+        throw const FormatException(
+          'A tua conta ainda não entrou. Fecha e abre o Dabar para entrar uma vez.',
+        );
+      }
+      final reconstruir = widget.reconstrutorIa ?? cliente.reconstruir;
+      final resultado = await reconstruir(
+        tratada,
+        aoStatus: (t) {
+          if (mounted) setState(() => _status = t);
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _resultado = resultado;
+        _reconhecido = reconhecerCantoDaFicha(
+          resultado.digital.titulo,
+          widget.catalogo,
+        );
+        _status = '';
+      });
+    } on FormatException catch (e) {
+      if (mounted) _aviso(e.message);
+    } catch (_) {
+      if (mounted) _aviso('A IA não concluiu. Tenta de novo.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _ocupado = false;
+          _status = '';
+        });
+      }
+    }
+  }
+
+  Future<void> _escolherCanto() async {
+    final escolhido = await Navigator.of(context).push<CantoCaminho>(
+      MaterialPageRoute<CantoCaminho>(
+        builder: (_) => _EscolherCantoFichaScreen(catalogo: widget.catalogo),
+      ),
+    );
+    if (escolhido != null && mounted) {
+      setState(() => _escolhido = escolhido);
+    }
+  }
+
+  Future<void> _salvar() async {
+    final tratada = _tratada;
+    final destino = _cantoDestino;
+    if (_ocupado || tratada == null || destino == null) return;
+    setState(() => _ocupado = true);
+    try {
+      await guardarFicha(
+        destino.nome,
+        tratada,
+        _resultado?.poema ?? '',
+        widget.base,
+        _resultado?.digital,
+      );
+      if (mounted) Navigator.of(context).pop(destino);
+    } catch (_) {
+      if (mounted) _aviso('Não consegui guardar. Tenta de novo.');
+    } finally {
+      if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tratada = _tratada;
+    final destino = _cantoDestino;
+    return Scaffold(
+      body: FundoShema(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Cabecalho(titulo: 'Escanear ficha'),
+              const SizedBox(height: 14),
+              Expanded(
+                child: tratada == null
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.document_scanner,
+                            size: 88,
+                            color: ShemaColors.douradoClaro,
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            'Escaneia qualquer ficha',
+                            textAlign: TextAlign.center,
+                            style: estiloTitulo(28),
+                          ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'O Dabar reconhece o canto e guarda '
+                            'na página certa dele.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 16,
+                              height: 1.45,
+                              color: ShemaColors.areia,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: sombrasFlutuantes(
+                                  ShemaColors.dourado,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: InteractiveViewer(
+                                  minScale: 1,
+                                  maxScale: 5,
+                                  child: Image.memory(
+                                    tratada,
+                                    fit: BoxFit.contain,
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (destino != null) ...[
+                            const SizedBox(height: 14),
+                            Vidro(
+                              cor: ShemaColors.dourado,
+                              raio: BorderRadius.circular(22),
+                              alphaTopo: .30,
+                              alphaBase: .20,
+                              elevacao: .7,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
+                              ),
+                              child: Column(
+                                children: [
+                                  const Text(
+                                    'Canto reconhecido',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1.1,
+                                      color: ShemaColors.douradoClaro,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    destino.nome,
+                                    textAlign: TextAlign.center,
+                                    style: estiloTitulo(23),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${destino.cor} · ${destino.etapa}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: ShemaColors.areia,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (_status.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              _status,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: ShemaColors.douradoClaro,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 14),
+              if (tratada == null) ...[
+                BotaoPrincipal(
+                  texto: 'Escanear',
+                  icone: Icons.photo_camera,
+                  altura: 58,
+                  cor: ShemaColors.dourado,
+                  onPressed: _ocupado ? null : () => _pegarFoto(true),
+                ),
+                const SizedBox(height: 9),
+                BotaoPrincipal(
+                  texto: 'Galeria',
+                  icone: Icons.photo_library,
+                  altura: 54,
+                  cor: ShemaColors.azul,
+                  onPressed: _ocupado ? null : () => _pegarFoto(false),
+                ),
+              ] else if (_resultado == null) ...[
+                BotaoPrincipal(
+                  texto: _ocupado
+                      ? (_status.isEmpty ? 'Reconhecendo…' : _status)
+                      : 'Reconstruir e reconhecer',
+                  icone: Icons.auto_awesome,
+                  altura: 58,
+                  cor: ShemaColors.dourado,
+                  onPressed: _ocupado ? null : _reconhecer,
+                ),
+                const SizedBox(height: 9),
+                BotaoPrincipal(
+                  texto: 'Escolher o canto',
+                  icone: Icons.library_music,
+                  altura: 52,
+                  cor: ShemaColors.azul,
+                  onPressed: _ocupado ? null : _escolherCanto,
+                ),
+                if (destino != null) ...[
+                  const SizedBox(height: 9),
+                  BotaoPrincipal(
+                    texto: 'Salvar na página do canto',
+                    icone: Icons.check,
+                    altura: 54,
+                    cor: ShemaColors.oliva,
+                    onPressed: _ocupado ? null : _salvar,
+                  ),
+                ],
+              ] else ...[
+                BotaoPrincipal(
+                  texto: 'Salvar na página do canto',
+                  icone: Icons.check,
+                  altura: 58,
+                  cor: ShemaColors.oliva,
+                  onPressed: _ocupado || destino == null ? null : _salvar,
+                ),
+                const SizedBox(height: 9),
+                BotaoPrincipal(
+                  texto: 'É outro canto',
+                  icone: Icons.library_music,
+                  altura: 52,
+                  cor: ShemaColors.azul,
+                  onPressed: _ocupado ? null : _escolherCanto,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EscolherCantoFichaScreen extends StatefulWidget {
+  const _EscolherCantoFichaScreen({required this.catalogo});
+  final List<CantoCaminho> catalogo;
+
+  @override
+  State<_EscolherCantoFichaScreen> createState() =>
+      _EscolherCantoFichaScreenState();
+}
+
+class _EscolherCantoFichaScreenState extends State<_EscolherCantoFichaScreen> {
+  final _busca = TextEditingController();
+  String _termo = '';
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final termo = _normalizarTitulo(_termo);
+    final cantos = [
+      for (final canto in widget.catalogo)
+        if (termo.isEmpty || _normalizarTitulo(canto.nome).contains(termo))
+          canto,
+    ];
+    return Scaffold(
+      body: FundoShema(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Cabecalho(titulo: 'Qual é o canto?'),
+              const SizedBox(height: 14),
+              CampoDabar(
+                rotulo: 'Buscar',
+                controller: _busca,
+                dica: 'nome do canto',
+                icone: Icons.search,
+                aoMudar: (texto) => setState(() => _termo = texto),
+              ),
+              const SizedBox(height: 14),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: cantos.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, i) {
+                    final canto = cantos[i];
+                    return Vidro(
+                      cor: ShemaColors.superficieLimpa,
+                      raio: BorderRadius.circular(20),
+                      alphaTopo: .9,
+                      alphaBase: .8,
+                      elevacao: .5,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                      onTap: () => Navigator.of(context).pop(canto),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: Color(corFundoCanto(canto.cor)),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Icon(
+                              Icons.music_note,
+                              size: 20,
+                              color: ShemaColors.tinta,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  canto.nome,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    color: ShemaColors.marfim,
+                                  ),
+                                ),
+                                Text(
+                                  '${canto.cor} · ${canto.etapa}',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: ShemaColors.areia,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),

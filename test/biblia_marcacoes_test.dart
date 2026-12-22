@@ -374,6 +374,17 @@ void main() {
       expect(find.text('Buscar'), findsOneWidget);
       expect(find.text('Marcações'), findsOneWidget);
       expect(find.text('Histórico'), findsOneWidget);
+      // Sem sobreposição: Antigo Testamento e Gênesis nascem
+      // abaixo dos botões, mesmo com o Continuar no topo.
+      final botoesBase = tester.getRect(find.text('Histórico')).bottom;
+      expect(
+        tester.getRect(find.text('Antigo Testamento')).top,
+        greaterThanOrEqualTo(botoesBase),
+      );
+      expect(
+        tester.getRect(find.text('Gênesis')).top,
+        greaterThanOrEqualTo(botoesBase),
+      );
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('Marcações'));
@@ -409,10 +420,7 @@ void main() {
       expect(find.text('Versículo 5'), findsOneWidget);
       await tester.tap(find.text('Lucas 1'));
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Zacarias', findRichText: true),
-        findsWidgets,
-      );
+      expect(find.textContaining('Zacarias', findRichText: true), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 

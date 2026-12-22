@@ -205,24 +205,30 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
       leituras =
           await showDialog<int>(
             context: context,
-            builder: (context) => AlertDialog(
-              scrollable: true,
-              title: const Text('1ª celebração'),
-              content: const Text('Quantas leituras ela terá?'),
-              actions: [
-                for (final n in [2, 3, 4, 5, 6])
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      elevation: 8,
-                      shadowColor: const Color(0x80000000),
-                      surfaceTintColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
+            builder: (context) => ModalDabar(
+              titulo: '1ª celebração',
+              icone: Icons.menu_book_outlined,
+              conteudo: const Text(
+                'Quantas leituras ela terá?',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, height: 1.45),
+              ),
+              acoes: [
+                Row(
+                  children: [
+                    for (final n in [2, 3, 4, 5, 6]) ...[
+                      Expanded(
+                        child: BotaoPrincipal(
+                          texto: '$n',
+                          altura: 54,
+                          cor: ShemaColors.dourado,
+                          onPressed: () => Navigator.of(context).pop(n),
+                        ),
                       ),
-                    ),
-                    onPressed: () => Navigator.of(context).pop(n),
-                    child: Text('$n'),
-                  ),
+                      if (n != 6) const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
               ],
             ),
           ) ??
@@ -376,31 +382,30 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
   Future<void> _excluir(Preparacao preparacao) async {
     final confirmar = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Excluir esta preparação?'),
-        content: Text(
+      builder: (context) => ModalDabar(
+        titulo: 'Excluir esta preparação?',
+        icone: Icons.delete_outline,
+        corIcone: ShemaColors.tijolo,
+        conteudo: Text(
           '"${preparacao.nome}" e tudo o que foi preparado nela '
           'serão apagados deste celular. Não dá para desfazer.',
+          textAlign: TextAlign.justify,
+          style: const TextStyle(fontSize: 15.5, height: 1.45),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Voltar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ShemaColors.tijolo.withValues(alpha: .94),
-              foregroundColor: ShemaColors.marfim,
-              elevation: 8,
-              shadowColor: ShemaColors.tijolo.withValues(alpha: .5),
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
+        acoes: [
+          BotaoPrincipal(
+            texto: 'Excluir',
+            icone: Icons.delete_outline,
+            altura: 54,
+            cor: ShemaColors.tijolo,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Excluir'),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: BotaoModalTexto(
+              texto: 'Voltar',
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
           ),
         ],
       ),
@@ -1411,10 +1416,10 @@ class _ParteScreenState extends State<_ParteScreen> {
     final membros = widget.preparacao.membros;
     final escolhido = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Quem faz esta parte?'),
-        content: Column(
+      builder: (context) => ModalDabar(
+        titulo: 'Quem faz esta parte?',
+        icone: Icons.person_outline,
+        conteudo: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final membro in membros)
@@ -1603,7 +1608,7 @@ class _ParteScreenState extends State<_ParteScreen> {
                           cor: ShemaColors.oliva,
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => _CantoCaminhoScreen(
+                              builder: (_) => CantoCaminhoScreen(
                                 canto: canto,
                                 store: widget.store,
                                 sessao: widget.sessao,
@@ -1842,11 +1847,19 @@ class _CatalogoCantosScreen extends StatefulWidget {
     this.titulo = 'Cantos do Caminho',
     this.store,
     this.sessao,
+    this.baseFicha,
+    this.seletorFotoFicha,
+    this.reconstrutorIa,
   });
   final bool escolher;
   final String titulo;
   final ShemaStore? store;
   final SalaSessao? sessao;
+
+  /// Só para teste e print.
+  final Directory? baseFicha;
+  final SeletorFotoFicha? seletorFotoFicha;
+  final ReconstrutorIa? reconstrutorIa;
 
   @override
   State<_CatalogoCantosScreen> createState() => _CatalogoCantosScreenState();
@@ -1865,172 +1878,252 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
         // A lista atravessa a tela inteira e passa atrás do
         // título e dos filtros flutuantes (correção do Cainã).
         seguroTopo: false,
-        child: RolagemFlutuante(
-          deslocTopo: 2,
-          // Respiro entre filtros e o primeiro canto: nada
-          // grudado nem cortado no estado parado (Cainã).
-          respiroTopo: baixa ? 12 : 16,
-          folgaTopoInicial: baixa ? 150 : 210,
-          folgaBaseInicial: folgaBarraInferior,
-          topo: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Cabecalho(titulo: widget.titulo),
-              // Filtros fixos no topo da página, em UMA linha
-              // com rolagem horizontal (Cainã): economiza
-              // altura e os cantos rolam abaixo deles. Mesmo
-              // chip das categorias de Minhas intenções
-              // (Cainã, 2026-12-21): o selecionado preenchido
-              // de amarelo forte/dourado — o Todas igual ao
-              // Todas de lá — e os demais na superfície escura.
-              FiltrosUmaLinha(
+        child: Stack(
+          children: [
+            RolagemFlutuante(
+              deslocTopo: 2,
+              // Respiro entre filtros e o primeiro canto: nada
+              // grudado nem cortado no estado parado (Cainã).
+              respiroTopo: baixa ? 12 : 16,
+              folgaTopoInicial: baixa ? 150 : 210,
+              folgaBaseInicial: folgaBarraInferior,
+              topo: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final etapa in ['', ...etapasCantos])
-                    _FiltroIntencao(
-                      rotulo: etapa.isEmpty ? 'Todas' : etapa,
-                      icone: switch (etapa) {
-                        '' => Icons.library_music,
-                        'Pré-catecumenato' => Icons.eco,
-                        'Catecumenato' => Icons.menu_book,
-                        'Eleição' => Icons.local_fire_department,
-                        'Liturgia' => Icons.church,
-                        _ => Icons.music_note,
-                      },
-                      cor: ShemaColors.dourado,
-                      selecionado: _etapa == etapa,
-                      onTap: () => setState(() {
-                        _etapa = etapa;
-                      }),
-                    ),
+                  Cabecalho(titulo: widget.titulo),
+                  // Filtros fixos no topo da página, em UMA linha
+                  // com rolagem horizontal (Cainã): economiza
+                  // altura e os cantos rolam abaixo deles. Mesmo
+                  // chip das categorias de Minhas intenções
+                  // (Cainã, 2026-12-21): o selecionado preenchido
+                  // de amarelo forte/dourado — o Todas igual ao
+                  // Todas de lá — e os demais na superfície escura.
+                  FiltrosUmaLinha(
+                    children: [
+                      for (final etapa in ['', ...etapasCantos])
+                        _FiltroIntencao(
+                          rotulo: etapa.isEmpty ? 'Todas' : etapa,
+                          icone: switch (etapa) {
+                            '' => Icons.library_music,
+                            'Pré-catecumenato' => Icons.eco,
+                            'Catecumenato' => Icons.menu_book,
+                            'Eleição' => Icons.local_fire_department,
+                            'Liturgia' => Icons.church,
+                            _ => Icons.music_note,
+                          },
+                          cor: ShemaColors.dourado,
+                          selecionado: _etapa == etapa,
+                          onTap: () => setState(() {
+                            _etapa = etapa;
+                          }),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-          base: null,
-          deslocBase: baixa ? 10 : 18,
-          builder: (context, folgaTopo, folgaBase) => cantos.isEmpty
-              ? const _Vazio(icone: Icons.library_music, texto: 'Sem cantos')
-              : ListView.separated(
-                  // Tela inteira: ao subir, cada canto passa atrás
-                  // dos filtros e do título e aparece por trás
-                  // deles; as folgas medidas fazem o primeiro e o
-                  // último nascerem inteiros.
-                  padding: EdgeInsets.fromLTRB(
-                    18,
-                    folgaTopo,
-                    18,
-                    folgaBarraInferior,
-                  ),
-                  itemCount: cantos.length,
-                  separatorBuilder: (_, _) => SizedBox(height: baixa ? 6 : 9),
-                  itemBuilder: (context, i) {
-                    final canto = cantos[i];
-                    return SizedBox(
-                      height: baixa ? 52 : 72,
-                      child: ShemaCard(
-                        // Card escuro das intenções (Cainã,
-                        // 2026-12-21): a cor do canto fica no
-                        // selo do ícone, não no fundo claro.
-                        cor: ShemaColors.superficieLimpa,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 4,
-                        ),
-                        onTap: () async {
-                          final escolhido = await Navigator.of(context)
-                              .push<String>(
-                                MaterialPageRoute<String>(
-                                  builder: (_) => _CantoCaminhoScreen(
-                                    canto: canto,
-                                    escolher: widget.escolher,
-                                    store: widget.store,
-                                    sessao: widget.sessao,
-                                  ),
-                                ),
-                              );
-                          if (escolhido != null &&
-                              escolhido.isNotEmpty &&
-                              context.mounted) {
-                            Navigator.of(context).pop(escolhido);
-                          }
-                        },
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: Color(corFundoCanto(canto.cor)),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: const Icon(
-                                Icons.music_note,
-                                size: 20,
-                                color: ShemaColors.tinta,
-                              ),
+              base: null,
+              deslocBase: baixa ? 10 : 18,
+              builder: (context, folgaTopo, folgaBase) => cantos.isEmpty
+                  ? const _Vazio(
+                      icone: Icons.library_music,
+                      texto: 'Sem cantos',
+                    )
+                  : ListView.separated(
+                      // Tela inteira: ao subir, cada canto passa atrás
+                      // dos filtros e do título e aparece por trás
+                      // deles; as folgas medidas fazem o primeiro e o
+                      // último nascerem inteiros.
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        folgaTopo,
+                        18,
+                        folgaBarraInferior,
+                      ),
+                      itemCount: cantos.length,
+                      separatorBuilder: (_, _) =>
+                          SizedBox(height: baixa ? 6 : 9),
+                      itemBuilder: (context, i) {
+                        final canto = cantos[i];
+                        return SizedBox(
+                          height: baixa ? 52 : 72,
+                          child: ShemaCard(
+                            // Cards transparentes aprovados: borda
+                            // fina e chamativa na cor do canto.
+                            cor: ShemaColors.superficieLimpa,
+                            alpha: .26,
+                            bordaCor: Color(corBordaCanto(canto.cor)),
+                            bordaLargura: 1.4,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 4,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    canto.nome,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      color: ShemaColors.marfim,
-                                    ),
-                                  ),
-                                  if (!baixa)
-                                    Text(
-                                      canto.momento.isEmpty
-                                          ? '${canto.cor} · ${canto.etapa}'
-                                          : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: ShemaColors.areia,
+                            onTap: () async {
+                              final escolhido = await Navigator.of(context)
+                                  .push<String>(
+                                    MaterialPageRoute<String>(
+                                      builder: (_) => CantoCaminhoScreen(
+                                        canto: canto,
+                                        escolher: widget.escolher,
+                                        store: widget.store,
+                                        sessao: widget.sessao,
+                                        baseFicha: widget.baseFicha,
                                       ),
                                     ),
-                                ],
-                              ),
+                                  );
+                              if (escolhido != null &&
+                                  escolhido.isNotEmpty &&
+                                  context.mounted) {
+                                Navigator.of(context).pop(escolhido);
+                              }
+                            },
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: Color(corFundoCanto(canto.cor)),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Icon(
+                                    Icons.music_note,
+                                    size: 20,
+                                    color: ShemaColors.tinta,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        canto.nome,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                          color: ShemaColors.marfim,
+                                        ),
+                                      ),
+                                      if (!baixa)
+                                        Text(
+                                          canto.momento.isEmpty
+                                              ? '${canto.cor} · ${canto.etapa}'
+                                              : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: ShemaColors.areia,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            if (!widget.escolher)
+              Positioned(
+                right: 18,
+                bottom: folgaBarraInferior + 14,
+                child: Vidro(
+                  cor: ShemaColors.dourado,
+                  raio: BorderRadius.circular(999),
+                  alphaTopo: .97,
+                  alphaBase: .88,
+                  elevacao: 1.3,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 15,
+                  ),
+                  onTap: () async {
+                    final canto = await Navigator.of(context)
+                        .push<CantoCaminho>(
+                          MaterialPageRoute<CantoCaminho>(
+                            builder: (_) => EscanearFichaQualquerScreen(
+                              base: widget.baseFicha,
+                              seletorFoto: widget.seletorFotoFicha,
+                              reconstrutorIa: widget.reconstrutorIa,
+                            ),
+                          ),
+                        );
+                    if (canto != null && context.mounted) {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CantoCaminhoScreen(
+                            canto: canto,
+                            escolher: false,
+                            store: widget.store,
+                            sessao: widget.sessao,
+                            baseFicha: widget.baseFicha,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.document_scanner,
+                        size: 24,
+                        color: ShemaColors.tinta,
+                      ),
+                      SizedBox(width: 9),
+                      Text(
+                        'Escanear ficha',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: ShemaColors.tinta,
                         ),
                       ),
-                    );
-                  },
+                    ],
+                  ),
                 ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Canto do Caminho: nome exato, etapa e cor do cartão. É aqui que
-/// se grava a minha versão e se ouvem as gravações deste canto; a
-/// ficha física escaneada também fica aqui.
-class _CantoCaminhoScreen extends StatefulWidget {
-  const _CantoCaminhoScreen({
+/// Canto do Caminho: nome exato, etapa e cor do cartão. A ficha
+/// mora nesta página, nas três versões — Escaneada, Digital e
+/// Transcrita — sem botão "Minha ficha". Escanear de novo, editar
+/// o escaneado e as outras ações vivem nas configurações do canto
+/// (engrenagem). Gravar e ouvir as gravações continua aqui.
+class CantoCaminhoScreen extends StatefulWidget {
+  const CantoCaminhoScreen({
+    super.key,
     required this.canto,
     this.escolher = false,
     this.store,
     this.sessao,
+    this.baseFicha,
   });
   final CantoCaminho canto;
   final bool escolher;
   final ShemaStore? store;
   final SalaSessao? sessao;
 
+  /// Só para teste e print.
+  final Directory? baseFicha;
+
   @override
-  State<_CantoCaminhoScreen> createState() => _CantoCaminhoScreenState();
+  State<CantoCaminhoScreen> createState() => _CantoCaminhoScreenState();
 }
 
-class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
-  bool _temFicha = false;
+class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
+  final _painel = GlobalKey<FichaCantoPainelState>();
+  FichaGuardada? _ficha;
   int _paginaGravacoes = 0;
   static const _gravacoesPorPagina = 2;
 
@@ -2040,13 +2133,13 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
   @override
   void initState() {
     super.initState();
-    carregarFicha(canto.nome).then((ficha) {
-      if (mounted) setState(() => _temFicha = ficha != null);
+    carregarFicha(canto.nome, widget.baseFicha).then((ficha) {
+      if (mounted) {
+        setState(() => _ficha = ficha);
+      }
     });
   }
 
-  /// Gravações deste canto: as da sala primeiro, depois as minhas,
-  /// sem repetir a mesma gravação.
   List<Canto> get _gravacoes {
     bool desteCanto(Canto c) =>
         c.titulo.trim().toLowerCase() == canto.nome.trim().toLowerCase();
@@ -2060,6 +2153,221 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
       for (final c in widget.store?.cantos ?? const <Canto>[])
         if (desteCanto(c) && !ids.contains(c.id)) c,
     ];
+  }
+
+  Future<void> _configuracoes() async {
+    final painel = _painel.currentState;
+    if (painel == null) return;
+    final ficha = _ficha;
+    final acao = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      builder: (folha) {
+        Widget opcao(String valor, IconData icone, String texto, Color cor) =>
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Vidro(
+                cor: cor,
+                raio: BorderRadius.circular(20),
+                alphaTopo: .26,
+                alphaBase: .16,
+                elevacao: .6,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                onTap: () => Navigator.of(folha).pop(valor),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: decoracaoVidro(
+                        cor: cor,
+                        raio: BorderRadius.circular(999),
+                        alphaTopo: .97,
+                        alphaBase: .88,
+                        elevacao: .5,
+                      ),
+                      child: Icon(icone, size: 22, color: corTextoSobre(cor)),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        texto,
+                        style: const TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: ShemaColors.marfim,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+        return Vidro(
+          cor: Color.lerp(
+            ShemaColors.superficieLimpa,
+            ShemaColors.dourado,
+            0.07,
+          )!,
+          raio: const BorderRadius.vertical(top: Radius.circular(30)),
+          alphaTopo: 0.98,
+          alphaBase: 0.94,
+          elevacao: 1.4,
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: ShemaColors.areia.withValues(alpha: .45),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Configurações do canto',
+                    textAlign: TextAlign.center,
+                    style: estiloTitulo(24),
+                  ),
+                  const SizedBox(height: 18),
+                  if (ficha == null) ...[
+                    opcao(
+                      'escanear',
+                      Icons.document_scanner,
+                      'Escanear ficha',
+                      ShemaColors.dourado,
+                    ),
+                    opcao(
+                      'galeria',
+                      Icons.photo_library,
+                      'Escolher da galeria',
+                      ShemaColors.azul,
+                    ),
+                  ] else ...[
+                    opcao(
+                      'escanear',
+                      Icons.document_scanner,
+                      'Escanear de novo',
+                      ShemaColors.oliva,
+                    ),
+                    if (ficha.imagemBytes != null)
+                      opcao(
+                        'editar',
+                        Icons.crop,
+                        'Editar escaneado',
+                        ShemaColors.azul,
+                      ),
+                    opcao(
+                      'galeria',
+                      Icons.photo_library,
+                      'Escolher da galeria',
+                      ShemaColors.ceu,
+                    ),
+                    if (ficha.imagemBytes != null)
+                      opcao(
+                        'ia',
+                        Icons.auto_awesome,
+                        'Reconstruir com IA',
+                        ShemaColors.dourado,
+                      ),
+                    if (ficha.digital != null || ficha.texto.trim().isNotEmpty)
+                      opcao(
+                        'corrigir',
+                        Icons.edit_outlined,
+                        'Corrigir frase',
+                        ShemaColors.vinho,
+                      ),
+                    opcao(
+                      'apagar',
+                      Icons.delete_outline,
+                      'Apagar ficha',
+                      ShemaColors.tijolo,
+                    ),
+                  ],
+                  if (widget.store != null)
+                    opcao(
+                      'gravar',
+                      Icons.mic,
+                      'Gravar minha versão',
+                      ShemaColors.terracota,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted || acao == null) return;
+    switch (acao) {
+      case 'escanear':
+        await painel.escanearDeNovo();
+      case 'galeria':
+        await painel.escolherDaGaleria();
+      case 'editar':
+        await painel.editarEscaneado();
+      case 'ia':
+        await painel.reconstruirComIa();
+      case 'corrigir':
+        await painel.corrigirFrase();
+      case 'apagar':
+        final confirmar = await showDialog<bool>(
+          context: context,
+          builder: (context) => ModalDabar(
+            titulo: 'Apagar a ficha?',
+            icone: Icons.delete_outline,
+            corIcone: ShemaColors.tijolo,
+            conteudo: const Text(
+              'A escaneada, a digital e a transcrita deste canto '
+              'serão apagadas deste celular.',
+              textAlign: TextAlign.justify,
+              style: TextStyle(fontSize: 15.5, height: 1.45),
+            ),
+            acoes: [
+              BotaoPrincipal(
+                texto: 'Apagar',
+                icone: Icons.delete_outline,
+                altura: 54,
+                cor: ShemaColors.tijolo,
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+              const SizedBox(height: 6),
+              Center(
+                child: BotaoModalTexto(
+                  texto: 'Voltar',
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+              ),
+            ],
+          ),
+        );
+        if (confirmar == true) await painel.apagar();
+      case 'gravar':
+        if (widget.store != null) {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => GravarCantoScreen(
+                store: widget.store!,
+                sessao: widget.sessao,
+                canto: canto,
+              ),
+            ),
+          );
+        }
+    }
   }
 
   @override
@@ -2084,157 +2392,114 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
         .skip(pagina * _gravacoesPorPagina)
         .take(_gravacoesPorPagina)
         .toList();
-    return Scaffold(
-      body: FundoShema(
-        corCeu: ShemaColors.pastelAzul,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 8, 20, baixa ? 12 : 20),
-          child: Column(
+
+    final cabecalho = Column(
+      children: [
+        Cabecalho(
+          titulo: 'Canto do Caminho',
+          acao: IconButton(
+            tooltip: 'Configurações do canto',
+            icon: const Icon(Icons.settings, size: 27),
+            onPressed: _configuracoes,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          canto.nome,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: estiloTitulo(baixa ? 21 : 26),
+        ),
+        const SizedBox(height: 8),
+        Selo(
+          texto: canto.momento.isEmpty
+              ? '${canto.cor} · ${canto.etapa}'
+              : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
+          cor: Color(corFundoCanto(canto.cor)),
+          icone: Icons.music_note,
+        ),
+        if (passagensDoCanto(canto.nome).isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 9,
+            runSpacing: 8,
             children: [
-              const Cabecalho(titulo: 'Canto do Caminho'),
-              const Spacer(),
-              Icon(
-                Icons.library_music,
-                size: baixa ? 34 : (gravacoes.isEmpty ? 72 : 44),
-                color: ShemaColors.douradoClaro,
-              ),
-              SizedBox(height: baixa ? 6 : 14),
-              Text(
-                canto.nome,
-                textAlign: TextAlign.center,
-                maxLines: baixa ? 1 : 2,
-                overflow: TextOverflow.ellipsis,
-                style: estiloTitulo(baixa ? 21 : (gravacoes.isEmpty ? 28 : 24)),
-              ),
-              SizedBox(height: baixa ? 5 : 10),
-              Selo(
-                texto: canto.momento.isEmpty
-                    ? '${canto.cor} · ${canto.etapa}'
-                    : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
-                cor: Color(corFundoCanto(canto.cor)),
-                icone: Icons.music_note,
-              ),
-              // A passagem de onde o canto nasceu: tocar abre a
-              // Bíblia nela, já no versículo.
-              if (passagensDoCanto(canto.nome).isNotEmpty) ...[
-                SizedBox(height: baixa ? 7 : 13),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 9,
-                  runSpacing: 8,
-                  children: [
-                    for (final passagem in passagensDoCanto(canto.nome))
-                      Vidro(
-                        cor: ShemaColors.pastelAzul,
-                        raio: BorderRadius.circular(999),
-                        padding: const EdgeInsets.fromLTRB(13, 8, 15, 8),
-                        alphaTopo: 0.92,
-                        alphaBase: 0.80,
-                        elevacao: 0.8,
-                        onTap: () => _abrirVersiculo(
-                          context,
-                          Versiculo(
-                            passagem.capitulo,
-                            passagem.inicio,
-                            '',
-                            livroCodigo: passagem.livro,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const IconeCantoVersiculo(tamanho: 20),
-                            const SizedBox(width: 7),
-                            Text(
-                              passagem.referencia,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: ShemaColors.marfim,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              if (gravacoes.isNotEmpty) ...[
-                SizedBox(height: baixa ? 7 : 14),
-                for (final gravacao in visiveis)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: _GravacaoCanto(store: store!, canto: gravacao),
+              for (final passagem in passagensDoCanto(canto.nome))
+                Vidro(
+                  cor: ShemaColors.pastelAzul,
+                  raio: BorderRadius.circular(999),
+                  padding: const EdgeInsets.fromLTRB(13, 8, 15, 8),
+                  alphaTopo: 0.92,
+                  alphaBase: 0.80,
+                  elevacao: 0.8,
+                  onTap: () => _abrirVersiculo(
+                    context,
+                    Versiculo(
+                      passagem.capitulo,
+                      passagem.inicio,
+                      '',
+                      livroCodigo: passagem.livro,
+                    ),
                   ),
-                if (paginas > 1)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.chevron_left, size: 30),
-                        onPressed: pagina == 0
-                            ? null
-                            : () =>
-                                  setState(() => _paginaGravacoes = pagina - 1),
-                      ),
-                      Text('${pagina + 1} de $paginas'),
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right, size: 30),
-                        onPressed: pagina >= paginas - 1
-                            ? null
-                            : () =>
-                                  setState(() => _paginaGravacoes = pagina + 1),
+                      const IconeCantoVersiculo(tamanho: 20),
+                      const SizedBox(width: 7),
+                      Text(
+                        passagem.referencia,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: ShemaColors.marfim,
+                        ),
                       ),
                     ],
                   ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+
+    final rodape = Column(
+      children: [
+        if (gravacoes.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          for (final gravacao in visiveis)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _GravacaoCanto(store: store!, canto: gravacao),
+            ),
+          if (paginas > 1)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.chevron_left, size: 30),
+                  onPressed: pagina == 0
+                      ? null
+                      : () => setState(() => _paginaGravacoes = pagina - 1),
+                ),
+                Text('${pagina + 1} de $paginas'),
+                IconButton(
+                  icon: const Icon(Icons.chevron_right, size: 30),
+                  onPressed: pagina >= paginas - 1
+                      ? null
+                      : () => setState(() => _paginaGravacoes = pagina + 1),
+                ),
               ],
-              const Spacer(),
-              if (baixa && store != null)
-                Row(
-                  children: [
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: 'Gravar',
-                        icone: Icons.mic,
-                        altura: 52,
-                        cor: ShemaColors.azul,
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => GravarCantoScreen(
-                              store: store,
-                              sessao: widget.sessao,
-                              canto: canto,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: _temFicha
-                            ? 'Minha ficha'
-                            : 'Escanear minha ficha',
-                        icone: Icons.document_scanner,
-                        altura: 52,
-                        cor: ShemaColors.dourado,
-                        onPressed: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => FichaCantoScreen(canto: canto),
-                            ),
-                          );
-                          final ficha = await carregarFicha(canto.nome);
-                          if (mounted) {
-                            setState(() => _temFicha = ficha != null);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                )
-              else if (store != null) ...[
-                BotaoPrincipal(
+            ),
+        ],
+        if (store != null || escolher) const SizedBox(height: 10),
+        Row(
+          children: [
+            if (store != null)
+              Expanded(
+                child: BotaoPrincipal(
                   texto: 'Gravar',
                   icone: Icons.mic,
                   altura: 52,
@@ -2249,37 +2514,46 @@ class _CantoCaminhoScreenState extends State<_CantoCaminhoScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 9),
-              ],
-              if (!baixa || store == null)
-                BotaoPrincipal(
-                  texto: _temFicha ? 'Minha ficha' : 'Escanear minha ficha',
-                  icone: Icons.document_scanner,
-                  altura: 52,
-                  cor: ShemaColors.dourado,
-                  onPressed: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => FichaCantoScreen(canto: canto),
-                      ),
-                    );
-                    final ficha = await carregarFicha(canto.nome);
-                    if (mounted) setState(() => _temFicha = ficha != null);
-                  },
-                ),
-              if (escolher) ...[
-                const SizedBox(height: 9),
-                BotaoPrincipal(
+              ),
+            if (store != null && escolher) const SizedBox(width: 9),
+            if (escolher)
+              Expanded(
+                child: BotaoPrincipal(
                   texto: 'Escolher este canto',
                   icone: Icons.check,
                   altura: 52,
                   cor: ShemaColors.dourado,
                   onPressed: () => Navigator.of(context).pop(canto.nome),
                 ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
+      ],
+    );
+
+    // Cabeçalho, versões e Gravar flutuam sobre a ficha: ela
+    // atravessa a tela inteira e a transcrita rola por baixo
+    // deles, como na lista de cantos, nos livros da Bíblia e
+    // na Liturgia Diária.
+    final painel = FichaCantoPainel(
+      key: _painel,
+      canto: canto,
+      base: widget.baseFicha,
+      embutido: true,
+      fichaInicial: _ficha,
+      topo: cabecalho,
+      rodape: rodape,
+      aoMudar: (ficha) {
+        if (mounted && ficha != _ficha) {
+          setState(() => _ficha = ficha);
+        }
+      },
+    );
+    return Scaffold(
+      body: FundoShema(
+        corCeu: ShemaColors.pastelAzul,
+        seguroTopo: false,
+        child: painel,
       ),
     );
   }

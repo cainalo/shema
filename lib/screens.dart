@@ -314,9 +314,19 @@ IconData _iconeAcao(AcaoTempo acao) => switch (acao) {
 /// Abertura do app em tela inteira: ilustração do tempo, cor do dia,
 /// título curto e frase. Ao entrar, já se sabe a cor do tempo.
 class AberturaShema extends StatelessWidget {
-  const AberturaShema({super.key, required this.aoEntrar, this.agora});
+  const AberturaShema({
+    super.key,
+    required this.aoEntrar,
+    this.agora,
+    this.aguardando = false,
+  });
 
   final VoidCallback aoEntrar;
+
+  /// Enquanto a abertura confere tour/atualização, não entra:
+  /// havendo atualização, ela ocupa a tela inteira antes de
+  /// qualquer uso do app (Cainã, 2026-12-22).
+  final bool aguardando;
 
   /// Só para teste e print; no app vale o relógio.
   final DateTime? agora;
@@ -329,11 +339,13 @@ class AberturaShema extends StatelessWidget {
       paleta: d.paleta,
       child: Scaffold(
         body: GestureDetector(
-          onTap: () {
-            ShemaSom.instancia.tocar('abrir_area');
-            ShemaSom.instancia.vibrarLeve();
-            aoEntrar();
-          },
+          onTap: aguardando
+              ? null
+              : () {
+                  ShemaSom.instancia.tocar('abrir_area');
+                  ShemaSom.instancia.vibrarLeve();
+                  aoEntrar();
+                },
           child: IlustracaoTelaInteira(
             caminho: d.imagem,
             child: Padding(
@@ -373,11 +385,28 @@ class AberturaShema extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: deitado ? 12 : 22),
-                  Selo(
-                    texto: 'Entrar',
-                    cor: d.paleta.acento,
-                    icone: Icons.touch_app,
-                  ),
+                  if (aguardando)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: d.paleta.acentoClaro,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Selo(texto: 'Preparando o Dabar', cor: d.paleta.acento),
+                      ],
+                    )
+                  else
+                    Selo(
+                      texto: 'Entrar',
+                      cor: d.paleta.acento,
+                      icone: Icons.touch_app,
+                    ),
                 ],
               ),
             ),

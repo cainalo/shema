@@ -272,16 +272,24 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     return dia.add(Duration(days: faltam == 0 ? 7 : faltam));
   }
 
+  /// Referência principal do Lecionário, sem as alternativas
+  /// facultativas ("ou ..."): a preparação prepara uma leitura só.
+  static String referenciaPrincipal(String referencia) =>
+      referencia.split(' ou ').first.trim();
+
   Future<void> _prepararEucaristia() async {
     final domingo = proximoDomingo(DateTime.now());
+    // A Eucaristia é celebrada no sábado à noite, com a liturgia
+    // do domingo (ex.: sábado 26/12, liturgia de 27/12).
+    final sabado = DateTime(domingo.year, domingo.month, domingo.day - 1, 19);
     // Já existe a deste domingo? Abre a mesma, sem duplicar.
     for (final existente in widget.store.preparacoes) {
       final data = existente.celebracoes.firstOrNull?.dataHora;
+      bool mesmoDia(DateTime a, DateTime b) =>
+          a.year == b.year && a.month == b.month && a.day == b.day;
       if (existente.tipo == 'eucaristia' &&
           data != null &&
-          data.year == domingo.year &&
-          data.month == domingo.month &&
-          data.day == domingo.day) {
+          (mesmoDia(data, domingo) || mesmoDia(data, sabado))) {
         // Repara a já criada: referências sempre as da liturgia
         // completa daquele domingo (com segunda leitura quando
         // houver), sem apagar o que já foi preparado.
@@ -293,10 +301,10 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
             )
             .referencia;
         final refs = {
-          '1ª leitura': refDe('primeira'),
-          'Salmo responsorial': liturgia.salmo,
-          '2ª leitura': refDe('segunda'),
-          'Evangelho': refDe('evangelho'),
+          '1ª leitura': referenciaPrincipal(refDe('primeira')),
+          'Salmo responsorial': referenciaPrincipal(liturgia.salmo),
+          '2ª leitura': referenciaPrincipal(refDe('segunda')),
+          'Evangelho': referenciaPrincipal(refDe('evangelho')),
         };
         var mudou = false;
         for (final parte in existente.partes) {
@@ -309,6 +317,21 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
         }
         if (existente.tema != liturgia.titulo) {
           existente.tema = liturgia.titulo;
+          mudou = true;
+        }
+        // Já criada com a data do domingo: passa para o sábado
+        // à noite, mantendo a liturgia do domingo.
+        final celebracao = existente.celebracoes.first;
+        if (celebracao.dataHora != sabado) {
+          celebracao.dataHora = sabado;
+          mudou = true;
+        }
+        String dois(int n) => n.toString().padLeft(2, '0');
+        final nomeSabado =
+            'Eucaristia — sábado ${dois(sabado.day)}/${dois(sabado.month)}';
+        if (existente.nome.startsWith('Eucaristia — domingo') &&
+            existente.nome != nomeSabado) {
+          existente.nome = nomeSabado;
           mudou = true;
         }
         if (mudou) {
@@ -342,16 +365,16 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
     String dois(int n) => n.toString().padLeft(2, '0');
     final nova = Preparacao.eucaristia(
       id: novoId(),
-      nome: 'Eucaristia — domingo ${dois(domingo.day)}/${dois(domingo.month)}',
+      nome: 'Eucaristia — sábado ${dois(sabado.day)}/${dois(sabado.month)}',
       tema: liturgia.titulo,
       membros: [
         if (widget.store.perfil.nome.isNotEmpty) widget.store.perfil.nome,
       ],
-      domingo: domingo,
-      primeira: referenciaDe('primeira'),
-      salmo: liturgia.salmo,
-      segunda: referenciaDe('segunda'),
-      evangelho: referenciaDe('evangelho'),
+      dataCelebracao: sabado,
+      primeira: referenciaPrincipal(referenciaDe('primeira')),
+      salmo: referenciaPrincipal(liturgia.salmo),
+      segunda: referenciaPrincipal(referenciaDe('segunda')),
+      evangelho: referenciaPrincipal(referenciaDe('evangelho')),
     );
     // Texto das leituras da Bíblia do app entra em cada parte sem
     // travar a abertura da preparação.
@@ -479,14 +502,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                         18,
                         0,
                       ),
-                      child: Cabecalho(
-                        titulo: 'Preparação',
-                        acao: IconButton(
-                          icon: const Icon(Icons.add, size: 30),
-                          tooltip: 'Nova preparação',
-                          onPressed: _novaPreparacao,
-                        ),
-                      ),
+                      child: const Cabecalho(titulo: 'Preparação'),
                     ),
                     Expanded(
                       child: Padding(
@@ -498,7 +514,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                                 padding: EdgeInsets.only(bottom: 90),
                                 child: _Vazio(
                                   icone: Icons.church,
-                                  texto: 'Nenhuma preparação ainda.\nToque em Nova preparação.',
+                                  texto: 'Nenhuma preparação ainda.\nToque no + para criar.',
                                 ),
                               )
                             : DegradeRolagem(
@@ -544,22 +560,39 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                     ),
                   ],
                 ),
+                // Só um jeito de criar: botão + redondo no canto
+                // direito, mesma altura e tamanho (64) do botão
+                // de escanear ficha dos Cantos. Sem botão grande
+                // verde e sem + no topo.
                 Positioned(
-                  left: 18,
                   right: 18,
-                  bottom: folgaBarraInferior,
-                  child: CabecalhoQueRecolhe(
-                    paraBaixo: true,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        BotaoPrincipal(
-                          texto: 'Nova preparação',
-                          icone: Icons.add,
-                          cor: ShemaColors.oliva,
-                          onPressed: _novaPreparacao,
+                  bottom: baseBotoesFlutuantes,
+                  child: Semantics(
+                    button: true,
+                    label: 'Nova preparação',
+                    child: Tooltip(
+                      message: 'Nova preparação',
+                      child: Vidro(
+                        cor: ShemaColors.oliva,
+                        raio: BorderRadius.circular(999),
+                        alphaTopo: .62,
+                        alphaBase: .52,
+                        desfoque: 10,
+                        bordaCor: ShemaColors.oliva,
+                        bordaLargura: 1.4,
+                        elevacao: 1.3,
+                        padding: EdgeInsets.zero,
+                        onTap: _novaPreparacao,
+                        child: const SizedBox(
+                          width: 61.2,
+                          height: 61.2,
+                          child: Icon(
+                            Icons.add,
+                            size: 31,
+                            color: ShemaColors.tinta,
+                          ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -2113,8 +2146,11 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                   child: Vidro(
                     cor: ShemaColors.dourado,
                     raio: BorderRadius.circular(999),
-                    alphaTopo: .97,
-                    alphaBase: .88,
+                    alphaTopo: .62,
+                    alphaBase: .52,
+                    desfoque: 10,
+                    bordaCor: ShemaColors.dourado,
+                    bordaLargura: 1.4,
                     elevacao: 1.3,
                     padding: EdgeInsets.zero,
                     onTap: () async {
@@ -2143,8 +2179,8 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                       }
                     },
                     child: const SizedBox(
-                      width: 64,
-                      height: 64,
+                      width: 61.2,
+                      height: 61.2,
                       child: Icon(
                         Icons.document_scanner,
                         size: 31,
@@ -2247,17 +2283,25 @@ class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
                 onTap: () => Navigator.of(folha).pop(valor),
                 child: Row(
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: decoracaoVidro(
-                        cor: cor,
-                        raio: BorderRadius.circular(999),
-                        alphaTopo: .97,
-                        alphaBase: .88,
-                        elevacao: .5,
+                    Vidro(
+                      cor: cor,
+                      raio: BorderRadius.circular(999),
+                      alphaTopo: .62,
+                      alphaBase: .52,
+                      desfoque: 10,
+                      bordaCor: cor,
+                      bordaLargura: 1.4,
+                      elevacao: .5,
+                      padding: EdgeInsets.zero,
+                      child: SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Icon(
+                          icone,
+                          size: 22,
+                          color: corTextoSobreVidro(cor),
+                        ),
                       ),
-                      child: Icon(icone, size: 22, color: corTextoSobre(cor)),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -2309,12 +2353,50 @@ class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
                     style: estiloTitulo(24),
                   ),
                   const SizedBox(height: 18),
+                  // Página do canto só tem versões + Gravar: as
+                  // ferramentas da ficha moram aqui (e na revisão
+                  // antes de salvar).
+                  opcao(
+                    'escanear',
+                    Icons.document_scanner,
+                    ficha == null ? 'Escanear ficha' : 'Escanear de novo',
+                    ShemaColors.oliva,
+                  ),
                   if (ficha?.imagemBytes != null)
                     opcao(
                       'editar',
                       Icons.crop,
                       'Editar escaneado',
                       ShemaColors.azul,
+                    ),
+                  if (ficha != null &&
+                      (ficha.digital != null || ficha.texto.trim().isNotEmpty))
+                    opcao(
+                      'corrigir',
+                      Icons.edit_outlined,
+                      'Corrigir frase',
+                      ShemaColors.vinho,
+                    ),
+                  if (ficha?.imagemBytes != null)
+                    opcao(
+                      'reconstruir',
+                      Icons.auto_awesome,
+                      'Reconstruir com IA',
+                      ShemaColors.dourado,
+                    ),
+                  if (ficha?.digital != null)
+                    opcao(
+                      'tom',
+                      Icons.music_note,
+                      'Tom e braçadeira',
+                      ShemaColors.azul,
+                    ),
+                  if (ficha != null)
+                    opcao(
+                      'apagar',
+                      Icons.delete_outline,
+                      'Apagar ficha',
+                      ShemaColors.tijolo,
                     ),
                   if (widget.store != null)
                     opcao(
@@ -2332,8 +2414,16 @@ class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
     );
     if (!mounted || acao == null) return;
     switch (acao) {
+      case 'escanear':
+        await painel.escanearDeNovo();
       case 'editar':
         await painel.editarEscaneado();
+      case 'corrigir':
+        await painel.corrigirFrase();
+      case 'reconstruir':
+        await painel.reconstruirComIa();
+      case 'tom':
+        await painel.configurarTom();
       case 'apagar':
         final confirmar = await showDialog<bool>(
           context: context,

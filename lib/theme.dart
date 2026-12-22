@@ -703,6 +703,19 @@ class TemaLiturgicoScope extends InheritedWidget {
 Color corTextoSobre(Color fundo) =>
     fundo.computeLuminance() > 0.32 ? ShemaColors.tinta : ShemaColors.marfim;
 
+/// Texto/ícone sobre botão de vidro translúcido tingido de
+/// [cor] sobre a caverna escura: calcula sobre a cor já
+/// misturada, para dourado/verde pedirem tinta e o resto
+/// marfim.
+Color corTextoSobreVidro(Color cor) =>
+    Color.alphaBlend(
+          cor.withValues(alpha: .57),
+          ShemaColors.fundoLimpo,
+        ).computeLuminance() >
+        0.16
+    ? ShemaColors.tinta
+    : ShemaColors.marfim;
+
 ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
   final base = ThemeData(
     useMaterial3: true,
@@ -792,12 +805,21 @@ ThemeData shemaTheme([PaletaLiturgica paleta = PaletaLiturgica.dourada]) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: ShemaColors.dourado,
+        // Botões do app inteiro em vidro translúcido, como a
+        // barra inferior (Cainã, 2026-12-22): a cor tinge, o
+        // fundo aparece por trás, a borda fina segura a forma.
+        backgroundColor: ShemaColors.dourado.withValues(alpha: .62),
         foregroundColor: ShemaColors.tinta,
         elevation: 6,
-        shadowColor: ShemaColors.dourado.withValues(alpha: .45),
+        shadowColor: ShemaColors.dourado.withValues(alpha: .35),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+          side: BorderSide(
+            color: ShemaColors.dourado.withValues(alpha: .85),
+            width: 1.4,
+          ),
+        ),
         textStyle: const TextStyle(
           fontFamily: 'Roboto',
           fontSize: 16,
@@ -1021,10 +1043,11 @@ class Vidro extends StatelessWidget {
           cor: cor,
           raio: raio,
           sombra: false,
-          alpha: desfoque > 0
-              ? 0.58
-              : alphaTopo == null
-              ? null
+          // Alfa pedido manda também com desfoque: é ele que
+          // faz o botão vitrificado translúcido (Cainã,
+          // 2026-12-22). Sem alfa pedido, o vidro leve padrão.
+          alpha: alphaTopo == null
+              ? (desfoque > 0 ? 0.58 : null)
               : ((alphaTopo! + (alphaBase ?? alphaTopo!)) / 2).clamp(0.0, 1.0),
           bordaCor: bordaCor,
           bordaLargura: bordaLargura,
@@ -1120,14 +1143,15 @@ class BotaoFiltrosRedondo extends StatelessWidget {
       child: Vidro(
         cor: visiveis ? cor : ShemaColors.superficieLimpa,
         raio: BorderRadius.circular(999),
-        alphaTopo: visiveis ? .97 : .94,
-        alphaBase: visiveis ? .88 : .86,
+        alphaTopo: .62,
+        alphaBase: .52,
+        desfoque: 10,
         elevacao: 1.3,
         bordaCor: cor,
         bordaLargura: 1.4,
         padding: EdgeInsets.zero,
         onTap: onTap,
-        // 61,2 + borda de 1,4 dos dois lados = 64, igual ao
+        // 61,2 + borda de vidro dos dois lados = 64, igual ao
         // botão de escanear ficha.
         child: SizedBox(
           width: 61.2,
@@ -1135,7 +1159,7 @@ class BotaoFiltrosRedondo extends StatelessWidget {
           child: Icon(
             Icons.filter_alt,
             size: 31,
-            color: visiveis ? ShemaColors.tinta : ShemaColors.marfim,
+            color: visiveis ? ShemaColors.tinta : ShemaColors.douradoClaro,
           ),
         ),
       ),
@@ -1227,18 +1251,22 @@ class MedallhaoArea extends StatelessWidget {
       decoration: decoracaoVidro(
         cor: cor,
         raio: BorderRadius.circular(18),
-        alphaTopo: .95,
-        alphaBase: .85,
+        alphaTopo: .62,
+        alphaBase: .52,
+        bordaCor: cor,
+        bordaLargura: 1.4,
         elevacao: .55,
       ),
-      child: Icon(icone, size: tamanho * 0.5, color: corTextoSobre(cor)),
+      child: Icon(icone, size: tamanho * 0.5, color: corTextoSobreVidro(cor)),
     );
   }
 }
 
 /// Botão principal grande, sempre embaixo, sempre no mesmo lugar.
-/// Pílula de vidro colorido flutuando sobre sombra macia na própria
-/// cor, sem borda; encolhe um fio ao toque.
+/// Pílula de vidro translúcido vitrificado, como a barra inferior
+/// (Cainã, 2026-12-22): a cor tinge o vidro, o fundo aparece
+/// desfocado por trás e uma bordinha na cor segura a forma —
+/// nada de fundo sólido chapado. Encolhe um fio ao toque.
 class BotaoPrincipal extends StatefulWidget {
   const BotaoPrincipal({
     super.key,
@@ -1257,8 +1285,8 @@ class BotaoPrincipal extends StatefulWidget {
   final IconData? icone;
   final double altura;
 
-  /// Botão normal escolhido entre opções: continua sólido na
-  /// própria cor, só ganha o fio claro de seleção.
+  /// Botão escolhido entre opções: o vidro fica um fio mais
+  /// presente e ganha o fio claro de seleção.
   final bool selecionado;
 
   /// Três botões lado a lado: ícone e texto um fio menores
@@ -1279,8 +1307,20 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
         ? math.min(widget.altura, 46.0)
         : widget.altura;
     final fundo = widget.cor;
-    final frente = corTextoSobre(fundo);
+    // Texto sobre o vidro já misturado com a caverna escura:
+    // cor clara (dourado, verde) pede tinta; as outras, marfim.
+    final frente = corTextoSobreVidro(fundo);
     final raio = BorderRadius.circular(999);
+    final alfaTopo = !ativo
+        ? .34
+        : widget.selecionado
+        ? .74
+        : .62;
+    final alfaBase = !ativo
+        ? .28
+        : widget.selecionado
+        ? .64
+        : .52;
     return SizedBox(
       width: double.infinity,
       height: alturaEfetiva,
@@ -1302,46 +1342,81 @@ class _BotaoPrincipalState extends State<BotaoPrincipal> {
                 : null,
             borderRadius: raio,
             child: Container(
-              decoration: decoracaoVidro(
-                cor: fundo,
-                raio: raio,
-                alphaTopo: ativo ? .96 : .45,
-                alphaBase: ativo ? .88 : .38,
-                elevacao: _pressionado ? .45 : 1,
-                bordaCor: widget.selecionado ? ShemaColors.marfim : null,
-                bordaLargura: 2,
+              decoration: BoxDecoration(
+                borderRadius: raio,
+                boxShadow: sombrasFlutuantes(
+                  fundo,
+                  elevacao: _pressionado ? .45 : 1,
+                ),
               ),
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.compacto ? 6 : 10,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (widget.icone != null) ...[
-                    Icon(
-                      widget.icone,
-                      color: frente,
-                      size: widget.compacto ? 18 : 25,
-                    ),
-                    SizedBox(width: widget.compacto ? 4 : 10),
-                  ],
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.texto,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: frente,
-                          fontSize: widget.compacto ? 13.5 : 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.2,
-                        ),
+              child: ClipRRect(
+                borderRadius: raio,
+                child: BackdropFilter(
+                  // Vitrificado de verdade, como a barra inferior:
+                  // o que rola por baixo aparece desfocado.
+                  filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: raio,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(
+                            fundo,
+                            Colors.white,
+                            .22,
+                          )!.withValues(alpha: alfaTopo),
+                          fundo.withValues(alpha: (alfaTopo + alfaBase) / 2),
+                          Color.lerp(
+                            fundo,
+                            ShemaColors.noite,
+                            .20,
+                          )!.withValues(alpha: alfaBase),
+                        ],
+                        stops: const [0, .45, 1],
+                      ),
+                      border: Border.all(
+                        color: widget.selecionado
+                            ? ShemaColors.marfim
+                            : fundo.withValues(alpha: ativo ? .85 : .45),
+                        width: widget.selecionado ? 2 : 1.4,
                       ),
                     ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: widget.compacto ? 6 : 10,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (widget.icone != null) ...[
+                          Icon(
+                            widget.icone,
+                            color: frente,
+                            size: widget.compacto ? 18 : 25,
+                          ),
+                          SizedBox(width: widget.compacto ? 4 : 10),
+                        ],
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.texto,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: frente,
+                                fontSize: widget.compacto ? 13.5 : 18,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -1404,14 +1479,16 @@ class ModalDabar extends StatelessWidget {
                         decoration: decoracaoVidro(
                           cor: corIcone,
                           raio: BorderRadius.circular(999),
-                          alphaTopo: .97,
-                          alphaBase: .88,
+                          alphaTopo: .62,
+                          alphaBase: .52,
+                          bordaCor: corIcone,
+                          bordaLargura: 1.4,
                           elevacao: .8,
                         ),
                         child: Icon(
                           icone,
                           size: 31,
-                          color: corTextoSobre(corIcone),
+                          color: corTextoSobreVidro(corIcone),
                         ),
                       ),
                     ),
@@ -2469,14 +2546,16 @@ class Selo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final frente = corTextoSobre(cor);
+    final frente = corTextoSobreVidro(cor);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: decoracaoVidro(
         cor: cor,
         raio: BorderRadius.circular(999),
-        alphaTopo: .95,
-        alphaBase: .86,
+        alphaTopo: .62,
+        alphaBase: .52,
+        bordaCor: cor,
+        bordaLargura: 1.2,
         elevacao: .5,
       ),
       child: Row(

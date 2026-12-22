@@ -166,7 +166,7 @@ RoteiroCelebracao roteiroDaCelebracao(
           if (parte.canto.isNotEmpty) parte.canto,
           if (_quem(parte).isNotEmpty) _quem(parte),
         ].join(' · '),
-        'leitura' || 'evangelho' => [
+        'leitura' || 'salmo' || 'evangelho' => [
           if (parte.referencia.isNotEmpty) parte.referencia,
           if (_quem(parte).isNotEmpty)
             _quem(parte)

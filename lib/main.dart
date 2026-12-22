@@ -37,11 +37,20 @@ Future<void> main() async {
 }
 
 class ShemaApp extends StatefulWidget {
-  const ShemaApp({super.key, required this.store, this.clienteConta});
+  const ShemaApp({
+    super.key,
+    required this.store,
+    this.clienteConta,
+    this.checagemAbertura,
+  });
   final ShemaStore store;
 
   /// Só para teste e print.
   final ClienteIaFicha? clienteConta;
+
+  /// Só para teste: troca a checagem de tour/atualização da
+  /// abertura. No app vale [checarAtualizacaoETour].
+  final Future<void> Function(BuildContext, ShemaStore)? checagemAbertura;
 
   @override
   State<ShemaApp> createState() => _ShemaAppState();
@@ -51,6 +60,7 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   final _mensageiro = GlobalKey<ScaffoldMessengerState>();
   final _navegador = GlobalKey<NavigatorState>();
   bool _entrou = false;
+  bool _checagemAberturaPronta = false;
   bool? _contaPronta;
 
   @override
@@ -69,7 +79,14 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final contexto = _navegador.currentContext;
       if (contexto == null) return;
-      await checarAtualizacaoETour(contexto, widget.store);
+      // Tour da versão nova e atualização obrigatória vêm antes
+      // de entrar: a abertura espera, sem deixar usar o app no
+      // meio (Cainã, 2026-12-22).
+      await (widget.checagemAbertura ?? checarAtualizacaoETour)(
+        contexto,
+        widget.store,
+      );
+      if (mounted) setState(() => _checagemAberturaPronta = true);
       ShemaSom.instancia.trilhaHome();
     });
   }
@@ -111,7 +128,10 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
       // entrou. Na primeira vez cria a conta (login único, salvo
       // permanente); depois abre direto, sem pedir de novo.
       home: !_entrou
-          ? AberturaShema(aoEntrar: () => setState(() => _entrou = true))
+          ? AberturaShema(
+              aguardando: !_checagemAberturaPronta,
+              aoEntrar: () => setState(() => _entrou = true),
+            )
           : _contaPronta == null
           ? const Scaffold(
               body: FundoShema(

@@ -100,6 +100,8 @@ class FichaDigital {
     this.pagina,
     required this.colunas,
     this.confianca,
+    this.semitonsTransposicao = 0,
+    this.bracadeira = 0,
   });
 
   final String titulo;
@@ -111,6 +113,16 @@ class FichaDigital {
 
   /// Confiança média do OCR (0..1), quando o aparelho informa.
   final double? confianca;
+
+  /// Quanto o tom foi mudado em relação à ficha escaneada, em
+  /// semitons (positivo = mais agudo). Os acordes guardados
+  /// são os originais; a exibição transpõe na hora ([exibida]).
+  final int semitonsTransposicao;
+
+  /// Braçadeira (capo) marcada: 0 = sem, 1 = 1ª casa/traste…
+  /// Só marca na folha; as notas continuam as da ficha, porque
+  /// quem sobe o tom é a braçadeira, não a mão.
+  final int bracadeira;
 
   bool get vazia =>
       colunas.every((coluna) => coluna.every((bloco) => bloco.linhas.isEmpty));
@@ -127,13 +139,60 @@ class FichaDigital {
     String? pagina,
     List<List<BlocoDigital>>? colunas,
     double? confianca,
+    int? semitonsTransposicao,
+    int? bracadeira,
   }) => FichaDigital(
     titulo: titulo ?? this.titulo,
     referencia: referencia ?? this.referencia,
     pagina: pagina ?? this.pagina,
     colunas: colunas ?? this.colunas,
     confianca: confianca ?? this.confianca,
+    semitonsTransposicao: semitonsTransposicao ?? this.semitonsTransposicao,
+    bracadeira: bracadeira ?? this.bracadeira,
   );
+
+  /// A mesma ficha em outro tom. As notas guardadas continuam
+  /// as da ficha escaneada; só o deslocamento muda, então
+  /// voltar ao tom original é exato, sem deriva de grafia, e
+  /// nada é recriado nem reenviado para a IA.
+  FichaDigital transpostaPara(int semitons) =>
+      copyWith(semitonsTransposicao: semitons.clamp(-11, 11));
+
+  /// A ficha como aparece na tela: notas já transpostas pelo
+  /// deslocamento guardado.
+  FichaDigital get exibida {
+    if (semitonsTransposicao == 0) return this;
+    return copyWith(
+      colunas: [
+        for (final coluna in colunas)
+          [
+            for (final bloco in coluna)
+              BlocoDigital(
+                indicacao: bloco.indicacao,
+                linhas: [
+                  for (final linha in bloco.linhas)
+                    linha.copyWith(
+                      acordes: [
+                        for (final acorde in linha.acordes)
+                          AcordeDigital(
+                            texto: transporAcorde(
+                              acorde.texto,
+                              semitonsTransposicao,
+                            ),
+                            posicao: acorde.posicao,
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+          ],
+      ],
+    );
+  }
+
+  /// Marca (ou tira) a braçadeira, sem mexer nas notas.
+  FichaDigital comBracadeira(int casa) =>
+      copyWith(bracadeira: casa.clamp(0, 9));
 
   String toJsonString() => jsonEncode({
     'versao': 1,
@@ -141,6 +200,8 @@ class FichaDigital {
     'referencia': referencia,
     'pagina': pagina,
     'confianca': confianca,
+    'semitonsTransposicao': semitonsTransposicao,
+    'bracadeira': bracadeira,
     'colunas': [
       for (final coluna in colunas)
         [for (final bloco in coluna) bloco.toJson()],
@@ -167,6 +228,13 @@ class FichaDigital {
         referencia: mapa['referencia'] as String?,
         pagina: mapa['pagina'] as String?,
         confianca: (mapa['confianca'] as num?)?.toDouble(),
+        semitonsTransposicao:
+            (mapa['semitonsTransposicao'] as num?)?.toInt() ?? 0,
+        // 'abracadeira' era a grafia antiga gravada no aparelho.
+        bracadeira:
+            (mapa['bracadeira'] as num?)?.toInt() ??
+            (mapa['abracadeira'] as num?)?.toInt() ??
+            0,
         colunas: colunas,
       );
     } catch (_) {
@@ -256,6 +324,128 @@ String normalizarAcorde(String token) {
   }
   return limpo;
 }
+
+// ---------------------------------------------------------------------------
+// Transposição de tom (configurável na ficha digital)
+// ---------------------------------------------------------------------------
+
+/// Semitom de cada nota natural do solfejo (Dó = 0).
+const _semitomNatural = {
+  'dó': 0,
+  'do': 0,
+  'ré': 2,
+  're': 2,
+  'mi': 4,
+  'fá': 5,
+  'fa': 5,
+  'sol': 7,
+  'lá': 9,
+  'la': 9,
+  'si': 11,
+};
+
+/// Grafia de cada semitom subindo (sustenidos) e descendo
+/// (bemóis), com e sem acento — a ficha do Ressuscitou usa as
+/// duas grafias, então a transposta acompanha a original.
+const _grafiaSustenido = [
+  'Dó',
+  'Dó#',
+  'Ré',
+  'Ré#',
+  'Mi',
+  'Fá',
+  'Fá#',
+  'Sol',
+  'Sol#',
+  'Lá',
+  'Lá#',
+  'Si',
+];
+const _grafiaBemol = [
+  'Dó',
+  'Réb',
+  'Ré',
+  'Mib',
+  'Mi',
+  'Fá',
+  'Solb',
+  'Sol',
+  'Láb',
+  'Lá',
+  'Sib',
+  'Si',
+];
+String _semAcento(String texto) =>
+    texto.replaceAll('ó', 'o').replaceAll('é', 'e').replaceAll('á', 'a');
+
+final _regexRaizAcorde = RegExp(
+  r'^(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)(#|b)?(.*)$',
+  caseSensitive: false,
+);
+
+/// Transpõe uma nota/raiz solta; `null` se não é nota conhecida.
+String? _transporRaiz(String raiz, int semitons, {bool? comAcento}) {
+  final casamento = _regexRaizAcorde.firstMatch(raiz.trim());
+  if (casamento == null || (casamento.group(3) ?? '').isNotEmpty) {
+    return null;
+  }
+  final nome = casamento.group(1)!;
+  final base = _semitomNatural[nome.toLowerCase()];
+  if (base == null) return null;
+  final acidente = switch (casamento.group(2)) {
+    '#' => 1,
+    'b' => -1,
+    _ => 0,
+  };
+  final alvo = (base + acidente + semitons) % 12;
+  final grafia = (semitons < 0 ? _grafiaBemol : _grafiaSustenido)[alvo];
+  final tinhaAcento =
+      comAcento ?? RegExp(r'[óéá]').hasMatch(nome.toLowerCase());
+  return tinhaAcento ? grafia : _semAcento(grafia);
+}
+
+/// Transpõe um acorde inteiro da ficha (Lá- → Mi-, Dó/Sol →
+/// Ré/Lá, Fá#7 → Sol#7…) preservando o sufixo (-, 7, maj7,
+/// sus4, dim…) e o baixo depois da barra. O que não for acorde
+/// reconhecido volta como está, sem inventar nota.
+String transporAcorde(String acorde, int semitons) {
+  final limpo = acorde.trim();
+  if (semitons % 12 == 0 || limpo.isEmpty) return acorde;
+  final casamento = _regexRaizAcorde.firstMatch(limpo);
+  if (casamento == null) return acorde;
+  // A grafia acompanha a da ficha: se ela acentua (Dó, Lá),
+  // a transposta acentua também, baixo incluído (Ré/Lá).
+  final comAcento = RegExp(r'[óéá]').hasMatch(limpo.toLowerCase());
+  final raiz = _transporRaiz(
+    '${casamento.group(1)}${casamento.group(2) ?? ''}',
+    semitons,
+    comAcento: comAcento,
+  );
+  if (raiz == null) return acorde;
+  var resto = casamento.group(3) ?? '';
+  // Baixo invertido: Dó/Sol, Lá-/Mi — transpõe também.
+  final barra = resto.lastIndexOf('/');
+  if (barra >= 0) {
+    final baixo = _transporRaiz(
+      resto.substring(barra + 1),
+      semitons,
+      comAcento: comAcento,
+    );
+    if (baixo != null) {
+      resto = '${resto.substring(0, barra + 1)}$baixo';
+    }
+  }
+  return '$raiz$resto';
+}
+
+/// Rótulo curto do deslocamento de tom para a tela.
+String rotuloTransposicao(int semitons) => switch (semitons) {
+  0 => 'Tom original',
+  1 => '+1 semitom',
+  -1 => '−1 semitom',
+  > 0 => '+$semitons semitons',
+  _ => '−${-semitons} semitons',
+};
 
 bool _pareceTituloDigital(String texto) {
   final limpo = texto.trim();
@@ -970,7 +1160,7 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
 
   @override
   Widget build(BuildContext context) {
-    final ficha = widget.ficha;
+    final ficha = widget.ficha.exibida;
     final corPapel = widget.corPapel;
     final folha = LayoutBuilder(
       builder: (context, limites) {
@@ -1104,6 +1294,30 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
                                 ),
                               ),
                             ),
+                            if (ficha.bracadeira > 0 ||
+                                ficha.semitonsTransposicao != 0)
+                              Positioned(
+                                left: 0,
+                                top: 0,
+                                child: Text(
+                                  [
+                                    if (ficha.bracadeira > 0)
+                                      'Braçadeira ${ficha.bracadeira}ª casa',
+                                    if (ficha.semitonsTransposicao != 0)
+                                      rotuloTransposicao(
+                                        ficha.semitonsTransposicao,
+                                      ),
+                                  ].join('\n'),
+                                  textScaler: TextScaler.noScaling,
+                                  style: TextStyle(
+                                    fontFamily: 'Roboto',
+                                    fontSize: 21 * escala,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w800,
+                                    color: _vermelhoFicha,
+                                  ),
+                                ),
+                              ),
                             if (ficha.pagina != null)
                               Positioned(
                                 right: 0,
@@ -1258,21 +1472,76 @@ class _VersoFicha extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                 )..layout(maxWidth: larguraUtil);
                 final larguraVerso = math.min(larguraUtil, medidor.size.width);
+                // Notas perto uma da outra não se sobrepõem:
+                // mede cada uma, empurra para a direita o
+                // mínimo para caber com respiro, e se passar da
+                // coluna puxa de volta — encolhendo a fonte da
+                // nota quando nem assim cabe.
+                final acordes = [...linha.acordes]
+                  ..sort((a, b) => a.posicao.compareTo(b.posicao));
+                var fonteNota = fonte * 0.82;
+                double larguraNota(String texto, double tamanho) {
+                  final m = TextPainter(
+                    text: TextSpan(
+                      text: texto,
+                      style: TextStyle(
+                        fontFamily: 'Roboto',
+                        letterSpacing: 0,
+                        fontSize: tamanho,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    textDirection: TextDirection.ltr,
+                    textScaler: TextScaler.noScaling,
+                  )..layout();
+                  return m.size.width;
+                }
+
+                final respiro = fonte * 0.28;
+                var larguras = [
+                  for (final a in acordes) larguraNota(a.texto, fonteNota),
+                ];
+                final totalNotas =
+                    larguras.fold(0.0, (soma, l) => soma + l) +
+                    respiro * math.max(0, acordes.length - 1);
+                if (totalNotas > larguraUtil && totalNotas > 0) {
+                  final fator = math.max(0.55, larguraUtil / totalNotas);
+                  fonteNota *= fator;
+                  larguras = [
+                    for (final a in acordes) larguraNota(a.texto, fonteNota),
+                  ];
+                }
+                final esquerdas = <double>[];
+                for (var i = 0; i < acordes.length; i++) {
+                  final ancora =
+                      larguraIndicacao +
+                      acordes[i].posicao.clamp(0.0, 0.92) * larguraVerso;
+                  final minima = i == 0
+                      ? larguraIndicacao
+                      : esquerdas[i - 1] + larguras[i - 1] + respiro;
+                  esquerdas.add(math.max(ancora, minima));
+                }
+                final limite = larguraIndicacao + larguraUtil;
+                for (var i = acordes.length - 1; i >= 0; i--) {
+                  final maxima = i == acordes.length - 1
+                      ? limite - larguras[i]
+                      : esquerdas[i + 1] - respiro - larguras[i];
+                  if (esquerdas[i] > maxima) esquerdas[i] = maxima;
+                }
                 return Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    for (final acorde in linha.acordes)
+                    for (var i = 0; i < acordes.length; i++)
                       Positioned(
-                        left:
-                            larguraIndicacao +
-                            acorde.posicao.clamp(0.0, 0.92) * larguraVerso,
+                        left: esquerdas[i],
                         top: 0,
                         child: Text(
-                          acorde.texto,
+                          acordes[i].texto,
+                          textScaler: TextScaler.noScaling,
                           style: TextStyle(
                             fontFamily: 'Roboto',
                             letterSpacing: 0,
-                            fontSize: fonte * 0.82,
+                            fontSize: fonteNota,
                             height: 1,
                             fontWeight: FontWeight.w700,
                             color: _vermelhoFicha,

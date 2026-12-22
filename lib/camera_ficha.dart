@@ -15,7 +15,6 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
@@ -138,7 +137,7 @@ class QualidadeQuadro {
   /// Texto curto e claro para a tela ("Segura firme", "Quase…").
   final String mensagem;
 
-  /// 0..1 até a captura automática.
+  /// 0..1 até o verde de reconhecida/focada.
   final double progresso;
 
   /// Cantos suavizados da ficha, quando detectada.
@@ -156,7 +155,8 @@ class QualidadeQuadro {
   /// Deslocamento médio dos cantos desde o quadro anterior.
   final double movimento;
 
-  /// Estável e nítida por quadros suficientes: capturar já.
+  /// Estável e nítida por quadros suficientes: enquadramento
+  /// verde e botão manual focado. Nunca fotografa sozinho.
   final bool pronto;
 }
 
@@ -164,8 +164,8 @@ class QualidadeQuadro {
 ///
 /// Cada quadro é medido (ficha detectada, área, estabilidade dos
 /// cantos, nitidez/foco, brilho e contraste). Os cantos são
-/// suavizados entre quadros e a captura automática só dispara
-/// depois de [quadrosNecessarios] quadros bons seguidos — um quadro
+/// suavizados entre quadros e o verde só acende depois de
+/// [quadrosNecessarios] quadros bons seguidos — um quadro
 /// ruim derruba parte da sequência, perder a ficha zera. É função
 /// de estado pura: testável com quadros sintéticos, sem câmera.
 class AnalisadorEscaneamento {
@@ -278,7 +278,7 @@ class AnalisadorEscaneamento {
           ? EstadoEscaneamento.quase
           : EstadoEscaneamento.seguraFirme,
       mensagem: pronto
-          ? 'Escaneando…'
+          ? 'Verde: toca para fotografar'
           : problema ?? (_sequencia >= 2 ? 'Quase…' : 'Segura firme'),
       progresso: progresso,
       cantos: cantos,
@@ -678,7 +678,7 @@ class AnalisadorRegiao {
           ? EstadoEscaneamento.quase
           : EstadoEscaneamento.seguraFirme,
       mensagem: pronto
-          ? 'Coletando…'
+          ? 'Verde: toca para fotografar'
           : problema ?? (_sequencia >= 2 ? 'Quase…' : 'Segura firme'),
       progresso: pronto
           ? 1
@@ -860,8 +860,8 @@ class CameraFichaScreen extends StatefulWidget {
   final Future<Uint8List?> Function()? capturarTeste;
 
   /// Só para teste: quadros de luminância (bytes, largura, altura)
-  /// alimentados no mesmo analisador do fluxo real, para provar a
-  /// captura automática sem câmera.
+  /// alimentados no mesmo analisador do fluxo real, para provar o
+  /// verde sem foto automática, sem câmera.
   final List<(Uint8List, int, int)>? quadrosTeste;
 
   @override
@@ -1034,8 +1034,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
 
   /// Reconhecimento contínuo no fluxo: mede cada quadro (bordas,
   /// área, estabilidade, nitidez, brilho) umas 5× por segundo sobre
-  /// a luminância reduzida e dispara a captura automática quando a
-  /// ficha fica estável e nítida — sem ele apertar nada.
+  /// a luminância reduzida e acende o enquadramento verde quando a
+  /// ficha fica estável e nítida. Nunca fotografa sozinho: a foto
+  /// é manual, no botão.
   void _analisarQuadro(CameraImage quadro) {
     if (_analisando || _capturando || _conferindo) return;
     final agora = DateTime.now();
@@ -1115,9 +1116,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
         _cantosAoVivo = widget.cantosTeste;
       }
     });
-    if (qualidade.pronto) {
-      unawaited(_capturar(automatica: true));
-    }
+    // Sem foto automática (Cainã, 2026-12-22): pronto só
+    // acende o enquadramento verde e o botão manual; quem
+    // fotografa é ele, no toque.
   }
 
   /// Quadro reduzido a no máximo ~320px no lado maior:
@@ -1199,21 +1200,22 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     return (luminancia, rgb, largura, altura);
   }
 
-  /// Captura o melhor quadro: a automática dispara sozinha quando
-  /// o analisador aprova; a manual é só reserva discreta.
-  Future<void> _capturar({bool automatica = false}) async {
+  /// Captura manual, no toque dele: o enquadramento verde
+  /// indica a ficha reconhecida/focada, mas nunca fotografa
+  /// sozinho.
+  Future<void> _capturar() async {
     if (_capturando) return;
     _timerTeste?.cancel();
     setState(() {
       _capturando = true;
       _qualidade = QualidadeQuadro(
         estado: EstadoEscaneamento.escaneando,
-        mensagem: 'Escaneando…',
+        mensagem: 'Fotografando…',
         progresso: 1,
         cantos: _cantosAoVivo,
       );
     });
-    if (automatica) unawaited(HapticFeedback.mediumImpact());
+    unawaited(HapticFeedback.mediumImpact());
     try {
       Uint8List? bytes;
       if (_modoTeste) {
@@ -1538,12 +1540,17 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                 _etapa.molduraFracao.height * tela.height,
               );
         final qualidade = _qualidade;
-        final corEstado = switch (qualidade.estado) {
-          EstadoEscaneamento.procurando => ShemaColors.marfim,
-          EstadoEscaneamento.seguraFirme => ShemaColors.douradoClaro,
-          EstadoEscaneamento.quase ||
-          EstadoEscaneamento.escaneando => const Color(0xFF7ED491),
-        };
+        // Verde só quando a ficha está reconhecida/focada
+        // (pronto) ou fotografando; antes disso, marfim
+        // procurando e dourado quase/firme.
+        final corEstado = _capturando || qualidade.pronto
+            ? const Color(0xFF7ED491)
+            : switch (qualidade.estado) {
+                EstadoEscaneamento.procurando => ShemaColors.marfim,
+                EstadoEscaneamento.seguraFirme ||
+                EstadoEscaneamento.quase ||
+                EstadoEscaneamento.escaneando => ShemaColors.douradoClaro,
+              };
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -1712,31 +1719,6 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   ),
                 ),
               ),
-            // Demorou para capturar sozinho: aponta a reserva
-            // manual em vez de deixar ele preso segurando firme.
-            if (!_modoTeste &&
-                !_capturando &&
-                !_conferindo &&
-                DateTime.now().difference(_inicioEtapa).inSeconds >= 8)
-              Positioned(
-                left: 14 + MediaQuery.paddingOf(context).left,
-                right: 14 + MediaQuery.paddingOf(context).right,
-                bottom:
-                    MediaQuery.paddingOf(context).bottom +
-                    (tela.height < 520 ? 112 : 200),
-                child: const Center(
-                  child: Text(
-                    'Toque no botão redondo para capturar agora',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: ShemaColors.marfim,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                    ),
-                  ),
-                ),
-              ),
             if (_guiado && _etapaAtual > 0 && !_conferindo)
               Positioned(
                 left: 14 + MediaQuery.paddingOf(context).left,
@@ -1768,7 +1750,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                   ),
                 ),
               ),
-            // Flash curto no instante da captura automática.
+            // Flash curto no instante da foto manual.
             if (_capturando)
               Positioned.fill(
                 child: IgnorePointer(
@@ -1784,8 +1766,8 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Estado do reconhecimento, grande e claro, com o
-                  // progresso até a captura automática.
+                  // Estado do reconhecimento, grande e claro: o
+                  // progresso enche até o verde de focado.
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: tela.width - 32),
                     // Sem borda: o estado tinge o vidro inteiro e o
@@ -1813,7 +1795,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                                   EstadoEscaneamento.quase =>
                                     Icons.center_focus_strong,
                                   EstadoEscaneamento.escaneando =>
-                                    Icons.check_circle,
+                                    Icons.photo_camera,
                                 },
                                 color: corEstado,
                                 size: 26,
@@ -1850,53 +1832,74 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Reserva discreta: capturar na mão, se quiser. O
-                  // normal é o app capturar sozinho.
-                  GestureDetector(
-                    onTap: _capturando || _conferindo
-                        ? null
-                        : () => _capturar(),
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      // Sem anel: disco de vidro claro flutuando,
-                      // miolo marfim aceso no centro.
-                      decoration: decoracaoVidro(
-                        cor: ShemaColors.marfim,
-                        raio: BorderRadius.circular(999),
-                        alphaTopo: 0.42,
-                        alphaBase: 0.26,
-                        elevacao: 1.2,
-                      ),
-                      child: Center(
-                        child: _capturando
-                            ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  color: ShemaColors.tinta,
-                                  strokeWidth: 3,
-                                ),
-                              )
-                            : Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: ShemaColors.marfim.withValues(
-                                    alpha: 0.95,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.35,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
+                  // Botão manual, sempre dele: com o
+                  // enquadramento verde ele acende verde e cresce,
+                  // indicando que está focado para fotografar.
+                  Semantics(
+                    button: true,
+                    label: 'Fotografar ficha',
+                    child: GestureDetector(
+                      onTap: _capturando || _conferindo
+                          ? null
+                          : () => _capturar(),
+                      child: AnimatedScale(
+                        scale: qualidade.pronto && !_capturando ? 1.12 : 1,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutBack,
+                        child: Container(
+                          width: 76,
+                          height: 76,
+                          decoration: decoracaoVidro(
+                            cor: qualidade.pronto
+                                ? const Color(0xFF7ED491)
+                                : ShemaColors.marfim,
+                            raio: BorderRadius.circular(999),
+                            alphaTopo: 0.52,
+                            alphaBase: 0.38,
+                            bordaCor: qualidade.pronto
+                                ? const Color(0xFF7ED491)
+                                : ShemaColors.marfim,
+                            bordaLargura: qualidade.pronto ? 3 : 1.6,
+                            elevacao: 1.3,
+                          ),
+                          child: Center(
+                            child: _capturando
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      color: ShemaColors.tinta,
+                                      strokeWidth: 3,
                                     ),
-                                  ],
-                                ),
-                              ),
+                                  )
+                                : Container(
+                                    width: 54,
+                                    height: 54,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: ShemaColors.marfim.withValues(
+                                        alpha: 0.95,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.35,
+                                          ),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Icon(
+                                      Icons.photo_camera,
+                                      size: 27,
+                                      color: qualidade.pronto
+                                          ? const Color(0xFF1E7A34)
+                                          : ShemaColors.tinta,
+                                    ),
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -2018,28 +2021,18 @@ class _MolduraPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fora = Path()
-      ..addRect(Offset.zero & size)
-      ..addRRect(RRect.fromRectAndRadius(moldura, const Radius.circular(18)))
-      ..fillType = PathFillType.evenOdd;
-    canvas.drawPath(
-      fora,
-      Paint()..color = Colors.black.withValues(alpha: 0.45),
-    );
-
+    // Só a linha exata do corte: sem véu, sem fumaça e sem
+    // sombra amarela em volta da moldura.
+    final linha = Paint()
+      ..color = cor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeJoin = StrokeJoin.round;
     final detectados = cantos;
     if (detectados == null) {
-      // Guia sem linha dura: véu claro dentro da moldura e halo
-      // desfocado na cor do estado em volta dela.
-      final guia = RRect.fromRectAndRadius(moldura, const Radius.circular(18));
-      canvas.drawRRect(guia, Paint()..color = cor.withValues(alpha: 0.08));
       canvas.drawRRect(
-        guia,
-        Paint()
-          ..color = cor.withValues(alpha: 0.55)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 9
-          ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 9),
+        RRect.fromRectAndRadius(moldura, const Radius.circular(18)),
+        linha,
       );
       return;
     }
@@ -2054,31 +2047,9 @@ class _MolduraPainter extends CustomPainter {
       caminho.lineTo(p.dx, p.dy);
     }
     caminho.close();
-    canvas.drawPath(
-      caminho,
-      Paint()
-        ..color = cor.withValues(alpha: 0.14)
-        ..style = PaintingStyle.fill,
-    );
-    // Contorno detectado como halo desfocado, nunca linha dura;
-    // os cantos são discos acesos com brilho em volta.
-    canvas.drawPath(
-      caminho,
-      Paint()
-        ..color = cor.withValues(alpha: 0.6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
-        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 9),
-    );
+    canvas.drawPath(caminho, linha);
     for (final canto in detectados) {
-      canvas.drawCircle(
-        ponto(canto),
-        13,
-        Paint()
-          ..color = cor.withValues(alpha: 0.45)
-          ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 7),
-      );
-      canvas.drawCircle(ponto(canto), 7, Paint()..color = cor);
+      canvas.drawCircle(ponto(canto), 6, Paint()..color = cor);
     }
   }
 

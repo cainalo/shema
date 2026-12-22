@@ -50,6 +50,48 @@ class IntencaoTerco {
   }
 }
 
+/// Uma novidade de UMA versão: é o que a tela de atualização mostra
+/// antes de baixar e o que o tour em stories mostra na primeira
+/// abertura depois de instalar. Nunca acumula versões antigas.
+class NovidadeAtualizacao {
+  const NovidadeAtualizacao({
+    required this.titulo,
+    this.descricao = '',
+    this.imagem = '',
+  });
+
+  final String titulo;
+  final String descricao;
+
+  /// Print da tela nova: caminho de asset (`assets/novidades/...`,
+  /// embutido na versão nova e buscado no GitHub pela versão antiga
+  /// na prévia) ou URL https. Vazio usa arte da casa de reserva.
+  final String imagem;
+
+  Map<String, dynamic> toJson() => {
+    'titulo': titulo,
+    'descricao': descricao,
+    'imagem': imagem,
+  };
+
+  static NovidadeAtualizacao fromJson(Map<String, dynamic> j) =>
+      NovidadeAtualizacao(
+        titulo: j['titulo'] as String? ?? '',
+        descricao: j['descricao'] as String? ?? '',
+        imagem: j['imagem'] as String? ?? '',
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is NovidadeAtualizacao &&
+      other.titulo == titulo &&
+      other.descricao == descricao &&
+      other.imagem == imagem;
+
+  @override
+  int get hashCode => Object.hash(titulo, descricao, imagem);
+}
+
 class Perfil {
   Perfil({
     this.nome = '',
@@ -68,11 +110,14 @@ class Perfil {
     this.tercoPasso = 0,
     this.tercoIdioma = 'portugues',
     this.versaoVista = '',
+    this.tourPendenteVersao = '',
+    List<NovidadeAtualizacao>? tourPendenteNovidades,
     this.areasVisitadas = const {},
     List<IntencaoTerco>? intencoesTerco,
   }) : favoritos = favoritos ?? {},
        pontosPorArea = pontosPorArea ?? {},
-       intencoesTerco = intencoesTerco ?? [];
+       intencoesTerco = intencoesTerco ?? [],
+       tourPendenteNovidades = tourPendenteNovidades ?? [];
 
   String nome;
   EstiloAvatar estilo;
@@ -90,6 +135,12 @@ class Perfil {
   int tercoPasso;
   String tercoIdioma;
   String versaoVista;
+
+  /// Tour guardado ao baixar uma atualização: na primeira abertura
+  /// daquela versão ele aparece uma vez e é apagado. Só as
+  /// novidades daquela versão, nunca o histórico inteiro.
+  String tourPendenteVersao;
+  List<NovidadeAtualizacao> tourPendenteNovidades;
   Set<String> areasVisitadas;
   final List<IntencaoTerco> intencoesTerco;
 
@@ -116,6 +167,10 @@ class Perfil {
     'tercoPasso': tercoPasso,
     'tercoIdioma': tercoIdioma,
     'versaoVista': versaoVista,
+    'tourPendenteVersao': tourPendenteVersao,
+    'tourPendenteNovidades': [
+      for (final n in tourPendenteNovidades) n.toJson(),
+    ],
     'areasVisitadas': areasVisitadas.toList(),
     'intencoesTerco': [for (final i in intencoesTerco) i.toJson()],
   };
@@ -140,6 +195,12 @@ class Perfil {
     tercoPasso: (j['tercoPasso'] as num?)?.toInt() ?? 0,
     tercoIdioma: j['tercoIdioma'] as String? ?? 'portugues',
     versaoVista: j['versaoVista'] as String? ?? '',
+    tourPendenteVersao: j['tourPendenteVersao'] as String? ?? '',
+    tourPendenteNovidades: [
+      for (final e in (j['tourPendenteNovidades'] as List?) ?? const [])
+        if (e is Map)
+          NovidadeAtualizacao.fromJson(Map<String, dynamic>.from(e)),
+    ],
     areasVisitadas: {...?(j['areasVisitadas'] as List?)?.map((e) => '$e')},
     intencoesTerco: [
       for (final e in (j['intencoesTerco'] as List?) ?? const [])
@@ -612,7 +673,7 @@ class Preparacao {
     required String nome,
     String tema = '',
     List<String> membros = const [],
-    DateTime? domingo,
+    DateTime? dataCelebracao,
     String primeira = '',
     String salmo = '',
     String segunda = '',
@@ -626,7 +687,7 @@ class Preparacao {
     celebracoes: [
       CelebracaoPreparacao(
         titulo: 'Eucaristia',
-        dataHora: domingo,
+        dataHora: dataCelebracao,
         partes: partesEucaristia(
           primeira: primeira,
           salmo: salmo,
@@ -746,7 +807,7 @@ class Preparacao {
   String get rotuloTipo => switch (tipo) {
     'temao' => 'Temão · 4 celebrações',
     'teminha' => 'Teminha · 1 celebração',
-    'eucaristia' => 'Eucaristia · domingo',
+    'eucaristia' => 'Eucaristia · sábado à noite',
     _ => 'Preparação livre',
   };
 

@@ -2,26 +2,23 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Dalet-porta dourada da marca Dabar -->
-    <path
-        android:strokeColor="#F6D47C"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M28,30 L76,30 Q82,30 82,36 L82,76"/>
-    <!-- Chama da Palavra -->
-    <path
-        android:fillColor="#FFB81F"
-        android:pathData="M54,34 C60,44 65,52 65,62 C65,71 60,76 54,76 C48,76 43,71 43,62 C43,52 48,44 54,34 Z"/>
-    <!-- Cruz vazada -->
-    <path
-        android:fillColor="#0D0F16"
-        android:pathData="M51.5,50 h5 v7 h6 v5 h-6 v11 h-5 v-11 h-6 v-5 h6 z"/>
-    <!-- Livro aberto -->
-    <path
-        android:strokeColor="#F6D47C"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M54,84 C46,79 36,78 26,81 M54,84 C62,79 72,78 82,81"/>
+    <!-- Dabar opção 1 vetorizada: dalet maciça, chama em camadas
+         com cruz vazada e livro aberto (mesmo desenho da marca
+         dentro do app, lib/marca.dart). -->
+    <path android:fillColor="#E9BC55" android:strokeColor="#9A6A1F"
+        android:strokeWidth="1.2" android:pathData="M27.06,39.72 C30.16,34.14 35.74,32.28 43.8,32.28 L63.02,32.28 C69.84,32.28 73.56,36.0 73.56,43.44 L73.56,71.96 L64.26,71.96 L64.26,45.92 C64.26,41.58 60.54,39.72 54.96,39.72 L49.38,39.72 C43.18,39.72 39.46,44.68 39.46,53.36 L39.46,69.48 L31.4,73.2 C35.12,62.66 35.74,50.88 33.88,44.68 C32.64,41.58 30.16,40.34 27.06,39.72 Z"/>
+    <path android:fillColor="#F59E0B" android:pathData="M53.1,44.68 C61.78,55.52 61.78,66.93 57.04,73.2 Q51.24,76.57 45.44,73.2 C40.7,66.93 43.65,54.38 53.1,44.68 Z"/>
+    <path android:fillColor="#FFE9B0" android:pathData="M51.24,52.74 C56.51,60.28 56.51,68.22 53.58,72.58 Q50.0,74.66 46.42,72.58 C43.49,68.22 45.31,59.49 51.24,52.74 Z"/>
+    <path android:fillColor="#F08A00" android:pathData="M57.44,56.46 C60.85,62.59 60.85,69.03 59.04,72.58 Q56.82,73.87 54.6,72.58 C52.79,69.03 53.92,61.94 57.44,56.46 Z"/>
+    <path android:strokeColor="#B84E00" android:strokeWidth="1.1"
+        android:strokeLineCap="round" android:pathData="M45.66,71.34 C42.56,65.14 43.8,58.94 47.52,53.36"/>
+    <path android:strokeColor="#B84E00" android:strokeWidth="1.1"
+        android:strokeLineCap="round" android:pathData="M57.44,71.34 C60.54,65.14 59.3,58.32 54.96,51.5"/>
+    <path android:fillColor="#0D0F16" android:pathData="M50.12,56.46 L52.85,56.46 L52.85,61.42 L56.82,61.42 L56.82,64.15 L52.85,64.15 L52.85,71.96 L50.12,71.96 L50.12,64.15 L46.16,64.15 L46.16,61.42 L50.12,61.42 Z"/>
+    <path android:strokeColor="#F6D47C" android:strokeWidth="1.7"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M51.24,76.3 C45.04,72.58 35.74,71.96 26.44,75.06 M51.24,76.3 C57.44,72.58 66.74,71.96 76.04,75.06"/>
+    <path android:strokeColor="#D9A441" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M51.24,79.15 C45.04,75.43 35.74,74.81 26.44,77.91 M51.24,79.15 C57.44,75.43 66.74,74.81 76.04,77.91"/>
 </vector>

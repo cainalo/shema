@@ -99,3 +99,22 @@ dependencies {
 flutter {
     source = "../.."
 }
+
+// Ícone novo do Dabar em todos os mipmaps: os PNG viajam como
+// texto base64 (icon-b64/) e são materializados antes dos
+// recursos, para o launcher nunca mostrar o ícone antigo.
+val materializarIconeDabar by tasks.registering {
+    doLast {
+        listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi").forEach { densidade ->
+            val origem = file("icon-b64/ic_launcher-$densidade.b64")
+            if (origem.exists()) {
+                val destino = file("src/main/res/mipmap-$densidade/ic_launcher.png")
+                destino.parentFile.mkdirs()
+                destino.writeBytes(
+                    java.util.Base64.getDecoder().decode(origem.readText().trim())
+                )
+            }
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(materializarIconeDabar) }

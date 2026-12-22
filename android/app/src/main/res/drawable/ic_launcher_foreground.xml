@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Dalet-porta dourada da marca Dabar -->
+    <path
+        android:strokeColor="#F6D47C"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M28,30 L76,30 Q82,30 82,36 L82,76"/>
+    <!-- Chama da Palavra -->
+    <path
+        android:fillColor="#FFB81F"
+        android:pathData="M54,34 C60,44 65,52 65,62 C65,71 60,76 54,76 C48,76 43,71 43,62 C43,52 48,44 54,34 Z"/>
+    <!-- Cruz vazada -->
+    <path
+        android:fillColor="#0D0F16"
+        android:pathData="M51.5,50 h5 v7 h6 v5 h-6 v11 h-5 v-11 h-6 v-5 h6 z"/>
+    <!-- Livro aberto -->
+    <path
+        android:strokeColor="#F6D47C"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,84 C46,79 36,78 26,81 M54,84 C62,79 72,78 82,81"/>
+</vector>

@@ -33,56 +33,69 @@ void main() {
   });
 
   group('vozes gravadas', () {
-    test('serena e forte têm as 12 orações gravadas em português', () {
-      for (final perfil in perfisVoz.where(
-        (p) => perfisComVozGravada.contains(p.id),
-      )) {
-        for (final oracao in oracoesConhecidas.where(
-          (o) => oracoesComVozGravada.contains(o.id),
-        )) {
-          final caminho = caminhoVozGravada(
-            perfil: perfil,
-            idioma: IdiomaOracao.portugues,
-            oracaoId: oracao.id,
+    test('um narrador só: tudo gravado, pt e latim, Serena e Forte', () {
+      for (final perfil in perfisVoz) {
+        for (final idioma in IdiomaOracao.values) {
+          for (final id in oracoesComVozGravada) {
+            final caminho = caminhoVozGravada(
+              perfil: perfil,
+              idioma: idioma,
+              oracaoId: id,
+            );
+            expect(caminho, isNotNull, reason: '${perfil.id} $idioma $id');
+            expect(
+              File('assets/$caminho').existsSync(),
+              isTrue,
+              reason: caminho,
+            );
+            expect(
+              File('assets/$caminho').lengthSync(),
+              greaterThan(3000),
+              reason: caminho,
+            );
+          }
+        }
+      }
+      // Catálogo inteiro dentro das gravações, sem exceção.
+      for (final oracao in oracoesConhecidas) {
+        expect(oracoesComVozGravada, contains(oracao.id));
+      }
+    });
+
+    test('todo passo do terço tem gravação do narrador do perfil', () {
+      for (final conjunto in ConjuntoMisterios.values) {
+        final passos = passosDoTerco(
+          conjunto,
+          intencoes: const ['Pela minha família'],
+        );
+        for (final passo in passos) {
+          expect(passo.oracaoId, isNotNull, reason: passo.titulo);
+          expect(
+            oracoesComVozGravada,
+            contains(passo.oracaoId),
+            reason: passo.titulo,
           );
-          expect(caminho, isNotNull);
-          expect(File('assets/$caminho').existsSync(), isTrue, reason: caminho);
         }
       }
     });
 
-    test('oração sem gravação usa a voz do aparelho', () {
-      for (final id in ['imaculada', 'providencia-santissima']) {
-        expect(
-          caminhoVozGravada(
-            perfil: perfilVozPorId('serena'),
-            idioma: IdiomaOracao.portugues,
-            oracaoId: id,
-          ),
-          isNull,
-          reason: id,
-        );
-      }
-    });
-
-    test('latim usa a voz do aparelho', () {
+    test('sem gravação não cai na voz do aparelho', () {
       expect(
         caminhoVozGravada(
           perfil: perfilVozPorId('serena'),
-          idioma: IdiomaOracao.latim,
-          oracaoId: 'ave-maria',
+          idioma: IdiomaOracao.portugues,
+          oracaoId: null,
         ),
         isNull,
       );
-    });
-
-    test('passos do terço apontam para a oração gravada', () {
-      final passos = passosDoTerco(ConjuntoMisterios.gozosos);
       expect(
-        passos.where((p) => p.oracaoId == 'ave-maria').length,
-        greaterThanOrEqualTo(50),
+        caminhoVozGravada(
+          perfil: perfilVozPorId('forte'),
+          idioma: IdiomaOracao.latim,
+          oracaoId: 'ave-maria',
+        ),
+        'audio/oracoes_b64/forte-latim-ave-maria.b64',
       );
-      expect(passos.first.oracaoId, 'sinal-da-cruz');
     });
   });
 }

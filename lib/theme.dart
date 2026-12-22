@@ -89,6 +89,11 @@ bool estiloLimpoAtivo = true;
 /// e o último item para acima dela com esta folga dentro da lista.
 const folgaBarraInferior = 118.0;
 
+/// Base dos botões redondos flutuantes (filtro à esquerda,
+/// escanear à direita): logo acima da barra inferior, bem
+/// próximos dela (Cainã) — a barra termina a ~80 da base.
+const baseBotoesFlutuantes = 88.0;
+
 /// Sombra em degradê nas duas pontas de uma rolagem vertical: os
 /// elementos passam por baixo dos elementos flutuantes do topo e
 /// da barra inferior, sumindo aos poucos na sombra natural das
@@ -267,6 +272,7 @@ class RolagemFlutuante extends StatefulWidget {
     this.folgaTopoInicial = 120,
     this.folgaBaseInicial = folgaBarraInferior,
     this.recortarAbaixoCabecalho = false,
+    this.alturaDegradeBase = 0,
   });
 
   /// Constrói a rolagem com as folgas: o conteúdo usa
@@ -295,6 +301,11 @@ class RolagemFlutuante extends StatefulWidget {
   /// Recorta a lista abaixo do cabeçalho da página (Bíblia):
   /// nada passa por trás dos botões, sem painel deslizando.
   final bool recortarAbaixoCabecalho;
+
+  /// Altura do degradê de sombra na base. Ele fica acima da
+  /// lista que rola, mas abaixo dos botões da base: a sombra
+  /// escurece o conteúdo sem tampar setas, data ou ações.
+  final double alturaDegradeBase;
 
   @override
   State<RolagemFlutuante> createState() => _RolagemFlutuanteState();
@@ -422,6 +433,31 @@ class _RolagemFlutuanteState extends State<RolagemFlutuante> {
                   : widget.builder(context, folgaTopo, folgaBase),
             ),
           ),
+          if (widget.alturaDegradeBase > 0)
+            Positioned(
+              key: const ValueKey('degrade-base-rolagem'),
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: widget.alturaDegradeBase,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x00000000),
+                        Color(0x8C000000),
+                        Color(0xD9000000),
+                        Color(0xF2000000),
+                      ],
+                      stops: [0, .28, .62, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (widget.topo != null)
             Positioned(
               left: widget.margem,
@@ -1053,6 +1089,55 @@ class Vidro extends StatelessWidget {
                 filter: ui.ImageFilter.blur(sigmaX: desfoque, sigmaY: desfoque),
                 child: conteudo,
               ),
+      ),
+    );
+  }
+}
+
+/// Botão redondo de mostrar/esconder os filtros da página
+/// (Cainã, 2026-12-22): filtros nascem escondidos; o botão fica
+/// embaixo à esquerda, simétrico ao de escanear ficha embaixo à
+/// direita, do mesmo tamanho (64), e os filtros aparecem no
+/// topo, abaixo da logo e do título. Mesma regra em toda página
+/// com filtro.
+class BotaoFiltrosRedondo extends StatelessWidget {
+  const BotaoFiltrosRedondo({
+    super.key,
+    required this.visiveis,
+    required this.onTap,
+    this.cor = ShemaColors.dourado,
+  });
+
+  final bool visiveis;
+  final VoidCallback onTap;
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: visiveis ? 'Esconder filtros' : 'Mostrar filtros',
+      child: Vidro(
+        cor: visiveis ? cor : ShemaColors.superficieLimpa,
+        raio: BorderRadius.circular(999),
+        alphaTopo: visiveis ? .97 : .94,
+        alphaBase: visiveis ? .88 : .86,
+        elevacao: 1.3,
+        bordaCor: cor,
+        bordaLargura: 1.4,
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        // 61,2 + borda de 1,4 dos dois lados = 64, igual ao
+        // botão de escanear ficha.
+        child: SizedBox(
+          width: 61.2,
+          height: 61.2,
+          child: Icon(
+            Icons.filter_alt,
+            size: 31,
+            color: visiveis ? ShemaColors.tinta : ShemaColors.marfim,
+          ),
+        ),
       ),
     );
   }

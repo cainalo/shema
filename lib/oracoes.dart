@@ -780,10 +780,11 @@ PassoTerco _passoOhMeuJesus({int? dezena, Misterio? misterio}) => PassoTerco(
   tipo: TipoPassoTerco.ohMeuJesus,
   titulo: 'Ó meu Jesus',
   tituloLatim: 'O mi Iesu',
-  // Texto inteiro, com o Abençoai Santo Padre: sem oracaoId, para
-  // a voz ler tudo (a gravação é só da forma curta do catálogo).
+  // Texto inteiro, com o Abençoai Santo Padre: gravação própria
+  // do terço, no mesmo narrador do perfil.
   texto: textoOhMeuJesusTerco,
   textoLatim: textoOhMeuJesusTercoLatim,
+  oracaoId: 'oh-meu-jesus-terco',
   dezena: dezena,
   misterio: misterio,
 );
@@ -794,6 +795,7 @@ PassoTerco _passoImaculada({int? dezena, Misterio? misterio}) => PassoTerco(
   tituloLatim: oracaoImaculada.tituloLatim,
   texto: oracaoImaculada.portugues,
   textoLatim: oracaoImaculada.latim,
+  oracaoId: oracaoImaculada.id,
   dezena: dezena,
   misterio: misterio,
 );
@@ -819,6 +821,7 @@ List<PassoTerco> passosDoTerco(
       tipo: TipoPassoTerco.oferecimento,
       titulo: 'Oferecimento',
       tituloLatim: 'Oblatio',
+      oracaoId: 'oferecimento',
       texto:
           'Divino Jesus, eu vos ofereço este terço que vou rezar, '
           'meditando nos mistérios da nossa redenção. Concedei-me, por '
@@ -865,6 +868,7 @@ List<PassoTerco> passosDoTerco(
         tituloLatim: virtudes[i].$2,
         texto: '${invocacoes[i].$1}\n\n${oracaoAveMaria.portugues}',
         textoLatim: '${invocacoes[i].$2}\n\n${oracaoAveMaria.latim}',
+        oracaoId: 'angelus-${i + 1}',
         conta: i + 1,
       ),
     );
@@ -893,6 +897,7 @@ List<PassoTerco> passosDoTerco(
             'Fructus mysterii: ${misterio.frutoLatim}.',
         dezena: dezena,
         misterio: misterio,
+        oracaoId: 'misterio-${conjunto.id}-$dezena',
       ),
     );
     if (dezena == 1 && intencoes.isNotEmpty) {
@@ -909,6 +914,10 @@ List<PassoTerco> passosDoTerco(
             textoLatim: lista.join('\n'),
             dezena: 1,
             misterio: misterio,
+            // Intenção é texto dele, dinâmico: o narrador anuncia
+            // "Intenções" e o texto fica para ele rezar, sem trocar
+            // para a voz do aparelho no meio do terço.
+            oracaoId: 'intencoes',
           ),
         );
       }
@@ -954,6 +963,7 @@ List<PassoTerco> passosDoTerco(
       tipo: TipoPassoTerco.agradecimento,
       titulo: 'Agradecimento',
       tituloLatim: 'Gratiarum actio',
+      oracaoId: 'infinitas-gracas',
       texto:
           'Infinitas graças vos damos, Soberana Rainha, pelos '
           'benefícios que todos os dias recebemos de vossas mãos '
@@ -973,6 +983,7 @@ List<PassoTerco> passosDoTerco(
       tituloLatim: oracaoProvidencia.tituloLatim,
       texto: oracaoProvidencia.portugues,
       textoLatim: oracaoProvidencia.latim,
+      oracaoId: oracaoProvidencia.id,
     ),
     _passoOracao(
       oracaoSinalDaCruz,

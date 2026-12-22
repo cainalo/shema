@@ -162,8 +162,9 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Transcrita'));
     await tester.pump();
-    expect(find.text('Corrigir frase'), findsOneWidget);
-    await tester.tap(find.text('Corrigir frase'));
+    expect(find.bySemanticsLabel('Corrigir frase'), findsOneWidget);
+    expect(find.text('Galeria'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Corrigir frase'));
     await tester.pumpAndSettle();
     expect(find.text('Salvar correção'), findsOneWidget);
     final campo = find.byType(TextField).last;
@@ -201,11 +202,12 @@ void main() {
       ),
       findsWidgets,
     );
-    expect(find.text('Refrão', skipOffstage: false), findsOneWidget);
+    expect(find.text('A. · Refrão', skipOffstage: false), findsOneWidget);
     expect(chamouIa, 0);
     await tester.tap(find.text('Digital'));
     await tester.pump();
-    expect(find.text('Corrigir frase'), findsOneWidget);
+    expect(find.bySemanticsLabel('Corrigir frase'), findsOneWidget);
+    expect(find.text('Galeria'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

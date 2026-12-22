@@ -95,13 +95,8 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          child: SimboloShema(
-            tamanho: deitado ? 56 : 76,
-            corSol: TemaLiturgicoScope.de(context).acento,
-          ),
-        ),
-        const SizedBox(height: 8),
+        // Sem logo grande acima do título (Cainã, 2026-12-22):
+        // a logo da casca já está no topo.
         Text(
           l.titulo,
           textAlign: TextAlign.center,
@@ -342,94 +337,111 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
       child: Scaffold(
         body: FundoShema(
           seguroTopo: false,
-          child: RolagemFlutuante(
-            // Setas e Hoje/data saíram do topo: ficam logo
-            // acima da barra inferior, esquerda na extremidade
-            // esquerda, direita na extremidade direita e a
-            // data centralizada com pequeno espaço (Cainã).
-            margem: 14,
-            deslocBase: 88,
-            // Sem topo próprio, o respiro compensa a casca
-            // (logo/perfil/configurações) para o símbolo não
-            // nascer atrás da logo.
-            respiroTopo: 72,
-            folgaTopoInicial: 130,
-            folgaBaseInicial: 170,
-            base: Row(
-              children: [
-                _chipDia(
-                  const Icon(Icons.chevron_left, size: 24),
-                  tooltip: 'Dia anterior',
-                  onTap: () => _mudarDia(-1),
-                ),
-                Expanded(
-                  child: Center(
-                    child: _chipDia(
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: deitado ? 380 : 228,
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            _ehHoje ? 'Hoje' : l.dataFormatada,
-                            maxLines: 1,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: ShemaColors.douradoClaro,
+          child: Stack(
+            children: [
+              RolagemFlutuante(
+                // Setas e Hoje/data saíram do topo: ficam logo
+                // acima da barra inferior, esquerda na extremidade
+                // esquerda, direita na extremidade direita e a
+                // data centralizada com pequeno espaço (Cainã).
+                margem: 14,
+                deslocBase: 88,
+                // Sem topo próprio, o respiro compensa a casca
+                // (logo/perfil/configurações) para o título não
+                // nascer atrás da logo.
+                respiroTopo: 96,
+                folgaTopoInicial: 124,
+                folgaBaseInicial: 170,
+                // Degradê da altura das setas/Hoje para baixo,
+                // atrás delas e da data (nunca tampando).
+                alturaDegradeBase: 152,
+                base: Row(
+                  children: [
+                    _chipDia(
+                      const Icon(Icons.chevron_left, size: 24),
+                      tooltip: 'Dia anterior',
+                      onTap: () => _mudarDia(-1),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: _chipDia(
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: deitado ? 380 : 228,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _ehHoje ? 'Hoje' : l.dataFormatada,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: ShemaColors.douradoClaro,
+                                ),
+                              ),
                             ),
                           ),
+                          tooltip: 'Voltar a hoje',
+                          onTap: _ehHoje
+                              ? null
+                              : () => setState(() {
+                                  final hoje = DateTime.now();
+                                  _data = DateTime(
+                                    hoje.year,
+                                    hoje.month,
+                                    hoje.day,
+                                  );
+                                }),
                         ),
                       ),
-                      tooltip: 'Voltar a hoje',
-                      onTap: _ehHoje
-                          ? null
-                          : () => setState(() {
-                              final hoje = DateTime.now();
-                              _data = DateTime(hoje.year, hoje.month, hoje.day);
-                            }),
                     ),
-                  ),
-                ),
-                _chipDia(
-                  const Icon(Icons.chevron_right, size: 24),
-                  tooltip: 'Dia seguinte',
-                  onTap: () => _mudarDia(1),
-                ),
-              ],
-            ),
-            builder: (context, folgaTopo, folgaBase) => FutureBuilder<Biblia>(
-              future: Biblia.carregar(),
-              builder: (context, foto) {
-                final biblia = foto.data;
-                return ListView(
-                  // As leituras passam atrás das setas/data e
-                  // da barra inferior ao rolar.
-                  padding: EdgeInsets.fromLTRB(18, folgaTopo, 18, folgaBase),
-                  children: [
-                    _cabecalho(l, deitado),
-                    const SizedBox(height: 16),
-                    if (biblia == null)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 32),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: ShemaColors.dourado,
-                          ),
-                        ),
-                      )
-                    else
-                      for (final leitura in l.leituras) ...[
-                        _leitura(biblia, leitura),
-                        const SizedBox(height: 12),
-                      ],
-                    _antifonas(l),
-                    const SizedBox(height: 12),
-                    _reflexao(l),
+                    _chipDia(
+                      const Icon(Icons.chevron_right, size: 24),
+                      tooltip: 'Dia seguinte',
+                      onTap: () => _mudarDia(1),
+                    ),
                   ],
-                );
-              },
-            ),
+                ),
+                builder: (context, folgaTopo, folgaBase) =>
+                    FutureBuilder<Biblia>(
+                      future: Biblia.carregar(),
+                      builder: (context, foto) {
+                        final biblia = foto.data;
+                        return ListView(
+                          // As leituras passam atrás das setas/data e
+                          // da barra inferior ao rolar.
+                          padding: EdgeInsets.fromLTRB(
+                            18,
+                            folgaTopo,
+                            18,
+                            folgaBase,
+                          ),
+                          children: [
+                            _cabecalho(l, deitado),
+                            const SizedBox(height: 16),
+                            if (biblia == null)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 32),
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: ShemaColors.dourado,
+                                  ),
+                                ),
+                              )
+                            else
+                              for (final leitura in l.leituras) ...[
+                                _leitura(biblia, leitura),
+                                const SizedBox(height: 12),
+                              ],
+                            _antifonas(l),
+                            const SizedBox(height: 12),
+                            _reflexao(l),
+                          ],
+                        );
+                      },
+                    ),
+              ),
+            ],
           ),
         ),
       ),

@@ -16,8 +16,19 @@ class ShemaSom {
   AudioPlayer get _trilha => _trilhaPlayer ??= AudioPlayer();
   bool ligado = true;
 
+  /// Narrador lendo oração: a música fica parada até a leitura
+  /// acabar ou ele tocar em Parar (decisão do Cainã).
+  bool _narrando = false;
+  bool get narrando => _narrando;
+
+  /// App em primeiro plano; em segundo, nada retoma a música.
+  bool appAtivo = true;
+
   /// Só para teste: registra cada som pedido.
   void Function(String nome)? aoTocarTeste;
+
+  /// Só para teste: true = música parou para a narração.
+  void Function(bool narrando)? aoNarracaoTeste;
   bool _contextoPronto = false;
 
   Future<void> _preparar() async {
@@ -52,7 +63,7 @@ class ShemaSom {
   }
 
   Future<void> trilhaHome() async {
-    if (!ligado) return;
+    if (!ligado || _narrando || !appAtivo) return;
     try {
       await _preparar();
       if (_trilha.state == PlayerState.playing) return;
@@ -64,6 +75,23 @@ class ShemaSom {
     try {
       await _trilhaPlayer?.stop();
     } catch (_) {}
+  }
+
+  /// Para a música enquanto o narrador lê a oração.
+  Future<void> pararMusicaParaNarracao() async {
+    if (_narrando) return;
+    _narrando = true;
+    aoNarracaoTeste?.call(true);
+    await pararTrilha();
+  }
+
+  /// Leitura acabou ou ele parou: a música volta, se o som
+  /// estiver ligado e o app em primeiro plano.
+  Future<void> retomarMusicaAposNarracao() async {
+    if (!_narrando) return;
+    _narrando = false;
+    aoNarracaoTeste?.call(false);
+    await trilhaHome();
   }
 
   void vibrarLeve() => HapticFeedback.lightImpact();

@@ -115,9 +115,11 @@ void main() {
     // espera fixa já fez este teste falhar lá).
     Future<void> espera(String texto, {bool contendo = false}) async {
       for (var i = 0; i < 75; i++) {
-        final achou = contendo
-            ? find.textContaining(texto).evaluate().isNotEmpty
-            : find.text(texto).evaluate().isNotEmpty;
+        final achou =
+            (contendo
+                ? find.textContaining(texto).evaluate().isNotEmpty
+                : find.text(texto).evaluate().isNotEmpty) ||
+            find.bySemanticsLabel(texto).evaluate().isNotEmpty;
         if (achou) return;
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -128,7 +130,7 @@ void main() {
     }
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Escanear'));
+      await tester.tap(find.bySemanticsLabel('Escanear ficha'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await espera('Ajusta os cantos');
@@ -156,7 +158,8 @@ void main() {
     await espera('Escanear de novo');
     expect(find.text('Conta da IA'), findsNothing);
     expect(find.text('Criar tua conta'), findsNothing);
-    expect(find.text('Escanear de novo'), findsOneWidget);
+    expect(find.bySemanticsLabel('Escanear de novo'), findsOneWidget);
+    expect(find.text('Galeria'), findsNothing);
     expect(find.text('Ler o texto'), findsNothing);
     expect(find.byType(Image), findsWidgets);
     final guardada = await tester.runAsync(

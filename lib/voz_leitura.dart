@@ -1,14 +1,18 @@
-/// Vozes de leitura do Dabar: síntese de voz do próprio aparelho,
-/// sem servidor e sem enviar texto para fora. No Android, a ponte
-/// nativa usa o TextToSpeech instalado; as vozes reais dependem do
-/// aparelho, e os perfis abaixo ajustam tom e ritmo sobre elas.
+/// Vozes de leitura do Dabar: um narrador só por perfil, gravado e
+/// embutido no app. Serena (feminina profunda) e Forte (masculina
+/// profunda) leem todas as orações e o terço inteiro, em português
+/// e em latim — nunca mistura com a voz do aparelho no meio.
 library;
 
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 import 'oracoes.dart';
+import 'sound.dart';
 
 class PerfilVoz {
   const PerfilVoz({
@@ -35,10 +39,9 @@ class PerfilVoz {
 }
 
 const perfisVoz = <PerfilVoz>[
-  // As duas vozes boas de antes, gravadas e profundas: Serena
-  // feminina e Forte masculina. O tom/ritmo abaixo só vale para
-  // o texto sem gravação (mistérios, intenções, latim), na mesma
-  // direção profunda, sem distorcer.
+  // As duas vozes boas, gravadas e profundas: Serena feminina e
+  // Forte masculina. Tom/ritmo ficam só como registro do perfil;
+  // a leitura sai sempre da gravação do narrador escolhido.
   PerfilVoz(
     id: 'serena',
     nome: 'Serena',
@@ -93,13 +96,15 @@ abstract interface class VozLeitura {
   Future<void> parar();
 }
 
-/// Perfis com voz gravada embutida (português): Serena e Forte.
-/// O latim usa a voz do aparelho, sem distorcer o tom.
+/// Perfis com voz gravada embutida: Serena e Forte, nos dois
+/// idiomas. O latim foi gravado na mesma voz de cada perfil.
 const perfisComVozGravada = {'serena', 'forte'};
 
-/// Orações com gravação embutida. As demais (Imaculada,
-/// Providência e as que entrarem) são lidas pela voz do aparelho.
-const oracoesComVozGravada = {
+/// Tudo que o narrador lê: as 14 orações do catálogo, as partes
+/// próprias do terço (oferecimento, Angelus, Ó meu Jesus com o
+/// Abençoai, Infinitas graças, anúncio das intenções), os 20
+/// mistérios e a leitura completa de cada mistério (modal).
+final oracoesComVozGravada = <String>{
   'pai-nosso',
   'ave-maria',
   'gloria',
@@ -112,6 +117,20 @@ const oracoesComVozGravada = {
   'ato-de-contricao',
   'sinal-da-cruz',
   'oh-meu-jesus',
+  'imaculada',
+  'providencia-santissima',
+  'oferecimento',
+  'angelus-1',
+  'angelus-2',
+  'angelus-3',
+  'oh-meu-jesus-terco',
+  'infinitas-gracas',
+  'intencoes',
+  for (final conjunto in ConjuntoMisterios.values)
+    for (var dezena = 1; dezena <= 5; dezena++) ...[
+      'misterio-${conjunto.id}-$dezena',
+      'leitura-misterio-${conjunto.id}-$dezena',
+    ],
 };
 
 String? caminhoVozGravada({
@@ -119,18 +138,17 @@ String? caminhoVozGravada({
   required IdiomaOracao idioma,
   String? oracaoId,
 }) {
-  if (idioma != IdiomaOracao.portugues || oracaoId == null) return null;
+  if (oracaoId == null) return null;
   if (!perfisComVozGravada.contains(perfil.id)) return null;
   if (!oracoesComVozGravada.contains(oracaoId)) return null;
-  return 'audio/oracoes/${perfil.id}-$oracaoId.ogg';
+  // Base64 em texto, como os avatares: o envio ao GitHub não
+  // aceita binário, e o app decodifica na hora de tocar.
+  return idioma == IdiomaOracao.latim
+      ? 'audio/oracoes_b64/${perfil.id}-latim-$oracaoId.b64'
+      : 'audio/oracoes_b64/${perfil.id}-$oracaoId.b64';
 }
 
 class VozLeituraAparelho implements VozLeitura {
-  VozLeituraAparelho([MethodChannel? canal])
-    : _canal = canal ?? const MethodChannel('br.com.cainalo.shema/voz');
-
-  final MethodChannel _canal;
-
   /// Um único tocador para o app inteiro: cada tela criava a sua
   /// instância e o "Parar" parava um tocador diferente do que estava
   /// falando (bug relatado no aparelho em 2026-12-21).
@@ -139,33 +157,28 @@ class VozLeituraAparelho implements VozLeitura {
   /// Geração da leitura: parar (ou começar outra) invalida qualquer
   /// "falar" ainda em andamento, para nada começar depois do Parar.
   static int _geracao = 0;
+  static StreamSubscription<void>? _fim;
+  static final _cache = <String, Uint8List>{};
+
+  static Future<Uint8List> _bytes(String caminho) async {
+    final pronto = _cache[caminho];
+    if (pronto != null) return pronto;
+    final texto = await rootBundle.loadString('assets/$caminho');
+    final bytes = base64Decode(texto.trim());
+    // Ave Maria repete dezenas de vezes no terço: fica em memória.
+    if (_cache.length < 24) _cache[caminho] = bytes;
+    return bytes;
+  }
+
+  static void _ouvirFim() {
+    _fim ??= _gravada.onPlayerComplete.listen((_) {
+      // Narração acabou: a música volta (se o som estiver ligado).
+      unawaited(ShemaSom.instancia.retomarMusicaAposNarracao());
+    });
+  }
 
   @override
-  Future<List<VozDoAparelho>> vozes() async {
-    try {
-      final resposta = await _canal.invokeListMethod<dynamic>('vozes');
-      final lista = <VozDoAparelho>[
-        for (final item in resposta ?? const [])
-          if (item is Map)
-            VozDoAparelho(
-              nome: '${item['nome'] ?? ''}',
-              idioma: '${item['idioma'] ?? ''}',
-              qualidade: (item['qualidade'] as num?)?.toInt() ?? 0,
-            ),
-      ]..removeWhere((v) => v.nome.isEmpty);
-      lista.sort((a, b) {
-        final idioma = a.idioma.compareTo(b.idioma);
-        if (idioma != 0) return idioma;
-        return b.qualidade.compareTo(a.qualidade);
-      });
-      return lista;
-    } on MissingPluginException {
-      return const [];
-    } on PlatformException catch (e) {
-      debugPrint('Dabar voz: ${e.message}');
-      return const [];
-    }
-  }
+  Future<List<VozDoAparelho>> vozes() async => const [];
 
   @override
   Future<bool> falar({
@@ -176,55 +189,41 @@ class VozLeituraAparelho implements VozLeitura {
     String? oracaoId,
   }) async {
     final geracao = ++_geracao;
-    await _pararTudo();
+    await _pararGravada();
     if (geracao != _geracao) return false;
     final gravada = caminhoVozGravada(
       perfil: perfil,
       idioma: idioma,
       oracaoId: oracaoId,
     );
-    if (gravada != null) {
-      try {
-        await _gravada.play(AssetSource(gravada));
-        if (geracao != _geracao) {
-          await _gravada.stop();
-          return false;
-        }
-        return true;
-      } catch (e) {
-        debugPrint('Dabar voz gravada: $e');
-      }
-    }
-    final limpo = textoParaVoz(texto);
-    if (limpo.isEmpty) return false;
-    try {
-      return await _canal.invokeMethod<bool>('falar', {
-            'texto': limpo,
-            'idioma': idioma.codigoVoz,
-            'voz': vozAparelho,
-            'tom': perfil.tom,
-            'ritmo': perfil.ritmo,
-          }) ??
-          false;
-    } on MissingPluginException {
+    // Sem gravação, sem voz do aparelho: um narrador só, sempre o
+    // do perfil. Texto dinâmico (intenções dele) não troca de voz.
+    if (gravada == null) {
+      await ShemaSom.instancia.retomarMusicaAposNarracao();
       return false;
-    } on PlatformException catch (e) {
-      debugPrint('Dabar voz: ${e.message}');
+    }
+    // Música para sempre que o narrador está lendo a oração.
+    await ShemaSom.instancia.pararMusicaParaNarracao();
+    if (geracao != _geracao) return false;
+    _ouvirFim();
+    try {
+      await _gravada.play(BytesSource(await _bytes(gravada)));
+      if (geracao != _geracao) {
+        await _gravada.stop();
+        return false;
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Dabar voz gravada: $e');
+      await ShemaSom.instancia.retomarMusicaAposNarracao();
       return false;
     }
   }
 
-  Future<void> _pararTudo() async {
+  Future<void> _pararGravada() async {
     try {
       await _gravada.stop();
     } catch (_) {
-      // Parar nunca quebra a oração.
-    }
-    try {
-      await _canal.invokeMethod<void>('parar');
-    } on MissingPluginException {
-      // Sem ponte nativa (teste/print), nada a parar.
-    } on PlatformException {
       // Parar nunca quebra a oração.
     }
   }
@@ -232,7 +231,8 @@ class VozLeituraAparelho implements VozLeitura {
   @override
   Future<void> parar() async {
     _geracao++;
-    await _pararTudo();
+    await _pararGravada();
+    await ShemaSom.instancia.retomarMusicaAposNarracao();
   }
 }
 

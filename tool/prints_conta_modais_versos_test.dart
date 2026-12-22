@@ -222,7 +222,7 @@ void main() {
     );
     await tester.pump();
     await foto('07-lista-cantos-escanear.png');
-    await tester.tap(find.text('Escanear ficha'));
+    await tester.tap(find.bySemanticsLabel('Escanear ficha'));
     await tester.pumpAndSettle();
     await foto('08-escanear-qualquer.png');
     await tester.tap(find.text('Galeria'));

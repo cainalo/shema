@@ -119,10 +119,14 @@ Observações:
   estilo de ícone 2D (fundo dourado, contorno forte, auréola),
   inspirados só na linguagem dos ícones do Caminho; nenhuma obra do
   Kiko Argüello é copiada. Em `assets/avatares/`, com movimento no app.
-- **Vozes gravadas:** as 12 orações em português gravadas em duas
-  vozes (Serena e Forte) e embutidas em `assets/audio/oracoes/`
-  (Opus, cerca de 2,8 MB no total). Latim e os perfis Clara/Jovem
-  usam a voz do aparelho.
+- **Vozes gravadas:** Serena (feminina profunda) e Forte
+  (masculina profunda) leem todas as orações e o terço inteiro —
+  oferecimento, Angelus, mistérios, leituras dos mistérios e
+  encerramento — em português e em latim, um narrador só por
+  perfil, sem voz do aparelho no meio. Embutidas em
+  `assets/audio/oracoes_b64/` (Opus em base64, como os avatares).
+  As intenções anotadas pela pessoa são texto dinâmico: o narrador
+  anuncia "Intenções" e o texto fica para ela rezar.
 
 ## 2.12.0/2.13.0/2.14.0 — Comentários e cantos na Bíblia
 

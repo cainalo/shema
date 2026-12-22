@@ -90,6 +90,9 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: ShemaCard(
               cor: ShemaColors.superficieLimpa,
+              alpha: .26,
+              bordaCor: cor,
+              bordaLargura: 1.4,
               padding: EdgeInsets.zero,
               onTap: () => Navigator.of(context).pop(tipo),
               child: Row(
@@ -168,21 +171,21 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                 'Teminha',
                 'Uma celebração',
                 'assets/intencoes/comunidade.webp',
-                ShemaColors.douradoClaro,
+                ShemaColors.oliva,
               ),
               cardTipo(
                 'temao',
                 'Temão',
                 'Quatro celebrações',
                 'assets/intencoes/fe.webp',
-                ShemaColors.douradoClaro,
+                ShemaColors.dourado,
               ),
               cardTipo(
                 'eucaristia',
                 'Eucaristia',
                 'Domingo seguinte',
                 'assets/intencoes/gratidao.webp',
-                ShemaColors.douradoClaro,
+                ShemaColors.azul,
               ),
             ],
           ),
@@ -515,6 +518,11 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                                     return SizedBox(
                                       height: 72,
                                       child: _CardPreparacao(
+                                        cor: switch (preparacao.tipo) {
+                                          'temao' => ShemaColors.dourado,
+                                          'eucaristia' => ShemaColors.azul,
+                                          _ => ShemaColors.oliva,
+                                        },
                                         icone: preparacao.tipo == 'temao'
                                             ? Icons.celebration
                                             : Icons.church,
@@ -593,6 +601,7 @@ class _TemaoScreen extends StatelessWidget {
                 folgaSuperior: MediaQuery.paddingOf(context).top + 68,
                 children: [
                   _CardPreparacao(
+                    cor: ShemaColors.azul,
                     icone: Icons.groups,
                     titulo: 'Grupo',
                     detalhe: '${preparacao.membros.length} no grupo',
@@ -606,6 +615,7 @@ class _TemaoScreen extends StatelessWidget {
                     ),
                   ),
                   _CardPreparacao(
+                    cor: ShemaColors.terracota,
                     icone: Icons.event,
                     titulo: 'Datas',
                     detalhe: marco == null
@@ -621,8 +631,15 @@ class _TemaoScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  for (final celebracao in preparacao.celebracoes)
+                  for (final (indice, celebracao)
+                      in preparacao.celebracoes.indexed)
                     _CardPreparacao(
+                      cor: const [
+                        ShemaColors.oliva,
+                        ShemaColors.azul,
+                        ShemaColors.dourado,
+                        ShemaColors.tijolo,
+                      ][indice % 4],
                       icone: switch (celebracao.tipo) {
                         'catequeses' => Icons.school,
                         'questionario' => Icons.home,
@@ -668,6 +685,7 @@ class _CardPreparacao extends StatelessWidget {
     required this.onTap,
     this.aoExcluir,
     this.aoAbrirReferencia,
+    this.cor = ShemaColors.oliva,
   });
   final IconData icone;
   final String titulo;
@@ -680,14 +698,21 @@ class _CardPreparacao extends StatelessWidget {
   /// Só na lista de preparações: botão de excluir aquela preparação.
   final VoidCallback? aoExcluir;
 
+  /// Cor da borda e do medalhão; o fundo é transparente.
+  final Color cor;
+
   @override
   Widget build(BuildContext context) {
     return ShemaCard(
+      cor: ShemaColors.superficieLimpa,
+      alpha: .26,
+      bordaCor: cor,
+      bordaLargura: 1.4,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       onTap: onTap,
       child: Row(
         children: [
-          MedallhaoArea(icone: icone, cor: ShemaColors.oliva, tamanho: 38),
+          MedallhaoArea(icone: icone, cor: cor, tamanho: 38),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -839,6 +864,10 @@ class _GrupoPreparacaoScreenState extends State<_GrupoPreparacaoScreen> {
                     children: [
                       for (final membro in membros)
                         ShemaCard(
+                          cor: ShemaColors.superficieLimpa,
+                          alpha: .26,
+                          bordaCor: ShemaColors.oliva,
+                          bordaLargura: 1.4,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 4,
@@ -1007,6 +1036,18 @@ String _detalheDaParte(PartePreparacao parte) => [
   if (parte.responsavel.isNotEmpty) parte.responsavel,
 ].join(' · ');
 
+Color _corDaParte(PartePreparacao parte) => switch (parte.categoria) {
+  'monicao' => ShemaColors.azul,
+  'leitura' => ShemaColors.dourado,
+  'evangelho' => ShemaColors.tijolo,
+  'monicao-canto' => ShemaColors.oliva,
+  'canto' || 'canto-resposta' || 'salmo' => ShemaColors.ceu,
+  'preces' => ShemaColors.terracota,
+  'catequese' => ShemaColors.azul,
+  'questionario' => ShemaColors.dourado,
+  _ => ShemaColors.oliva,
+};
+
 IconData _iconeDaParte(PartePreparacao parte) => switch (parte.categoria) {
   'monicao' || 'monicao-canto' => Icons.campaign,
   'canto' || 'canto-resposta' => Icons.music_note,
@@ -1078,12 +1119,21 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
             '${bloco.prontas}/${bloco.partes.length} prontas',
           ].join(' · ')
         : _detalheDaParte(solo!);
+    final corBorda = canto != null
+        ? Color(corBordaCanto(canto.cor))
+        : bloco.tudoPronto
+        ? ShemaColors.oliva
+        : _corDaParte(
+            bloco.partes.firstWhere(
+              (p) => p.categoria == 'leitura' || p.categoria == 'evangelho',
+              orElse: () => bloco.partes.first,
+            ),
+          );
     return ShemaCard(
-      cor: canto != null
-          ? Color(corFundoCanto(canto.cor))
-          : bloco.tudoPronto
-          ? Color.lerp(ShemaColors.pastelOliva, ShemaColors.oliva, .32)!
-          : ShemaColors.superficie,
+      cor: ShemaColors.superficieLimpa,
+      alpha: .26,
+      bordaCor: corBorda,
+      bordaLargura: 1.4,
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
       onTap: () => _abrirBloco(bloco),
       child: Row(
@@ -1129,9 +1179,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 16,
-                    color: canto != null
-                        ? ShemaColors.tinta
-                        : ShemaColors.marfim,
+                    color: ShemaColors.marfim,
                   ),
                 ),
                 if (detalhe.isNotEmpty)
@@ -1141,9 +1189,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: canto != null
-                          ? ShemaColors.tinta
-                          : ShemaColors.areia,
+                      color: ShemaColors.areia,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1208,6 +1254,7 @@ class _CelebracaoScreenState extends State<_CelebracaoScreen> {
                 SizedBox(
                   height: 72,
                   child: _CardPreparacao(
+                    cor: ShemaColors.dourado,
                     icone: Icons.help,
                     titulo: 'Perguntas do questionário',
                     detalhe:
@@ -1355,6 +1402,7 @@ class _BlocoLeituraScreenState extends State<_BlocoLeituraScreen> {
                 children: [
                   for (final parte in bloco.partes)
                     _CardPreparacao(
+                      cor: _corDaParte(parte),
                       icone: _iconeDaParte(parte),
                       titulo: _funcaoDaParte(parte),
                       detalhe: _detalheDaParte(parte),
@@ -1501,6 +1549,10 @@ class _ParteScreenState extends State<_ParteScreen> {
               ),
               SizedBox(height: baixa ? 7 : 14),
               ShemaCard(
+                cor: ShemaColors.superficieLimpa,
+                alpha: .26,
+                bordaCor: _corDaParte(parte),
+                bordaLargura: 1.4,
                 padding: EdgeInsets.all(baixa ? 10 : 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1773,6 +1825,14 @@ class _QuestionarioScreenState extends State<_QuestionarioScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ShemaCard(
+                            cor: ShemaColors.superficieLimpa,
+                            alpha: .26,
+                            bordaCor: const [
+                              ShemaColors.azul,
+                              ShemaColors.dourado,
+                              ShemaColors.oliva,
+                            ][i % 3],
+                            bordaLargura: 1.4,
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => EditorTextoScreen(
@@ -1868,6 +1928,12 @@ class _CatalogoCantosScreen extends StatefulWidget {
 class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
   String _etapa = '';
 
+  /// Filtros nascem escondidos (Cainã, 2026-12-22): o botão
+  /// redondo embaixo à esquerda, simétrico ao de escanear à
+  /// direita, mostra/esconde os filtros no topo, abaixo da logo
+  /// e do título — e o título some ao rolar para cima.
+  bool _filtrosVisiveis = false;
+
   @override
   Widget build(BuildContext context) {
     final baixa = MediaQuery.sizeOf(context).height < 520;
@@ -1891,34 +1957,34 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Cabecalho(titulo: widget.titulo),
-                  // Filtros fixos no topo da página, em UMA linha
-                  // com rolagem horizontal (Cainã): economiza
-                  // altura e os cantos rolam abaixo deles. Mesmo
-                  // chip das categorias de Minhas intenções
-                  // (Cainã, 2026-12-21): o selecionado preenchido
-                  // de amarelo forte/dourado — o Todas igual ao
-                  // Todas de lá — e os demais na superfície escura.
-                  FiltrosUmaLinha(
-                    children: [
-                      for (final etapa in ['', ...etapasCantos])
-                        _FiltroIntencao(
-                          rotulo: etapa.isEmpty ? 'Todas' : etapa,
-                          icone: switch (etapa) {
-                            '' => Icons.library_music,
-                            'Pré-catecumenato' => Icons.eco,
-                            'Catecumenato' => Icons.menu_book,
-                            'Eleição' => Icons.local_fire_department,
-                            'Liturgia' => Icons.church,
-                            _ => Icons.music_note,
-                          },
-                          cor: ShemaColors.dourado,
-                          selecionado: _etapa == etapa,
-                          onTap: () => setState(() {
-                            _etapa = etapa;
-                          }),
-                        ),
-                    ],
-                  ),
+                  // Filtros escondidos até tocar no botão redondo
+                  // embaixo à esquerda; quando aparecem, ficam no
+                  // topo abaixo da logo e do título, em UMA linha
+                  // com rolagem horizontal. Mesmo chip das
+                  // categorias de Minhas intenções: selecionado
+                  // preenchido de amarelo forte/dourado.
+                  if (_filtrosVisiveis)
+                    FiltrosUmaLinha(
+                      children: [
+                        for (final etapa in ['', ...etapasCantos])
+                          _FiltroIntencao(
+                            rotulo: etapa.isEmpty ? 'Todas' : etapa,
+                            icone: switch (etapa) {
+                              '' => Icons.library_music,
+                              'Pré-catecumenato' => Icons.eco,
+                              'Catecumenato' => Icons.menu_book,
+                              'Eleição' => Icons.local_fire_department,
+                              'Liturgia' => Icons.church,
+                              _ => Icons.music_note,
+                            },
+                            cor: ShemaColors.dourado,
+                            selecionado: _etapa == etapa,
+                            onTap: () => setState(() {
+                              _etapa = etapa;
+                            }),
+                          ),
+                      ],
+                    ),
                 ],
               ),
               base: null,
@@ -2028,63 +2094,63 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                       },
                     ),
             ),
+            Positioned(
+              left: 18,
+              bottom: baseBotoesFlutuantes,
+              child: BotaoFiltrosRedondo(
+                visiveis: _filtrosVisiveis,
+                onTap: () =>
+                    setState(() => _filtrosVisiveis = !_filtrosVisiveis),
+              ),
+            ),
             if (!widget.escolher)
               Positioned(
                 right: 18,
-                bottom: folgaBarraInferior + 14,
-                child: Vidro(
-                  cor: ShemaColors.dourado,
-                  raio: BorderRadius.circular(999),
-                  alphaTopo: .97,
-                  alphaBase: .88,
-                  elevacao: 1.3,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 15,
-                  ),
-                  onTap: () async {
-                    final canto = await Navigator.of(context)
-                        .push<CantoCaminho>(
-                          MaterialPageRoute<CantoCaminho>(
-                            builder: (_) => EscanearFichaQualquerScreen(
-                              base: widget.baseFicha,
-                              seletorFoto: widget.seletorFotoFicha,
-                              reconstrutorIa: widget.reconstrutorIa,
+                bottom: baseBotoesFlutuantes,
+                child: Semantics(
+                  button: true,
+                  label: 'Escanear ficha',
+                  child: Vidro(
+                    cor: ShemaColors.dourado,
+                    raio: BorderRadius.circular(999),
+                    alphaTopo: .97,
+                    alphaBase: .88,
+                    elevacao: 1.3,
+                    padding: EdgeInsets.zero,
+                    onTap: () async {
+                      final canto = await Navigator.of(context)
+                          .push<CantoCaminho>(
+                            MaterialPageRoute<CantoCaminho>(
+                              builder: (_) => EscanearFichaQualquerScreen(
+                                base: widget.baseFicha,
+                                seletorFoto: widget.seletorFotoFicha,
+                                reconstrutorIa: widget.reconstrutorIa,
+                              ),
+                            ),
+                          );
+                      if (canto != null && context.mounted) {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => CantoCaminhoScreen(
+                              canto: canto,
+                              escolher: false,
+                              store: widget.store,
+                              sessao: widget.sessao,
+                              baseFicha: widget.baseFicha,
                             ),
                           ),
                         );
-                    if (canto != null && context.mounted) {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => CantoCaminhoScreen(
-                            canto: canto,
-                            escolher: false,
-                            store: widget.store,
-                            sessao: widget.sessao,
-                            baseFicha: widget.baseFicha,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
+                      }
+                    },
+                    child: const SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: Icon(
                         Icons.document_scanner,
-                        size: 24,
+                        size: 31,
                         color: ShemaColors.tinta,
                       ),
-                      SizedBox(width: 9),
-                      Text(
-                        'Escanear ficha',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: ShemaColors.tinta,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -2243,60 +2309,13 @@ class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
                     style: estiloTitulo(24),
                   ),
                   const SizedBox(height: 18),
-                  if (ficha == null) ...[
+                  if (ficha?.imagemBytes != null)
                     opcao(
-                      'escanear',
-                      Icons.document_scanner,
-                      'Escanear ficha',
-                      ShemaColors.dourado,
-                    ),
-                    opcao(
-                      'galeria',
-                      Icons.photo_library,
-                      'Escolher da galeria',
+                      'editar',
+                      Icons.crop,
+                      'Editar escaneado',
                       ShemaColors.azul,
                     ),
-                  ] else ...[
-                    opcao(
-                      'escanear',
-                      Icons.document_scanner,
-                      'Escanear de novo',
-                      ShemaColors.oliva,
-                    ),
-                    if (ficha.imagemBytes != null)
-                      opcao(
-                        'editar',
-                        Icons.crop,
-                        'Editar escaneado',
-                        ShemaColors.azul,
-                      ),
-                    opcao(
-                      'galeria',
-                      Icons.photo_library,
-                      'Escolher da galeria',
-                      ShemaColors.ceu,
-                    ),
-                    if (ficha.imagemBytes != null)
-                      opcao(
-                        'ia',
-                        Icons.auto_awesome,
-                        'Reconstruir com IA',
-                        ShemaColors.dourado,
-                      ),
-                    if (ficha.digital != null || ficha.texto.trim().isNotEmpty)
-                      opcao(
-                        'corrigir',
-                        Icons.edit_outlined,
-                        'Corrigir frase',
-                        ShemaColors.vinho,
-                      ),
-                    opcao(
-                      'apagar',
-                      Icons.delete_outline,
-                      'Apagar ficha',
-                      ShemaColors.tijolo,
-                    ),
-                  ],
                   if (widget.store != null)
                     opcao(
                       'gravar',
@@ -2313,16 +2332,8 @@ class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
     );
     if (!mounted || acao == null) return;
     switch (acao) {
-      case 'escanear':
-        await painel.escanearDeNovo();
-      case 'galeria':
-        await painel.escolherDaGaleria();
       case 'editar':
         await painel.editarEscaneado();
-      case 'ia':
-        await painel.reconstruirComIa();
-      case 'corrigir':
-        await painel.corrigirFrase();
       case 'apagar':
         final confirmar = await showDialog<bool>(
           context: context,

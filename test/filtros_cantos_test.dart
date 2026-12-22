@@ -26,6 +26,32 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
+    // Filtros nascem escondidos; botão redondo embaixo à
+    // esquerda, simétrico ao de escanear à direita, mesmo
+    // tamanho, mostra os filtros no topo abaixo do título.
+    expect(find.text('Todas'), findsNothing);
+    expect(find.bySemanticsLabel('Escanear ficha'), findsOneWidget);
+    final botaoFiltros = find.bySemanticsLabel('Mostrar filtros');
+    expect(botaoFiltros, findsOneWidget);
+    expect(tester.getSize(botaoFiltros), const Size(64, 64));
+    expect(
+      tester.getSize(find.bySemanticsLabel('Escanear ficha')),
+      const Size(64, 64),
+    );
+    expect(
+      tester.getCenter(botaoFiltros).dy,
+      tester.getCenter(find.bySemanticsLabel('Escanear ficha')).dy,
+    );
+    // Logo acima da barra inferior, bem próximos dela: a base
+    // dos botões fica a 88 do fim da tela (barra até ~80).
+    expect(tester.getRect(botaoFiltros).bottom, closeTo(844 - 88, 1));
+    expect(
+      tester.getRect(find.bySemanticsLabel('Escanear ficha')).bottom,
+      closeTo(844 - 88, 1),
+    );
+    await tester.tap(botaoFiltros);
+    await tester.pump();
+
     Color fundoDoChip(String rotulo) {
       final material = tester.widget<Material>(
         find

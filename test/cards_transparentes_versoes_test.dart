@@ -99,14 +99,20 @@ void main() {
     // Sem filtro em cima; três ícones embaixo, acima do Gravar.
     expect(find.byType(ChoiceChip), findsNothing);
     expect(find.byType(PageView), findsOneWidget);
-    for (final icone in [
-      Icons.document_scanner,
-      Icons.auto_awesome,
-      Icons.text_snippet,
-    ]) {
-      expect(find.byIcon(icone), findsOneWidget);
+    for (final rotulo in ['Escaneada', 'Digital', 'Transcrita']) {
+      expect(find.text(rotulo), findsOneWidget);
     }
-    final yIcone = tester.getCenter(find.byIcon(Icons.auto_awesome)).dy;
+    // Barra de ferramentas só de ícones, sem galeria.
+    for (final rotulo in [
+      'Corrigir frase',
+      'Escanear de novo',
+      'Reconstruir com IA',
+      'Apagar ficha',
+    ]) {
+      expect(find.bySemanticsLabel(rotulo), findsOneWidget);
+    }
+    expect(find.text('Galeria'), findsNothing);
+    final yIcone = tester.getCenter(find.text('Digital')).dy;
     final yGravar = tester.getCenter(find.text('Gravar')).dy;
     expect(yIcone, lessThan(yGravar));
     // Versões em botões normais sólidos do app, sem fundo
@@ -125,7 +131,7 @@ void main() {
     expect(find.text('A CORDEIRA DE DEUS'), findsWidgets);
     await tester.fling(find.byType(PageView), const Offset(-320, 0), 1200);
     await tester.pumpAndSettle();
-    expect(find.text('Refrão'), findsOneWidget);
+    expect(find.text('A. · Refrão'), findsOneWidget);
 
     // Transcrita justificada e simétrica, verso corrido no card.
     final textos = tester

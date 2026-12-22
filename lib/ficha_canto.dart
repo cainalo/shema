@@ -3230,7 +3230,6 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
 
   // Ações das configurações da página do canto.
   Future<void> escanearDeNovo() => _escanear(true);
-  Future<void> escolherDaGaleria() => _escanear(false);
   Future<void> reconstruirComIa() => _reconstruir();
   Future<void> corrigirFrase() async {
     if (_aba == 0) {
@@ -3242,6 +3241,41 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
   Future<void> apagar() async {
     await apagarFicha(widget.canto.nome, widget.base);
     _definirFicha(null);
+  }
+
+  Future<void> _confirmarApagar() async {
+    if (_ocupado || _ficha == null) return;
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => ModalDabar(
+        titulo: 'Apagar a ficha?',
+        icone: Icons.delete_outline,
+        corIcone: ShemaColors.tijolo,
+        conteudo: const Text(
+          'A escaneada, a digital e a transcrita deste canto '
+          'serão apagadas deste celular.',
+          textAlign: TextAlign.justify,
+          style: TextStyle(fontSize: 15.5, height: 1.45),
+        ),
+        acoes: [
+          BotaoPrincipal(
+            texto: 'Apagar',
+            icone: Icons.delete_outline,
+            altura: 54,
+            cor: ShemaColors.tijolo,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: BotaoModalTexto(
+              texto: 'Voltar',
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmar == true) await apagar();
   }
 
   /// Editar o escaneado: volta aos cantos sobre a foto tratada e
@@ -3461,88 +3495,74 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
               ],
             ],
           );
-    final botoes = <Widget>[
-      if ((_aba == 1 && ficha?.digital != null) ||
-          (_aba == 2 && (ficha?.texto.trim().isNotEmpty ?? false))) ...[
-        BotaoPrincipal(
-          texto: 'Corrigir frase',
-          icone: Icons.edit_outlined,
-          altura: 52,
-          cor: ShemaColors.vinho,
-          onPressed: _ocupado ? null : _corrigirFrase,
-        ),
-        const SizedBox(height: 9),
-      ],
-      Row(
-        children: [
-          Expanded(
-            child: BotaoPrincipal(
-              texto: ficha == null ? 'Escanear' : 'Escanear de novo',
-              icone: Icons.photo_camera,
-              altura: 56,
-              cor: ShemaColors.oliva,
-              onPressed: _ocupado ? null : () => _escanear(true),
-            ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: BotaoPrincipal(
-              texto: 'Galeria',
-              icone: Icons.photo_library,
-              altura: 56,
-              cor: ShemaColors.azul,
-              onPressed: _ocupado ? null : () => _escanear(false),
-            ),
-          ),
-        ],
-      ),
-      if (ficha?.imagemBytes != null) ...[
-        const SizedBox(height: 9),
-        BotaoPrincipal(
-          texto: _statusIa.isEmpty ? 'Reconstruir com IA' : _statusIa,
-          icone: Icons.auto_awesome,
-          altura: 54,
-          cor: ShemaColors.dourado,
-          onPressed: _ocupado ? null : _reconstruir,
-        ),
-      ],
-      if (ficha != null) ...[
-        const SizedBox(height: 9),
-        Semantics(
+    // Barra de ferramentas só de ícones (Cainã): corrigir
+    // frase, escanear, reconstruir com IA e apagar — sem
+    // texto e sem galeria.
+    Widget ferramenta(
+      String rotulo,
+      IconData icone,
+      Color cor,
+      VoidCallback? onTap,
+    ) => Expanded(
+      child: Center(
+        child: Semantics(
           button: true,
-          child: Vidro(
-            cor: ShemaColors.tijolo,
-            raio: BorderRadius.circular(999),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-            alphaTopo: 0.94,
-            alphaBase: 0.86,
-            elevacao: 0.7,
-            onTap: () async {
-              await apagarFicha(widget.canto.nome, widget.base);
-              _definirFicha(null);
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.delete_outline,
-                  size: 21,
-                  color: corTextoSobre(ShemaColors.tijolo),
+          enabled: onTap != null,
+          label: rotulo,
+          child: Tooltip(
+            message: rotulo,
+            child: Opacity(
+              opacity: onTap == null ? .38 : 1,
+              child: Vidro(
+                cor: cor,
+                raio: BorderRadius.circular(999),
+                alphaTopo: .97,
+                alphaBase: .88,
+                elevacao: 1.1,
+                padding: EdgeInsets.zero,
+                onTap: onTap,
+                child: SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Icon(icone, size: 27, color: corTextoSobre(cor)),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'Apagar minha ficha',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: corTextoSobre(ShemaColors.tijolo),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+    final podeCorrigir =
+        ficha != null &&
+        (ficha.digital != null || ficha.texto.trim().isNotEmpty);
+    final barraFerramentas = Row(
+      children: [
+        ferramenta(
+          'Corrigir frase',
+          Icons.edit_outlined,
+          ShemaColors.vinho,
+          _ocupado || !podeCorrigir ? null : corrigirFrase,
+        ),
+        ferramenta(
+          ficha == null ? 'Escanear ficha' : 'Escanear de novo',
+          Icons.document_scanner,
+          ShemaColors.oliva,
+          _ocupado ? null : () => _escanear(true),
+        ),
+        ferramenta(
+          'Reconstruir com IA',
+          Icons.auto_awesome,
+          ShemaColors.dourado,
+          _ocupado || ficha?.imagemBytes == null ? null : _reconstruir,
+        ),
+        ferramenta(
+          'Apagar ficha',
+          Icons.delete_outline,
+          ShemaColors.tijolo,
+          _ocupado || ficha == null ? null : _confirmarApagar,
+        ),
       ],
-    ];
+    );
     // Mesma regra da lista de cantos, dos livros da Bíblia e
     // da Liturgia Diária: a ficha atravessa a tela inteira e
     // rola por baixo do cabeçalho e dos botões flutuantes —
@@ -3579,6 +3599,7 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
               const SizedBox(height: 9),
             ],
             if (temVersoes) ...[iconesVersoes, const SizedBox(height: 9)],
+            barraFerramentas,
             if (widget.rodape != null) widget.rodape!,
           ],
         ),
@@ -3594,7 +3615,7 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (temVersoes) ...[iconesVersoes, const SizedBox(height: 9)],
-              ...botoes,
+              barraFerramentas,
             ],
           ),
         ),
@@ -3604,9 +3625,9 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
 }
 
 /// Versos estilizados e justificados, simétricos de ponta a
-/// ponta. Cada estrofe é um
-/// card transparente na sua cor, o refrão vem delimitado em
-/// dourado com fonte serifada e S./A. ganham selo próprio.
+/// ponta. Só duas cores: azul para o Salmista (S.) — inclusive
+/// estrofes sem indicação — e amarelo para a Assembleia (A.),
+/// com o refrão em negrito e maiúsculas. Sem rosa nem outra cor.
 class VersosEstilizados extends StatelessWidget {
   const VersosEstilizados({
     super.key,
@@ -3686,63 +3707,63 @@ class VersosEstilizados extends StatelessWidget {
 
   Widget _cardBloco(BlocoDigital bloco) {
     final refrao = _ehRefrao(bloco);
-    final indicacao = bloco.indicacao;
-    final cor = refrao
-        ? ShemaColors.dourado
-        : indicacao == 'S.'
-        ? ShemaColors.azul
-        : indicacao == 'A.'
-        ? ShemaColors.oliva
-        : ShemaColors.vinho;
-    final selo = refrao ? 'Refrão' : indicacao;
+    // Assembleia é o refrão e tudo que vem marcado A.; o resto,
+    // com ou sem indicação, é Salmista.
+    final assembleia = refrao || bloco.indicacao == 'A.';
+    const amarelo = Color(0xFFFFD21F);
+    final cor = assembleia ? amarelo : ShemaColors.azul;
+    final selo = assembleia ? (refrao ? 'A. · Refrão' : 'A.') : 'S.';
     return Vidro(
       cor: cor,
       raio: BorderRadius.circular(24),
-      alphaTopo: refrao ? .30 : .22,
-      alphaBase: refrao ? .20 : .14,
+      alphaTopo: assembleia ? .30 : .22,
+      alphaBase: assembleia ? .20 : .14,
       elevacao: .7,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
       child: Column(
         children: [
-          if (selo != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-              decoration: decoracaoVidro(
-                cor: cor,
-                raio: BorderRadius.circular(999),
-                alphaTopo: .97,
-                alphaBase: .88,
-                elevacao: .5,
-              ),
-              child: Text(
-                selo,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.1,
-                  color: corTextoSobre(cor),
-                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: decoracaoVidro(
+              cor: cor,
+              raio: BorderRadius.circular(999),
+              alphaTopo: .97,
+              alphaBase: .88,
+              elevacao: .5,
+            ),
+            child: Text(
+              selo,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.1,
+                color: corTextoSobre(cor),
               ),
             ),
-            const SizedBox(height: 12),
-          ],
+          ),
+          const SizedBox(height: 12),
           SelectableText(
-            bloco.linhas.map((linha) => linha.texto.trim()).join(' '),
+            assembleia
+                ? bloco.linhas
+                      .map((linha) => linha.texto.trim())
+                      .join(' ')
+                      .toUpperCase()
+                : bloco.linhas.map((linha) => linha.texto.trim()).join(' '),
             textAlign: TextAlign.justify,
-            style: refrao
+            style: assembleia
                 ? const TextStyle(
                     fontFamily: 'ShemaSerif',
                     fontSize: 19,
                     height: 1.42,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w900,
                     letterSpacing: .3,
-                    color: ShemaColors.douradoClaro,
+                    color: Color(0xFFFFE873),
                   )
                 : const TextStyle(
                     fontSize: 18,
                     height: 1.48,
                     fontWeight: FontWeight.w600,
-                    color: ShemaColors.marfim,
+                    color: Color(0xFFDCEEFF),
                   ),
           ),
         ],
@@ -4805,14 +4826,6 @@ class _EscanearFichaQualquerScreenState
                   altura: 58,
                   cor: ShemaColors.dourado,
                   onPressed: _ocupado ? null : () => _pegarFoto(true),
-                ),
-                const SizedBox(height: 9),
-                BotaoPrincipal(
-                  texto: 'Galeria',
-                  icone: Icons.photo_library,
-                  altura: 54,
-                  cor: ShemaColors.azul,
-                  onPressed: _ocupado ? null : () => _pegarFoto(false),
                 ),
               ] else if (_resultado == null) ...[
                 BotaoPrincipal(

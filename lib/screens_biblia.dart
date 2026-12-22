@@ -1899,6 +1899,10 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
   _FiltroMarcacoes _filtro = _FiltroMarcacoes.todas;
   int _pagina = 0;
 
+  /// Mesma regra dos Cantos: filtros escondidos, botão redondo
+  /// embaixo à esquerda mostra/esconde no topo abaixo do título.
+  bool _filtrosVisiveis = false;
+
   @override
   void initState() {
     super.initState();
@@ -1911,219 +1915,232 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Cabecalho(titulo: 'Marcações'),
-              Row(
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (filtro, rotulo) in const [
-                    (_FiltroMarcacoes.todas, 'Todas'),
-                    (_FiltroMarcacoes.favoritos, 'Favoritos'),
-                    (_FiltroMarcacoes.notas, 'Notas'),
-                    (_FiltroMarcacoes.marcadas, 'Marcadas'),
-                  ]) ...[
-                    if (filtro != _FiltroMarcacoes.todas)
-                      const SizedBox(width: 8),
-                    Expanded(
-                      child: SizedBox(
-                        height: 46,
-                        // Escolhido dourado vivo com halo; os outros,
-                        // vidro escuro — seleção sem anel.
-                        child: _BotaoVidro(
-                          texto: rotulo,
-                          onPressed: () => setState(() {
-                            _filtro = filtro;
-                            _pagina = 0;
-                          }),
-                          cor: _filtro == filtro
-                              ? ShemaColors.dourado
-                              : ShemaColors.superficieAlta,
-                          frente: _filtro == filtro
-                              ? ShemaColors.tinta
-                              : ShemaColors.marfim,
-                        ),
-                      ),
+                  const Cabecalho(titulo: 'Marcações'),
+                  if (_filtrosVisiveis) ...[
+                    Row(
+                      children: [
+                        for (final (filtro, rotulo) in const [
+                          (_FiltroMarcacoes.todas, 'Todas'),
+                          (_FiltroMarcacoes.favoritos, 'Favoritos'),
+                          (_FiltroMarcacoes.notas, 'Notas'),
+                          (_FiltroMarcacoes.marcadas, 'Marcadas'),
+                        ]) ...[
+                          if (filtro != _FiltroMarcacoes.todas)
+                            const SizedBox(width: 8),
+                          Expanded(
+                            child: SizedBox(
+                              height: 46,
+                              // Escolhido dourado vivo com halo; os outros,
+                              // vidro escuro — seleção sem anel.
+                              child: _BotaoVidro(
+                                texto: rotulo,
+                                onPressed: () => setState(() {
+                                  _filtro = filtro;
+                                  _pagina = 0;
+                                }),
+                                cor: _filtro == filtro
+                                    ? ShemaColors.dourado
+                                    : ShemaColors.superficieAlta,
+                                frente: _filtro == filtro
+                                    ? ShemaColors.tinta
+                                    : ShemaColors.marfim,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
+                    const SizedBox(height: 12),
                   ],
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: marcacoes,
-                  builder: (context, _) {
-                    final lista = switch (_filtro) {
-                      _FiltroMarcacoes.todas => marcacoes.todas,
-                      _FiltroMarcacoes.favoritos => marcacoes.favoritos,
-                      _FiltroMarcacoes.notas => marcacoes.comNota,
-                      _FiltroMarcacoes.marcadas => marcacoes.marcadas,
-                    };
-                    if (lista.isEmpty) {
-                      return _Vazio(
-                        icone: Icons.bookmark_border,
-                        texto: switch (_filtro) {
-                          _FiltroMarcacoes.favoritos => 'Sem favoritos',
-                          _FiltroMarcacoes.notas => 'Sem notas',
-                          _ => 'Sem marcações',
-                        },
-                      );
-                    }
-                    return LayoutBuilder(
-                      builder: (context, limites) {
-                        const alturaCard = 116.0;
-                        final porPagina = math.max(
-                          1,
-                          ((limites.maxHeight - 48 + 8) / (alturaCard + 8))
-                              .floor(),
-                        );
-                        final paginas = math.max(
-                          1,
-                          (lista.length / porPagina).ceil(),
-                        );
-                        final pagina = _pagina.clamp(0, paginas - 1);
-                        final visiveis = lista
-                            .skip(pagina * porPagina)
-                            .take(porPagina)
-                            .toList();
-                        return Column(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  for (final marcacao in visiveis)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 8),
-                                      child: SizedBox(
-                                        height: alturaCard,
-                                        child: ShemaCard(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            14,
-                                            10,
-                                            6,
-                                            10,
+                  Expanded(
+                    child: ListenableBuilder(
+                      listenable: marcacoes,
+                      builder: (context, _) {
+                        final lista = switch (_filtro) {
+                          _FiltroMarcacoes.todas => marcacoes.todas,
+                          _FiltroMarcacoes.favoritos => marcacoes.favoritos,
+                          _FiltroMarcacoes.notas => marcacoes.comNota,
+                          _FiltroMarcacoes.marcadas => marcacoes.marcadas,
+                        };
+                        if (lista.isEmpty) {
+                          return _Vazio(
+                            icone: Icons.bookmark_border,
+                            texto: switch (_filtro) {
+                              _FiltroMarcacoes.favoritos => 'Sem favoritos',
+                              _FiltroMarcacoes.notas => 'Sem notas',
+                              _ => 'Sem marcações',
+                            },
+                          );
+                        }
+                        return LayoutBuilder(
+                          builder: (context, limites) {
+                            const alturaCard = 116.0;
+                            final porPagina = math.max(
+                              1,
+                              ((limites.maxHeight - 48 + 8) / (alturaCard + 8))
+                                  .floor(),
+                            );
+                            final paginas = math.max(
+                              1,
+                              (lista.length / porPagina).ceil(),
+                            );
+                            final pagina = _pagina.clamp(0, paginas - 1);
+                            final visiveis = lista
+                                .skip(pagina * porPagina)
+                                .take(porPagina)
+                                .toList();
+                            return Column(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      for (final marcacao in visiveis)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 8,
                                           ),
-                                          onTap: () => _abrirVersiculo(
-                                            context,
-                                            marcacao.versiculo,
-                                            store: widget.store,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    Row(
+                                          child: SizedBox(
+                                            height: alturaCard,
+                                            child: ShemaCard(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    14,
+                                                    10,
+                                                    6,
+                                                    10,
+                                                  ),
+                                              onTap: () => _abrirVersiculo(
+                                                context,
+                                                marcacao.versiculo,
+                                                store: widget.store,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
                                                       children: [
-                                                        if (marcacao.cor !=
-                                                            null) ...[
-                                                          Container(
-                                                            width: 14,
-                                                            height: 14,
-                                                            decoration: BoxDecoration(
-                                                              color:
-                                                                  corDaMarcacao(
-                                                                    marcacao
-                                                                        .cor!,
-                                                                  ),
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                              boxShadow: [
-                                                                BoxShadow(
+                                                        Row(
+                                                          children: [
+                                                            if (marcacao.cor !=
+                                                                null) ...[
+                                                              Container(
+                                                                width: 14,
+                                                                height: 14,
+                                                                decoration: BoxDecoration(
                                                                   color:
                                                                       corDaMarcacao(
                                                                         marcacao
                                                                             .cor!,
-                                                                      ).withValues(
-                                                                        alpha:
-                                                                            0.65,
                                                                       ),
-                                                                  blurRadius: 7,
-                                                                  spreadRadius:
-                                                                      1,
+                                                                  shape: BoxShape
+                                                                      .circle,
+                                                                  boxShadow: [
+                                                                    BoxShadow(
+                                                                      color: corDaMarcacao(
+                                                                        marcacao
+                                                                            .cor!,
+                                                                      ).withValues(alpha: 0.65),
+                                                                      blurRadius:
+                                                                          7,
+                                                                      spreadRadius:
+                                                                          1,
+                                                                    ),
+                                                                  ],
                                                                 ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 7,
-                                                          ),
-                                                        ],
-                                                        Flexible(
-                                                          child: Text(
-                                                            marcacao.referencia,
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w900,
-                                                              fontSize: 15.5,
-                                                              color: ShemaColors
-                                                                  .douradoClaro,
-                                                              decoration:
-                                                                  marcacao
-                                                                      .sublinhado
-                                                                  ? TextDecoration
-                                                                        .underline
-                                                                  : null,
-                                                              decorationColor:
-                                                                  ShemaColors
+                                                              ),
+                                                              const SizedBox(
+                                                                width: 7,
+                                                              ),
+                                                            ],
+                                                            Flexible(
+                                                              child: Text(
+                                                                marcacao
+                                                                    .referencia,
+                                                                maxLines: 1,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
+                                                                style: TextStyle(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w900,
+                                                                  fontSize:
+                                                                      15.5,
+                                                                  color: ShemaColors
                                                                       .douradoClaro,
-                                                              decorationThickness:
-                                                                  2,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        if (marcacao.favorito)
-                                                          const Padding(
-                                                            padding:
-                                                                EdgeInsets.only(
-                                                                  left: 6,
+                                                                  decoration:
+                                                                      marcacao
+                                                                          .sublinhado
+                                                                      ? TextDecoration
+                                                                            .underline
+                                                                      : null,
+                                                                  decorationColor:
+                                                                      ShemaColors
+                                                                          .douradoClaro,
+                                                                  decorationThickness:
+                                                                      2,
                                                                 ),
-                                                            child: Icon(
-                                                              Icons.star,
-                                                              size: 18,
-                                                              color: ShemaColors
-                                                                  .dourado,
+                                                              ),
                                                             ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                    const SizedBox(height: 3),
-                                                    Text(
-                                                      marcacao.texto.trim(),
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        fontSize: 14.5,
-                                                        height: 1.28,
-                                                      ),
-                                                    ),
-                                                    if (marcacao.nota
-                                                        .trim()
-                                                        .isNotEmpty)
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets.only(
-                                                              top: 3,
-                                                            ),
-                                                        child: Text(
-                                                          marcacao.nota.trim(),
-                                                          maxLines: 1,
+                                                            if (marcacao
+                                                                .favorito)
+                                                              const Padding(
+                                                                padding:
+                                                                    EdgeInsets.only(
+                                                                      left: 6,
+                                                                    ),
+                                                                child: Icon(
+                                                                  Icons.star,
+                                                                  size: 18,
+                                                                  color: ShemaColors
+                                                                      .dourado,
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 3,
+                                                        ),
+                                                        Text(
+                                                          marcacao.texto.trim(),
+                                                          maxLines: 2,
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style:
                                                               const TextStyle(
+                                                                fontSize: 14.5,
+                                                                height: 1.28,
+                                                              ),
+                                                        ),
+                                                        if (marcacao.nota
+                                                            .trim()
+                                                            .isNotEmpty)
+                                                          Padding(
+                                                            padding:
+                                                                const EdgeInsets.only(
+                                                                  top: 3,
+                                                                ),
+                                                            child: Text(
+                                                              marcacao.nota
+                                                                  .trim(),
+                                                              maxLines: 1,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style: const TextStyle(
                                                                 fontSize: 14,
                                                                 fontStyle:
                                                                     FontStyle
@@ -2132,47 +2149,60 @@ class _MarcacoesScreenState extends State<_MarcacoesScreen> {
                                                                     ShemaColors
                                                                         .areia,
                                                               ),
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  IconButton(
+                                                    icon: const Icon(
+                                                      Icons.delete_outline,
+                                                      size: 25,
+                                                    ),
+                                                    tooltip: 'Apagar marcação',
+                                                    onPressed: () {
+                                                      marcacoes.remover(
+                                                        marcacao,
+                                                      );
+                                                      _avisar(
+                                                        context,
+                                                        'Marcação apagada',
+                                                      );
+                                                    },
+                                                  ),
+                                                ],
                                               ),
-                                              IconButton(
-                                                icon: const Icon(
-                                                  Icons.delete_outline,
-                                                  size: 25,
-                                                ),
-                                                tooltip: 'Apagar marcação',
-                                                onPressed: () {
-                                                  marcacoes.remover(marcacao);
-                                                  _avisar(
-                                                    context,
-                                                    'Marcação apagada',
-                                                  );
-                                                },
-                                              ),
-                                            ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            _paginador(
-                              pagina: pagina,
-                              total: paginas,
-                              aoMudar: (p) => setState(() => _pagina = p),
-                            ),
-                          ],
+                                    ],
+                                  ),
+                                ),
+                                _paginador(
+                                  pagina: pagina,
+                                  total: paginas,
+                                  aoMudar: (p) => setState(() => _pagina = p),
+                                ),
+                              ],
+                            );
+                          },
                         );
                       },
-                    );
-                  },
-                ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Positioned(
+              left: 18,
+              bottom: 18,
+              child: BotaoFiltrosRedondo(
+                visiveis: _filtrosVisiveis,
+                onTap: () =>
+                    setState(() => _filtrosVisiveis = !_filtrosVisiveis),
+              ),
+            ),
+          ],
         ),
       ),
     );

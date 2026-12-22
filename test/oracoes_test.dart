@@ -6,6 +6,7 @@ import 'package:shema/biblia.dart';
 import 'package:shema/models.dart';
 import 'package:shema/oracoes.dart';
 import 'package:shema/screens.dart';
+import 'package:shema/sound.dart';
 import 'package:shema/store.dart';
 import 'package:shema/theme.dart';
 import 'package:shema/voz_leitura.dart';
@@ -245,7 +246,7 @@ void main() {
               reason: misterio.titulo,
             );
           }
-          // Todo passo tem texto para a voz: oração gravada ou TTS.
+          // Todo passo tem texto e gravação do narrador do perfil.
           // No mistério a voz lê título, reflexão e fruto — a
           // leitura não entra no terço, só no modal.
           for (final passo in passosDoTerco(conjunto)) {
@@ -481,6 +482,24 @@ void main() {
         // Vozes profundas, sem distorcer.
         expect(perfil.tom, inInclusiveRange(0.78, 0.95), reason: perfil.id);
       }
+    });
+
+    test('música para na narração e volta depois', () async {
+      final som = ShemaSom.instancia;
+      final eventos = <bool>[];
+      som.aoNarracaoTeste = eventos.add;
+      addTearDown(() async {
+        som.aoNarracaoTeste = null;
+        await som.retomarMusicaAposNarracao();
+      });
+      await som.pararMusicaParaNarracao();
+      expect(som.narrando, isTrue);
+      // Pedir a trilha no meio da leitura não religa a música.
+      await som.trilhaHome();
+      expect(som.narrando, isTrue);
+      await som.retomarMusicaAposNarracao();
+      expect(som.narrando, isFalse);
+      expect(eventos, [true, false]);
     });
 
     test('perfil guarda voz e progresso do terço', () {
@@ -998,7 +1017,7 @@ void main() {
       await tester.pump();
       expect(voz.falas, hasLength(2));
       expect(voz.falas.every((f) => f.perfil == 'forte'), isTrue);
-      expect(voz.falas.first.oracaoId, isNull);
+      expect(voz.falas.first.oracaoId, 'misterio-gozosos-2');
       expect(voz.falas.last.oracaoId, 'ave-maria');
       // Voltar embaixo sai sem avançar a conta.
       final passoAntes = store.perfil.tercoPasso;

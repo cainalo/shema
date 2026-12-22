@@ -1516,16 +1516,6 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
               cor: ShemaColors.dourado,
               onPressed: onPressed,
             ),
-            const SizedBox(height: 9),
-            BotaoPrincipal(
-              texto: 'Usar a galeria',
-              icone: Icons.photo_library,
-              altura: 58,
-              cor: ShemaColors.azul,
-              onPressed: () =>
-                  Navigator.of(context)
-                      .pop(const ResultadoCameraFicha(usarGaleria: true)),
-            ),
           ],
         ),
       ),

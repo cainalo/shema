@@ -84,8 +84,10 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     if (estado == AppLifecycleState.paused ||
         estado == AppLifecycleState.inactive) {
+      ShemaSom.instancia.appAtivo = false;
       ShemaSom.instancia.pararTrilha();
     } else if (estado == AppLifecycleState.resumed) {
+      ShemaSom.instancia.appAtivo = true;
       // Voltando ao app, as barras do Android recolhem de novo.
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       ShemaSom.instancia.trilhaHome();

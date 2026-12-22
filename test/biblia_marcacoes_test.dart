@@ -391,6 +391,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Lucas 1,5'), findsOneWidget);
       expect(find.text('Nota de teste'), findsOneWidget);
+      // Filtros escondidos: botão redondo mostra no topo.
+      expect(find.text('Favoritos'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Mostrar filtros'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Favoritos'));
       await tester.pumpAndSettle();
       expect(find.text('Lucas 1,5'), findsOneWidget);

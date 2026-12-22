@@ -407,6 +407,10 @@ class IntencoesTercoScreen extends StatefulWidget {
 class _IntencoesTercoScreenState extends State<IntencoesTercoScreen> {
   String _filtro = 'todas';
 
+  /// Mesma regra dos Cantos: filtros escondidos, botão redondo
+  /// embaixo à esquerda mostra/esconde no topo abaixo do título.
+  bool _filtrosVisiveis = false;
+
   Future<void> _abrirEditor([IntencaoTerco? intencao]) async {
     final guardou = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -447,79 +451,94 @@ class _IntencoesTercoScreenState extends State<IntencoesTercoScreen> {
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
         seguroTopo: false,
-        child: RolagemFlutuante(
-          // Respiro entre categorias e o primeiro cartão:
-          // nada grudado nem cortado parado (Cainã).
-          respiroTopo: 16,
-          folgaTopoInicial: 260,
-          topo: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Cabecalho(
-                titulo: 'Minhas intenções',
-                acao: IconButton(
-                  key: const ValueKey('nova-intencao'),
-                  icon: const Icon(Icons.add_circle, size: 32),
-                  tooltip: 'Nova intenção',
-                  color: ShemaColors.douradoClaro,
-                  onPressed: () => _abrirEditor(),
-                ),
-              ),
-              // Categorias fixas no topo da página, em UMA
-              // linha com rolagem horizontal (Cainã): os
-              // cartões rolam abaixo delas.
-              FiltrosUmaLinha(
+        child: Stack(
+          children: [
+            RolagemFlutuante(
+              // Respiro entre categorias e o primeiro cartão:
+              // nada grudado nem cortado parado (Cainã).
+              respiroTopo: 16,
+              folgaTopoInicial: 260,
+              topo: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  _FiltroIntencao(
-                    rotulo: 'Todas',
-                    icone: Icons.favorite,
-                    cor: ShemaColors.dourado,
-                    selecionado: _filtro == 'todas',
-                    onTap: () => setState(() => _filtro = 'todas'),
+                  Cabecalho(
+                    titulo: 'Minhas intenções',
+                    acao: IconButton(
+                      key: const ValueKey('nova-intencao'),
+                      icon: const Icon(Icons.add_circle, size: 32),
+                      tooltip: 'Nova intenção',
+                      color: ShemaColors.douradoClaro,
+                      onPressed: () => _abrirEditor(),
+                    ),
                   ),
-                  for (final categoria in _categoriasIntencao)
-                    _FiltroIntencao(
-                      key: ValueKey('filtro-${categoria.id}'),
-                      rotulo: categoria.nome,
-                      icone: categoria.icone,
-                      cor: categoria.cor,
-                      selecionado: _filtro == categoria.id,
-                      onTap: () => setState(() => _filtro = categoria.id),
+                  // Categorias escondidas até tocar no botão redondo
+                  // embaixo à esquerda; aparecem no topo, em UMA
+                  // linha com rolagem horizontal.
+                  if (_filtrosVisiveis)
+                    FiltrosUmaLinha(
+                      children: [
+                        _FiltroIntencao(
+                          rotulo: 'Todas',
+                          icone: Icons.favorite,
+                          cor: ShemaColors.dourado,
+                          selecionado: _filtro == 'todas',
+                          onTap: () => setState(() => _filtro = 'todas'),
+                        ),
+                        for (final categoria in _categoriasIntencao)
+                          _FiltroIntencao(
+                            key: ValueKey('filtro-${categoria.id}'),
+                            rotulo: categoria.nome,
+                            icone: categoria.icone,
+                            cor: categoria.cor,
+                            selecionado: _filtro == categoria.id,
+                            onTap: () => setState(() => _filtro = categoria.id),
+                          ),
+                      ],
                     ),
                 ],
               ),
-            ],
-          ),
-          builder: (context, folgaTopo, folgaBase) => visiveis.isEmpty
-              ? _FeedIntencoesVazio(onNova: () => _abrirEditor())
-              : deitado
-              ? GridView.builder(
-                  padding: EdgeInsets.fromLTRB(
-                    18,
-                    folgaTopo,
-                    18,
-                    folgaBarraInferior,
-                  ),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    mainAxisExtent: 438,
-                  ),
-                  itemCount: visiveis.length,
-                  itemBuilder: (_, i) => cartao(visiveis[i]),
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.fromLTRB(
-                    18,
-                    folgaTopo,
-                    18,
-                    folgaBarraInferior,
-                  ),
-                  itemCount: visiveis.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 18),
-                  itemBuilder: (_, i) => cartao(visiveis[i]),
-                ),
+              builder: (context, folgaTopo, folgaBase) => visiveis.isEmpty
+                  ? _FeedIntencoesVazio(onNova: () => _abrirEditor())
+                  : deitado
+                  ? GridView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        folgaTopo,
+                        18,
+                        folgaBarraInferior,
+                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            mainAxisExtent: 438,
+                          ),
+                      itemCount: visiveis.length,
+                      itemBuilder: (_, i) => cartao(visiveis[i]),
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        folgaTopo,
+                        18,
+                        folgaBarraInferior,
+                      ),
+                      itemCount: visiveis.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 18),
+                      itemBuilder: (_, i) => cartao(visiveis[i]),
+                    ),
+            ),
+            Positioned(
+              left: 18,
+              bottom: baseBotoesFlutuantes,
+              child: BotaoFiltrosRedondo(
+                visiveis: _filtrosVisiveis,
+                onTap: () =>
+                    setState(() => _filtrosVisiveis = !_filtrosVisiveis),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -2294,11 +2313,11 @@ class _TercoScreenState extends State<TercoScreen> {
           ? '${_atual.tituloEm(_idioma)}. ${_atual.textoEm(_idioma)}'
           : _atual.textoEm(_idioma),
       idioma: _idioma,
-      // As orações saem na voz gravada profunda escolhida no
-      // perfil (Serena feminina ou Forte masculina); mistério e
-      // intenções, sem gravação, usam o mesmo perfil profundo
-      // na voz do aparelho. Configurar a voz é só no perfil,
-      // nunca no terço.
+      // Um narrador só no terço inteiro: a voz gravada escolhida
+      // no perfil (Serena feminina ou Forte masculina) lê cada
+      // passo, mistérios incluídos, sem voz do aparelho no meio.
+      // Configurar a voz é só no perfil, nunca no terço. A música
+      // para enquanto o narrador lê.
       oracaoId: _atual.oracaoId,
     );
     if (mounted) setState(() => _falando = ok);
@@ -2418,7 +2437,7 @@ class _TercoScreenState extends State<TercoScreen> {
                     vertical: deitado ? 7 : 11,
                   ),
                 ),
-                onPressed: () => _abrirLeitura(misterio),
+                onPressed: () => _abrirLeitura(misterio, passo.dezena ?? 1),
               ),
             ),
           ],
@@ -2431,7 +2450,7 @@ class _TercoScreenState extends State<TercoScreen> {
   /// da referência, versículo a versículo, na Bíblia embutida.
   /// Em latim vai o versículo central na Vulgata, que é o texto
   /// latino que o app tem. A voz pode ler a passagem no modal.
-  Future<void> _abrirLeitura(Misterio misterio) async {
+  Future<void> _abrirLeitura(Misterio misterio, int dezena) async {
     unawaited(_voz.parar());
     if (mounted) setState(() => _falando = false);
     final latim = _idioma == IdiomaOracao.latim;
@@ -2570,6 +2589,10 @@ class _TercoScreenState extends State<TercoScreen> {
                                   voz: _voz,
                                   texto: texto,
                                   idioma: _idioma,
+                                  // Leitura gravada no mesmo narrador
+                                  // do perfil, como o terço inteiro.
+                                  oracaoId:
+                                      'leitura-misterio-${widget.conjunto.id}-$dezena',
                                 );
                                 setModal(() => falandoModal = ok);
                               },

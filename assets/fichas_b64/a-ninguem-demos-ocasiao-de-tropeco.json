@@ -1,0 +1,476 @@
+{
+  "versao": 1,
+  "titulo": "A NINGUÉM DEMOS OCASIÃO DE TROPEÇO",
+  "referencia": "2ª Coríntios 6, 3ss",
+  "pagina": "26",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 0,
+  "colunas": [
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Irmãos, a ninguém demos ocasião de tropeço,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.88
+              }
+            ]
+          },
+          {
+            "texto": "irmãos, vivamos aceitando as tribulações",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.08
+              },
+              {
+                "texto": "La-",
+                "posicao": 0.82
+              }
+            ]
+          },
+          {
+            "texto": "necessidades, angústias e fadigas;",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "vivendo em pureza, paciência e bondade;",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.82
+              }
+            ]
+          },
+          {
+            "texto": "no Espírito Santo e no poder de Deus.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.62
+              }
+            ]
+          },
+          {
+            "texto": "com as armas da justiça:",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "as da direita e as da esquerda.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.35
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "IRMÃOS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          },
+          {
+            "texto": "A NINGUÉM DEMOS OCASIÃO DE TROPEÇO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "IRMÃOS, VIVAMOS ACEITANDO AS TRIBULAÇÕES:",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.08
+              },
+              {
+                "texto": "La-",
+                "posicao": 0.9
+              }
+            ]
+          },
+          {
+            "texto": "NECESSIDADES, ANGÚSTIAS E FADIGAS.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.55
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Nas calúnias e na boa fama,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "na glória e ignomínia;",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.3
+              }
+            ]
+          },
+          {
+            "texto": "como pobres, embora enriquecendo a muitos;",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.15
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "como quem nada tem,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "embora possuamos tudo.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.35
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "IRMÃOS, A NINGUÉM DEMOS ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Irmãos, vos falamos com franqueza;",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "vos falamos com a verdade.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "Não vos unais ao jugo desigual dos pagãos!",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "Que participação há entre o fiel e o infiel?",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "Que união entre o santuário de Deus",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "e o santuário dos ídolos?",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.3
+              }
+            ]
+          },
+          {
+            "texto": "Porque somos o santuário de Deus.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "IRMÃOS, A NINGUÉM DEMOS ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Tenho plena confiança em vos falar,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "porque estou orgulhoso de vós.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.4
+              }
+            ]
+          },
+          {
+            "texto": "Não vos unais ao jugo desigual dos pagãos!",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "Que participação há entre o fiel e o infiel?",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "Que união entre o santuário de Deus",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "e o santuário dos ídolos?",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "IRMÃOS, A NINGUÉM DEMOS ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Em pureza, paciência e bondade,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "no Espírito Santo, e no poder de Deus.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.3
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

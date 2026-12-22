@@ -1,0 +1,421 @@
+{
+ "versao": 1,
+ "titulo": "A CORDEIRA DE DEUS",
+ "referencia": "Mateus 1, 18ss; 2, 13s.18",
+ "pagina": "23",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 0,
+ "colunas": [
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Era a Virgem Maria prometida de José,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.5135135135135135
+       }
+      ]
+     },
+     {
+      "texto": "quando antes de viverem juntos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "encontrou-se grávida",
+      "destaque": false,
+      "acordes": []
+     },
+     {
+      "texto": "por obra do Espírito Santo.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.7777777777777778
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "E José, como era justo",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e não queria repudiá-la,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.25
+       }
+      ]
+     },
+     {
+      "texto": "decidiu abandoná-la em segredo.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.7419354838709677
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "QUE AMARGA É A ÁGUA, MARIA!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0.7777777777777778
+       }
+      ]
+     },
+     {
+      "texto": "CORDEIRA DE DEUS, HUMILDE CORDEIRA",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "QUE NÃO RESISTIS AO MAL.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "MÃE DE JESUS E MÃE NOSSA,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "ROGAI POR NÓS,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.7142857142857143
+       }
+      ]
+     },
+     {
+      "texto": "ROGAI POR NÓS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0.7142857142857143
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "E Maria deu à luz o seu filho,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "envolveu-o em faixas",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e o deitou na manjedoura,",
+      "destaque": false,
+      "acordes": []
+     },
+     {
+      "texto": "porque não havia lugar para eles no albergue.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.7777777777777778
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "QUE AMARGA É A ÁGUA, MARIA! ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0.6774193548387096
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Numa noite, José se levantou,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "tomou o menino e sua mãe",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e fugiu para o Egito,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "porque queriam matar o menino.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.7666666666666667
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "QUE AMARGA É A ÁGUA, MARIA! ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0.6774193548387096
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Um grito se ouve em Ramá. Ai, Aiaai!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "um pranto e um grande lamento:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "é Raquel que chora os seus filhos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e não quer ser consolada,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.6
+       }
+      ]
+     },
+     {
+      "texto": "porque já não existem.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.6363636363636364
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "QUE AMARGA É A ÁGUA, MARIA! ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0.6774193548387096
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "O Anjo do Senhor disse a José no Egito:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "“Levanta-te, toma",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.058823529411764705
+       }
+      ]
+     },
+     {
+      "texto": "o menino e sua mãe,",
+      "destaque": false,
+      "acordes": []
+     },
+     {
+      "texto": "e volta à terra de Israel;",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.07692307692307693
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.7307692307692307
+       }
+      ]
+     },
+     {
+      "texto": "porque do Egito chamei meu Filho”.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0.7647058823529411
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "CORDEIRA DE DEUS, HUMILDE CORDEIRA...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

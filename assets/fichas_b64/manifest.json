@@ -1,4 +1,235 @@
 {
   "versao": 1,
-  "fichas": []
+  "fichas": [
+    {
+      "slug": "a-cabana-dos-pastores",
+      "nome": "A cabana dos pastores",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Cântico dos Cânticos 1, 2-8",
+      "citacao": [
+        {
+          "referencia": "Ct 1,2-8",
+          "livro": "SNG",
+          "capitulo": 1,
+          "inicio": 2,
+          "fim": 8
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-ceifa-das-nacoes",
+      "nome": "A ceifa das nações",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "João 4, 31-38",
+      "citacao": [
+        {
+          "referencia": "Jo 4,31-38",
+          "livro": "JHN",
+          "capitulo": 4,
+          "inicio": 31,
+          "fim": 38
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-cordeira-de-deus",
+      "nome": "A cordeira de Deus",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Mateus 1, 18ss; 2, 13s.18",
+      "citacao": [],
+      "citacaoRevisao": true
+    },
+    {
+      "slug": "a-espada",
+      "nome": "A Espada",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Ezequiel 21, 14-22",
+      "citacao": [
+        {
+          "referencia": "Ez 21,14-22",
+          "livro": "EZK",
+          "capitulo": 21,
+          "inicio": 14,
+          "fim": 22
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-marcha-e-dura",
+      "nome": "A marcha é dura",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Canto Espiritual negro \"Go down, Moses\"",
+      "citacao": [],
+      "citacaoRevisao": true
+    },
+    {
+      "slug": "a-ninguem-demos-ocasiao-de-tropeco",
+      "nome": "A ninguém demos ocasião de tropeço",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "2ª Coríntios 6, 3ss",
+      "citacao": [],
+      "citacaoRevisao": true
+    },
+    {
+      "slug": "a-ti-levanto-meus-olhos",
+      "nome": "A ti levanto meus olhos",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Salmo 123 (122)",
+      "citacao": [
+        {
+          "referencia": "Sl 123",
+          "livro": "PSA",
+          "capitulo": 123,
+          "inicio": 1,
+          "fim": 4
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-ti-senhor-com-minha-voz-gritando-imploro",
+      "nome": "A Ti, Senhor, com minha voz gritando imploro",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Salmo 142 (141)",
+      "citacao": [
+        {
+          "referencia": "Sl 142",
+          "livro": "PSA",
+          "capitulo": 142,
+          "inicio": 1,
+          "fim": 7
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-ti-senhor-levanto-minha-alma",
+      "nome": "A Ti, Senhor levanto minha alma",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Salmo 25 (24)",
+      "citacao": [
+        {
+          "referencia": "Sl 25",
+          "livro": "PSA",
+          "capitulo": 25,
+          "inicio": 1,
+          "fim": 22
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-ti-senhor-se-deve-o-louvor-em-siao",
+      "nome": "A Ti, Senhor, se deve o louvor em Sião",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Salmo 65 (64)",
+      "citacao": [
+        {
+          "referencia": "Sl 65",
+          "livro": "PSA",
+          "capitulo": 65,
+          "inicio": 1,
+          "fim": 13
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "a-vitima-pascal",
+      "nome": "À vítima pascal",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Sequência da Páscoa - Hino lat. “Victimae paschali laudes”",
+      "citacao": [],
+      "citacaoRevisao": true
+    },
+    {
+      "slug": "a-voz-do-meu-amado",
+      "nome": "A voz do meu amado",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Cântico dos Cânticos 2, 8-17",
+      "citacao": [
+        {
+          "referencia": "Ct 2,8-17",
+          "livro": "SNG",
+          "capitulo": 2,
+          "inicio": 8,
+          "fim": 17
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "abba-pai",
+      "nome": "Abba, Pai",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Romanos 8, 15-17",
+      "citacao": [
+        {
+          "referencia": "Rm 8,15-17",
+          "livro": "ROM",
+          "capitulo": 8,
+          "inicio": 15,
+          "fim": 17
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "abraao",
+      "nome": "Abraão",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Teofania de Mambré - Gênesis 18, 1-5",
+      "citacao": [
+        {
+          "referencia": "Gn 18,1-5",
+          "livro": "GEN",
+          "capitulo": 18,
+          "inicio": 1,
+          "fim": 5
+        }
+      ],
+      "citacaoRevisao": false
+    },
+    {
+      "slug": "improperios",
+      "nome": "Impropérios",
+      "temEscaneada": true,
+      "temDigital": true,
+      "temTranscrita": true,
+      "referencia": "Da Liturgia da Adoração da Cruz de Sexta-feira Santa",
+      "citacao": [],
+      "citacaoRevisao": true
+    }
+  ]
 }

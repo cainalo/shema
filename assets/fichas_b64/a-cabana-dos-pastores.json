@@ -1,0 +1,235 @@
+{
+  "versao": 1,
+  "titulo": "A CABANA DOS PASTORES",
+  "referencia": "Cântico dos Cânticos 1, 2-8",
+  "pagina": "21",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 0,
+  "colunas": [
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Que me beijes com beijos de sua boca!",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              }
+            ]
+          },
+          {
+            "texto": "Melhores que o vinho são teus amores;",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0
+              },
+              {
+                "texto": "La",
+                "posicao": 0.8108108108108109
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "o teu nome é perfume derramado,",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "por isso te amam as donzelas.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.6896551724137931
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "LEVA-ME ATRÁS DE TI: SAIAMOS!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              }
+            ]
+          },
+          {
+            "texto": "LEVA-ME ATRÁS DE TI: CORRAMOS!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0
+              },
+              {
+                "texto": "La",
+                "posicao": 0.7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "CELEBRAREMOS OS TEUS AMORES MAIS QUE O VINHO;",
+            "destaque": true,
+            "acordes": []
+          },
+          {
+            "texto": "COM QUANTA RAZÃO TU ÉS AMADO!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.7931034482758621
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "FAZ-ME SABER, AMADO DA MINHA ALMA,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              }
+            ]
+          },
+          {
+            "texto": "ONDE APASCENTAS O REBANHO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0.19230769230769232
+              },
+              {
+                "texto": "La",
+                "posicao": 0.7307692307692307
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "PARA QUE EU NÃO ANDE VAGUEANDO",
+            "destaque": true,
+            "acordes": []
+          },
+          {
+            "texto": "ATRÁS DE OUTROS COMPANHEIROS.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.5517241379310345
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Se não sabes, ó mais bela das mulheres,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              }
+            ]
+          },
+          {
+            "texto": "segue o caminho das minhas ovelhas,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0
+              },
+              {
+                "texto": "La",
+                "posicao": 0.7714285714285715
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "e leva por aí os teus cabritos,",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "até a cabana dos pastores.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.6538461538461539
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "LEVA-ME ATRÁS DE TI: SAIAMOS! ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "etapa": "PRÉ-CATECUMENATO",
+  "bis": [
+    {
+      "rotulo": "BIS",
+      "coluna": 0,
+      "blocoInicio": 4,
+      "linhaInicio": 0,
+      "blocoFim": 5,
+      "linhaFim": 1
+    }
+  ]
+}

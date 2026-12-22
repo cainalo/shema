@@ -1,0 +1,408 @@
+{
+  "versao": 1,
+  "titulo": "À VÍTIMA PASCAL",
+  "referencia": "Sequência da Páscoa - Hino lat. “Victimae paschali laudes”",
+  "pagina": "31",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 5,
+  "colunas": [
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "À vítima pascal",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "oferecemos hoje",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "o sacrifício de louvor.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re- 9",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "O cordeiro redimiu o rebanho,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa maj 7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "o inocente reconciliou-nos",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re- 9",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "pecadores, com o Pai.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Morte e vida se enfrentaram",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.3
+              }
+            ]
+          },
+          {
+            "texto": "num prodigioso duelo.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re- 9",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "O autor da Vida estava morto,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa maj 7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "mas agora está vivo e triunfa.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.25
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Dize-nos, Maria:",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.0
+              }
+            ]
+          },
+          {
+            "texto": "o que tens visto no caminho?",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "“O túmulo do Senhor vazio,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa maj 7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "a Glória do Senhor e Cristo vivo,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re- 9",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "os anjos, os panos e o sudário”.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.65
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "PORQUE CRISTO, MINHA ESPERANÇA,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "RESSUSCITOU!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.25
+              }
+            ]
+          },
+          {
+            "texto": "E NOS PRECEDE NA GALILEIA,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "E NOS PRECEDE NA GALILEIA.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "SIM, ESTAMOS CERTOS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.6
+              }
+            ]
+          },
+          {
+            "texto": "CRISTO RESSUSCITOU!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa maj 7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.3
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "SIM, ESTAMOS CERTOS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.6
+              }
+            ]
+          },
+          {
+            "texto": "CRISTO RESSUSCITOU!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa maj 7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.3
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "E NOS PRECEDE NA GALILEIA,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "E NOS PRECEDE NA GALILEIA.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Tu, Rei vitorioso, dá-nos a salvação.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "diagramas": [
+    {
+      "nome": "Re- 9",
+      "cordas": [
+        0,
+        3,
+        2,
+        3,
+        null,
+        null
+      ]
+    },
+    {
+      "nome": "Fa maj 7",
+      "cordas": [
+        0,
+        1,
+        2,
+        3,
+        null,
+        null
+      ]
+    }
+  ],
+  "posicaoDiagramas": "centro"
+}

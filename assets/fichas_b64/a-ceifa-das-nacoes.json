@@ -1,0 +1,471 @@
+{
+ "versao": 1,
+ "titulo": "A CEIFA DAS NAÇÕES",
+ "referencia": "João 4, 31-38",
+ "pagina": "22",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 0,
+ "colunas": [
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Chegaram os discípulos e lhe disseram:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "“Rabi, come; Rabi, come”.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol-",
+        "posicao": 0.04
+       },
+       {
+        "texto": "La",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Sol-",
+        "posicao": 0.52
+       },
+       {
+        "texto": "La",
+        "posicao": 0.76
+       }
+      ]
+     },
+     {
+      "texto": "Mas ele respondeu:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "“Tenho para comer um alimento",
+      "destaque": false,
+      "acordes": []
+     },
+     {
+      "texto": "que vós não conheceis:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La",
+        "posicao": 0.5454545454545454
+       }
+      ]
+     },
+     {
+      "texto": "meu alimento é fazer a vontade",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "daquele que me enviou",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La",
+        "posicao": 0.7142857142857143
+       }
+      ]
+     },
+     {
+      "texto": "e completar a sua obra”.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol-",
+        "posicao": 0.08333333333333333
+       },
+       {
+        "texto": "La",
+        "posicao": 0.5833333333333334
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "NÃO DIZEIS VÓS:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La",
+        "posicao": 0
+       },
+       {
+        "texto": "Re-",
+        "posicao": 0.7333333333333333
+       },
+       {
+        "texto": "La",
+        "posicao": 0.7333333333333333
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "“AINDA QUATRO MESES E CHEGARÁ A CEIFA”?",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.8205128205128205
+       }
+      ]
+     },
+     {
+      "texto": "NÃO DIZEIS VÓS:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.26666666666666666
+       },
+       {
+        "texto": "Sib",
+        "posicao": 0.26666666666666666
+       },
+       {
+        "texto": "La",
+        "posicao": 0.7333333333333333
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "“AINDA QUATRO MESES E CHEGARÁ A CEIFA”?",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.8205128205128205
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Pois bem, eu vos digo:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "levantai os vossos olhos e olhai os campos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Sib",
+        "posicao": 0.7906976744186046
+       }
+      ]
+     },
+     {
+      "texto": "que já branqueiam para a ceifa.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La",
+        "posicao": 0.7741935483870968
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "PARA A CEIFA.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       },
+       {
+        "texto": "La",
+        "posicao": 0.5384615384615384
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "NÃO DIZEIS VÓS ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.6111111111111112
+       },
+       {
+        "texto": "La",
+        "posicao": 0.6111111111111112
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Já se reúnem os ceifadores.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       },
+       {
+        "texto": "La",
+        "posicao": 0.5925925925925926
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "JÁ SE REÚNEM OS CEIFADORES.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       },
+       {
+        "texto": "La",
+        "posicao": 0.5925925925925926
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "E recebem salário e recolhem fruto",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol-",
+        "posicao": 0.058823529411764705
+       }
+      ]
+     },
+     {
+      "texto": "para a vida eterna.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La",
+        "posicao": 0.631578947368421
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "PARA A VIDA ETERNA.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       },
+       {
+        "texto": "La",
+        "posicao": 0.631578947368421
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "NÃO DIZEIS VÓS ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.6111111111111112
+       },
+       {
+        "texto": "La",
+        "posicao": 0.6111111111111112
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Eu vos enviei a ceifar",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "o que vós não trabalhastes.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "La",
+        "posicao": 0.5185185185185185
+       }
+      ]
+     },
+     {
+      "texto": "Outros se afadigaram",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sib",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "e vos aproveitais de sua fadiga,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La",
+        "posicao": 0.75
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "de modo que o semeador",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "se alegra, se alegra com o ceifador.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.08333333333333333
+       },
+       {
+        "texto": "Sib",
+        "posicao": 0.3888888888888889
+       },
+       {
+        "texto": "La",
+        "posicao": 0.7222222222222222
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "NÃO DIZEIS VÓS ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.6111111111111112
+       },
+       {
+        "texto": "La",
+        "posicao": 0.6111111111111112
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

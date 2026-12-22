@@ -1,0 +1,296 @@
+{
+  "versao": 1,
+  "titulo": "A TI LEVANTO MEUS OLHOS",
+  "referencia": "Salmo 123 (122)",
+  "pagina": "27",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 0,
+  "colunas": [
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "A TI LEVANTO MEUS OLHOS",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.64
+              }
+            ]
+          },
+          {
+            "texto": "A TI, QUE HABITAS NO CÉU.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.62
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Como os olhos dos servos estão fitos nas mãos de seus senhores,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.92
+              }
+            ]
+          },
+          {
+            "texto": "como os olhos da escrava nas mãos de sua senhora,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sol-",
+                "posicao": 0.28
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.78
+              }
+            ]
+          },
+          {
+            "texto": "assim estão nossos olhos no Senhor,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sib7",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "esperando que tenha piedade, esperando que tenha piedade.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sib7",
+                "posicao": 0.08
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.32
+              },
+              {
+                "texto": "Sib7",
+                "posicao": 0.48
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.86
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Mulheres:",
+        "linhas": [
+          {
+            "texto": "PIEDADE DE NÓS, SENHOR!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.72
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Homens:",
+        "linhas": [
+          {
+            "texto": "PIEDADE DE NÓS, SENHOR!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib7",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.36
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Mulheres:",
+        "linhas": [
+          {
+            "texto": "QUE JÁ DE NÓS ZOMBARAM DEMAIS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.86
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Homens:",
+        "linhas": [
+          {
+            "texto": "QUE NOSSA ALMA ESTÁ SACIADA DE DESPREZOS!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib7",
+                "posicao": 0.18
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.92
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Mulheres:",
+        "linhas": [
+          {
+            "texto": "DO ESCÁRNIO DOS SATISFEITOS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.72
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Homens:",
+        "linhas": [
+          {
+            "texto": "DO DESPREZO DOS SOBERBOS!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib7",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.72
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Mulheres:",
+        "linhas": [
+          {
+            "texto": "PIEDADE DE NÓS, SENHOR!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.72
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "Homens:",
+        "linhas": [
+          {
+            "texto": "PIEDADE DE NÓS, SENHOR!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib7",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.36
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI LEVANTO MEUS OLHOS ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "bis": [
+    {
+      "rotulo": "BIS A.",
+      "coluna": 0,
+      "blocoInicio": 0,
+      "linhaInicio": 0,
+      "blocoFim": 0,
+      "linhaFim": 1
+    }
+  ]
+}

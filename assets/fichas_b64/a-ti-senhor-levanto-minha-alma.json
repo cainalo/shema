@@ -1,0 +1,259 @@
+{
+  "versao": 1,
+  "titulo": "A TI, SENHOR, LEVANTO MINHA ALMA",
+  "referencia": "Salmo 25 (24)",
+  "pagina": "29",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 3,
+  "colunas": [
+    [
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI, SENHOR, LEVANTO MINHA ALMA,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "A TI, Ó MEU DEUS!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.15
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.3
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.45
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Em ti confio, Senhor,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "não triunfem sobre mim meus inimigos!",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.5
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.65
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "Mostra-me, Senhor, teu caminho,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "ensina-me, Senhor, tua vereda.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.5
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.65
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI, SENHOR, LEVANTO MINHA ALMA, ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Recorda-te, Senhor, de tua ternura,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "de tua imensa compaixão, que são de sempre.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.5
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.65
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "De meus pecados, Senhor, não te recordes,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "recorda-te, Senhor, que és misericórdia.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.5
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.65
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Rocia-me, Senhor, com tua misericórdia.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.08
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "Submerge-me, Senhor, em tua misericórdia.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.15
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI, SENHOR, LEVANTO MINHA ALMA, ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

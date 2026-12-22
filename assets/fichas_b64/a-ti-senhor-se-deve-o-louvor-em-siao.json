@@ -1,0 +1,313 @@
+{
+  "versao": 1,
+  "titulo": "A TI, SENHOR, SE DEVE O LOUVOR EM SIÃO",
+  "referencia": "Salmo 65 (64)",
+  "pagina": "30",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 3,
+  "colunas": [
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "A ti, Senhor, se deve o louvor em Sião.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "A ti se cumpre o voto em Jerusalém.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "A ti, que escutas a oração,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sol-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "vem todo mortal, vem todo mortal.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI, QUE ESCUTAS A ORAÇÃO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "VEM TODO MORTAL,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0.0
+              }
+            ]
+          },
+          {
+            "texto": "VEM TODO MORTAL.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.45
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Pesam sobre nós nossos pecados,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "mas tu perdoas nossas culpas.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "Feliz quem tu eleges, quem tu chamas,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "viverá nos teus átrios.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.45
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "A ti, que escutas a oração,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sol-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "vem todo mortal, vem todo mortal.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI, QUE ESCUTAS A ORAÇÃO ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "“Nos saciaremos dos bens de tua casa,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "da santidade de teu templo!",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "Com as maravilhas de teu amor, tu nos falas,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.9
+              }
+            ]
+          },
+          {
+            "texto": "com os prodígios de tua justiça, nos respondes.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "A ti, que escutas a oração,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sol-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "vem todo mortal, vem todo mortal.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La7",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Re-",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "A TI, QUE ESCUTAS A ORAÇÃO ...",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sib",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La7",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

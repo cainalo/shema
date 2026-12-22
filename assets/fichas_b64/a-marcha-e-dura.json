@@ -1,0 +1,241 @@
+{
+ "versao": 1,
+ "titulo": "A MARCHA É DURA",
+ "referencia": "Canto Espiritual negro \"Go down, Moses\"",
+ "pagina": "25",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 0,
+ "colunas": [
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "A marcha é dura, forte o sol,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.3793103448275862
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.8620689655172413
+       }
+      ]
+     },
+     {
+      "texto": "lento o caminhar.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.47058823529411764
+       }
+      ]
+     },
+     {
+      "texto": "Moisés, o guia de Israel,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.4
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.72
+       }
+      ]
+     },
+     {
+      "texto": "vai-o libertar.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "OUVE, PAI, O GRITO DO TEU POVO!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.1935483870967742
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.3548387096774194
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.8387096774193549
+       }
+      ]
+     },
+     {
+      "texto": "OUVE, PAI, ENVIA O SALVADOR!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.21428571428571427
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.39285714285714285
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.6785714285714286
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "O povo anseia vida e paz,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.84
+       }
+      ]
+     },
+     {
+      "texto": "quer ressuscitar.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.29411764705882354
+       }
+      ]
+     },
+     {
+      "texto": "Moisés, o guia de Israel,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.4
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.72
+       }
+      ]
+     },
+     {
+      "texto": "vai-o libertar.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "OUVE, PAI, O GRITO DO TEU POVO!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.1935483870967742
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.3548387096774194
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.8387096774193549
+       }
+      ]
+     },
+     {
+      "texto": "OUVE, PAI, ENVIA O SALVADOR!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.21428571428571427
+       },
+       {
+        "texto": "Si7",
+        "posicao": 0.39285714285714285
+       },
+       {
+        "texto": "Mi-",
+        "posicao": 0.6785714285714286
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

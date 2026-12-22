@@ -1,0 +1,381 @@
+{
+  "versao": 1,
+  "titulo": "ABRAÃO",
+  "referencia": "Teofania de Mambré - Gênesis 18, 1-5",
+  "pagina": "34",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 0,
+  "colunas": [
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Fazia calor naquele dia,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          },
+          {
+            "texto": "quando Abraão,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.4
+              }
+            ]
+          },
+          {
+            "texto": "estava sentado à porta da sua tenda.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Fazia calor naquele dia,",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "quando Abraão,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.4
+              }
+            ]
+          },
+          {
+            "texto": "estava junto ao carvalho de Mambré.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.85
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Erguendo os olhos, olhou,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sol",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.6
+              }
+            ]
+          },
+          {
+            "texto": "e eis três homens em pé,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.7
+              }
+            ]
+          },
+          {
+            "texto": "estavam diante dele.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.35
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Apenas os viu,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.3
+              }
+            ]
+          },
+          {
+            "texto": "inclinou-se até a terra e disse:",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "“Ó SENHOR MEU,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "NÃO PASSES, TE ROGO, SEM TE DETERES.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.4
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "SEM TE DETERES,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "NÃO PASSES, TE ROGO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "SEM TE DETERES, SEM TE DETERES”.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.25
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "“Vou trazer um pouco de água,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.8
+              }
+            ]
+          },
+          {
+            "texto": "lavar-vos-ei os pés",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "e descansareis à sombra.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Vou trazer um pouco de comida,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "reconfortar-vos-eis",
+            "destaque": false,
+            "acordes": []
+          },
+          {
+            "texto": "e depois continuareis além.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "Não foi por acaso",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Sol",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "que passastes hoje diante de mim”.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.45
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "“Ó SENHOR MEU,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.45
+              }
+            ]
+          },
+          {
+            "texto": "NÃO PASSES, TE ROGO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "SEM TE DETERES, SEM TE DETERES.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.9
+              }
+            ]
+          },
+          {
+            "texto": "SEM TE DETERES,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.35
+              }
+            ]
+          },
+          {
+            "texto": "NÃO PASSES, TE ROGO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "SEM TE DETERES, SEM TE DETERES”.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.35
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.9
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

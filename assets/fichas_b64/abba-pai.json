@@ -1,0 +1,253 @@
+{
+  "versao": 1,
+  "titulo": "ABBA, PAI",
+  "referencia": "Romanos 8, 15-17",
+  "pagina": "33",
+  "confianca": null,
+  "semitonsTransposicao": 0,
+  "bracadeira": 0,
+  "colunas": [
+    [
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "ABBA, PAI, PAI!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Do",
+                "posicao": 0.08
+              },
+              {
+                "texto": "Sol",
+                "posicao": 0.3
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.45
+              },
+              {
+                "texto": "Do",
+                "posicao": 0.6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "S.",
+        "linhas": [
+          {
+            "texto": "Não recebemos",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          },
+          {
+            "texto": "o espírito de servos",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.3
+              },
+              {
+                "texto": "La-",
+                "posicao": 0.55
+              }
+            ]
+          },
+          {
+            "texto": "para recairmos no temor,",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          },
+          {
+            "texto": "para recairmos no temor.",
+            "destaque": false,
+            "acordes": [
+              {
+                "texto": "Fa",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": "A.",
+        "linhas": [
+          {
+            "texto": "ESTE MESMO ESPÍRITO",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.0
+              }
+            ]
+          },
+          {
+            "texto": "DÁ TESTEMUNHO AO NOSSO ESPÍRITO",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Re-",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La-",
+                "posicao": 0.3
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.5
+              },
+              {
+                "texto": "Mi",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "DE QUE SOMOS FILHOS DE DEUS.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Mi7",
+                "posicao": 0.0
+              },
+              {
+                "texto": "La-",
+                "posicao": 0.7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "E SE FILHOS, TAMBÉM HERDEIROS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol 7",
+                "posicao": 0.15
+              },
+              {
+                "texto": "Do",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "COERDEIROS DE CRISTO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Mi7",
+                "posicao": 0.6
+              }
+            ]
+          },
+          {
+            "texto": "HERDEIROS DE DEUS.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.45
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "E SE FILHOS, TAMBÉM HERDEIROS,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Sol 7",
+                "posicao": 0.15
+              },
+              {
+                "texto": "Do",
+                "posicao": 0.85
+              }
+            ]
+          },
+          {
+            "texto": "COERDEIROS DE CRISTO,",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Mi7",
+                "posicao": 0.6
+              }
+            ]
+          },
+          {
+            "texto": "HERDEIROS DE DEUS.",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "La-",
+                "posicao": 0.45
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "indicacao": null,
+        "linhas": [
+          {
+            "texto": "ABBA, PAI, PAI!",
+            "destaque": true,
+            "acordes": [
+              {
+                "texto": "Do",
+                "posicao": 0.0
+              },
+              {
+                "texto": "Sol",
+                "posicao": 0.25
+              },
+              {
+                "texto": "Fa",
+                "posicao": 0.4
+              },
+              {
+                "texto": "Do",
+                "posicao": 0.55
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

@@ -26,6 +26,7 @@ import 'camera_ficha.dart';
 import 'cantos_caminho.dart';
 import 'ficha_digital.dart';
 import 'ficha_fusao.dart';
+import 'ficha_ia.dart';
 import 'theme.dart';
 
 export 'ficha_digital.dart';
@@ -109,10 +110,9 @@ Future<FichaGuardada?> carregarFicha(
   final imagem = File('${pasta.path}/$slug.jpg');
   final digitalArquivo = File('${pasta.path}/$slug.json');
   final temImagem = await imagem.exists();
-  // Foto tratada é a ficha atual. JSON digital só é lido quando
-  // não há foto, para não perder fichas guardadas pela versão
-  // anterior antes de ele escanear de novo.
-  final digital = !temImagem && await digitalArquivo.exists()
+  // Foto tratada, reconstrução e transcrição convivem: a IA
+  // reconstrói em cima da imagem tratada salva, sem substituí-la.
+  final digital = await digitalArquivo.exists()
       ? FichaDigital.fromJsonString(await digitalArquivo.readAsString())
       : null;
   if (!temImagem && digital == null) return null;
@@ -140,14 +140,17 @@ Future<FichaGuardada> guardarFicha(
   if (imagemTratada != null) {
     imagem = File('${pasta.path}/$slug.jpg');
     await imagem.writeAsBytes(imagemTratada, flush: true);
-    final digitalAntigo = File('${pasta.path}/$slug.json');
-    if (await digitalAntigo.exists()) await digitalAntigo.delete();
-    digital = null;
+    if (digital != null) {
+      await File('${pasta.path}/$slug.json')
+          .writeAsString(digital.toJsonString(), flush: true);
+    } else {
+      // Escaneamento novo ainda sem IA: reconstrução antiga sai.
+      final antigo = File('${pasta.path}/$slug.json');
+      if (await antigo.exists()) await antigo.delete();
+    }
   } else if (digital != null) {
     await File('${pasta.path}/$slug.json')
         .writeAsString(digital.toJsonString(), flush: true);
-    final fotoAntiga = File('${pasta.path}/$slug.jpg');
-    if (await fotoAntiga.exists()) await fotoAntiga.delete();
   }
   await File('${pasta.path}/$slug.txt').writeAsString(texto, flush: true);
   return FichaGuardada(
@@ -2907,6 +2910,127 @@ Future<Uint8List?> _escolherFoto(bool camera) async {
 Color _corPapelFicha(CantoCaminho canto) =>
     Color.lerp(Color(corFundoCanto(canto.cor)), Colors.white, 0.55)!;
 
+/// Conta da IA (Supabase do Shemá IA no Lovable): entrar ou criar.
+/// A foto tratada só sai do aparelho depois disso, com aviso de
+/// internet/créditos. "Agora não" mantém só a ficha tratada salva.
+Future<bool> _dialogoContaIa(
+  BuildContext context,
+  ClienteIaFicha cliente,
+) async {
+  final email = TextEditingController();
+  final senha = TextEditingController();
+  var criar = false;
+  var ocupado = false;
+  var erro = '';
+  final entrou = await showDialog<bool>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(
+          criar ? 'Criar conta da IA' : 'Conta da IA',
+          style: const TextStyle(
+            fontFamily: 'Roboto',
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'A foto tratada vai para a IA reconstruir. '
+              'Precisa de internet e consome créditos.',
+              textAlign: TextAlign.justify,
+            ),
+            TextField(
+              controller: email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(labelText: 'E-mail'),
+            ),
+            TextField(
+              controller: senha,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: const InputDecoration(labelText: 'Senha'),
+            ),
+            if (erro.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(erro, textAlign: TextAlign.justify),
+            ],
+            TextButton(
+              onPressed: ocupado
+                  ? null
+                  : () => setState(() {
+                      criar = !criar;
+                      erro = '';
+                    }),
+              child: Text(criar ? 'Já tenho conta' : 'Ainda não tenho conta'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: ocupado ? null : () => Navigator.pop(context, false),
+            child: const Text('Agora não'),
+          ),
+          FilledButton(
+            onPressed: ocupado
+                ? null
+                : () async {
+                    setState(() {
+                      ocupado = true;
+                      erro = '';
+                    });
+                    try {
+                      if (criar) {
+                        await cliente.criarConta(email.text, senha.text);
+                      } else {
+                        await cliente.entrar(email.text, senha.text);
+                      }
+                      if (context.mounted) Navigator.pop(context, true);
+                    } on FormatException catch (e) {
+                      setState(() {
+                        ocupado = false;
+                        erro = e.message;
+                      });
+                    }
+                  },
+            child: Text(ocupado ? 'Entrando…' : (criar ? 'Criar' : 'Entrar')),
+          ),
+        ],
+      ),
+    ),
+  );
+  return entrou ?? false;
+}
+
+/// Reconstrói em cima da imagem JÁ tratada/salva e guarda foto +
+/// digital + versos juntos. Devolve null se ele disser "agora não".
+Future<FichaGuardada?> _reconstruirComIa({
+  required BuildContext context,
+  required String nomeCanto,
+  required Uint8List imagemTratada,
+  Directory? base,
+  ReconstrutorIa? reconstrutorIa,
+  void Function(String status)? aoStatus,
+}) async {
+  final cliente = ClienteIaFicha();
+  if (reconstrutorIa == null && !await cliente.temSessao()) {
+    if (!context.mounted) return null;
+    final entrou = await _dialogoContaIa(context, cliente);
+    if (!entrou) return null;
+  }
+  final reconstruir = reconstrutorIa ?? cliente.reconstruir;
+  final resultado = await reconstruir(imagemTratada, aoStatus: aoStatus);
+  return guardarFicha(
+    nomeCanto,
+    imagemTratada,
+    resultado.poema,
+    base,
+    resultado.digital,
+  );
+}
+
 class FichaCantoScreen extends StatefulWidget {
   const FichaCantoScreen({
     super.key,
@@ -2915,8 +3039,10 @@ class FichaCantoScreen extends StatefulWidget {
     this.seletorFoto,
     this.transcritor,
     this.analisador,
+    this.reconstrutorIa,
   });
   final CantoCaminho canto;
+  final ReconstrutorIa? reconstrutorIa;
 
   /// Só para teste e print.
   final Directory? base;
@@ -2932,6 +3058,8 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
   FichaGuardada? _ficha;
   bool _carregando = true;
   bool _ocupado = false;
+  int _aba = 0; // 0 foto tratada, 1 reconstruída, 2 versos
+  String _statusIa = '';
 
   @override
   void initState() {
@@ -2986,6 +3114,7 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
             base: widget.base,
             transcritor: widget.transcritor,
             analisador: widget.analisador,
+            reconstrutorIa: widget.reconstrutorIa,
           ),
         ),
       );
@@ -2999,6 +3128,49 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
 
   void _aviso(String texto) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  Future<void> _reconstruir() async {
+    final bytes = _ficha?.imagemBytes;
+    if (_ocupado || bytes == null) return;
+    setState(() {
+      _ocupado = true;
+      _statusIa = 'Preparando a IA…';
+    });
+    try {
+      final guardada = await _reconstruirComIa(
+        context: context,
+        nomeCanto: widget.canto.nome,
+        imagemTratada: bytes,
+        base: widget.base,
+        reconstrutorIa: widget.reconstrutorIa,
+        aoStatus: (t) {
+          if (mounted) setState(() => _statusIa = t);
+        },
+      );
+      if (!mounted) return;
+      if (guardada != null) {
+        setState(() {
+          _ficha = guardada;
+          _aba = 1;
+        });
+      } else {
+        _aviso('Ficha tratada salva, sem reconstrução por enquanto.');
+      }
+    } on FormatException catch (e) {
+      if (mounted) _aviso(e.message);
+    } catch (_) {
+      if (mounted) {
+        _aviso('A IA não concluiu. A ficha tratada continua salva.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _ocupado = false;
+          _statusIa = '';
+        });
+      }
+    }
   }
 
   @override
@@ -3023,6 +3195,26 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
                 style: estiloTitulo(28),
               ),
             ],
+          )
+        : _aba == 1 && ficha.digital != null
+        ? Center(
+            child: FichaDigitalView(
+              ficha: ficha.digital!,
+              zoom: true,
+              corPapel: _corPapelFicha(widget.canto),
+            ),
+          )
+        : _aba == 2 && ficha.texto.trim().isNotEmpty
+        ? SingleChildScrollView(
+            child: SelectableText(
+              ficha.texto,
+              textAlign: TextAlign.justify,
+              style: const TextStyle(
+                fontSize: 19,
+                height: 1.55,
+                color: Colors.white,
+              ),
+            ),
           )
         : ficha.imagem != null
         ? Container(
@@ -3063,6 +3255,30 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
           )
         : const SizedBox.shrink();
     final botoes = <Widget>[
+      if (ficha?.digital != null ||
+          (ficha?.texto.trim().isNotEmpty ?? false)) ...[
+        Row(
+          children: [
+            for (final (i, rotulo) in [
+              (0, 'Ficha'),
+              (1, 'Digital'),
+              (2, 'Versos'),
+            ])
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ChoiceChip(
+                    showCheckmark: false,
+                    label: Text(rotulo),
+                    selected: _aba == i,
+                    onSelected: (_) => setState(() => _aba = i),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 9),
+      ],
       Row(
         children: [
           Expanded(
@@ -3086,6 +3302,16 @@ class _FichaCantoScreenState extends State<FichaCantoScreen> {
           ),
         ],
       ),
+      if (ficha?.imagemBytes != null) ...[
+        const SizedBox(height: 9),
+        BotaoPrincipal(
+          texto: _statusIa.isEmpty ? 'Reconstruir com IA' : _statusIa,
+          icone: Icons.auto_awesome,
+          altura: 54,
+          cor: ShemaColors.dourado,
+          onPressed: _ocupado ? null : _reconstruir,
+        ),
+      ],
       if (ficha != null) ...[
         const SizedBox(height: 9),
         Semantics(
@@ -3170,8 +3396,10 @@ class _RecorteFichaScreen extends StatefulWidget {
     this.base,
     this.transcritor,
     this.analisador,
+    this.reconstrutorIa,
   });
   final CantoCaminho canto;
+  final ReconstrutorIa? reconstrutorIa;
   final Uint8List bytesFoto;
 
   /// Cantos vistos ao vivo na câmera do Dabar, quando houver.
@@ -3234,6 +3462,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
             base: widget.base,
             transcritor: widget.transcritor,
             analisador: widget.analisador,
+            reconstrutorIa: widget.reconstrutorIa,
           ),
         ),
       );
@@ -3390,8 +3619,10 @@ class _RevisaoFichaScreen extends StatefulWidget {
     this.base,
     this.transcritor,
     this.analisador,
+    this.reconstrutorIa,
   });
   final CantoCaminho canto;
+  final ReconstrutorIa? reconstrutorIa;
   final Uint8List imagemTratada;
   final Directory? base;
 
@@ -3406,21 +3637,60 @@ class _RevisaoFichaScreen extends StatefulWidget {
 
 class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
   bool _salvando = false;
+  String _status = '';
 
   Future<void> _salvar() async {
     if (_salvando) return;
-    setState(() => _salvando = true);
+    setState(() {
+      _salvando = true;
+      _status = 'Salvando a ficha tratada…';
+    });
     try {
-      final guardada = await guardarFicha(
+      // 1) A imagem tratada/recortada fica salva primeiro.
+      var guardada = await guardarFicha(
         widget.canto.nome,
         widget.imagemTratada,
         '',
         widget.base,
       );
+      // 2) A IA reconstrói em cima dessa imagem tratada. Se ele
+      // disser "agora não" ou a IA falhar, a foto tratada fica.
+      try {
+        if (!mounted) return;
+        final reconstruida = await _reconstruirComIa(
+          context: context,
+          nomeCanto: widget.canto.nome,
+          imagemTratada: widget.imagemTratada,
+          base: widget.base,
+          reconstrutorIa: widget.reconstrutorIa,
+          aoStatus: (t) {
+            if (mounted) setState(() => _status = t);
+          },
+        );
+        if (reconstruida != null) {
+          guardada = reconstruida;
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Ficha tratada salva, sem reconstrução por enquanto.',
+              ),
+            ),
+          );
+        }
+      } on FormatException catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
+        }
+      }
       if (mounted) Navigator.of(context).pop(guardada);
     } catch (_) {
       if (mounted) {
-        setState(() => _salvando = false);
+        setState(() {
+          _salvando = false;
+          _status = '';
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Não consegui guardar. Tenta de novo.')),
         );
@@ -3465,7 +3735,9 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
           const SizedBox(width: 9),
           Expanded(
             child: BotaoPrincipal(
-              texto: 'Salvar minha ficha',
+              texto: _salvando
+                  ? (_status.isEmpty ? 'Salvando…' : _status)
+                  : 'Salvar e reconstruir',
               icone: Icons.check,
               altura: 54,
               cor: ShemaColors.dourado,

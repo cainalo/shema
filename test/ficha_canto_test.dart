@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:shema/cantos_caminho.dart';
 import 'package:shema/ficha_canto.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Foto sintética: ficha branca inclinada sobre fundo escuro.
 Uint8List fotoSintetica() {
@@ -84,6 +85,7 @@ void main() {
   testWidgets('escanear, conferir e guardar a foto tratada da ficha', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -140,12 +142,20 @@ void main() {
     await espera('Confere a ficha');
     expect(find.text('Confere a ficha'), findsOneWidget);
     expect(find.text('Ajustar cantos'), findsOneWidget);
-    expect(find.text('Salvar minha ficha'), findsOneWidget);
+    expect(find.text('Salvar e reconstruir'), findsOneWidget);
     expect(find.text('Editar ficha'), findsNothing);
     expect(find.byType(Image), findsWidgets);
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Salvar minha ficha'));
+      await tester.tap(find.text('Salvar e reconstruir'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    // Sem sessão da IA, pede a conta; "Agora não" mantém só a
+    // ficha tratada salva, sem enviar foto nem gastar crédito.
+    await espera('Conta da IA');
+    expect(find.text('Conta da IA'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Agora não'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await espera('Escanear de novo');
@@ -666,7 +676,7 @@ void main() {
     expect(File('${pasta.path}/canto-de-teste.jpg').existsSync(), isFalse);
     final carregada = await carregarFicha('Canto de Teste', base);
     expect(carregada?.digital?.colunas.single.single.indicacao, 'S.');
-    // Escaneamento novo guarda a foto tratada e apaga a digital.
+    // Foto tratada e reconstrução da IA ficam salvas juntas.
     final foto = await guardarFicha(
       'Canto de Teste',
       Uint8List.fromList([1, 2, 3]),
@@ -675,9 +685,9 @@ void main() {
       digital,
     );
     expect(foto.imagem, isNotNull);
-    expect(foto.digital, isNull);
+    expect(foto.digital?.titulo, 'CANTO DE TESTE');
     expect(File('${pasta.path}/canto-de-teste.jpg').existsSync(), isTrue);
-    expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isFalse);
+    expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isTrue);
     await apagarFicha('Canto de Teste', base);
     expect(await carregarFicha('Canto de Teste', base), isNull);
     expect(File('${pasta.path}/canto-de-teste.json').existsSync(), isFalse);

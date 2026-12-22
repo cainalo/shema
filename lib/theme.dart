@@ -87,7 +87,7 @@ bool estiloLimpoAtivo = true;
 /// Folga que as páginas principais reservam embaixo para a barra
 /// inferior flutuante: o conteúdo rola por baixo dela (translúcida)
 /// e o último item para acima dela com esta folga dentro da lista.
-const folgaBarraInferior = 96.0;
+const folgaBarraInferior = 118.0;
 
 /// Sombra em degradê nas duas pontas de uma rolagem vertical: os
 /// elementos passam por baixo dos elementos flutuantes do topo e
@@ -175,15 +175,14 @@ bool _ouvirRolagemCabecalho(ScrollNotification n) {
     _ultimaDirecaoRolagem = n.direction;
     if (n.direction == ScrollDirection.forward) {
       cabecalhoPaginaVisivel.value = true;
-    } else if (n.direction == ScrollDirection.reverse &&
-        n.metrics.pixels > 24) {
+    } else if (n.direction == ScrollDirection.reverse && n.metrics.pixels > 8) {
       cabecalhoPaginaVisivel.value = false;
     }
   } else if (n is ScrollUpdateNotification) {
     if (n.metrics.pixels <= 0) {
       cabecalhoPaginaVisivel.value = true;
     } else if (_ultimaDirecaoRolagem == ScrollDirection.reverse &&
-        n.metrics.pixels > 24) {
+        n.metrics.pixels > 8) {
       cabecalhoPaginaVisivel.value = false;
     }
   } else if (n is ScrollEndNotification) {
@@ -245,6 +244,15 @@ class CabecalhoQueRecolhe extends StatelessWidget {
 /// sempre visíveis. A altura do [topo] e da [base] é medida e
 /// entregue como folga, para o primeiro e o último item
 /// nascerem inteiros abaixo/acima deles.
+class _RecorteTopo extends CustomClipper<Rect> {
+  const _RecorteTopo(this.topo);
+  final double topo;
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, topo, size.width, size.height);
+  @override
+  bool shouldReclip(_RecorteTopo old) => old.topo != topo;
+}
+
 class RolagemFlutuante extends StatefulWidget {
   const RolagemFlutuante({
     super.key,
@@ -258,6 +266,7 @@ class RolagemFlutuante extends StatefulWidget {
     this.respiroBase = 12,
     this.folgaTopoInicial = 120,
     this.folgaBaseInicial = folgaBarraInferior,
+    this.recortarAbaixoCabecalho = false,
   });
 
   /// Constrói a rolagem com as folgas: o conteúdo usa
@@ -282,6 +291,10 @@ class RolagemFlutuante extends StatefulWidget {
   final double respiroBase;
   final double folgaTopoInicial;
   final double folgaBaseInicial;
+
+  /// Recorta a lista abaixo do cabeçalho da página (Bíblia):
+  /// nada passa por trás dos botões, sem painel deslizando.
+  final bool recortarAbaixoCabecalho;
 
   @override
   State<RolagemFlutuante> createState() => _RolagemFlutuanteState();
@@ -374,7 +387,23 @@ class _RolagemFlutuanteState extends State<RolagemFlutuante> {
           top: -respiro.top,
           bottom: 0,
           child: DegradeRolagem(
-            child: widget.builder(context, folgaTopo, folgaBase),
+            child: widget.recortarAbaixoCabecalho
+                ? ValueListenableBuilder<bool>(
+                    valueListenable: cabecalhoPaginaVisivel,
+                    builder: (context, visivel, filho) => ClipRect(
+                      clipper: _RecorteTopo(
+                        visivel
+                            ? respiro.top +
+                                  widget.deslocTopo +
+                                  (_alturaTopo ?? 120) +
+                                  10
+                            : 0,
+                      ),
+                      child: filho,
+                    ),
+                    child: widget.builder(context, folgaTopo, folgaBase),
+                  )
+                : widget.builder(context, folgaTopo, folgaBase),
           ),
         ),
         if (widget.topo != null)
@@ -969,6 +998,8 @@ class ShemaCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.onTap,
     this.rotacao = 0,
+    this.alpha,
+    this.elevacao = 1,
   });
 
   final Widget child;
@@ -976,6 +1007,10 @@ class ShemaCard extends StatelessWidget {
   final EdgeInsets padding;
   final VoidCallback? onTap;
   final double rotacao;
+
+  /// Transparência do fundo (0–1); nulo = padrão do vidro.
+  final double? alpha;
+  final double elevacao;
 
   @override
   Widget build(BuildContext context) {
@@ -994,6 +1029,9 @@ class ShemaCard extends StatelessWidget {
           raio: raio,
           padding: padding,
           onTap: onTap,
+          alphaTopo: alpha,
+          alphaBase: alpha == null ? null : (alpha! * .8).clamp(0.0, 1.0),
+          elevacao: elevacao,
           child: child,
         );
         return limites.hasBoundedHeight
@@ -1152,6 +1190,19 @@ class SimboloShema extends StatelessWidget {
 /// tingimento do tempo litúrgico nem cor própria de página —
 /// a cor do tempo fica nos detalhes e acentos, não no fundo.
 /// Nenhuma imagem de fundo.
+/// Fundo único fixo da casca principal (Cainã, 2026-12-21):
+/// ao arrastar entre páginas principais, só os elementos por
+/// cima trocam — não quatro fundos deslizando. Dentro deste
+/// escopo, [FundoShema] fica transparente e só aplica o
+/// SafeArea; o fundo é pintado uma vez atrás do PageView.
+class FundoFixoScope extends InheritedWidget {
+  const FundoFixoScope({super.key, required super.child});
+  static bool de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FundoFixoScope>() != null;
+  @override
+  bool updateShouldNotify(FundoFixoScope old) => false;
+}
+
 class FundoShema extends StatelessWidget {
   const FundoShema({
     super.key,
@@ -1186,6 +1237,9 @@ class FundoShema extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!cavernaRealista && FundoFixoScope.de(context)) {
+      return SafeArea(top: seguroTopo, child: child);
+    }
     // Paleta fixa do fundo padrão: a mesma combinação que
     // Minhas intenções tinha no print aprovado (paleta dourada
     // com céu vinho profundo), agora em todas as páginas —

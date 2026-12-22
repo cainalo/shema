@@ -118,6 +118,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
         corCeu: ShemaColors.pastelAzul,
         seguroTopo: false,
         child: RolagemFlutuante(
+          recortarAbaixoCabecalho: true,
           respiroTopo: 2,
           folgaTopoInicial: 240,
           topo: Column(

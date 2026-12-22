@@ -7,7 +7,11 @@
 /// compacta para viajar na sala QR.
 library;
 
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +73,9 @@ class EstiloAvatar {
     return EstiloAvatar(
       personagem: personagemVivo(mapa['p'] ?? 'peregrina'),
       cor: inteiro('c', 0).clamp(0, coresAvatar.length - 1),
-      acessorio: mapa['a'] ?? 'nenhum',
+      acessorio: acessoriosAvatar.any((a) => a.$1 == mapa['a'])
+          ? mapa['a']!
+          : 'nenhum',
       expressao: mapa['e'] ?? 'feliz',
       moldura: mapa['m'] ?? 'nenhuma',
       pele: inteiro('pe', 1).clamp(0, tonsPele.length - 1),
@@ -89,6 +95,14 @@ const personagensAvatar = <(String, String)>[
   ('anjo', 'Anjo'),
   ('irma', 'Irmã'),
   ('irmao', 'Irmão'),
+  ('pastor', 'Pastor'),
+  ('crianca', 'Criança'),
+  ('cantora', 'Cantora'),
+  ('monge', 'Monge'),
+  ('pescador', 'Pescador'),
+  ('viuva', 'Viúva'),
+  ('jovem', 'Jovem'),
+  ('missionaria', 'Missionária'),
 ];
 
 /// Personagens vetoriais antigos viram o avatar vivo mais próximo,
@@ -100,8 +114,6 @@ const _equivalentesAntigos = <String, String>{
   'sol': 'salmista',
   'estrela': 'nova-eva',
   'oliveira': 'peregrina',
-  'pastor': 'profeta',
-  'crianca': 'guardiao',
 };
 
 String personagemVivo(String id) {
@@ -109,8 +121,16 @@ String personagemVivo(String id) {
   return _equivalentesAntigos[id] ?? 'peregrina';
 }
 
-String caminhoAvatar(String personagem) =>
-    'assets/avatares/${personagemVivo(personagem)}.webp';
+/// Acessório real na imagem: cada personagem tem versão
+/// gerada com terço, vela, livro e violão nas mãos — nada de
+/// ícone sobreposto no canto.
+String caminhoAvatar(String personagem, [String acessorio = 'nenhum']) {
+  final p = personagemVivo(personagem);
+  if (acessoriosAvatar.any((a) => a.$1 == acessorio) && acessorio != 'nenhum') {
+    return 'assets/avatares_b64/$p-$acessorio.b64';
+  }
+  return 'assets/avatares_b64/$p.b64';
+}
 
 const coresAvatar = <Color>[
   ShemaColors.dourado,
@@ -128,10 +148,6 @@ const acessoriosAvatar = <(String, String)>[
   ('terco', 'Terço'),
   ('vela', 'Vela'),
   ('livro', 'Livro'),
-  ('estrela', 'Estrela'),
-  ('coroa', 'Coroa'),
-  ('aureola', 'Auréo­la'),
-  ('flor', 'Flor'),
   ('violao', 'Violão'),
 ];
 
@@ -185,17 +201,13 @@ const coresRoupa = <Color>[
   Color(0xFF4E7FA6),
 ];
 
-IconData? _iconeAcessorio(String acessorio) => switch (acessorio) {
-  'terco' => Icons.circle_outlined,
-  'vela' => Icons.local_fire_department,
-  'livro' => Icons.menu_book,
-  'estrela' => Icons.star,
-  'coroa' => Icons.workspace_premium,
-  'aureola' => Icons.brightness_7,
-  'flor' => Icons.local_florist,
-  'violao' => Icons.music_note,
-  _ => null,
-};
+final _cacheAvatar = <String, Future<Uint8List>>{};
+
+Future<Uint8List> _bytesAvatar(String caminho) =>
+    _cacheAvatar.putIfAbsent(caminho, () async {
+      final texto = await rootBundle.loadString(caminho);
+      return base64Decode(texto.trim());
+    });
 
 class AvatarJogador extends StatelessWidget {
   const AvatarJogador({
@@ -216,7 +228,6 @@ class AvatarJogador extends StatelessWidget {
       top: Radius.circular(tamanho * 0.5),
       bottom: Radius.circular(tamanho * 0.18),
     );
-    final icone = _iconeAcessorio(estilo.acessorio);
     final retrato = SizedBox(
       width: tamanho,
       height: tamanho,
@@ -245,47 +256,27 @@ class AvatarJogador extends StatelessWidget {
           Positioned.fill(
             child: ClipRRect(
               borderRadius: raio,
-              child: Image.asset(
-                caminhoAvatar(estilo.personagem),
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.medium,
+              child: FutureBuilder<Uint8List>(
+                future: _bytesAvatar(
+                  caminhoAvatar(estilo.personagem, estilo.acessorio),
+                ),
+                builder: (context, snap) {
+                  if (!snap.hasData) {
+                    return const ColoredBox(color: Color(0xFF2A2118));
+                  }
+                  return Image.memory(
+                    snap.data!,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                    gaplessPlayback: true,
+                  );
+                },
               ),
             ),
           ),
           if (estilo.moldura != 'nenhuma')
             Positioned.fill(
               child: CustomPaint(painter: _MolduraPainter(estilo.moldura, cor)),
-            ),
-          if (icone != null)
-            Positioned(
-              right: -tamanho * 0.04,
-              bottom: -tamanho * 0.04,
-              child: Container(
-                width: tamanho * 0.34,
-                height: tamanho * 0.34,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Color.lerp(cor, Colors.white, .35)!,
-                      cor,
-                      Color.lerp(cor, ShemaColors.noite, .25)!,
-                    ],
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x66000000),
-                      offset: Offset(0, 3),
-                      blurRadius: 8,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  icone,
-                  size: tamanho * 0.19,
-                  color: ShemaColors.marfim,
-                ),
-              ),
             ),
         ],
       ),
@@ -370,6 +361,28 @@ class _AvatarVivoState extends State<_AvatarVivo>
   }
 }
 
+/// Pontos sobre o perímetro do arco da imagem (topo
+/// semicircular, lados retos, base arredondada) — a moldura
+/// acompanha o formato novo, não o círculo antigo.
+List<Offset> _pontosArco(Size size, int n) {
+  final w = size.width, h = size.height;
+  final caminho = Path()
+    ..addRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTWH(w * .02, h * .02, w * .96, h * .96),
+        topLeft: Radius.circular(w * .48),
+        topRight: Radius.circular(w * .48),
+        bottomLeft: Radius.circular(w * .16),
+        bottomRight: Radius.circular(w * .16),
+      ),
+    );
+  final metrica = caminho.computeMetrics().first;
+  return [
+    for (var i = 0; i < n; i++)
+      metrica.getTangentForOffset(metrica.length * i / n)!.position,
+  ];
+}
+
 class _MolduraPainter extends CustomPainter {
   _MolduraPainter(this.moldura, this.cor);
   final String moldura;
@@ -402,35 +415,30 @@ class _MolduraPainter extends CustomPainter {
         }
       case 'contas':
         final conta = Paint()..color = cor;
-        for (var i = 0; i < 26; i++) {
-          final ang = i * math.pi * 2 / 26;
-          canvas.drawCircle(
-            centro + Offset(math.cos(ang), math.sin(ang)) * size.width * 0.485,
-            size.width * 0.028,
-            conta,
-          );
+        for (final p in _pontosArco(size, 30)) {
+          canvas.drawCircle(p, size.width * 0.028, conta);
         }
       case 'raios':
         final raio = Paint()
           ..color = cor.withValues(alpha: .8)
           ..strokeWidth = math.max(2, size.width * 0.03)
           ..strokeCap = StrokeCap.round;
-        for (var i = 0; i < 12; i++) {
-          final ang = i * math.pi / 6;
-          final dir = Offset(math.cos(ang), math.sin(ang));
+        for (final p in _pontosArco(size, 18)) {
+          final dir = (p - centro);
+          final normal = dir / dir.distance;
           canvas.drawLine(
-            centro + dir * size.width * 0.44,
-            centro + dir * size.width * 0.52,
+            p - normal * size.width * 0.035,
+            p + normal * size.width * 0.035,
             raio,
           );
         }
       case 'folhas':
       case 'estrelas':
         final cheio = Paint()..color = cor;
-        for (var i = 0; i < 10; i++) {
-          final ang = i * math.pi / 5 + 0.3;
-          final p =
-              centro + Offset(math.cos(ang), math.sin(ang)) * size.width * 0.49;
+        final pontos = _pontosArco(size, 16);
+        for (var i = 0; i < pontos.length; i++) {
+          final p = pontos[i];
+          final ang = math.atan2(p.dy - centro.dy, p.dx - centro.dx);
           if (moldura == 'folhas') {
             canvas.save();
             canvas.translate(p.dx, p.dy);

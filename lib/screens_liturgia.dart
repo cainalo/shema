@@ -53,6 +53,24 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     titulo: _liturgia.titulo,
   ).acento;
 
+  /// Liturgia sem card nenhum (aprovado pelo Cainã em
+  /// 2026-12-21): só o conteúdo sobre o fundo.
+  Widget _caixa({
+    required Widget child,
+    required EdgeInsets padding,
+    VoidCallback? onTap,
+    bool dourado = false,
+  }) {
+    final conteudo = Padding(padding: padding, child: child);
+    return onTap == null
+        ? conteudo
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: conteudo,
+          );
+  }
+
   Widget _chipDia(Widget child, {VoidCallback? onTap, String? tooltip}) {
     final caixa = Vidro(
       cor: Color.lerp(
@@ -126,8 +144,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
         ],
         if (l.santo.isNotEmpty) ...[
           const SizedBox(height: 12),
-          ShemaCard(
-            cor: ShemaColors.superficieLimpa,
+          _caixa(
             padding: const EdgeInsets.all(12),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -166,10 +183,8 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
     final evangelho =
         leitura.rotulo.contains('Evangelho') ||
         leitura.rotulo.contains('Paixão');
-    return ShemaCard(
-      cor: evangelho
-          ? Color.lerp(ShemaColors.superficieLimpa, ShemaColors.dourado, .10)!
-          : ShemaColors.superficieLimpa,
+    return _caixa(
+      dourado: evangelho,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       onTap: versiculos.isEmpty
           ? null
@@ -271,8 +286,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
   }
 
   Widget _antifonas(LiturgiaDia l) {
-    return ShemaCard(
-      cor: ShemaColors.superficieLimpa,
+    return _caixa(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Column(
         children: [
@@ -296,8 +310,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
   }
 
   Widget _reflexao(LiturgiaDia l) {
-    return ShemaCard(
-      cor: ShemaColors.superficieLimpa,
+    return _caixa(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

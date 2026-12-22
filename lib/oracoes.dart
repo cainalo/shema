@@ -1066,6 +1066,43 @@ ContaTerco contaDoPassoTerco(PassoTerco passo) {
   };
 }
 
+/// Passo para onde o toque numa conta leva. Contas grandes da
+/// volta abrem o mistério seguinte (a de índice 10 é o 2º
+/// mistério, etc.) e a medalha abre o 1º; contas pequenas vão
+/// à Ave Maria correspondente. Assim dá para acompanhar só os
+/// mistérios tocando direto na conta, sem avançar uma a uma.
+int passoDaContaTerco(List<PassoTerco> passos, ContaTerco conta) {
+  bool Function(PassoTerco) criterio;
+  switch (conta.lugar) {
+    case LugarContaTerco.cruz:
+      criterio = (p) => p.tipo == TipoPassoTerco.sinalDaCruz;
+    case LugarContaTerco.pendenteGrande:
+      criterio = (p) => p.tipo == TipoPassoTerco.paiNosso && p.dezena == null;
+    case LugarContaTerco.pendente:
+      criterio = (p) =>
+          p.tipo == TipoPassoTerco.aveMaria &&
+          p.dezena == null &&
+          p.conta == conta.indice + 1;
+    case LugarContaTerco.medalha:
+      criterio = (p) => p.tipo == TipoPassoTerco.misterio && p.dezena == 1;
+    case LugarContaTerco.volta:
+      if (conta.grande) {
+        final dezena = conta.indice ~/ 11 + 2;
+        criterio = (p) =>
+            p.tipo == TipoPassoTerco.misterio && p.dezena == dezena;
+      } else {
+        final dezena = conta.indice ~/ 11 + 1;
+        final numero = conta.indice % 11 + 1;
+        criterio = (p) =>
+            p.tipo == TipoPassoTerco.aveMaria &&
+            p.dezena == dezena &&
+            p.conta == numero;
+      }
+  }
+  final indice = passos.indexWhere(criterio);
+  return indice < 0 ? 0 : indice;
+}
+
 /// Divide uma oração longa em partes legíveis sem rolagem, cortando
 /// só entre frases, cláusulas e parágrafos. A voz continua lendo o texto inteiro.
 List<String> dividirOracao(String texto, {int maxCaracteres = 240}) {

@@ -1,4 +1,4 @@
-Shema-Version: 2.26.0+51
+Shema-Version: 2.26.1+52
 Shema-Novidades:
 - Ficha no teu tom | Troca o tom e todas as notas acompanham; a braçadeira marca a casa sem recriar a ficha. | assets/novidades/ficha-tom-bracadeira.webp
 - Escaneia e confere | Foto no teu toque, recorte automático e a ficha tratada, reconstruída e transcrita para conferir antes de salvar. | assets/novidades/ficha-revisao.webp

@@ -249,10 +249,31 @@ Future<AtualizacaoInfo?> buscarReleaseMaisRecente() async {
       }
     }
     if (url == null) return null;
+    var novidades = novidadesDaRelease(texto);
+    if (novidades.isEmpty) {
+      // Reserva: o workflow antigo do GitHub não copia o
+      // NOVIDADES.md para o corpo da release; busca o arquivo
+      // da main e só usa se a versão dele for a da release.
+      try {
+        final pedido = await cliente.getUrl(Uri.parse(
+            'https://raw.githubusercontent.com/cainalo/shema/main/NOVIDADES.md'));
+        final respNov = await pedido.close();
+        if (respNov.statusCode == 200) {
+          final textoNov = await respNov.transform(utf8.decoder).join();
+          if (textoNov.contains('Shema-Version: $versao')) {
+            novidades = novidadesDaRelease(textoNov);
+          }
+        } else {
+          await respNov.drain<void>();
+        }
+      } catch (_) {
+        // Sem novidades, a tela cai para a story da versão.
+      }
+    }
     return AtualizacaoInfo(
       versao: versao,
       urlDownload: url,
-      novidades: novidadesDaRelease(texto),
+      novidades: novidades,
     );
   } catch (_) {
     return null;

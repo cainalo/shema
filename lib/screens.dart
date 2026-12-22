@@ -806,22 +806,33 @@ class _HomeScreenState extends State<HomeScreen> {
             body: Stack(
               fit: StackFit.expand,
               children: [
+                // Fundo único e fixo atrás das páginas
+                // principais: arrastar troca só os elementos.
+                const Positioned.fill(
+                  child: FundoShema(child: SizedBox.expand()),
+                ),
                 MediaQuery(
                   data: MediaQuery.of(context).copyWith(padding: respiro),
-                  child: PageView(
-                    controller: _controlador,
-                    onPageChanged: (p) {
-                      _pagina.value = p;
-                      // Página nova nasce com o cabeçalho à vista.
-                      cabecalhoPaginaVisivel.value = true;
-                    },
-                    // Vizinhas pré-construídas: o gesto só desliza
-                    // camadas prontas, sem construir página no meio.
-                    allowImplicitScrolling: true,
-                    scrollCacheExtent: ScrollCacheExtent.viewport(
-                      _cachePaginas,
+                  child: Theme(
+                    data: Theme.of(context)
+                        .copyWith(scaffoldBackgroundColor: Colors.transparent),
+                    child: FundoFixoScope(
+                      child: PageView(
+                        controller: _controlador,
+                        onPageChanged: (p) {
+                          _pagina.value = p;
+                          // Página nova nasce com o cabeçalho à vista.
+                          cabecalhoPaginaVisivel.value = true;
+                        },
+                        // Vizinhas pré-construídas: o gesto só desliza
+                        // camadas prontas, sem construir página no meio.
+                        allowImplicitScrolling: true,
+                        scrollCacheExtent: ScrollCacheExtent.viewport(
+                          _cachePaginas,
+                        ),
+                        children: _paginas,
+                      ),
                     ),
-                    children: _paginas,
                   ),
                 ),
                 // Sombra em degradê atrás do topo da casca
@@ -934,7 +945,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: SafeArea(
                     top: false,
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 22),
+                      padding: const EdgeInsets.only(bottom: 38),
                       child: Vidro(
                         cor: ShemaColors.superficieLimpa,
                         raio: BorderRadius.circular(999),

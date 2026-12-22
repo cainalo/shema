@@ -11,7 +11,10 @@ import 'package:shema/theme.dart';
 import 'package:shema/voz_leitura.dart';
 
 class _VozFalsa implements VozLeitura {
-  final falas = <({String texto, IdiomaOracao idioma, String perfil})>[];
+  final falas =
+      <
+        ({String texto, IdiomaOracao idioma, String perfil, String? oracaoId})
+      >[];
   int paradas = 0;
 
   @override
@@ -29,7 +32,12 @@ class _VozFalsa implements VozLeitura {
     String vozAparelho = '',
     String? oracaoId,
   }) async {
-    falas.add((texto: texto, idioma: idioma, perfil: perfil.id));
+    falas.add((
+      texto: texto,
+      idioma: idioma,
+      perfil: perfil.id,
+      oracaoId: oracaoId,
+    ));
     return true;
   }
 
@@ -499,7 +507,7 @@ void main() {
       );
       expect(
         acessoriosAvatar.map((a) => a.$1),
-        containsAll(['terco', 'vela', 'livro', 'estrela']),
+        containsAll(['terco', 'vela', 'livro', 'violao']),
       );
       const estilo = EstiloAvatar(
         personagem: 'peregrina',
@@ -892,7 +900,104 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('vozes escolhe perfil e voz do aparelho', (tester) async {
+    test('conta tocada mapeia para o passo certo', () {
+      final passos = passosDoTerco(ConjuntoMisterios.gozosos);
+      PassoTerco em(ContaTerco c) => passos[passoDaContaTerco(passos, c)];
+      expect(
+        em(const ContaTerco(LugarContaTerco.volta, indice: 10, grande: true))
+            .titulo,
+        '2º mistério',
+      );
+      expect(
+        em(const ContaTerco(LugarContaTerco.medalha, grande: true)).titulo,
+        '1º mistério',
+      );
+      final ave = em(const ContaTerco(LugarContaTerco.volta, indice: 13));
+      expect(ave.dezena, 2);
+      expect(ave.conta, 3);
+      expect(
+        em(const ContaTerco(LugarContaTerco.pendente, indice: 1)).conta,
+        2,
+      );
+      expect(
+        em(const ContaTerco(LugarContaTerco.cruz)).tipo,
+        TipoPassoTerco.sinalDaCruz,
+      );
+    });
+
+    testWidgets('contas clicáveis, voltar embaixo e uma voz só', (
+      tester,
+    ) async {
+      await aparelho(tester, const Size(390, 844));
+      final store = ShemaStore();
+      store.perfil.vozPerfil = 'forte';
+      final voz = _VozFalsa();
+      final passos = passosDoTerco(ConjuntoMisterios.gozosos);
+      final ave1 = passos.indexWhere(
+        (p) => p.tipo == TipoPassoTerco.aveMaria && p.dezena == 1,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: shemaTheme(),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => TercoScreen(
+                      store: store,
+                      conjunto: ConjuntoMisterios.gozosos,
+                      passoInicial: ave1,
+                      voz: voz,
+                    ),
+                  ),
+                ),
+                child: const Text('abrir terço'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir terço'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ave Maria · 1 de 10'), findsOneWidget);
+      // Setinha embaixo, junto dos botões, não no topo.
+      expect(
+        tester.getCenter(find.byIcon(Icons.arrow_back)).dy,
+        greaterThan(700),
+      );
+      // Tocar na conta grande do 2º mistério vai direto a ele.
+      await tester.tap(
+        find.byKey(const ValueKey('conta-terco-volta-10')),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(find.textContaining('2º mistério'), findsOneWidget);
+      // Voz do mistério e da Ave Maria: mesmo perfil, sem
+      // gravação alternando com voz do aparelho.
+      await tester.tap(find.text('Ouvir · Forte'));
+      await tester.pump();
+      await tester.tap(
+        find.byKey(const ValueKey('conta-terco-volta-0')),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(find.text('Ave Maria · 1 de 10'), findsOneWidget);
+      await tester.tap(find.text('Ouvir · Forte'));
+      await tester.pump();
+      expect(voz.falas, hasLength(2));
+      expect(voz.falas.every((f) => f.perfil == 'forte'), isTrue);
+      expect(voz.falas.every((f) => f.oracaoId == null), isTrue);
+      // Voltar embaixo sai sem avançar a conta.
+      final passoAntes = store.perfil.tercoPasso;
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(find.text('abrir terço'), findsOneWidget);
+      expect(store.perfil.tercoPasso, passoAntes);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('vozes só Serena e Forte, sem lista do aparelho', (tester) async {
       await aparelho(tester, const Size(390, 844));
       final store = ShemaStore();
       final vozFalsa = _VozFalsa();
@@ -909,7 +1014,8 @@ void main() {
       await tester.tap(find.text('Forte'));
       await tester.pump();
       expect(store.perfil.vozPerfil, 'forte');
-      expect(find.text('Português 1'), findsOneWidget);
+      expect(find.text('Português 1'), findsNothing);
+      expect(find.text('Voz do aparelho'), findsNothing);
       expect(find.text('Clara'), findsNothing);
       expect(find.text('Jovem'), findsNothing);
       expect(find.text('Italiano 1'), findsNothing);

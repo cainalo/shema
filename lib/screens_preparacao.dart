@@ -10,6 +10,27 @@ part of 'screens.dart';
 // e uma final igual ao teminha).
 // ---------------------------------------------------------------------------
 
+/// Abre a leitura completa (texto da Bíblia do app) da referência
+/// já definida na preparação, para preparar a parte.
+Future<void> _abrirLeituraCompleta(
+  BuildContext context,
+  ShemaStore store,
+  String referencia,
+) async {
+  if (referencia.trim().isEmpty) return;
+  final biblia = await Biblia.carregar();
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => LeituraBibliaScreen(
+        titulo: referencia,
+        versiculos: biblia.resolver(referencia),
+        store: store,
+      ),
+    ),
+  );
+}
+
 class PreparacaoScreen extends StatefulWidget {
   const PreparacaoScreen({super.key, required this.store, this.sessao});
   final ShemaStore store;
@@ -51,44 +72,128 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
   }
 
   Future<void> _novaPreparacao() async {
-    final tipo = await showDialog<String>(
+    // Modal bonito e maior (Cainã): cards grandes com imagem,
+    // tipo os das intenções, para escolher o tipo.
+    final tipo = await showModalBottomSheet<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Nova preparação'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Voltar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              elevation: 8,
-              shadowColor: const Color(0x80000000),
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        Widget cardTipo(
+          String tipo,
+          String titulo,
+          String detalhe,
+          String imagem,
+          Color cor,
+        ) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ShemaCard(
+              cor: ShemaColors.superficieLimpa,
+              padding: EdgeInsets.zero,
+              onTap: () => Navigator.of(context).pop(tipo),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(24),
+                    ),
+                    child: Image.asset(
+                      imagem,
+                      width: 104,
+                      height: 104,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(titulo, style: estiloTitulo(24, cor: cor)),
+                        const SizedBox(height: 3),
+                        Text(
+                          detalhe,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: ShemaColors.areia,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, size: 28),
+                  const SizedBox(width: 12),
+                ],
               ),
             ),
-            onPressed: () => Navigator.of(context).pop('teminha'),
-            child: const Text('Teminha'),
+          );
+        }
+
+        return Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF141518).withValues(alpha: .97),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              elevation: 8,
-              shadowColor: const Color(0x80000000),
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            MediaQuery.paddingOf(context).bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 52,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: ShemaColors.areia.withValues(alpha: .55),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
               ),
-            ),
-            onPressed: () => Navigator.of(context).pop('temao'),
-            child: const Text('Temão'),
+              const SizedBox(height: 14),
+              Text(
+                'Nova preparação',
+                textAlign: TextAlign.center,
+                style: estiloTitulo(28, cor: ShemaColors.douradoClaro),
+              ),
+              const SizedBox(height: 16),
+              cardTipo(
+                'teminha',
+                'Teminha',
+                'Uma celebração',
+                'assets/intencoes/comunidade.webp',
+                ShemaColors.douradoClaro,
+              ),
+              cardTipo(
+                'temao',
+                'Temão',
+                'Quatro celebrações',
+                'assets/intencoes/fe.webp',
+                ShemaColors.douradoClaro,
+              ),
+              cardTipo(
+                'eucaristia',
+                'Eucaristia',
+                'Domingo seguinte',
+                'assets/intencoes/gratidao.webp',
+                ShemaColors.douradoClaro,
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
     if (tipo == null || !mounted) return;
+    if (tipo == 'eucaristia') {
+      await _prepararEucaristia();
+      return;
+    }
     final tema = await _pedirTexto(
       context,
       tipo == 'temao' ? 'Tema do temão' : 'Tema sorteado do teminha',
@@ -168,6 +273,52 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
           data.year == domingo.year &&
           data.month == domingo.month &&
           data.day == domingo.day) {
+        // Repara a já criada: referências sempre as da liturgia
+        // completa daquele domingo (com segunda leitura quando
+        // houver), sem apagar o que já foi preparado.
+        final liturgia = liturgiaDoDia(domingo);
+        String refDe(String trecho) => liturgia.leituras
+            .firstWhere(
+              (l) => l.rotulo.toLowerCase().contains(trecho),
+              orElse: () => const LeituraLiturgica('', ''),
+            )
+            .referencia;
+        final refs = {
+          '1ª leitura': refDe('primeira'),
+          'Salmo responsorial': liturgia.salmo,
+          '2ª leitura': refDe('segunda'),
+          'Evangelho': refDe('evangelho'),
+        };
+        var mudou = false;
+        for (final parte in existente.partes) {
+          final ref = refs[parte.nome];
+          if (ref != null && ref.isNotEmpty && parte.referencia != ref) {
+            parte.referencia = ref;
+            parte.textoLeitura = '';
+            mudou = true;
+          }
+        }
+        if (existente.tema != liturgia.titulo) {
+          existente.tema = liturgia.titulo;
+          mudou = true;
+        }
+        if (mudou) {
+          unawaited(() async {
+            try {
+              final biblia = await Biblia.carregar();
+              for (final parte in existente.partes) {
+                if (parte.referencia.isNotEmpty && parte.textoLeitura.isEmpty) {
+                  parte.textoLeitura = biblia
+                      .resolver(parte.referencia)
+                      .map((v) => v.texto)
+                      .join(' ');
+                }
+              }
+              widget.store.atualizar();
+            } catch (_) {}
+          }());
+          widget.store.atualizar();
+        }
         _abrir(context, existente);
         return;
       }
@@ -336,7 +487,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                             ? const Padding(
                                 // Respiro para o texto não ficar
                                 // atrás dos botões da base.
-                                padding: EdgeInsets.only(bottom: 150),
+                                padding: EdgeInsets.only(bottom: 90),
                                 child: _Vazio(
                                   icone: Icons.church,
                                   texto: 'Nenhuma preparação ainda.\nToque em Nova preparação.',
@@ -349,7 +500,7 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                                   // a tela; as novas aparecem embaixo.
                                   padding: const EdgeInsets.only(
                                     top: 8,
-                                    bottom: folgaBarraInferior + 128,
+                                    bottom: folgaBarraInferior + 72,
                                   ),
                                   itemCount: visiveis.length,
                                   separatorBuilder: (_, _) =>
@@ -389,13 +540,6 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        BotaoPrincipal(
-                          texto: 'Preparar Eucaristia',
-                          icone: Icons.church,
-                          cor: ShemaColors.dourado,
-                          onPressed: _prepararEucaristia,
-                        ),
-                        const SizedBox(height: 8),
                         BotaoPrincipal(
                           texto: 'Nova preparação',
                           icone: Icons.add,
@@ -518,11 +662,15 @@ class _CardPreparacao extends StatelessWidget {
     required this.detalhe,
     required this.onTap,
     this.aoExcluir,
+    this.aoAbrirReferencia,
   });
   final IconData icone;
   final String titulo;
   final String detalhe;
   final VoidCallback onTap;
+
+  /// Tocar na referência/detalhe abre a leitura completa.
+  final VoidCallback? aoAbrirReferencia;
 
   /// Só na lista de preparações: botão de excluir aquela preparação.
   final VoidCallback? aoExcluir;
@@ -550,14 +698,22 @@ class _CardPreparacao extends StatelessWidget {
                     fontSize: 16,
                   ),
                 ),
-                Text(
-                  detalhe,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: ShemaColors.areia,
-                    fontWeight: FontWeight.w600,
+                GestureDetector(
+                  onTap: aoAbrirReferencia,
+                  child: Text(
+                    detalhe,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: aoAbrirReferencia == null
+                          ? ShemaColors.areia
+                          : ShemaColors.douradoClaro,
+                      fontWeight: FontWeight.w700,
+                      decoration: aoAbrirReferencia == null
+                          ? null
+                          : TextDecoration.underline,
+                    ),
                   ),
                 ),
               ],
@@ -1198,6 +1354,13 @@ class _BlocoLeituraScreenState extends State<_BlocoLeituraScreen> {
                       titulo: _funcaoDaParte(parte),
                       detalhe: _detalheDaParte(parte),
                       onTap: () => _abrirParte(parte),
+                      aoAbrirReferencia: parte.referencia.isEmpty
+                          ? null
+                          : () => _abrirLeituraCompleta(
+                              context,
+                              widget.store,
+                              parte.referencia,
+                            ),
                     ),
                 ],
               ),
@@ -1351,7 +1514,21 @@ class _ParteScreenState extends State<_ParteScreen> {
                       ),
                     if (_ehCanto && parte.canto.isNotEmpty) Text(parte.canto),
                     if (_ehLeitura && parte.referencia.isNotEmpty)
-                      Text(parte.referencia),
+                      GestureDetector(
+                        onTap: () => _abrirLeituraCompleta(
+                          context,
+                          widget.store,
+                          parte.referencia,
+                        ),
+                        child: Text(
+                          parte.referencia,
+                          style: const TextStyle(
+                            color: ShemaColors.douradoClaro,
+                            fontWeight: FontWeight.w800,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
                     if (parte.nota.isNotEmpty) Text('Nota: ${parte.nota}'),
                     if (widget.celebracao.tipo == 'questionario' &&
                         (widget.preparacao.gruposQuestionario[parte
@@ -1389,14 +1566,18 @@ class _ParteScreenState extends State<_ParteScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: baixa ? 5 : 9),
-              BotaoPrincipal(
-                texto: 'Quem faz',
-                icone: Icons.handshake,
-                altura: 54,
-                cor: ShemaColors.oliva,
-                onPressed: _escolherResponsavel,
-              ),
+              // Evangelho: sempre o responsável da comunidade,
+              // sem opção de escolher quem faz/lê (Cainã).
+              if (parte.categoria != 'evangelho') ...[
+                SizedBox(height: baixa ? 5 : 9),
+                BotaoPrincipal(
+                  texto: 'Quem faz',
+                  icone: Icons.handshake,
+                  altura: 54,
+                  cor: ShemaColors.oliva,
+                  onPressed: _escolherResponsavel,
+                ),
+              ],
               SizedBox(height: baixa ? 5 : 9),
               if (_ehCanto)
                 Row(
@@ -1690,7 +1871,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
           // grudado nem cortado no estado parado (Cainã).
           respiroTopo: baixa ? 12 : 16,
           folgaTopoInicial: baixa ? 150 : 210,
-          folgaBaseInicial: widget.escolher ? 150 : folgaBarraInferior,
+          folgaBaseInicial: folgaBarraInferior,
           topo: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1725,24 +1906,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
               ),
             ],
           ),
-          base: widget.escolher
-              ? FilledButton.icon(
-                  onPressed: () async {
-                    final navegador = Navigator.of(context);
-                    final nome = await _pedirTexto(
-                      context,
-                      'Nome do canto',
-                      'Escreva o nome certinho',
-                    );
-                    if (nome != null && nome.trim().isNotEmpty && mounted) {
-                      navegador.pop(nome.trim());
-                    }
-                  },
-                  icon: const Icon(Icons.edit),
-                  label: const Text('Escrever outro canto'),
-                  style: _estiloBotaoVidro(),
-                )
-              : null,
+          base: null,
           deslocBase: baixa ? 10 : 18,
           builder: (context, folgaTopo, folgaBase) => cantos.isEmpty
               ? const _Vazio(icone: Icons.library_music, texto: 'Sem cantos')
@@ -1755,24 +1919,11 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                     18,
                     folgaTopo,
                     18,
-                    widget.escolher ? folgaBase : folgaBarraInferior,
+                    folgaBarraInferior,
                   ),
-                  itemCount: cantos.length + 1,
+                  itemCount: cantos.length,
                   separatorBuilder: (_, _) => SizedBox(height: baixa ? 6 : 9),
                   itemBuilder: (context, i) {
-                    if (i == cantos.length) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          '${cantos.length} cantos',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: ShemaColors.areia,
-                          ),
-                        ),
-                      );
-                    }
                     final canto = cantos[i];
                     return SizedBox(
                       height: baixa ? 52 : 72,

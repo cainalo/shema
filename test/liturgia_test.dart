@@ -132,4 +132,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  test('todo domingo tem primeira, salmo, segunda e Evangelho', () {
+    var dia = DateTime(2026, 1, 4);
+    final faltas = <String>[];
+    while (dia.year <= 2031) {
+      final l = liturgiaDoDia(dia);
+      final rotulos = l.leituras.map((e) => e.rotulo).toList();
+      for (final r in [
+        'Primeira leitura',
+        'Salmo responsorial',
+        'Segunda leitura',
+        'Evangelho',
+      ]) {
+        final tem =
+            rotulos.contains(r) ||
+            (r == 'Evangelho' && rotulos.any((x) => x.startsWith('Evangelho')));
+        if (!tem) {
+          faltas.add('$dia ${l.titulo} sem $r: $rotulos');
+        }
+      }
+      dia = dia.add(const Duration(days: 7));
+    }
+    expect(faltas, isEmpty, reason: faltas.take(20).join('\n'));
+  });
+
+  test('27/12/2026 é Sagrada Família com segunda leitura', () {
+    final l = liturgiaDoDia(DateTime(2026, 12, 27));
+    expect(l.titulo, 'Sagrada Família de Jesus, Maria e José');
+    expect(
+      l.leituras.map((e) => '${e.rotulo}: ${e.referencia}'),
+      contains('Segunda leitura: Cl 3,12-21 ou 3,12-17 ou Hb 11,8.11-12.17-19'),
+    );
+  });
 }

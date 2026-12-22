@@ -926,25 +926,25 @@ class _GravacaoCanto extends StatelessWidget {
   }
 }
 
-/// Gravar a minha versão de um canto. Com [canto], o título é o nome
-/// exato dele, fixo; sem, o título é escrito à mão.
+/// Gravar a minha versão de um canto do catálogo: o título é o nome
+/// exato dele, fixo. Não há canto novo escrito à mão (Cainã).
 class GravarCantoScreen extends StatefulWidget {
   const GravarCantoScreen({
     super.key,
     required this.store,
     this.sessao,
-    this.canto,
+    required this.canto,
   });
   final ShemaStore store;
   final SalaSessao? sessao;
-  final CantoCaminho? canto;
+  final CantoCaminho canto;
 
   @override
   State<GravarCantoScreen> createState() => _GravarCantoScreenState();
 }
 
 class _GravarCantoScreenState extends State<GravarCantoScreen> {
-  late final _titulo = TextEditingController(text: widget.canto?.nome ?? '');
+  late final _titulo = TextEditingController(text: widget.canto.nome);
   String _momento = 'Acolhida';
   bool _confirmo = false;
 
@@ -965,33 +965,19 @@ class _GravarCantoScreenState extends State<GravarCantoScreen> {
           child: Column(
             children: [
               const Cabecalho(titulo: 'Gravar canto'),
-              if (widget.canto case final canto?) ...[
-                Text(
-                  canto.nome,
-                  textAlign: TextAlign.center,
-                  style: estiloTitulo(baixa ? 21 : 26),
-                ),
-                SizedBox(height: baixa ? 4 : 8),
-                Selo(
-                  texto: canto.momento.isEmpty
-                      ? '${canto.cor} · ${canto.etapa}'
-                      : '${canto.cor} · ${canto.etapa} · ${canto.momento}',
-                  cor: Color(corFundoCanto(canto.cor)),
-                  icone: Icons.music_note,
-                ),
-              ] else
-                Vidro(
-                  raio: BorderRadius.circular(18),
-                  child: TextField(
-                    controller: _titulo,
-                    maxLength: 60,
-                    decoration: _decoracaoCampo('Título do canto'),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
+              Text(
+                widget.canto.nome,
+                textAlign: TextAlign.center,
+                style: estiloTitulo(baixa ? 21 : 26),
+              ),
+              SizedBox(height: baixa ? 4 : 8),
+              Selo(
+                texto: widget.canto.momento.isEmpty
+                    ? '${widget.canto.cor} · ${widget.canto.etapa}'
+                    : '${widget.canto.cor} · ${widget.canto.etapa} · ${widget.canto.momento}',
+                cor: Color(corFundoCanto(widget.canto.cor)),
+                icone: Icons.music_note,
+              ),
               SizedBox(height: baixa ? 6 : 12),
               TagsSimetricas(
                 larguraMinima: 78,

@@ -646,3 +646,34 @@ Cainã aprova fundo, ícone do terço e marca Dabar pelos prints
 antes de qualquer envio. Atenção no envio futuro: assets
 novos binários (assets/intencoes/, assets/fundo/) e mipmaps
 precisam ir antes do texto que os declara.
+
+
+## 2026-12-21 — 2.21.0+46 local, sem push
+
+Correções pedidas pelo Cainã após a 2.20.0: terço com uma voz
+só no texto inteiro, bolinhas clicáveis e voltar embaixo;
+Cantos sem adicionar/escrever canto novo e sem “242 cantos”;
+Evangelho da Preparação sem escolher quem lê; Eucaristia com
+segunda leitura (domingo não apagado por festa de santo) e
+leitura definida clicável; só botão Nova preparação com modal
+de cards com imagem (Teminha, Temão, Eucaristia); Liturgia
+Diária **sem card nenhum**, aprovado por ele em 2026-12-21.
+Prints em ~/workspace/shema-apk/prints-cantos-evangelho/ e
+~/workspace/shema-apk/prints-terco-correcoes/.
+Fundo único fixo atrás das páginas principais, barra inferior
+mais alta (folga 118), cabeçalho da Bíblia sem sobreposição
+ilegível, Orações com variantes transparente/sem card só para
+print de escolha e oração comprida inteira na mesma página
+(sem paginação; rolagem só se muito grande).
+Vozes: removida a lista de vozes do aparelho (16 variantes
+pt/la) — o exemplo Ave Maria usa a gravação Serena/Forte e
+ignorava essa escolha, repetindo a selecionada. Ficam só
+Serena e Forte, opções reais.
+Avatares: 16 personagens (8 novos: Pastor, Criança, Cantora,
+Monge, Pescador, Viúva, Jovem, Missionária), cada um com
+versões geradas com terço, vela, livro e violão na imagem
+(sem ícone sobreposto; acessórios antigos estrela/coroa/
+auréola/flor saíram). Moldura acompanha o arco da imagem.
+Assets em assets/avatares/ (88 arquivos, ~4,7 MB); fontes em
+~/workspace/shema-pesquisa/avatares-fonte/. No envio, binários
+antes do texto.

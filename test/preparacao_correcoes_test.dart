@@ -129,8 +129,12 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
     await tester.pump();
-    expect(find.text('Preparar Eucaristia'), findsOneWidget);
-    await tester.tap(find.text('Preparar Eucaristia'));
+    expect(find.text('Preparar Eucaristia'), findsNothing);
+    await tester.tap(find.text('Nova preparação').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Teminha'), findsOneWidget);
+    expect(find.text('Temão'), findsOneWidget);
+    await tester.tap(find.text('Eucaristia'));
     await tester.pumpAndSettle();
     expect(store.preparacoes.single.tipo, 'eucaristia');
     final domingo = store.preparacoes.single.celebracoes.single.dataHora!;
@@ -143,6 +147,10 @@ void main() {
       (p) => p.nome == '1ª leitura',
     );
     expect(primeira.referencia, isNotEmpty);
+    final segunda = store.preparacoes.single.partes.firstWhere(
+      (p) => p.nome == '2ª leitura',
+    );
+    expect(segunda.referencia, isNotEmpty);
     expect(tester.takeException(), isNull);
   });
 
@@ -222,6 +230,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Escolher canto'));
     await tester.pumpAndSettle();
+    // Só o catálogo: sem escrever canto novo e sem contagem no fim.
+    expect(find.text('Escrever outro canto'), findsNothing);
+    expect(find.text('242 cantos'), findsNothing);
     await tester.tap(find.text('A cabana dos pastores'));
     await tester.pumpAndSettle();
     expect(find.text('Escolher este canto'), findsOneWidget);
@@ -272,6 +283,57 @@ void main() {
     expect(store.preparacoes.map((p) => p.id), ['b']);
     expect(find.text('Teminha — Vida'), findsNothing);
     expect(find.text('Temão — Pão'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Evangelho sem escolher quem faz', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ShemaStore();
+    await store.carregar();
+    store.preparacoes = [
+      Preparacao.teminha(id: 't', nome: 'Teminha — X', tema: 'X'),
+    ];
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
+    await tester.pump();
+    await tester.tap(find.text('Teminha — X'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Evangelho'), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Evangelho').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.auto_stories));
+    await tester.pumpAndSettle();
+    expect(find.text('Escolher leitura'), findsOneWidget);
+    expect(find.text('Quem faz'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tocar na referência abre a leitura completa', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ShemaStore();
+    await store.carregar();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: PreparacaoScreen(store: store)));
+    await tester.pump();
+    await tester.tap(find.text('Nova preparação').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eucaristia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1ª leitura'));
+    await tester.pumpAndSettle();
+    final ref = store.preparacoes.single.partes
+        .firstWhere((p) => p.nome == '1ª leitura')
+        .referencia;
+    expect(ref, isNotEmpty);
+    await tester.tap(find.textContaining(ref.split(' ou ').first));
+    await tester.pumpAndSettle();
+    // Leitura completa da Bíblia do app aberta.
+    expect(find.text(ref), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

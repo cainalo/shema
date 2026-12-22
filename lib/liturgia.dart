@@ -1218,10 +1218,21 @@ LiturgiaDia liturgiaDoDia([DateTime? data]) {
         tempo == 'Quaresma' ||
         tempo == 'Tríduo Pascal' ||
         (tempo == 'Tempo Pascal' && _diferenca(d, pascoa) <= 7);
-    // Precedência simplificada e honesta: solenidades/festas assumem o
-    // título fora dos domingos dos tempos fortes; memórias ficam como
-    // santo do dia sem apagar a féria.
-    if (solenidadeOuFesta && !(domingo && tempoForte)) {
+    // Precedência: domingo não é apagado por festa/comemoração de
+    // santo (ex.: 27/12/2026 é domingo da Sagrada Família, com
+    // segunda leitura, não a festa de São João); só solenidades e
+    // festas do Senhor assumem o domingo fora dos tempos fortes.
+    const festasDoSenhor = {
+      'Apresentação do Senhor',
+      'Transfiguração do Senhor',
+      'Exaltação da Santa Cruz',
+      'Dedicação da Basílica do Latrão',
+    };
+    final assumeDomingo =
+        fixa.grau == 'Solenidade' || festasDoSenhor.contains(fixa.nome);
+    if (solenidadeOuFesta &&
+        !(domingo && tempoForte) &&
+        !(domingo && !assumeDomingo)) {
       titulo = fixa.nome;
       cor = fixa.cor;
     }

@@ -44,8 +44,20 @@ class _GradeAjustada extends StatelessWidget {
   }
 }
 
+enum EstiloCardsOracoes { atual, transparente, semCard }
+
 class OracoesScreen extends StatefulWidget {
-  const OracoesScreen({super.key, required this.store, this.agora, this.voz});
+  const OracoesScreen({
+    super.key,
+    required this.store,
+    this.agora,
+    this.voz,
+    this.estiloCards = EstiloCardsOracoes.atual,
+  });
+
+  /// Variantes de teste para print; no app fica o atual até
+  /// o Cainã escolher entre transparente e sem card.
+  final EstiloCardsOracoes estiloCards;
 
   final ShemaStore store;
   final DateTime? agora;
@@ -76,6 +88,7 @@ class _OracoesScreenState extends State<OracoesScreen> {
       children: [
         for (var i = 0; i < visiveis.length; i++)
           _CardOracao(
+            estilo: widget.estiloCards,
             oracao: visiveis[i],
             cor:
                 _coresOracoes[(_pagina * _porPagina + i) %
@@ -159,6 +172,7 @@ class _OracoesScreenState extends State<OracoesScreen> {
                           Expanded(
                             flex: 4,
                             child: _HeroiTerco(
+                              estilo: widget.estiloCards,
                               store: widget.store,
                               conjunto: conjunto,
                               voz: _voz,
@@ -180,6 +194,7 @@ class _OracoesScreenState extends State<OracoesScreen> {
                     : Column(
                         children: [
                           _HeroiTerco(
+                            estilo: widget.estiloCards,
                             store: widget.store,
                             conjunto: conjunto,
                             voz: _voz,
@@ -201,12 +216,14 @@ class _OracoesScreenState extends State<OracoesScreen> {
 
 class _HeroiTerco extends StatelessWidget {
   const _HeroiTerco({
+    this.estilo = EstiloCardsOracoes.atual,
     required this.store,
     required this.conjunto,
     required this.voz,
     required this.deitado,
   });
 
+  final EstiloCardsOracoes estilo;
   final ShemaStore store;
   final ConjuntoMisterios conjunto;
   final VozLeitura voz;
@@ -215,101 +232,110 @@ class _HeroiTerco extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final continuar = store.perfil.tercoPasso > 0;
+    final conteudo = deitado
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AvatarJogador(
+                estilo: store.perfil.estilo.copyWith(
+                  personagem: 'peregrina',
+                  cor: 2,
+                  roupa: 1,
+                  acessorio: 'terco',
+                  moldura: 'contas',
+                ),
+                tamanho: 92,
+                animado: true,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Terço guiado',
+                style: estiloTitulo(27),
+                textAlign: TextAlign.center,
+              ),
+              Text(
+                conjunto.titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: ShemaColors.douradoClaro,
+                ),
+              ),
+              const SizedBox(height: 12),
+              BotaoPrincipal(
+                texto: continuar ? 'Continuar' : 'Começar',
+                icone: Icons.play_arrow,
+                cor: ShemaColors.vinho,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => TercoInicioScreen(store: store, voz: voz),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _BotaoIntencoes(store: store),
+            ],
+          )
+        : Row(
+            children: [
+              AvatarJogador(
+                estilo: store.perfil.estilo.copyWith(
+                  personagem: 'peregrina',
+                  cor: 2,
+                  roupa: 1,
+                  acessorio: 'terco',
+                  moldura: 'contas',
+                ),
+                tamanho: 104,
+                animado: true,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('Terço guiado', style: estiloTitulo(28)),
+                    const SizedBox(height: 2),
+                    Text(
+                      conjunto.titulo,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: ShemaColors.douradoClaro,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    BotaoPrincipal(
+                      texto: continuar ? 'Continuar' : 'Começar',
+                      icone: Icons.play_arrow,
+                      cor: ShemaColors.vinho,
+                      altura: 52,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              TercoInicioScreen(store: store, voz: voz),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _BotaoIntencoes(store: store),
+                  ],
+                ),
+              ),
+            ],
+          );
+    if (estilo == EstiloCardsOracoes.semCard) {
+      return Padding(
+        padding: EdgeInsets.all(deitado ? 14 : 16),
+        child: conteudo,
+      );
+    }
     return ShemaCard(
       cor: ShemaColors.superficieLimpa,
+      alpha: estilo == EstiloCardsOracoes.transparente ? .26 : null,
+      elevacao: estilo == EstiloCardsOracoes.transparente ? .22 : 1,
       padding: EdgeInsets.all(deitado ? 14 : 16),
-      child: deitado
-          ? Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AvatarJogador(
-                  estilo: store.perfil.estilo.copyWith(
-                    personagem: 'peregrina',
-                    cor: 2,
-                    roupa: 1,
-                    acessorio: 'terco',
-                    moldura: 'contas',
-                  ),
-                  tamanho: 92,
-                  animado: true,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Terço guiado',
-                  style: estiloTitulo(27),
-                  textAlign: TextAlign.center,
-                ),
-                Text(
-                  conjunto.titulo,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: ShemaColors.douradoClaro,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                BotaoPrincipal(
-                  texto: continuar ? 'Continuar' : 'Começar',
-                  icone: Icons.play_arrow,
-                  cor: ShemaColors.vinho,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => TercoInicioScreen(store: store, voz: voz),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _BotaoIntencoes(store: store),
-              ],
-            )
-          : Row(
-              children: [
-                AvatarJogador(
-                  estilo: store.perfil.estilo.copyWith(
-                    personagem: 'peregrina',
-                    cor: 2,
-                    roupa: 1,
-                    acessorio: 'terco',
-                    moldura: 'contas',
-                  ),
-                  tamanho: 104,
-                  animado: true,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('Terço guiado', style: estiloTitulo(28)),
-                      const SizedBox(height: 2),
-                      Text(
-                        conjunto.titulo,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: ShemaColors.douradoClaro,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      BotaoPrincipal(
-                        texto: continuar ? 'Continuar' : 'Começar',
-                        icone: Icons.play_arrow,
-                        cor: ShemaColors.vinho,
-                        altura: 52,
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                TercoInicioScreen(store: store, voz: voz),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _BotaoIntencoes(store: store),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+      child: conteudo,
     );
   }
 }
@@ -1163,57 +1189,69 @@ class _EditorIntencaoScreenState extends State<_EditorIntencaoScreen> {
 
 class _CardOracao extends StatelessWidget {
   const _CardOracao({
+    this.estilo = EstiloCardsOracoes.atual,
     required this.oracao,
     required this.cor,
     required this.onTap,
   });
 
+  final EstiloCardsOracoes estilo;
   final Oracao oracao;
   final Color cor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final conteudo = LayoutBuilder(
+      builder: (context, limites) {
+        final compacto = limites.maxHeight < 130;
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SimboloOracao(
+              simbolo: oracao.simbolo,
+              cor: cor,
+              tamanho: compacto ? 23 : 42,
+            ),
+            SizedBox(height: compacto ? 3 : 7),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                oracao.titulo,
+                maxLines: 1,
+                style: estiloTitulo(compacto ? 15 : 19),
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                oracao.tituloLatim,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: compacto ? 11 : 14,
+                  fontWeight: FontWeight.w800,
+                  color: Color.lerp(cor, ShemaColors.marfim, .35),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    if (estilo == EstiloCardsOracoes.semCard) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.all(10), child: conteudo),
+      );
+    }
     return ShemaCard(
       cor: Color.lerp(ShemaColors.superficieLimpa, cor, .10)!,
+      alpha: estilo == EstiloCardsOracoes.transparente ? .26 : null,
+      elevacao: estilo == EstiloCardsOracoes.transparente ? .22 : 1,
       padding: const EdgeInsets.all(10),
       onTap: onTap,
-      child: LayoutBuilder(
-        builder: (context, limites) {
-          final compacto = limites.maxHeight < 112;
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SimboloOracao(
-                simbolo: oracao.simbolo,
-                cor: cor,
-                tamanho: compacto ? 27 : 46,
-              ),
-              SizedBox(height: compacto ? 3 : 7),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  oracao.titulo,
-                  maxLines: 1,
-                  style: estiloTitulo(compacto ? 16 : 19),
-                ),
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  oracao.tituloLatim,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: compacto ? 12 : 14,
-                    fontWeight: FontWeight.w800,
-                    color: Color.lerp(cor, ShemaColors.marfim, .35),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+      child: conteudo,
     );
   }
 }
@@ -1554,7 +1592,6 @@ class OracaoScreen extends StatefulWidget {
 
 class _OracaoScreenState extends State<OracaoScreen> {
   late IdiomaOracao _idioma = widget.idiomaInicial;
-  int _parte = 0;
   bool _falando = false;
 
   VozLeitura get _voz => widget.voz ?? VozLeituraAparelho();
@@ -1582,17 +1619,16 @@ class _OracaoScreenState extends State<OracaoScreen> {
     if (mounted) setState(() => _falando = ok);
   }
 
-  int get _totalPartes {
-    final pt = dividirOracao(widget.oracao.portugues).length;
-    final la = dividirOracao(widget.oracao.latim).length;
-    return pt > la ? pt : la;
-  }
-
   Widget _texto(IdiomaOracao idioma, Color cor) {
-    final partes = dividirOracao(widget.oracao.textoEm(idioma));
-    final texto = partes[_parte.clamp(0, partes.length - 1)];
+    // Oração inteira na mesma página, sem setinha/paginação
+    // (Cainã): fonte ajustada para caber; só oração muito
+    // grande rola na vertical.
+    final texto = widget.oracao.textoEm(idioma);
     return ShemaCard(
       cor: Color.lerp(ShemaColors.superficieLimpa, cor, .08)!,
+      // Card interno do texto bem transparente (Cainã).
+      alpha: .26,
+      elevacao: .22,
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
@@ -1629,19 +1665,21 @@ class _OracaoScreenState extends State<OracaoScreen> {
                       math.max(1, texto.length) /
                       .78,
                 );
-                final fonte = estimada.clamp(12.5, 23.0);
-                return Center(
-                  child: Text(
-                    texto,
-                    textAlign: TextAlign.justify,
-                    style: TextStyle(
-                      fontSize: fonte,
-                      height: 1.42,
-                      fontWeight: FontWeight.w600,
-                      color: ShemaColors.marfim,
-                    ),
-                  ),
+                final estilo = TextStyle(
+                  fontSize: estimada.clamp(14.0, 23.0),
+                  height: 1.42,
+                  fontWeight: FontWeight.w600,
+                  color: ShemaColors.marfim,
                 );
+                final corpo = Text(
+                  texto,
+                  textAlign: TextAlign.justify,
+                  style: estilo,
+                );
+                if (estimada < 14) {
+                  return SingleChildScrollView(child: corpo);
+                }
+                return Center(child: corpo);
               },
             ),
           ),
@@ -1701,32 +1739,6 @@ class _OracaoScreenState extends State<OracaoScreen> {
                     : _texto(_idioma, cor),
               ),
               const SizedBox(height: 12),
-              if (_totalPartes > 1) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left, size: 30),
-                      tooltip: 'Parte anterior',
-                      onPressed: _parte == 0
-                          ? null
-                          : () => setState(() => _parte--),
-                    ),
-                    Text(
-                      'Parte ${_parte + 1} de $_totalPartes',
-                      style: const TextStyle(fontWeight: FontWeight.w900),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right, size: 30),
-                      tooltip: 'Próxima parte',
-                      onPressed: _parte >= _totalPartes - 1
-                          ? null
-                          : () => setState(() => _parte++),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
               if (deitado)
                 Row(
                   children: [
@@ -1777,9 +1789,7 @@ class VozesScreen extends StatefulWidget {
 }
 
 class _VozesScreenState extends State<VozesScreen> {
-  late Future<List<VozDoAparelho>> _vozes;
   IdiomaOracao _idioma = IdiomaOracao.portugues;
-  int _paginaVozes = 0;
   bool _falando = false;
 
   VozLeitura get _voz => widget.voz ?? VozLeituraAparelho();
@@ -1787,7 +1797,6 @@ class _VozesScreenState extends State<VozesScreen> {
   @override
   void initState() {
     super.initState();
-    _vozes = _voz.vozes().then(vozesParaEscolha);
   }
 
   @override
@@ -1835,6 +1844,7 @@ class _VozesScreenState extends State<VozesScreen> {
               await _voz.parar();
               if (!mounted) return;
               widget.store.perfil.vozPerfil = perfil.id;
+              widget.store.perfil.vozAparelho = '';
               widget.store.atualizar();
               setState(() => _falando = false);
             },
@@ -1863,117 +1873,6 @@ class _VozesScreenState extends State<VozesScreen> {
             ),
           ),
       ],
-    );
-  }
-
-  Widget _vozesAparelho(bool deitado) {
-    return FutureBuilder<List<VozDoAparelho>>(
-      future: _vozes,
-      builder: (context, snapshot) {
-        final vozes = snapshot.data ?? const <VozDoAparelho>[];
-        final opcoes = <VozDoAparelho>[
-          const VozDoAparelho(nome: '', idioma: 'Automática'),
-          ...vozes,
-        ];
-        const porPagina = 4;
-        final paginas = (opcoes.length / porPagina).ceil();
-        final pagina = _paginaVozes.clamp(0, paginas - 1);
-        final visiveis = opcoes.skip(pagina * porPagina).take(porPagina);
-        String rotuloAmigavel(VozDoAparelho voz) {
-          if (voz.nome.isEmpty) return 'Automática';
-          final idioma = voz.idioma.toLowerCase();
-          final nomeIdioma = idioma.startsWith('pt')
-              ? 'Português'
-              : idioma.startsWith('la')
-              ? 'Latim'
-              : idioma.startsWith('it')
-              ? 'Italiano'
-              : idioma.startsWith('es')
-              ? 'Espanhol'
-              : voz.idioma;
-          final numero =
-              vozes
-                  .where(
-                    (v) =>
-                        v.idioma.toLowerCase().split('-').first ==
-                        idioma.split('-').first,
-                  )
-                  .toList()
-                  .indexOf(voz) +
-              1;
-          return '$nomeIdioma $numero';
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Voz do aparelho',
-              style: estiloTitulo(deitado ? 19 : 21),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            TagsSimetricas(
-              larguraMinima: 128,
-              espaco: 8,
-              espacoFileiras: 8,
-              children: [
-                for (final voz in visiveis)
-                  ChoiceChip(
-                    label: SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        rotuloAmigavel(voz),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    selected: widget.store.perfil.vozAparelho == voz.nome,
-                    backgroundColor: ShemaColors.superficie.withValues(
-                      alpha: .72,
-                    ),
-                    selectedColor: Color.lerp(
-                      ShemaColors.pastelDourado,
-                      ShemaColors.dourado,
-                      .42,
-                    ),
-                    side: BorderSide.none,
-                    elevation: 3,
-                    shadowColor: const Color(0x66000000),
-                    labelStyle: const TextStyle(fontWeight: FontWeight.w800),
-                    onSelected: (_) async {
-                      await _voz.parar();
-                      if (!mounted) return;
-                      widget.store.perfil.vozAparelho = voz.nome;
-                      widget.store.atualizar();
-                      setState(() => _falando = false);
-                    },
-                  ),
-              ],
-            ),
-            if (paginas > 1)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chevron_left),
-                    onPressed: pagina == 0
-                        ? null
-                        : () => setState(() => _paginaVozes--),
-                  ),
-                  Text('${pagina + 1} de $paginas'),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right),
-                    onPressed: pagina >= paginas - 1
-                        ? null
-                        : () => setState(() => _paginaVozes++),
-                  ),
-                ],
-              ),
-          ],
-        );
-      },
     );
   }
 
@@ -2045,7 +1944,6 @@ class _VozesScreenState extends State<VozesScreen> {
                                   animado: true,
                                 ),
                                 const SizedBox(height: 10),
-                                _vozesAparelho(true),
                               ],
                             ),
                           ),
@@ -2064,8 +1962,6 @@ class _VozesScreenState extends State<VozesScreen> {
                           ),
                           const SizedBox(height: 10),
                           Expanded(child: _perfis(false)),
-                          const SizedBox(height: 10),
-                          _vozesAparelho(false),
                           const SizedBox(height: 10),
                           controles,
                         ],
@@ -2512,7 +2408,11 @@ class _TercoScreenState extends State<TercoScreen> {
           ? '${_atual.tituloEm(_idioma)}. ${_atual.textoEm(_idioma)}'
           : _atual.textoEm(_idioma),
       idioma: _idioma,
-      oracaoId: _atual.oracaoId,
+      // Uma voz só no terço inteiro: sem oracaoId, nenhuma
+      // oração sai da gravação enquanto mistério/intenção sai
+      // da voz do aparelho. O mesmo perfil escolhido e a mesma
+      // voz do aparelho leem Ave Maria, Pai Nosso, mistérios
+      // e todas as outras orações, sem alternar homem/mulher.
     );
     if (mounted) setState(() => _falando = ok);
   }
@@ -2536,6 +2436,23 @@ class _TercoScreenState extends State<TercoScreen> {
     unawaited(_voz.parar());
     setState(() {
       _passo--;
+      _falando = false;
+    });
+    _guardar();
+    if (widget.store.perfil.vozAutomaticaTerco && !_terminou) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ouvir());
+    }
+  }
+
+  /// Toque direto numa conta: vai àquela parte (ex.: a conta
+  /// grande do 2º mistério), sem passar pelas contas do meio.
+  void _irParaConta(ContaTerco conta) {
+    final destino = passoDaContaTerco(_passos, conta);
+    if (destino == _passo && !_terminou) return;
+    unawaited(_voz.parar());
+    ShemaSom.instancia.vibrarLeve();
+    setState(() {
+      _passo = destino;
       _falando = false;
     });
     _guardar();
@@ -2932,6 +2849,22 @@ class _TercoScreenState extends State<TercoScreen> {
     );
   }
 
+  /// Setinha de voltar ao aplicativo, embaixo com os outros
+  /// botões (não mais no topo, onde o toque avançava a conta).
+  Widget _botaoSair() {
+    return Vidro(
+      raio: BorderRadius.circular(999),
+      elevacao: .8,
+      child: IconButton(
+        constraints: const BoxConstraints.tightFor(width: 42, height: 42),
+        icon: const Icon(Icons.arrow_back, size: 24),
+        color: ShemaColors.douradoClaro,
+        tooltip: 'Voltar às orações',
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+    );
+  }
+
   Widget _botaoVoz({bool compacto = false}) {
     return Vidro(
       raio: BorderRadius.circular(999),
@@ -3109,6 +3042,8 @@ class _TercoScreenState extends State<TercoScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  _botaoSair(),
+                  const SizedBox(width: 8),
                   _botaoVoltar(compacto: true),
                   const SizedBox(width: 8),
                   _botaoVoz(compacto: true),
@@ -3146,7 +3081,14 @@ class _TercoScreenState extends State<TercoScreen> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: idioma,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _botaoSair(),
+                        const SizedBox(width: 8),
+                        idioma,
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -3250,15 +3192,6 @@ class _TercoScreenState extends State<TercoScreen> {
                 ),
               ),
             ),
-            Positioned(
-              top: deitado ? 28 : 38,
-              left: deitado ? 34 : 26,
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, size: 24),
-                color: ShemaColors.douradoClaro,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            ),
             // Ela dentro do terço, sem card atrás, sempre no
             // meio da altura entre o texto e o terço (pedido do
             // Cainã): o bloco de texto tem altura própria e os
@@ -3321,6 +3254,81 @@ class _TercoScreenState extends State<TercoScreen> {
                     child: _comandosFora(deitado),
                   ),
                 ],
+              ),
+            ),
+            // Contas clicáveis por cima de tudo, só no círculo
+            // de cada conta: tocar vai direto àquela parte e
+            // nunca avança a oração por engano. Fora dos
+            // círculos o toque segue para o centro/botões.
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, limites) {
+                  final geo = geometriaTerco(
+                    Size(limites.maxWidth, limites.maxHeight),
+                  );
+                  Widget toque(Offset centro, ContaTerco conta, String rotulo) {
+                    const diametro = 36.0;
+                    return Positioned(
+                      left: centro.dx - diametro / 2,
+                      top: centro.dy - diametro / 2,
+                      width: diametro,
+                      height: diametro,
+                      child: Semantics(
+                        button: true,
+                        label: rotulo,
+                        child: GestureDetector(
+                          key: ValueKey(
+                            'conta-terco-${conta.lugar.name}-${conta.indice}',
+                          ),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _irParaConta(conta),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return Stack(
+                    children: [
+                      for (var i = 0; i < totalContasVoltaTerco; i++)
+                        toque(
+                          geo.centrosVolta[i],
+                          ContaTerco(
+                            LugarContaTerco.volta,
+                            indice: i,
+                            grande: i == 10 || i == 21 || i == 32 || i == 43,
+                          ),
+                          (i == 10 || i == 21 || i == 32 || i == 43)
+                              ? '${i ~/ 11 + 2}º mistério'
+                              : 'Ave Maria ${i % 11 + 1} da ${i ~/ 11 + 1}ª dezena',
+                        ),
+                      toque(
+                        geo.medalha,
+                        const ContaTerco(LugarContaTerco.medalha, grande: true),
+                        '1º mistério',
+                      ),
+                      for (var i = 0; i < 3; i++)
+                        toque(
+                          geo.pendentes[i],
+                          ContaTerco(LugarContaTerco.pendente, indice: i),
+                          'Ave Maria inicial ${i + 1}',
+                        ),
+                      toque(
+                        geo.grandePendente,
+                        const ContaTerco(
+                          LugarContaTerco.pendenteGrande,
+                          grande: true,
+                        ),
+                        'Pai Nosso inicial',
+                      ),
+                      toque(
+                        geo.cruz,
+                        const ContaTerco(LugarContaTerco.cruz, grande: true),
+                        'Sinal da cruz',
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],

@@ -117,4 +117,6 @@ val materializarIconeDabar by tasks.registering {
         }
     }
 }
-tasks.named("preBuild") { dependsOn(materializarIconeDabar) }
+tasks.configureEach {
+    if (name == "preBuild") dependsOn(materializarIconeDabar)
+}

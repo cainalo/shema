@@ -1188,11 +1188,19 @@ class _ImagemNovidade extends StatelessWidget {
     return _reserva(context);
   }
 }
-/// Prévia do print na versão antiga: os prints moram no repo em
-/// base64 (`assets/novidades_b64/`) e o CI os materializa em
-/// `assets/novidades/` para o APK novo.
+/// Print da novidade: mora em base64 (`assets/novidades_b64/`),
+/// embutido no APK novo; na versão antiga, busca o mesmo arquivo
+/// no GitHub para a prévia.
 Future<Uint8List?> _buscaPrintNovidade(String caminho) async {
   final nome = caminho.split('/').last.replaceAll('.webp', '.b64');
+  // Versão nova: o print vai embutido em base64 e abre sem internet.
+  try {
+    final embutido =
+        await rootBundle.loadString('assets/novidades_b64/$nome');
+    return base64Decode(embutido.trim());
+  } catch (_) {
+    // Versão antiga sem o print: busca no GitHub abaixo.
+  }
   final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
     final pedido = await cliente.getUrl(Uri.parse(

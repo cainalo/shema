@@ -723,6 +723,6 @@ recorte automático e revisão antes de salvar, botões de vidro,
 preparação só com +, salmo na arte do roteiro, Eucaristia no
 sábado com liturgia de domingo, atualização em tela inteira e
 tour em stories só da última versão. Prints das novidades vão no
-repo em `assets/novidades_b64/*.b64`; o CI materializa os
-`assets/novidades/*.webp` antes de testar/compilar, e a prévia na
-versão antiga busca o `.b64` no GitHub e decodifica.
+repo e no APK em `assets/novidades_b64/*.b64` (a integração do
+GitHub não deixa alterar o workflow); o app decodifica o print
+embutido e, na versão antiga, busca o `.b64` no GitHub.

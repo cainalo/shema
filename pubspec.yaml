@@ -77,7 +77,7 @@ flutter:
     - assets/avatares_b64/
     - assets/intencoes/
     - assets/capas/
-    - assets/novidades/
+    - assets/novidades_b64/
     - assets/fundo/
     - assets/biblia/
     - assets/installer/

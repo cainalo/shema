@@ -7,8 +7,8 @@ import 'package:shema/voz_leitura.dart';
 
 void main() {
   group('avatares vivos', () {
-    test('dezesseis avatares com acessórios reais embutidos', () {
-      expect(personagensAvatar.length, 16);
+    test('dezoito avatares com acessórios reais embutidos', () {
+      expect(personagensAvatar.length, 18);
       for (final (id, _) in personagensAvatar) {
         expect(File(caminhoAvatar(id)).existsSync(), isTrue, reason: id);
         for (final acc in ['terco', 'vela', 'livro', 'violao']) {

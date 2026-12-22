@@ -1278,7 +1278,14 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
   int _aba = 0;
   final List<EstiloAvatar> _historico = [];
 
-  static const _abas = ['Avatar', 'Cor', 'Acessório', 'Moldura'];
+  static const _abas = [
+    'Avatar',
+    'Cor',
+    'Acessório',
+    'Moldura',
+    'Formato',
+    'Fundo',
+  ];
 
   void _mudar(EstiloAvatar novo) {
     setState(() {
@@ -1301,6 +1308,8 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
         pele: rnd.nextInt(tonsPele.length),
         cabelo: rnd.nextInt(coresCabelo.length),
         roupa: rnd.nextInt(coresRoupa.length),
+        formato: formatosAvatar[rnd.nextInt(formatosAvatar.length)].$1,
+        fundo: fundosAvatar[rnd.nextInt(fundosAvatar.length)].$1,
       ),
     );
   }
@@ -1367,7 +1376,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(personagem: p.$1, acessorio: 'nenhum'),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 30 : 74,
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 30 : 46,
                 animado: p.$1 == _estilo.personagem,
               ),
               SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
@@ -1432,6 +1441,58 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
               SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
               Text(
                 m.$2,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        );
+      case 4:
+        return _gradeOpcoes(
+          formatosAvatar,
+          (f) => f.$1 == _estilo.formato,
+          (f) => _mudar(_estilo.copyWith(formato: f.$1)),
+          (f) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AvatarJogador(
+                estilo: _estilo.copyWith(formato: f.$1),
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
+              ),
+              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
+              Text(
+                f.$2,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        );
+      case 5:
+        return _gradeOpcoes(
+          fundosAvatar,
+          (f) => f.$1 == _estilo.fundo,
+          (f) => _mudar(_estilo.copyWith(fundo: f.$1)),
+          (f) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AvatarJogador(
+                estilo: _estilo.copyWith(fundo: f.$1),
+                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
+              ),
+              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
+              Text(
+                f.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

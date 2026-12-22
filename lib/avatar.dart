@@ -27,6 +27,8 @@ class EstiloAvatar {
     this.pele = 1,
     this.cabelo = 0,
     this.roupa = 0,
+    this.formato = 'arco',
+    this.fundo = 'nenhum',
   });
 
   final String personagem;
@@ -38,6 +40,12 @@ class EstiloAvatar {
   final int cabelo;
   final int roupa;
 
+  /// Formato do retrato: arco, círculo, quadrado, escudo ou gota.
+  final String formato;
+
+  /// Fundo em degradê atrás do retrato (faixa ao redor dele).
+  final String fundo;
+
   EstiloAvatar copyWith({
     String? personagem,
     int? cor,
@@ -47,6 +55,8 @@ class EstiloAvatar {
     int? pele,
     int? cabelo,
     int? roupa,
+    String? formato,
+    String? fundo,
   }) => EstiloAvatar(
     personagem: personagem ?? this.personagem,
     cor: cor ?? this.cor,
@@ -56,10 +66,12 @@ class EstiloAvatar {
     pele: pele ?? this.pele,
     cabelo: cabelo ?? this.cabelo,
     roupa: roupa ?? this.roupa,
+    formato: formato ?? this.formato,
+    fundo: fundo ?? this.fundo,
   );
 
   String codificar() =>
-      'v1|p=$personagem|c=$cor|a=$acessorio|e=$expressao|m=$moldura|pe=$pele|ca=$cabelo|ro=$roupa';
+      'v1|p=$personagem|c=$cor|a=$acessorio|e=$expressao|m=$moldura|pe=$pele|ca=$cabelo|ro=$roupa|f=$formato|fu=$fundo';
 
   static EstiloAvatar decodificar(String? texto) {
     if (texto == null || texto.isEmpty) return const EstiloAvatar();
@@ -81,6 +93,12 @@ class EstiloAvatar {
       pele: inteiro('pe', 1).clamp(0, tonsPele.length - 1),
       cabelo: inteiro('ca', 0).clamp(0, coresCabelo.length - 1),
       roupa: inteiro('ro', 0).clamp(0, coresRoupa.length - 1),
+      formato: formatosAvatar.any((f) => f.$1 == mapa['f'])
+          ? mapa['f']!
+          : 'arco',
+      fundo: fundosAvatar.any((f) => f.$1 == mapa['fu'])
+          ? mapa['fu']!
+          : 'nenhum',
     );
   }
 }
@@ -103,6 +121,8 @@ const personagensAvatar = <(String, String)>[
   ('viuva', 'Viúva'),
   ('jovem', 'Jovem'),
   ('missionaria', 'Missionária'),
+  ('semeadora', 'Semeadora'),
+  ('vigia', 'Vigia'),
 ];
 
 /// Personagens vetoriais antigos viram o avatar vivo mais próximo,
@@ -141,6 +161,10 @@ const coresAvatar = <Color>[
   ShemaColors.terracota,
   ShemaColors.ceu,
   Color(0xFF8E6FB8),
+  Color(0xFF2A9D8F),
+  Color(0xFFC97B84),
+  Color(0xFF7A4E2D),
+  Color(0xFFB7A6D9),
 ];
 
 const acessoriosAvatar = <(String, String)>[
@@ -168,7 +192,40 @@ const moldurasAvatar = <(String, String)>[
   ('raios', 'Raios'),
   ('folhas', 'Folhas'),
   ('estrelas', 'Estrelas'),
+  ('chamas', 'Chamas'),
+  ('cruzes', 'Cruzes'),
+  ('uvas', 'Uvas'),
+  ('trigo', 'Trigo'),
 ];
+
+/// Formato do retrato (o recorte acompanha a moldura e o fundo).
+const formatosAvatar = <(String, String)>[
+  ('arco', 'Arco'),
+  ('circulo', 'Círculo'),
+  ('quadrado', 'Quadrado'),
+  ('escudo', 'Escudo'),
+  ('gota', 'Gota'),
+];
+
+/// Fundo em degradê ao redor do retrato, no mesmo formato dele.
+const fundosAvatar = <(String, String)>[
+  ('nenhum', 'Nenhum'),
+  ('aurora', 'Aurora'),
+  ('noite', 'Noite'),
+  ('caverna', 'Caverna'),
+  ('vinha', 'Vinha'),
+  ('mar', 'Mar'),
+  ('chama', 'Chama'),
+];
+
+const coresFundoAvatar = <String, List<Color>>{
+  'aurora': [Color(0xFFF2C14E), Color(0xFFC65D3B)],
+  'noite': [Color(0xFF2B3A67), Color(0xFF6E2434)],
+  'caverna': [Color(0xFF4A4A4F), Color(0xFF17171A)],
+  'vinha': [Color(0xFF7A8B3D), Color(0xFFD9A441)],
+  'mar': [Color(0xFF2E6DA4), Color(0xFF7FB6C9)],
+  'chama': [Color(0xFF8E2A32), Color(0xFFE07A2F)],
+};
 
 const tonsPele = <Color>[
   Color(0xFFFFDFC4),
@@ -209,6 +266,103 @@ Future<Uint8List> _bytesAvatar(String caminho) =>
       return base64Decode(texto.trim());
     });
 
+/// Caminho do formato do retrato dentro de [rect]: arco (o
+/// clássico do Dabar), círculo, quadrado arredondado, escudo
+/// ou gota. Moldura, fundo e sombra acompanham o mesmo caminho.
+Path caminhoFormatoAvatar(String formato, Rect rect) {
+  final w = rect.width, h = rect.height;
+  final caminho = switch (formato) {
+    'circulo' => Path()..addOval(Rect.fromLTWH(0, 0, w, h)),
+    'quadrado' =>
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, w, h),
+          Radius.circular(w * 0.22),
+        ),
+      ),
+    'escudo' =>
+      Path()
+        ..moveTo(w * 0.07, h * 0.06)
+        ..quadraticBezierTo(w * 0.5, -h * 0.04, w * 0.93, h * 0.06)
+        ..lineTo(w * 0.93, h * 0.42)
+        ..cubicTo(w * 0.93, h * 0.72, w * 0.74, h * 0.9, w * 0.5, h * 0.99)
+        ..cubicTo(w * 0.26, h * 0.9, w * 0.07, h * 0.72, w * 0.07, h * 0.42)
+        ..close(),
+    'gota' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.01)
+        ..cubicTo(w * 0.72, h * 0.27, w * 0.96, h * 0.47, w * 0.96, h * 0.67)
+        ..cubicTo(w * 0.96, h * 0.88, w * 0.76, h * 0.99, w * 0.5, h * 0.99)
+        ..cubicTo(w * 0.24, h * 0.99, w * 0.04, h * 0.88, w * 0.04, h * 0.67)
+        ..cubicTo(w * 0.04, h * 0.47, w * 0.28, h * 0.27, w * 0.5, h * 0.01)
+        ..close(),
+    _ =>
+      Path()..addRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(0, 0, w, h),
+          topLeft: Radius.circular(w * 0.5),
+          topRight: Radius.circular(w * 0.5),
+          bottomLeft: Radius.circular(w * 0.18),
+          bottomRight: Radius.circular(w * 0.18),
+        ),
+      ),
+  };
+  return caminho.shift(rect.topLeft);
+}
+
+class _RecorteFormato extends CustomClipper<Path> {
+  const _RecorteFormato(this.formato);
+  final String formato;
+
+  @override
+  Path getClip(Size size) => caminhoFormatoAvatar(formato, Offset.zero & size);
+
+  @override
+  bool shouldReclip(_RecorteFormato old) => old.formato != formato;
+}
+
+/// Brilho da cor escolhida, sombra e fundo em degradê (quando
+/// houver), tudo no formato do retrato.
+class _FundoAvatarPainter extends CustomPainter {
+  _FundoAvatarPainter(this.formato, this.fundo, this.cor);
+  final String formato;
+  final String fundo;
+  final Color cor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final caminho = caminhoFormatoAvatar(formato, Offset.zero & size);
+    canvas.drawPath(
+      caminho,
+      Paint()
+        ..color = cor.withValues(alpha: .55)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * 0.11),
+    );
+    canvas.drawPath(
+      caminho.shift(const Offset(0, 6)),
+      Paint()
+        ..color = const Color(0x66000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+    );
+    final cores = coresFundoAvatar[fundo];
+    if (cores != null) {
+      canvas.drawPath(
+        caminho,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: cores,
+          ).createShader(Offset.zero & size),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FundoAvatarPainter old) =>
+      old.formato != formato || old.fundo != fundo || old.cor != cor;
+}
+
 class AvatarJogador extends StatelessWidget {
   const AvatarJogador({
     super.key,
@@ -224,10 +378,9 @@ class AvatarJogador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cor = coresAvatar[estilo.cor.clamp(0, coresAvatar.length - 1)];
-    final raio = BorderRadius.vertical(
-      top: Radius.circular(tamanho * 0.5),
-      bottom: Radius.circular(tamanho * 0.18),
-    );
+    // Com fundo, o retrato encolhe um pouco e o degradê aparece
+    // como faixa ao redor, no mesmo formato.
+    final margem = estilo.fundo == 'nenhum' ? 0.0 : tamanho * 0.055;
     final retrato = SizedBox(
       width: tamanho,
       height: tamanho,
@@ -235,40 +388,38 @@ class AvatarJogador extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: raio,
-                boxShadow: [
-                  BoxShadow(
-                    color: cor.withValues(alpha: .55),
-                    blurRadius: tamanho * 0.22,
-                    spreadRadius: tamanho * 0.02,
-                  ),
-                  const BoxShadow(
-                    color: Color(0x66000000),
-                    offset: Offset(0, 6),
-                    blurRadius: 14,
-                  ),
-                ],
-              ),
+            child: CustomPaint(
+              painter: _FundoAvatarPainter(estilo.formato, estilo.fundo, cor),
             ),
           ),
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: raio,
+          Positioned.fromRect(
+            rect: Rect.fromLTWH(
+              margem,
+              margem,
+              tamanho - margem * 2,
+              tamanho - margem * 2,
+            ),
+            child: ClipPath(
+              clipper: _RecorteFormato(estilo.formato),
               child: FutureBuilder<Uint8List>(
                 future: _bytesAvatar(
                   caminhoAvatar(estilo.personagem, estilo.acessorio),
                 ),
                 builder: (context, snap) {
-                  if (!snap.hasData) {
-                    return const ColoredBox(color: Color(0xFF2A2118));
-                  }
-                  return Image.memory(
-                    snap.data!,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.medium,
-                    gaplessPlayback: true,
+                  // Fundo escuro atrás: enquanto o retrato decodifica,
+                  // não aparece o degradê sozinho.
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const ColoredBox(color: Color(0xFF2A2118)),
+                      if (snap.hasData)
+                        Image.memory(
+                          snap.data!,
+                          fit: BoxFit.cover,
+                          filterQuality: FilterQuality.medium,
+                          gaplessPlayback: true,
+                        ),
+                    ],
                   );
                 },
               ),
@@ -276,7 +427,9 @@ class AvatarJogador extends StatelessWidget {
           ),
           if (estilo.moldura != 'nenhuma')
             Positioned.fill(
-              child: CustomPaint(painter: _MolduraPainter(estilo.moldura, cor)),
+              child: CustomPaint(
+                painter: _MolduraPainter(estilo.moldura, cor, estilo.formato),
+              ),
             ),
         ],
       ),
@@ -361,22 +514,11 @@ class _AvatarVivoState extends State<_AvatarVivo>
   }
 }
 
-/// Pontos sobre o perímetro do arco da imagem (topo
-/// semicircular, lados retos, base arredondada) — a moldura
-/// acompanha o formato novo, não o círculo antigo.
-List<Offset> _pontosArco(Size size, int n) {
-  final w = size.width, h = size.height;
-  final caminho = Path()
-    ..addRRect(
-      RRect.fromRectAndCorners(
-        Rect.fromLTWH(w * .02, h * .02, w * .96, h * .96),
-        topLeft: Radius.circular(w * .48),
-        topRight: Radius.circular(w * .48),
-        bottomLeft: Radius.circular(w * .16),
-        bottomRight: Radius.circular(w * .16),
-      ),
-    );
-  final metrica = caminho.computeMetrics().first;
+/// Pontos sobre o perímetro do formato do retrato — a moldura
+/// acompanha arco, círculo, quadrado, escudo ou gota.
+List<Offset> _pontosFormato(String formato, Size size, int n) {
+  final rect = (Offset.zero & size).deflate(size.width * 0.02);
+  final metrica = caminhoFormatoAvatar(formato, rect).computeMetrics().first;
   return [
     for (var i = 0; i < n; i++)
       metrica.getTangentForOffset(metrica.length * i / n)!.position,
@@ -384,82 +526,150 @@ List<Offset> _pontosArco(Size size, int n) {
 }
 
 class _MolduraPainter extends CustomPainter {
-  _MolduraPainter(this.moldura, this.cor);
+  _MolduraPainter(this.moldura, this.cor, this.formato);
   final String moldura;
   final Color cor;
+  final String formato;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final w = size.width;
     final centro = Offset(size.width / 2, size.height / 2);
     final tinta = Paint()
       ..color = cor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(2, size.width * 0.035);
-    final rect = Offset.zero & size;
-    final arco = RRect.fromRectAndCorners(
-      rect.deflate(size.width * 0.02),
-      topLeft: Radius.circular(size.width * 0.5),
-      topRight: Radius.circular(size.width * 0.5),
-      bottomLeft: Radius.circular(size.width * 0.16),
-      bottomRight: Radius.circular(size.width * 0.16),
-    );
+      ..strokeWidth = math.max(2, w * 0.035);
+    final rect = (Offset.zero & size).deflate(w * 0.02);
     switch (moldura) {
       case 'ouro':
       case 'arco':
-        canvas.drawRRect(arco, tinta);
+        canvas.drawPath(caminhoFormatoAvatar(formato, rect), tinta);
         if (moldura == 'arco') {
-          canvas.drawRRect(
-            arco.deflate(size.width * 0.045),
-            tinta..strokeWidth = math.max(1.2, size.width * 0.016),
+          canvas.drawPath(
+            caminhoFormatoAvatar(formato, rect.deflate(w * 0.045)),
+            tinta..strokeWidth = math.max(1.2, w * 0.016),
           );
         }
       case 'contas':
         final conta = Paint()..color = cor;
-        for (final p in _pontosArco(size, 30)) {
-          canvas.drawCircle(p, size.width * 0.028, conta);
+        for (final p in _pontosFormato(formato, size, 30)) {
+          canvas.drawCircle(p, w * 0.028, conta);
         }
       case 'raios':
         final raio = Paint()
           ..color = cor.withValues(alpha: .8)
-          ..strokeWidth = math.max(2, size.width * 0.03)
+          ..strokeWidth = math.max(2, w * 0.03)
           ..strokeCap = StrokeCap.round;
-        for (final p in _pontosArco(size, 18)) {
-          final dir = (p - centro);
+        for (final p in _pontosFormato(formato, size, 18)) {
+          final dir = p - centro;
           final normal = dir / dir.distance;
-          canvas.drawLine(
-            p - normal * size.width * 0.035,
-            p + normal * size.width * 0.035,
-            raio,
-          );
+          canvas.drawLine(p - normal * w * 0.035, p + normal * w * 0.035, raio);
         }
       case 'folhas':
       case 'estrelas':
+      case 'chamas':
+      case 'cruzes':
+      case 'uvas':
+      case 'trigo':
         final cheio = Paint()..color = cor;
-        final pontos = _pontosArco(size, 16);
-        for (var i = 0; i < pontos.length; i++) {
-          final p = pontos[i];
+        final pontos = _pontosFormato(formato, size, 16);
+        for (final p in pontos) {
           final ang = math.atan2(p.dy - centro.dy, p.dx - centro.dx);
-          if (moldura == 'folhas') {
-            canvas.save();
-            canvas.translate(p.dx, p.dy);
-            canvas.rotate(ang + math.pi / 2);
-            canvas.drawOval(
-              Rect.fromCenter(
-                center: Offset.zero,
-                width: size.width * 0.05,
-                height: size.width * 0.11,
-              ),
-              cheio,
-            );
-            canvas.restore();
-          } else {
-            canvas.drawCircle(p, size.width * 0.032, cheio);
+          canvas.save();
+          canvas.translate(p.dx, p.dy);
+          // Eixo local -y apontando para fora do retrato.
+          canvas.rotate(ang + math.pi / 2);
+          switch (moldura) {
+            case 'folhas':
+              canvas.drawOval(
+                Rect.fromCenter(
+                  center: Offset.zero,
+                  width: w * 0.05,
+                  height: w * 0.11,
+                ),
+                cheio,
+              );
+            case 'estrelas':
+              canvas.drawCircle(Offset.zero, w * 0.032, cheio);
+            case 'chamas':
+              final s = w * 0.055;
+              // Ponta curvada para o lado: chama, não pétala.
+              canvas.drawPath(
+                Path()
+                  ..moveTo(s * 0.3, -s)
+                  ..cubicTo(s * 0.85, -s * 0.25, s * 0.6, s * 0.55, 0, s * 0.85)
+                  ..cubicTo(
+                    -s * 0.65,
+                    s * 0.55,
+                    -s * 0.7,
+                    -s * 0.1,
+                    -s * 0.25,
+                    -s * 0.55,
+                  )
+                  ..cubicTo(
+                    -s * 0.05,
+                    -s * 0.35,
+                    s * 0.1,
+                    -s * 0.6,
+                    s * 0.3,
+                    -s,
+                  )
+                  ..close(),
+                cheio,
+              );
+            case 'cruzes':
+              final traco = Paint()
+                ..color = cor
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawLine(Offset(0, -w * 0.04), Offset(0, w * 0.04), traco);
+              canvas.drawLine(
+                Offset(-w * 0.028, -w * 0.014),
+                Offset(w * 0.028, -w * 0.014),
+                traco,
+              );
+            case 'uvas':
+              for (final d in const [
+                Offset(0, -0.028),
+                Offset(-0.03, 0.008),
+                Offset(0.03, 0.008),
+                Offset(0, 0.042),
+              ]) {
+                canvas.drawCircle(d * w, w * 0.021, cheio);
+              }
+            case 'trigo':
+              final haste = Paint()
+                ..color = cor
+                ..strokeWidth = math.max(1.4, w * 0.014)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawLine(
+                Offset(0, w * 0.055),
+                Offset(0, -w * 0.05),
+                haste,
+              );
+              for (final lado in [-1.0, 1.0]) {
+                for (var i = 0; i < 3; i++) {
+                  canvas.save();
+                  canvas.translate(0, w * (0.02 - i * 0.03));
+                  canvas.rotate(lado * 0.65);
+                  canvas.drawOval(
+                    Rect.fromCenter(
+                      center: Offset(0, -w * 0.026),
+                      width: w * 0.026,
+                      height: w * 0.055,
+                    ),
+                    cheio,
+                  );
+                  canvas.restore();
+                }
+              }
           }
+          canvas.restore();
         }
     }
   }
 
   @override
   bool shouldRepaint(_MolduraPainter old) =>
-      old.moldura != moldura || old.cor != cor;
+      old.moldura != moldura || old.cor != cor || old.formato != formato;
 }

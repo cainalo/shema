@@ -106,9 +106,9 @@ flutter {
 val materializarIconeDabar by tasks.registering {
     doLast {
         listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi").forEach { densidade ->
-            val origem = file("icon-b64/ic_launcher-$densidade.b64")
+            val origem = project.file("icon-b64/ic_launcher-$densidade.b64")
             if (origem.exists()) {
-                val destino = file("src/main/res/mipmap-$densidade/ic_launcher.png")
+                val destino = project.file("src/main/res/mipmap-$densidade/ic_launcher.png")
                 destino.parentFile.mkdirs()
                 destino.writeBytes(
                     java.util.Base64.getDecoder().decode(origem.readText().trim())

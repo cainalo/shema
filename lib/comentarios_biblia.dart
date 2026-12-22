@@ -8,7 +8,13 @@
 /// Terceira leva (2.14.0): todos os livros restantes do Antigo
 /// Testamento — Levítico a Malaquias, deuterocanônicos,
 /// sapienciais e profetas — e mais Salmos, nas passagens
-/// centrais. Agora os 73 livros têm comentário. Os textos são redação própria do Dabar, fiéis à tradição
+/// centrais. Agora os 73 livros têm comentário. Quarta leva
+/// (2.25.0, plano diário de 2026-12-22): completados Romanos,
+/// Gálatas, Efésios, Filipenses, Colossenses, Tessalonicenses,
+/// Timóteo, Tito, Filêmon, Tiago, Pedro, João (cartas), Judas,
+/// os doze profetas menores, Rute, Eclesiastes, Cântico,
+/// Lamentações, Baruc e Ester — 1.452 comentários cobrindo
+/// 8.249 versículos. Os textos são redação própria do Dabar, fiéis à tradição
 /// da Igreja, e a folha do versículo diz isso com todas as letras
 /// ("Comentário do Dabar") — nada copiado de obra protegida, nada
 /// atribuído a santo ou Padre sem fonte. A estrutura guarda autor e
@@ -10594,6 +10600,10445 @@ const comentariosBiblia = <ComentarioVersiculo>[
         'venha receber de graça a água da vida. O livro termina com '
         'a oração da Igreja de todos os tempos: amém, vem, Senhor '
         'Jesus. A graça do Senhor esteja com todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 1,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Servo do Evangelho prometido',
+    texto:
+        'Paulo apresenta-se como servo de Cristo '
+        'Jesus e apóstolo chamado para anunciar o '
+        'Evangelho de Deus. Esse Evangelho não nasce '
+        'de uma ideia humana: foi prometido nas '
+        'Escrituras e cumpre-se no Filho, '
+        'descendente de Davi segundo a carne e '
+        'manifestado como Filho de Deus pela '
+        'ressurreição. Por ele recebemos graça e '
+        'missão, para conduzir todos os povos à '
+        'obediência da fé.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 1,
+    inicio: 8,
+    fim: 15,
+    titulo: 'Desejo de visitar Roma',
+    texto:
+        'Paulo agradece a Deus pela fé dos cristãos '
+        'de Roma, conhecida em muitos lugares, e '
+        'assegura que os recorda sempre em oração. '
+        'Deseja visitá-los para partilhar um dom '
+        'espiritual, fortalecer-se mutuamente na fé '
+        'e anunciar também ali o Evangelho. A missão '
+        'apostólica não é posse pessoal: é dívida de '
+        'amor para com todos, cultos ou simples, '
+        'porque a boa notícia é para todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 1,
+    inicio: 26,
+    fim: 32,
+    titulo: 'A desordem de quem troca Deus',
+    texto:
+        'Quando o coração troca o Criador por '
+        'criaturas, a vida inteira se desordena: '
+        'afetos, corpo, relações e juízo moral. '
+        'Paulo descreve uma humanidade entregue às '
+        'próprias paixões e a uma mente obscurecida, '
+        'que não só pratica o mal, mas aprova quem o '
+        'faz. O texto denuncia o pecado sem '
+        'autorizar desprezo por ninguém; mostra, '
+        'antes, a necessidade universal da '
+        'misericórdia e da conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 2,
+    inicio: 12,
+    fim: 16,
+    titulo: 'Deus julga também o coração',
+    texto:
+        'Quem peca sem conhecer a Lei não fica sem '
+        'responsabilidade, e quem a conhece será '
+        'julgado por ela. Não basta ouvir a palavra: '
+        'é preciso praticá-la. Mesmo os pagãos, ao '
+        'seguirem a consciência, mostram que a '
+        'exigência de Deus está inscrita no coração. '
+        'No dia do juízo, Cristo revelará os '
+        'segredos humanos; por isso, a vida cristã '
+        'pede sinceridade, exame de consciência e '
+        'coerência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 3,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Fidelidade de Deus e infidelidade humana',
+    texto:
+        'A incredulidade de alguns não anula a '
+        'fidelidade de Deus. As promessas feitas a '
+        'Israel permanecem, porque Deus é verdadeiro '
+        'mesmo quando o homem falha. Paulo rejeita, '
+        'porém, a esperteza de quem conclui que se '
+        'pode fazer o mal para que venha o bem: a '
+        'graça não é licença para pecar. A justiça '
+        'divina não precisa da nossa injustiça para '
+        'brilhar; ela nos chama à conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 4,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Abraão justificado antes da circuncisão',
+    texto:
+        'Abraão foi considerado justo pela fé antes '
+        'de receber a circuncisão, que veio depois '
+        'como sinal e selo dessa justiça. Assim, ele '
+        'se torna pai de todos os que creem, '
+        'circuncidados ou não. A Igreja lê aqui que '
+        'a salvação não é prêmio de um rito exterior '
+        'isolado, mas dom recebido na fé que se '
+        'expressa em obediência. O sinal confirma '
+        'uma relação viva com Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 4,
+    inicio: 13,
+    fim: 17,
+    titulo: 'A promessa vem pela fé',
+    texto:
+        'A promessa de herdar o mundo não veio a '
+        'Abraão pela Lei, mas pela justiça da fé. Se '
+        'dependesse apenas do cumprimento legal, a '
+        'fé seria vazia e a promessa perderia força. '
+        'Por isso ela repousa na graça, para ser '
+        'firme para toda a descendência. Deus, que '
+        'dá vida aos mortos e chama à existência o '
+        'que não existe, é digno de confiança '
+        'absoluta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 7,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Livres para servir no Espírito',
+    texto:
+        'Paulo usa o exemplo do matrimônio: a morte '
+        'dissolve o vínculo legal. Assim, unidos a '
+        'Cristo morto e ressuscitado, os batizados '
+        'morreram para a Lei que os condenava e '
+        'pertencem agora ao Senhor vivo. Não se '
+        'trata de viver sem rumo, mas de frutificar '
+        'para Deus, servindo na novidade do Espírito '
+        'e não na letra antiga que apenas acusava '
+        'sem dar vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 7,
+    inicio: 7,
+    fim: 13,
+    titulo: 'A Lei revela o pecado',
+    texto:
+        'A Lei não é pecado; ela o desmascara. Ao '
+        'dizer não cobiçarás, torna visível a cobiça '
+        'escondida, que o pecado aproveita para '
+        'enganar e matar. O mandamento é santo, '
+        'justo e bom, mas, sem a graça, mostra a '
+        'ferida sem curá-la. Paulo ensina a não '
+        'culpar a palavra de Deus pelo mal que ela '
+        'denuncia: o problema está no pecado que '
+        'habita o homem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 8,
+    inicio: 12,
+    fim: 13,
+    titulo: 'Viver segundo o Espírito',
+    texto:
+        'Quem foi alcançado pela graça já não é '
+        'devedor da carne, isto é, da vida fechada '
+        'em si mesma. Viver segundo a carne conduz à '
+        'morte; pelo Espírito, porém, fazemos morrer '
+        'as obras do pecado e recebemos vida. A '
+        'mortificação cristã não é ódio ao corpo, '
+        'criado bom por Deus, mas combate aos '
+        'desejos desordenados, para que o corpo '
+        'sirva ao amor e à santidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 8,
+    inicio: 28,
+    fim: 30,
+    titulo: 'Tudo coopera para o bem',
+    texto:
+        'Para os que amam a Deus, até as provações '
+        'podem cooperar para o bem, dentro do '
+        'desígnio de conformá-los à imagem do Filho. '
+        'Paulo fala de conhecimento, predestinação, '
+        'chamado, justificação e glorificação como '
+        'cadeia da graça, sem anular a liberdade '
+        'humana. A Igreja confessa que Deus quer a '
+        'salvação de todos e oferece os meios; cabe '
+        'ao homem acolher, perseverar e não resistir '
+        'ao Espírito.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 9,
+    inicio: 6,
+    fim: 11,
+    titulo: 'A palavra de Deus não falhou',
+    texto:
+        'Nem todos os descendentes de Israel são '
+        'Israel no sentido da promessa. Isaac e Jacó '
+        'mostram que a eleição divina não depende de '
+        'méritos prévios nem da ordem natural do '
+        'nascimento, mas do chamado gratuito de '
+        'Deus. Paulo não está a exaltar '
+        'arbitrariedade, e sim a afirmar que a '
+        'história da salvação nasce da iniciativa '
+        'divina. A graça precede sempre qualquer '
+        'resposta humana.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 9,
+    inicio: 12,
+    fim: 18,
+    titulo: 'Misericórdia que não se compra',
+    texto:
+        'Deus diz a Moisés que terá misericórdia de '
+        'quem tiver misericórdia. A salvação não '
+        'depende do querer ou do correr humano como '
+        'se fosse conquista, mas da compaixão '
+        'divina. O exemplo do faraó, endurecido na '
+        'própria obstinação, adverte contra resistir '
+        'à luz recebida. A tradição católica mantém '
+        'juntas a soberania da graça e a '
+        'responsabilidade pessoal: Deus não força o '
+        'coração que se fecha.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 9,
+    inicio: 19,
+    fim: 24,
+    titulo: 'O oleiro e o barro',
+    texto:
+        'À objeção de quem pergunta por que Deus '
+        'ainda reprova, Paulo responde com a imagem '
+        'do oleiro e do barro: a criatura não pode '
+        'exigir contas do Criador como um igual. '
+        'Deus suporta com paciência vasos de ira e '
+        'prepara vasos de misericórdia, chamando '
+        'judeus e pagãos. O mistério pede humildade '
+        'e adoração, não revolta; a paciência divina '
+        'é convite permanente à conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 10,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Cristo, fim da Lei',
+    texto:
+        'Paulo deseja de coração a salvação de '
+        'Israel e reconhece o seu zelo, mas um zelo '
+        'sem pleno conhecimento. Procurando '
+        'estabelecer a própria justiça, muitos não '
+        'se submeteram à justiça de Deus. Cristo é o '
+        'fim da Lei, no sentido de meta e '
+        'cumprimento, para justificar todo o que '
+        'crê. A fé não despreza as Escrituras de '
+        'Israel: reconhece nelas o caminho que '
+        'conduz ao Messias.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 10,
+    inicio: 18,
+    fim: 21,
+    titulo: 'Mãos estendidas a um povo rebelde',
+    texto:
+        'A mensagem foi anunciada e ouvida; Moisés e '
+        'Isaías já falavam de um povo que provocaria '
+        'Israel ao ciúme e de Deus encontrado por '
+        'quem não o procurava. Contudo, o Senhor '
+        'continua a estender as mãos a um povo '
+        'desobediente e contraditor. A imagem revela '
+        'paciência divina que não desiste. Recusar a '
+        'palavra é possível, mas nunca é Deus quem '
+        'primeiro fecha a porta da misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 11,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Um resto escolhido pela graça',
+    texto:
+        'Deus não rejeitou o seu povo. Como nos dias '
+        'de Elias, quando sete mil não dobraram o '
+        'joelho a Baal, também agora permanece um '
+        'resto escolhido pela graça. Se é pela '
+        'graça, já não é pelas obras, de outro modo '
+        'a graça deixaria de ser graça. Paulo, '
+        'israelita e apóstolo, é prova viva de que a '
+        'eleição continua e de que Deus guarda os '
+        'seus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 11,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Endurecimento e Escritura',
+    texto:
+        'Israel, no conjunto, não alcançou o que '
+        'procurava, enquanto os eleitos o alcançaram '
+        'e os demais foram endurecidos, como '
+        'anunciavam as Escrituras sobre olhos que '
+        'não veem e ouvidos que não ouvem. Paulo '
+        'cita textos severos para explicar um '
+        'mistério histórico, não para autorizar '
+        'desprezo pelos judeus. O endurecimento é '
+        'parcial e temporário no plano de Deus, que '
+        'continua a trabalhar pela salvação de '
+        'todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 14,
+    inicio: 24,
+    fim: 26,
+    titulo: 'Doxologia ao Deus sábio',
+    texto:
+        'A carta encerra-se, nesta forma do texto, '
+        'com louvor ao Deus que pode fortalecer os '
+        'fiéis segundo o Evangelho e o anúncio de '
+        'Jesus Cristo. O mistério outrora oculto foi '
+        'agora manifestado pelas Escrituras '
+        'proféticas e dado a conhecer a todas as '
+        'nações, para a obediência da fé. Ao único '
+        'Deus sábio seja glória por Jesus Cristo '
+        'para sempre: a teologia termina em adoração '
+        'e missão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 15,
+    inicio: 14,
+    fim: 21,
+    titulo: 'Ministério entre os pagãos',
+    texto:
+        'Paulo reconhece a bondade e o conhecimento '
+        'dos romanos, mas escreve com franqueza por '
+        'causa da graça recebida: ser ministro de '
+        'Cristo entre os pagãos, como sacerdote do '
+        'Evangelho, para que a oferta dos povos seja '
+        'agradável e santificada pelo Espírito. Ele '
+        'só se gloria do que Cristo fez por seu '
+        'intermédio e procura anunciar onde Cristo '
+        'ainda não foi nomeado, sem edificar sobre '
+        'fundamento alheio.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 15,
+    inicio: 22,
+    fim: 29,
+    titulo: 'Projetos de viagem e a coleta',
+    texto:
+        'Impedido muitas vezes de ir a Roma, Paulo '
+        'espera passar por ali a caminho da Espanha '
+        'e ser ajudado pelos irmãos na viagem. '
+        'Antes, porém, vai a Jerusalém levar a '
+        'coleta da Macedônia e da Acaia para os '
+        'pobres dentre os santos. A ajuda material '
+        'expressa comunhão espiritual: os pagãos, '
+        'que participaram dos bens espirituais de '
+        'Israel, servem também com bens temporais. A '
+        'caridade une igrejas distantes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 15,
+    inicio: 30,
+    fim: 33,
+    titulo: 'Pedir orações com insistência',
+    texto:
+        'Paulo suplica aos irmãos, por Jesus Cristo '
+        'e pelo amor do Espírito, que lutem com ele '
+        'em oração: para ser livre dos incrédulos na '
+        'Judeia, para que o serviço em Jerusalém '
+        'seja bem aceito e para chegar a Roma com '
+        'alegria, se for vontade de Deus. A oração '
+        'de intercessão não é formalidade; é combate '
+        'partilhado. O Deus da paz acompanha quem se '
+        'entrega à missão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ROM',
+    capitulo: 16,
+    inicio: 21,
+    fim: 24,
+    titulo: 'Saudações finais',
+    texto:
+        'Timóteo, Lúcio, Jasão e Sosípatro enviam '
+        'saudações, assim como Tércio, que escreveu '
+        'a carta, Gaio, hospedeiro de Paulo e de '
+        'toda a igreja, Erasto e Quarto. A lista de '
+        'nomes mostra uma Igreja feita de rostos '
+        'concretos, casas abertas, trabalho e '
+        'amizade. A graça de Jesus Cristo, invocada '
+        'no fim, não é fórmula vazia: é o dom que '
+        'sustenta cada pessoa e cada comunidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Apóstolo por Jesus Cristo',
+    texto:
+        'Paulo abre a carta afirmando que é apóstolo '
+        'não da parte de homens, mas por Jesus '
+        'Cristo e por Deus Pai, que o ressuscitou '
+        'dos mortos. Saúda as igrejas da Galácia com '
+        'graça e paz, lembrando que Cristo se '
+        'entregou pelos nossos pecados para nos '
+        'livrar do presente século mau, segundo a '
+        'vontade do Pai. A libertação cristã nasce '
+        'da cruz e conduz à glória de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 1,
+    inicio: 11,
+    fim: 17,
+    titulo: 'Evangelho recebido por revelação',
+    texto:
+        'O Evangelho anunciado por Paulo não é '
+        'invenção humana nem foi aprendido de '
+        'homens: ele o recebeu por revelação de '
+        'Jesus Cristo. Antes, perseguia a Igreja e '
+        'avançava no judaísmo; mas Deus, que o '
+        'separou desde o seio materno, chamou-o pela '
+        'graça e revelou-lhe o Filho para anunciá-lo '
+        'aos pagãos. A conversão de Paulo mostra que '
+        'a graça pode transformar até um perseguidor '
+        'em apóstolo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 1,
+    inicio: 18,
+    fim: 24,
+    titulo: 'Reconhecido pelas igrejas',
+    texto:
+        'Três anos depois, Paulo subiu a Jerusalém '
+        'para conhecer Cefas e viu também Tiago, '
+        'irmão do Senhor. Depois foi para a Síria e '
+        'a Cilícia, ainda desconhecido pessoalmente '
+        'das igrejas da Judeia, que apenas ouviam '
+        'dizer que o antigo perseguidor agora '
+        'anunciava a fé que outrora destruía. E '
+        'glorificavam a Deus por causa dele. A '
+        'verdadeira conversão torna-se testemunho '
+        'que edifica os outros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 2,
+    inicio: 1,
+    fim: 10,
+    titulo: 'Acordo em Jerusalém',
+    texto:
+        'Quatorze anos depois, Paulo voltou a '
+        'Jerusalém com Barnabé e Tito, expondo o '
+        'Evangelho que anuncia aos pagãos para não '
+        'correr em vão. Tito, grego, não foi '
+        'obrigado à circuncisão, apesar dos falsos '
+        'irmãos que queriam escravizar os fiéis. '
+        'Tiago, Cefas e João reconheceram a graça '
+        'dada a Paulo e deram-lhe a mão de comunhão, '
+        'pedindo apenas que se lembrasse dos pobres, '
+        'o que ele já fazia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 2,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Paulo corrige Cefas em Antioquia',
+    texto:
+        'Em Antioquia, Paulo resistiu a Cefas face a '
+        'face porque este, depois de comer com os '
+        'pagãos, afastou-se por medo dos '
+        'circuncidados, e outros judeus o imitaram '
+        'na dissimulação, até Barnabé. Paulo '
+        'defendeu publicamente a verdade do '
+        'Evangelho: ninguém deve impor aos pagãos um '
+        'jugo que os reduz a viver como judeus para '
+        'serem aceitos. A correção fraterna protege '
+        'a comunhão e a fé dos pequenos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 3,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Recebestes o Espírito pela fé',
+    texto:
+        'Paulo chama os gálatas de insensatos por se '
+        'deixarem fascinar depois de Cristo ter sido '
+        'apresentado crucificado diante dos seus '
+        'olhos. Pergunta se receberam o Espírito '
+        'pelas obras da Lei ou pela escuta da fé, e '
+        'se, tendo começado pelo Espírito, querem '
+        'agora terminar pela carne. Abraão creu em '
+        'Deus e isso lhe foi contado como justiça; '
+        'os que são da fé são filhos de Abraão e '
+        'abençoados com ele.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 3,
+    inicio: 10,
+    fim: 14,
+    titulo: 'Cristo resgatou-nos da maldição',
+    texto:
+        'Todos os que se apoiam nas obras da Lei '
+        'estão sob maldição, pois ninguém cumpre '
+        'tudo o que está escrito. A Escritura afirma '
+        'que o justo viverá pela fé, e a Lei não '
+        'procede da fé. Cristo resgatou-nos da '
+        'maldição da Lei fazendo-se maldição por nós '
+        'na cruz, para que a bênção de Abraão '
+        'chegasse aos pagãos e recebêssemos, pela '
+        'fé, a promessa do Espírito Santo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 3,
+    inicio: 15,
+    fim: 22,
+    titulo: 'A promessa é anterior à Lei',
+    texto:
+        'Mesmo um testamento humano confirmado não '
+        'pode ser anulado; assim, a Lei, vinda '
+        'séculos depois, não invalida a promessa '
+        'feita a Abraão e à sua descendência, que é '
+        'Cristo. A Lei foi acrescentada por causa '
+        'das transgressões, até que viesse a '
+        'descendência prometida, e serviu de '
+        'pedagogo. A Escritura encerrou tudo sob o '
+        'pecado para que a promessa fosse dada aos '
+        'que creem em Jesus Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Herdeiro ainda criança',
+    texto:
+        'Enquanto o herdeiro é criança, em nada '
+        'difere de um escravo, embora seja senhor de '
+        'tudo: está sob tutores e administradores '
+        'até ao tempo marcado pelo pai. Assim também '
+        'nós, antes de Cristo, éramos escravizados '
+        'pelos elementos do mundo. Paulo prepara a '
+        'grande notícia da filiação: a maturidade '
+        'cristã não é autonomia orgulhosa, mas '
+        'liberdade de filhos que já não vivem sob '
+        'tutela servil.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 4,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Não volteis à escravidão',
+    texto:
+        'Outrora, sem conhecer Deus, os gálatas '
+        'serviam deuses que não o são; agora, '
+        'conhecidos por Deus, como podem voltar a '
+        'elementos fracos e pobres, observando dias, '
+        'meses, tempos e anos como se a salvação '
+        'dependesse disso? Paulo teme ter trabalhado '
+        'em vão entre eles. O perigo não é celebrar '
+        'tempos litúrgicos, mas tratá-los como '
+        'obrigação que substitui Cristo e rouba a '
+        'liberdade dos filhos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 4,
+    inicio: 12,
+    fim: 20,
+    titulo: 'Zelo e dor de Paulo',
+    texto:
+        'Paulo pede que se tornem como ele, recorda '
+        'que o acolheram, apesar da sua fraqueza '
+        'corporal, como a um anjo de Deus, como ao '
+        'próprio Cristo, e teriam dado até os olhos '
+        'por ele. Agora pergunta se se tornou '
+        'inimigo por lhes dizer a verdade. Como mãe '
+        'em dores de parto, sofre até que Cristo '
+        'seja formado neles. O ministério apostólico '
+        'une verdade firme e ternura materna.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 4,
+    inicio: 21,
+    fim: 27,
+    titulo: 'Agar e Sara, escravidão e liberdade',
+    texto:
+        'Paulo lê a história de Abraão de forma '
+        'alegórica: Agar, a escrava, representa a '
+        'aliança do Sinai que gera para a '
+        'escravidão; Sara, a livre, representa a '
+        'Jerusalém do alto, mãe dos filhos da '
+        'promessa. Isaac nasceu segundo o Espírito, '
+        'não segundo a carne. A Igreja, como a '
+        'estéril que se alegra, gera filhos pela '
+        'palavra e pelos sacramentos, não pela força '
+        'humana.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 4,
+    inicio: 28,
+    fim: 31,
+    titulo: 'Filhos da livre',
+    texto:
+        'Como Isaac, os cristãos são filhos da '
+        'promessa, perseguidos outrora pelo filho da '
+        'escrava, como acontece ainda quando a '
+        'liberdade do Evangelho é combatida. A '
+        'Escritura manda expulsar a escrava e o seu '
+        'filho, porque não herdarão com o filho da '
+        'livre. Paulo conclui: não somos filhos da '
+        'escrava, mas da livre. A liberdade cristã '
+        'deve ser guardada sem voltar a jugos que '
+        'negam a graça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 5,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Quem vos impediu de obedecer?',
+    texto:
+        'Os gálatas corriam bem; quem os impediu de '
+        'obedecer à verdade? Um pouco de fermento '
+        'leveda toda a massa: uma doutrina que '
+        'mistura Cristo com exigências salvíficas '
+        'estranhas contamina a comunidade inteira. '
+        'Paulo confia que não pensarão de outro modo '
+        'e que quem os perturba sofrerá juízo. Se a '
+        'circuncisão fosse exigida, o escândalo da '
+        'cruz seria anulado; a cruz basta e não pode '
+        'ser domesticada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 5,
+    inicio: 26,
+    fim: 26,
+    titulo: 'Sem vanglória nem inveja',
+    texto:
+        'Não nos tornemos vangloriosos, provocando- '
+        'nos uns aos outros e invejando-nos '
+        'mutuamente. Depois de falar dos frutos do '
+        'Espírito, Paulo aponta vícios que destroem '
+        'a comunidade por dentro: buscar aplauso, '
+        'rivalizar e invejar. A vida no Espírito não '
+        'é só experiência interior; verifica-se na '
+        'humildade, na paz com os irmãos e na '
+        'alegria sincera pelo bem alheio. Quem anda '
+        'no Espírito não precisa competir por '
+        'glória.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 6,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Semear para o Espírito',
+    texto:
+        'Quem é instruído na palavra partilhe os '
+        'seus bens com quem o instrui. Deus não se '
+        'deixa escarnecer: o que o homem semear, '
+        'isso colherá. Quem semeia na carne colhe '
+        'corrupção; quem semeia no Espírito colhe '
+        'vida eterna. Não desanimemos de fazer o '
+        'bem, pois colheremos no tempo devido se não '
+        'desistirmos. Enquanto temos oportunidade, '
+        'façamos o bem a todos, especialmente aos da '
+        'família da fé.',
+  ),
+  ComentarioVersiculo(
+    livro: 'GAL',
+    capitulo: 6,
+    inicio: 11,
+    fim: 13,
+    titulo: 'Letras grandes, motivos pequenos',
+    texto:
+        'Paulo escreve de próprio punho, com letras '
+        'grandes, para sublinhar a urgência da '
+        'carta. Os que impõem a circuncisão querem '
+        'boa aparência na carne e evitar perseguição '
+        'por causa da cruz, mas nem eles guardam a '
+        'Lei inteira; desejam gloriar-se na carne '
+        'alheia. O texto desmascara a religiosidade '
+        'usada como prestígio e segurança. A fé '
+        'autêntica aceita a cruz em vez de fugir '
+        'dela.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Graça e paz aos santos',
+    texto:
+        'Paulo, apóstolo de Cristo Jesus pela '
+        'vontade de Deus, escreve aos santos e fiéis '
+        'em Cristo Jesus, desejando-lhes graça e paz '
+        'da parte de Deus Pai e do Senhor Jesus '
+        'Cristo. Chamar santos aos batizados não '
+        'significa que já sejam perfeitos, mas que '
+        'foram consagrados a Deus e chamados à '
+        'santidade. Toda a carta nasce desta '
+        'saudação: a vida cristã é dom recebido '
+        'antes de ser tarefa cumprida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 1,
+    inicio: 15,
+    fim: 19,
+    titulo: 'Oração por sabedoria e revelação',
+    texto:
+        'Ao ouvir da fé e do amor dos efésios, Paulo '
+        'não cessa de dar graças e pede que Deus '
+        'lhes conceda espírito de sabedoria e de '
+        'revelação, iluminando os olhos do coração. '
+        'Assim conhecerão a esperança do chamamento, '
+        'a riqueza da herança entre os santos e a '
+        'grandeza do poder de Deus para os que '
+        'creem. A fé amadurece quando a inteligência '
+        'é iluminada pela oração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 1,
+    inicio: 20,
+    fim: 23,
+    titulo: 'Cristo, cabeça da Igreja',
+    texto:
+        'O poder de Deus manifestou-se ao '
+        'ressuscitar Cristo e fazê-lo sentar à sua '
+        'direita nos céus, acima de todo principado, '
+        'autoridade, poder e domínio, nesta era e na '
+        'vindoura. Tudo foi posto sob os seus pés, e '
+        'ele foi dado como cabeça à Igreja, que é o '
+        'seu corpo, plenitude daquele que enche tudo '
+        'em todos. A Igreja vive da vida de Cristo e '
+        'não de si mesma.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 3,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Prisioneiro pelo mistério',
+    texto:
+        'Paulo apresenta-se prisioneiro de Cristo '
+        'Jesus por causa dos pagãos, a quem foi dada '
+        'a conhecer a dispensação da graça. O '
+        'mistério, outrora não manifestado como '
+        'agora, é que os pagãos são co-herdeiros, '
+        'membros do mesmo corpo e participantes da '
+        'promessa em Cristo pelo Evangelho. Paulo '
+        'tornou-se ministro deste Evangelho pelo dom '
+        'da graça, segundo a ação do poder de Deus, '
+        'apesar da sua pequenez.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 3,
+    inicio: 8,
+    fim: 13,
+    titulo: 'Anunciar as riquezas de Cristo',
+    texto:
+        'Ao menor de todos os santos foi dada a '
+        'graça de anunciar aos pagãos as insondáveis '
+        'riquezas de Cristo e esclarecer a '
+        'dispensação do mistério escondido em Deus, '
+        'criador de todas as coisas. Assim, pela '
+        'Igreja, a multiforme sabedoria de Deus '
+        'torna-se conhecida até das potências '
+        'celestes. Por isso Paulo pede que não '
+        'desanimem com as suas tribulações: elas são '
+        'glória para os fiéis e parte da missão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 4,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Dons segundo a medida de Cristo',
+    texto:
+        'A cada um foi dada a graça segundo a medida '
+        'do dom de Cristo. Ao subir ao alto, ele '
+        'levou cativo o cativeiro e deu dons aos '
+        'homens; o que subiu é o mesmo que desceu às '
+        'regiões inferiores da terra e subiu acima '
+        'de todos os céus para encher todas as '
+        'coisas. Os dons não são troféus pessoais, '
+        'mas participação na vitória de Cristo para '
+        'servir o corpo inteiro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 4,
+    inicio: 17,
+    fim: 24,
+    titulo: 'Despojar-se do homem velho',
+    texto:
+        'Paulo exorta a não viver como os pagãos, de '
+        'mente vazia, inteligência obscurecida e '
+        'coração endurecido, entregues à impureza. '
+        'Os cristãos, porém, aprenderam Cristo e '
+        'foram ensinados nele: devem despojar-se do '
+        'homem velho, corrompido por desejos '
+        'enganadores, renovar-se no espírito da '
+        'mente e revestir-se do homem novo, criado '
+        'segundo Deus em justiça e santidade '
+        'verdadeiras. A conversão muda pensamento, '
+        'desejos e conduta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 4,
+    inicio: 25,
+    fim: 32,
+    titulo: 'Palavra, ira e perdão',
+    texto:
+        'Deixando a mentira, cada um fale a verdade '
+        'ao próximo, pois somos membros uns dos '
+        'outros. Irai-vos, mas não pequeis; não se '
+        'ponha o sol sobre a vossa ira nem deis '
+        'lugar ao diabo. Quem furtava não furte '
+        'mais, mas trabalhe para partilhar com quem '
+        'precisa. Nenhuma palavra má saia da boca, '
+        'só a que edifica. Não entristeçais o '
+        'Espírito; sede bondosos, compassivos e '
+        'perdoai como Deus vos perdoou em Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 5,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Imitadores de Deus, filhos da luz',
+    texto:
+        'Sede imitadores de Deus, como filhos '
+        'amados, e andai no amor, como Cristo nos '
+        'amou e se entregou por nós em oferta e '
+        'sacrifício de suave odor. Impureza, '
+        'avareza, palavras torpes e gracejos '
+        'inconvenientes não convêm aos santos; em '
+        'vez disso, haja ação de graças. Nenhum '
+        'impuro ou avarento tem herança no Reino de '
+        'Cristo e de Deus. Não sejais, pois, '
+        'cúmplices de quem vive na desobediência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 5,
+    inicio: 15,
+    fim: 20,
+    titulo: 'Aproveitar bem o tempo',
+    texto:
+        'Vede cuidadosamente como andais, não como '
+        'insensatos, mas como sábios, aproveitando '
+        'bem o tempo, porque os dias são maus. Não '
+        'sejais imprudentes, mas procurai '
+        'compreender a vontade do Senhor. Não vos '
+        'embriagueis com vinho, no qual há '
+        'dissolução; enchei-vos do Espírito, falando '
+        'entre vós com salmos, hinos e cânticos '
+        'espirituais, cantando ao Senhor de coração '
+        'e dando graças sempre por tudo a Deus Pai, '
+        'em nome de Jesus Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 6,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Filhos e pais no Senhor',
+    texto:
+        'Filhos, obedecei a vossos pais no Senhor, '
+        'pois isso é justo; honra teu pai e tua mãe '
+        'é o primeiro mandamento com promessa, para '
+        'que te vá bem e tenhas longa vida sobre a '
+        'terra. E vós, pais, não irriteis os vossos '
+        'filhos, mas criai-os na disciplina e na '
+        'instrução do Senhor. A autoridade familiar '
+        'cristã é serviço paciente, e a obediência '
+        'dos filhos é caminho de liberdade, não '
+        'servilismo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 6,
+    inicio: 5,
+    fim: 9,
+    titulo: 'Servos e senhores diante de Deus',
+    texto:
+        'Servos, obedecei aos senhores terrenos com '
+        'temor e sinceridade de coração, como a '
+        'Cristo, não só quando sois vistos para '
+        'agradar aos homens, mas como servos de '
+        'Cristo fazendo de coração a vontade de '
+        'Deus. E vós, senhores, fazei o mesmo para '
+        'com eles, deixando as ameaças, sabendo que '
+        'o Senhor deles e vosso está nos céus e não '
+        'faz acepção de pessoas. Diante de Deus, '
+        'toda autoridade responde pelo amor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'EPH',
+    capitulo: 6,
+    inicio: 19,
+    fim: 24,
+    titulo: 'Oração pelo anúncio e bênção final',
+    texto:
+        'Paulo pede orações também por si, para que '
+        'lhe seja dada palavra ao abrir a boca, '
+        'anunciando com ousadia o mistério do '
+        'Evangelho, do qual é embaixador em cadeias. '
+        'Tíquico levará notícias para consolar os '
+        'corações. A carta termina desejando paz aos '
+        'irmãos, amor com fé da parte de Deus Pai e '
+        'do Senhor Jesus Cristo, e graça a todos os '
+        'que amam o Senhor com amor incorruptível.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Servos de Cristo e santos em Filipos',
+    texto:
+        'Paulo e Timóteo, servos de Cristo Jesus, '
+        'escrevem a todos os santos em Cristo Jesus '
+        'que estão em Filipos, com os bispos e '
+        'diáconos, desejando graça e paz da parte de '
+        'Deus Pai e do Senhor Jesus Cristo. A '
+        'saudação mostra uma Igreja ordenada e '
+        'familiar ao mesmo tempo: apóstolos que se '
+        'dizem servos, fiéis chamados santos e '
+        'ministros que servem a comunhão. A paz '
+        'cristã é dom, não apenas ausência de '
+        'conflito.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 1,
+    inicio: 12,
+    fim: 20,
+    titulo: 'As cadeias servem ao Evangelho',
+    texto:
+        'Paulo quer que os irmãos saibam que o que '
+        'lhe aconteceu contribuiu para o progresso '
+        'do Evangelho: as suas cadeias tornaram-se '
+        'conhecidas como cadeias por Cristo, e '
+        'muitos anunciam a palavra sem medo, uns por '
+        'rivalidade, outros por boa vontade. '
+        'Contanto que Cristo seja anunciado, ele '
+        'alegra-se e confia que, pela oração dos '
+        'filipenses e pelo Espírito, Cristo será '
+        'engrandecido no seu corpo, pela vida ou '
+        'pela morte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 1,
+    inicio: 27,
+    fim: 30,
+    titulo: 'Viver de modo digno do Evangelho',
+    texto:
+        'Paulo exorta a viver de maneira digna do '
+        'Evangelho de Cristo, firmes num só '
+        'espírito, lutando juntos pela fé, sem se '
+        'deixarem intimidar pelos adversários. Aos '
+        'filipenses foi concedido não só crer em '
+        'Cristo, mas também sofrer por ele, tendo o '
+        'mesmo combate que viram em Paulo. O '
+        'sofrimento por Cristo não é castigo nem '
+        'fracasso: é participação na sua cruz e '
+        'sinal de pertença ao Reino.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 2,
+    inicio: 17,
+    fim: 24,
+    titulo: 'Alegria no sacrifício e Timóteo',
+    texto:
+        'Mesmo se for derramado como libação sobre o '
+        'sacrifício e serviço da fé dos filipenses, '
+        'Paulo alegra-se e quer que eles também se '
+        'alegrem com ele. Espera enviar Timóteo em '
+        'breve, porque ninguém tem ânimo tão igual '
+        'ao seu nem cuida tão sinceramente dos '
+        'interesses deles; todos buscam os próprios '
+        'interesses, não os de Jesus Cristo. Timóteo '
+        'provou o seu valor servindo no Evangelho '
+        'como filho ao lado do pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 2,
+    inicio: 25,
+    fim: 30,
+    titulo: 'Epafrodito, irmão e companheiro',
+    texto:
+        'Paulo julgou necessário enviar Epafrodito, '
+        'irmão, cooperador e companheiro de lutas, '
+        'mensageiro dos filipenses e servidor das '
+        'suas necessidades. Ele tinha saudades de '
+        'todos e estava angustiado por saberem da '
+        'sua doença; de fato, esteve doente, perto '
+        'da morte, mas Deus teve misericórdia dele e '
+        'também de Paulo. Recebei-o com alegria e '
+        'honrai homens assim, que arriscaram a vida '
+        'pela obra de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 3,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Alegria no Senhor e falsas seguranças',
+    texto:
+        'Paulo manda alegrar-se no Senhor e adverte '
+        'contra os maus obreiros que mutilam a '
+        'carne. A verdadeira circuncisão somos nós, '
+        'que servimos a Deus no Espírito, gloriamo- '
+        'nos em Cristo Jesus e não confiamos na '
+        'carne. Se alguém pudesse confiar, seria '
+        'Paulo: circuncidado ao oitavo dia, '
+        'israelita, benjaminita, hebreu de hebreus, '
+        'fariseu quanto à Lei, perseguidor da Igreja '
+        'por zelo e irrepreensível quanto à justiça '
+        'legal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 3,
+    inicio: 15,
+    fim: 19,
+    titulo: 'Pensar como perfeitos, fugir dos inimigos da cruz',
+    texto:
+        'Quantos são perfeitos pensem assim; se em '
+        'algo pensais de outro modo, Deus vo-lo '
+        'revelará. Contudo, no ponto a que chegámos, '
+        'caminhemos na mesma direção. Paulo pede que '
+        'o imitem e observem os que andam segundo o '
+        'exemplo recebido, porque muitos andam como '
+        'inimigos da cruz de Cristo: o fim deles é a '
+        'perdição, o deus deles é o ventre, a glória '
+        'está na vergonha e só pensam nas coisas '
+        'terrenas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Firmes no Senhor e reconciliação',
+    texto:
+        'Paulo chama os filipenses irmãos amados e '
+        'saudosos, sua alegria e coroa, e pede que '
+        'permaneçam firmes no Senhor. Roga a Evódia '
+        'e a Síntique que pensem concordemente no '
+        'Senhor e pede ao fiel companheiro que as '
+        'ajude, pois lutaram com ele no Evangelho, '
+        'com Clemente e os demais cooperadores, '
+        'cujos nomes estão no livro da vida. A '
+        'unidade da Igreja pede esforço concreto de '
+        'reconciliação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 4,
+    inicio: 10,
+    fim: 10,
+    titulo: 'Alegria pela solicitude renovada',
+    texto:
+        'Paulo alegrou-se muito no Senhor porque os '
+        'filipenses renovaram a solicitude por ele; '
+        'já a tinham, mas faltava oportunidade. A '
+        'gratidão apostólica reconhece o cuidado dos '
+        'irmãos sem transformar a ajuda em '
+        'dependência servil. Na vida cristã, dar e '
+        'receber são gestos de comunhão: quem recebe '
+        'agradece a Deus e a quem partilha, e quem '
+        'dá participa da missão de quem anuncia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 4,
+    inicio: 14,
+    fim: 20,
+    titulo: 'Partilha que sobe como oferta',
+    texto:
+        'Os filipenses fizeram bem em tomar parte na '
+        'tribulação de Paulo. Desde o início do '
+        'Evangelho, nenhuma igreja partilhou com ele '
+        'em dar e receber, senão eles; até em '
+        'Tessalónica enviaram ajuda mais de uma vez. '
+        'Paulo não busca o dom, mas o fruto que '
+        'cresce na conta deles. Recebeu tudo por '
+        'Epafrodito, oferta de suave odor, '
+        'sacrifício aceitável a Deus, que suprirá '
+        'todas as necessidades segundo a sua riqueza '
+        'em Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHP',
+    capitulo: 4,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Saudações e graça final',
+    texto:
+        'Saudai todos os santos em Cristo Jesus. Os '
+        'irmãos que estão com Paulo saúdam-vos, e '
+        'especialmente os da casa de César. A graça '
+        'do Senhor Jesus Cristo seja com o vosso '
+        'espírito. A menção à casa de César mostra '
+        'que o Evangelho já alcançava lugares '
+        'inesperados, sem depender de poder ou '
+        'prestígio. A carta termina como começou: '
+        'com a graça, que sustenta a alegria e a '
+        'firmeza dos fiéis.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 1,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Fé, amor e esperança em Colossos',
+    texto:
+        'Paulo, apóstolo de Cristo Jesus pela '
+        'vontade de Deus, e Timóteo escrevem aos '
+        'santos e fiéis irmãos em Cristo em '
+        'Colossos, desejando graça e paz. Dão graças '
+        'a Deus ao ouvir da fé em Cristo e do amor '
+        'por todos os santos, por causa da esperança '
+        'reservada nos céus, conhecida pela palavra '
+        'da verdade do Evangelho, que frutifica e '
+        'cresce em todo o mundo. Epafras, fiel '
+        'ministro, deu-lhes a conhecer o amor dos '
+        'colossenses no Espírito.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 1,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Reconciliados para permanecer firmes',
+    texto:
+        'Outrora estranhos e inimigos pelo '
+        'pensamento e pelas más obras, os '
+        'colossenses foram agora reconciliados no '
+        'corpo da carne de Cristo, pela sua morte, '
+        'para serem apresentados santos, sem mancha '
+        'e irrepreensíveis diante dele. Isto, se '
+        'permanecerem fundados e firmes na fé, sem '
+        'se afastarem da esperança do Evangelho '
+        'ouvido e anunciado a toda a criatura '
+        'debaixo do céu, do qual Paulo se tornou '
+        'ministro. A reconciliação pede '
+        'perseverança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Combate por corações consolados',
+    texto:
+        'Paulo quer que saibam quanto combate por '
+        'eles, pelos de Laodiceia e por quantos não '
+        'viram o seu rosto, para que os corações '
+        'sejam consolados, unidos em amor e '
+        'enriquecidos de plena inteligência, '
+        'conhecendo o mistério de Deus, Cristo, em '
+        'quem estão escondidos todos os tesouros da '
+        'sabedoria e do conhecimento. Adverte para '
+        'ninguém os enganar com palavras persuasivas '
+        'e alegra-se ao ver a ordem e a firmeza da '
+        'fé deles.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 2,
+    inicio: 16,
+    fim: 19,
+    titulo: 'Sombras e realidade em Cristo',
+    texto:
+        'Ninguém vos julgue por comida, bebida, '
+        'festas, luas novas ou sábados, que são '
+        'sombra das coisas futuras; a realidade, '
+        'porém, é Cristo. Ninguém vos prive do '
+        'prêmio com humildade afetada e culto de '
+        'anjos, inchado pela mente carnal e sem se '
+        'apegar à Cabeça, da qual todo o corpo, '
+        'nutrido e unido pelas juntas, cresce com o '
+        'crescimento de Deus. A devoção verdadeira '
+        'mantém-nos unidos a Cristo e ao corpo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 2,
+    inicio: 20,
+    fim: 23,
+    titulo: 'Mortos para os rudimentos do mundo',
+    texto:
+        'Se morrestes com Cristo para os rudimentos '
+        'do mundo, por que vos sujeitais a '
+        'prescrições como não toques, não proves, '
+        'não manuseies, referentes a coisas '
+        'destinadas a perecer pelo uso, segundo '
+        'mandamentos e doutrinas de homens? Tais '
+        'práticas têm aparência de sabedoria, com '
+        'culto voluntário, humildade e rigor '
+        'corporal, mas não têm valor contra a '
+        'sensualidade. A ascese cristã serve ao amor '
+        'e à liberdade, não ao orgulho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 3,
+    inicio: 22,
+    fim: 25,
+    titulo: 'Trabalhar como para o Senhor',
+    texto:
+        'Servos, obedecei em tudo aos senhores '
+        'terrenos, não só quando sois vistos para '
+        'agradar aos homens, mas com simplicidade de '
+        'coração, temendo ao Senhor. Tudo o que '
+        'fizerdes, fazei-o de coração, como para o '
+        'Senhor e não para homens, sabendo que dele '
+        'recebereis a herança como recompensa; servi '
+        'a Cristo, o Senhor. Quem faz injustiça '
+        'receberá o que fez, sem acepção de pessoas. '
+        'O trabalho humilde ganha dignidade eterna.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 4,
+    inicio: 1,
+    fim: 1,
+    titulo: 'Justiça e equidade dos senhores',
+    texto:
+        'Senhores, dai aos servos o que é justo e '
+        'equitativo, sabendo que também vós tendes '
+        'um Senhor nos céus. Este único versículo '
+        'coloca um limite claro a todo poder humano: '
+        'quem manda responde diante de Deus e deve '
+        'tratar os subordinados com justiça, não '
+        'como instrumentos. A fé cristã não legitima '
+        'abuso; pelo contrário, reconhece em cada '
+        'pessoa uma dignidade que nenhum cargo pode '
+        'apagar nem comprar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 4,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Mensageiros e cooperadores',
+    texto:
+        'Tíquico, irmão amado, fiel ministro e '
+        'conservo no Senhor, contará tudo a respeito '
+        'de Paulo, enviado para consolar os '
+        'corações; com ele vai Onésimo, irmão fiel e '
+        'amado. Aristarco, Marcos e Jesus, chamado '
+        'Justo, enviam saudações; são da circuncisão '
+        'e cooperadores no Reino de Deus, consolação '
+        'para Paulo. Epafras, servo de Cristo, '
+        'saúda-vos e combate sempre em orações para '
+        'que permaneçais perfeitos e plenamente '
+        'convictos da vontade de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'COL',
+    capitulo: 4,
+    inicio: 13,
+    fim: 18,
+    titulo: 'Saudações, carta lida e assinatura',
+    texto:
+        'Paulo testemunha o grande zelo de Epafras '
+        'pelos colossenses, pelos de Laodiceia e '
+        'pelos de Hierápolis. Lucas, médico amado, e '
+        'Demas saúdam os irmãos. Saudai os de '
+        'Laodiceia, Ninfa e a igreja em sua casa; '
+        'lida esta carta, fazei que também seja lida '
+        'em Laodiceia e lede a de lá. Dizei a '
+        'Arquipo que atenda ao ministério recebido '
+        'no Senhor. Paulo assina de próprio punho e '
+        'pede que se lembrem das suas cadeias.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 1,
+    inicio: 1,
+    fim: 1,
+    titulo: 'Graça e paz',
+    texto:
+        'A saudação coloca a comunidade em Deus Pai '
+        'e no Senhor Jesus Cristo: a Igreja não é '
+        'um grupo humano qualquer, mas vive da '
+        'comunhão com o Pai pelo Filho. Graça e paz '
+        'resumem o dom recebido na fé: a graça que '
+        'salva e renova, e a paz que reconcilia o '
+        'coração com Deus e com os irmãos. Quem '
+        'acolhe essa palavra aprende a começar tudo '
+        'a partir do dom, não do próprio mérito.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 2,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Anúncio sem bajulação',
+    texto:
+        'Paulo recorda que o anúncio do Evangelho '
+        'não foi em vão, mesmo depois dos '
+        'sofrimentos em Filipos e em meio a '
+        'oposição. A Palavra confiada por Deus não '
+        'se prega para agradar aos homens, nem com '
+        'bajulação, ganância ou busca de glória. O '
+        'ministro do Evangelho serve à verdade com '
+        'coração provado por Deus, sabendo que a '
+        'autoridade apostólica existe para '
+        'edificar, não para se impor ou lucrar.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 2,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Como mãe e como pai',
+    texto:
+        'A ternura de mãe que cuida dos filhos e a '
+        'firmeza de pai que exorta descrevem o '
+        'cuidado pastoral de Paulo. Ele partilhou '
+        'não só o Evangelho, mas a própria vida, '
+        'trabalhando para não ser peso a ninguém. '
+        'Assim a Igreja aprende que anunciar Cristo '
+        'exige presença, sacrifício e exemplo '
+        'santo, justo e irrepreensível, para que '
+        'cada fiel caminhe de modo digno de Deus, '
+        'que chama ao seu Reino e à sua glória.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 2,
+    inicio: 14,
+    fim: 20,
+    titulo: 'Sofrer com as Igrejas',
+    texto:
+        'Os tessalonicenses sofreram dos próprios '
+        'concidadãos, como as Igrejas da Judeia '
+        'sofreram, unindo-se assim ao caminho de '
+        'Cristo e dos profetas perseguidos. Paulo '
+        'lamenta a separação e as tentativas '
+        'frustradas de voltar, mas chama a '
+        'comunidade de esperança, alegria e coroa '
+        'de glória diante do Senhor. A provação não '
+        'apaga o fruto da fé: quem permanece fiel '
+        'torna-se motivo de ação de graças e de '
+        'esperança na vinda de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 3,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Fortalecer na aflição',
+    texto:
+        'Preocupado com a fé dos tessalonicenses, '
+        'Paulo envia Timóteo para fortalecê-los e '
+        'animá-los, para que ninguém vacile nas '
+        'aflições. O sofrimento por Cristo não é '
+        'sinal de abandono, pois o próprio caminho '
+        'do discípulo passa pela cruz. A Igreja '
+        'cuida dos que estão provados, visita, '
+        'consola e sustenta, para que o tentador '
+        'não torne vão o trabalho da evangelização '
+        'nem apague a fé recebida.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 3,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Alegria pela fé firme',
+    texto:
+        'As boas notícias trazidas por Timóteo, de '
+        'fé e amor perseverantes, consolam Paulo no '
+        'meio das suas tribulações. A firmeza dos '
+        'irmãos reanima quem os evangelizou, '
+        'mostrando a comunhão profunda que une a '
+        'Igreja. Por isso ele agradece a Deus e '
+        'reza noite e dia para revê-los e completar '
+        'o que ainda falta à fé deles. A vida '
+        'cristã cresce sempre: ninguém se basta, e '
+        'a oração mútua sustenta o caminho.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 4,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Santidade e pureza',
+    texto:
+        'Paulo exorta a progredir na vida recebida '
+        'do Senhor: a vontade de Deus é a '
+        'santificação. Isso inclui fugir da '
+        'impureza e tratar o corpo com honra e '
+        'santidade, sem se deixar levar pelas '
+        'paixões desordenadas nem prejudicar o '
+        'irmão. A sexualidade, dom de Deus, pede '
+        'pureza e respeito pela dignidade da '
+        'pessoa. Quem despreza esse chamado não '
+        'despreza um homem, mas a Deus, que dá o '
+        'seu Espírito Santo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 4,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Trabalho e bom testemunho',
+    texto:
+        'Deus chamou-nos não para a impureza, mas '
+        'para a santidade, e o amor fraterno deve '
+        'crescer cada vez mais. Paulo pede uma vida '
+        'serena, ocupada com o próprio trabalho e '
+        'sem depender dos outros, para dar bom '
+        'testemunho diante dos de fora. A caridade '
+        'cristã não é ociosidade nem curiosidade '
+        'sobre a vida alheia: é labor honesto, '
+        'discrição e serviço, que tornam a fé '
+        'visível e respeitável aos olhos de todos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 5,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Paz e paciência na comunidade',
+    texto:
+        'A comunidade deve reconhecer e estimar os '
+        'que trabalham por ela e a presidem no '
+        'Senhor, vivendo em paz uns com os outros. '
+        'Paulo pede corrigir os desordenados, '
+        'animar os tímidos, amparar os fracos e ser '
+        'paciente com todos, sem retribuir mal com '
+        'mal. A vida eclesial combina autoridade '
+        'servidora e caridade paciente: busca '
+        'sempre o bem do outro, mesmo quando é '
+        'preciso admoestar, porque a meta é a '
+        'edificação de todos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TH',
+    capitulo: 5,
+    inicio: 25,
+    fim: 28,
+    titulo: 'Oração e bênção final',
+    texto:
+        'O pedido de oração pelos apóstolos, a '
+        'saudação fraterna e a leitura da carta a '
+        'todos os irmãos mostram uma Igreja unida '
+        'na oração e na Palavra partilhada. Ninguém '
+        'guarda a fé só para si: a carta é lida em '
+        'comunidade, e a saudação expressa a '
+        'caridade que liga os fiéis. A bênção '
+        'final, a graça de nosso Senhor Jesus '
+        'Cristo, sela tudo: é dela que a comunidade '
+        'vive e persevera.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TH',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Igreja em Deus Pai',
+    texto:
+        'Também nesta carta a Igreja é saudada como '
+        'estando em Deus Pai e no Senhor Jesus '
+        'Cristo, fonte da graça e da paz. A '
+        'identidade cristã nasce dessa pertença: '
+        'não somos definidos pelas tribulações que '
+        'sofremos, mas pela comunhão com Deus. '
+        'Graça e paz, dons do Pai pelo Filho, '
+        'sustentam a comunidade provada e recordam '
+        'que toda a vida da Igreja começa e termina '
+        'como dom recebido.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TH',
+    capitulo: 3,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Oração pela Palavra',
+    texto:
+        'Paulo pede orações para que a Palavra do '
+        'Senhor se propague e seja glorificada, e '
+        'para ser livrado dos homens maus, pois nem '
+        'todos têm fé. Contudo, o Senhor é fiel: '
+        'ele fortalece e guarda do Maligno. A '
+        'confiança na fidelidade de Deus sustenta a '
+        'perseverança, e o desejo final é que o '
+        'Senhor dirija os corações para o amor de '
+        'Deus e a paciência de Cristo, nas '
+        'provações de cada dia.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TH',
+    capitulo: 3,
+    inicio: 14,
+    fim: 18,
+    titulo: 'Correção com caridade',
+    texto:
+        'Quem desobedece à instrução da carta deve '
+        'ser notado e evitado, para que se '
+        'envergonhe e se corrija, mas nunca tratado '
+        'como inimigo: deve ser admoestado como '
+        'irmão. A disciplina na Igreja tem fim '
+        'medicinal, a conversão e o retorno à '
+        'comunhão, não a humilhação. Paulo deseja a '
+        'paz do Senhor em todo tempo e de todo '
+        'modo, assina de próprio punho e abençoa a '
+        'todos com a graça de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Guardar a sã doutrina',
+    texto:
+        'Paulo, apóstolo por mandamento de Deus '
+        'Salvador e de Cristo Jesus, nossa '
+        'esperança, confia a Timóteo a missão de '
+        'permanecer em Éfeso e impedir o ensino de '
+        'doutrinas estranhas, fábulas e genealogias '
+        'sem fim. Tais discussões geram contendas, '
+        'não a economia da fé. O fim do mandamento '
+        'é a caridade que nasce de coração puro, '
+        'boa consciência e fé sincera: a verdadeira '
+        'doutrina conduz ao amor, não à vaidade.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 1,
+    inicio: 6,
+    fim: 11,
+    titulo: 'A Lei e o Evangelho',
+    texto:
+        'Alguns desviaram-se para discursos vãos, '
+        'querendo ser mestres da Lei sem '
+        'compreender o que afirmam. A Lei é boa '
+        'quando usada legitimamente, pois não foi '
+        'feita para o justo, mas para os que vivem '
+        'contra a sã doutrina. O Evangelho da '
+        'glória do Deus bendito, confiado a Paulo, '
+        'é a medida de todo ensino. A Igreja guarda '
+        'esse depósito e discerne o que conduz à '
+        'vida e o que apenas alimenta disputas.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 1,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Combater o bom combate',
+    texto:
+        'Timóteo recebe a recomendação de combater '
+        'o bom combate, guardando a fé e a boa '
+        'consciência, segundo as profecias feitas a '
+        'seu respeito. Alguns, rejeitando a boa '
+        'consciência, naufragaram na fé, como '
+        'Himeneu e Alexandre, entregues a Satanás '
+        'para aprenderem a não blasfemar. A '
+        'correção severa visa a salvação: a Igreja '
+        'não abandona o pecador, mas também não '
+        'finge que o erro grave é inofensivo para a '
+        'fé.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 2,
+    inicio: 8,
+    fim: 15,
+    titulo: 'Oração e modéstia',
+    texto:
+        'Paulo quer que os homens orem em todo '
+        'lugar, levantando mãos puras, sem ira nem '
+        'contenda, e que as mulheres se adornem com '
+        'modéstia, pudor e boas obras, mais do que '
+        'com luxo. As orientações sobre o ensino e '
+        'a autoridade refletem a ordem da '
+        'comunidade do seu tempo, ligadas à criação '
+        'e à queda. A salvação é anunciada na '
+        'perseverança na fé, no amor, na santidade '
+        'e na modéstia, dons que todos devem '
+        'cultivar.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 3,
+    inicio: 1,
+    fim: 7,
+    titulo: 'O bispo, servidor irrepreensível',
+    texto:
+        'Quem aspira ao episcopado deseja uma obra '
+        'nobre, mas o bispo deve ser '
+        'irrepreensível, sóbrio, prudente, '
+        'hospitaleiro, apto a ensinar, não violento '
+        'nem avarento, governando bem a própria '
+        'casa. Quem não sabe cuidar da família, '
+        'como cuidará da Igreja de Deus? O '
+        'ministério exige maturidade provada e bom '
+        'testemunho até dos de fora, para não cair '
+        'em descrédito. A autoridade na Igreja é '
+        'serviço, vigilância e exemplo de vida.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 3,
+    inicio: 8,
+    fim: 13,
+    titulo: 'Diáconos dignos de confiança',
+    texto:
+        'Os diáconos devem ser dignos, sinceros, '
+        'sem duplicidade, não dados ao vinho nem a '
+        'lucros desonestos, guardando o mistério da '
+        'fé com consciência pura. Antes de servir, '
+        'sejam provados; suas esposas sejam dignas, '
+        'não maldizentes, sóbrias e fiéis em tudo. '
+        'Quem serve bem adquire boa posição e '
+        'grande confiança na fé em Cristo Jesus. O '
+        'diaconato mostra que, na Igreja, servir à '
+        'mesa e à Palavra exige santidade de vida.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 4,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Apostasia e sã doutrina',
+    texto:
+        'O Espírito anuncia que, nos últimos '
+        'tempos, alguns apostatarão da fé, seguindo '
+        'espíritos enganadores e doutrinas de '
+        'demônios, com consciência cauterizada. '
+        'Proibirão o casamento e alimentos que Deus '
+        'criou para serem recebidos com ação de '
+        'graças. Tudo o que Deus criou é bom, e '
+        'nada deve ser rejeitado se recebido com '
+        'gratidão, pois é santificado pela Palavra '
+        'de Deus e pela oração. Timóteo, expondo '
+        'isso, será bom ministro de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 4,
+    inicio: 7,
+    fim: 11,
+    titulo: 'Exercitar-se na piedade',
+    texto:
+        'Paulo manda rejeitar fábulas profanas e '
+        'exercitar-se na piedade: o exercício '
+        'corporal vale pouco, mas a piedade é útil '
+        'para tudo, com promessa para a vida '
+        'presente e futura. Esta palavra é digna de '
+        'crédito: esperamos no Deus vivo, Salvador '
+        'de todos os homens, especialmente dos '
+        'fiéis. Por isso Timóteo deve ordenar e '
+        'ensinar essas coisas, formando a '
+        'comunidade na esperança que não decepciona '
+        'e na vida segundo Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 5,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Cuidar da família e das viúvas',
+    texto:
+        'Timóteo deve tratar os idosos como pais, '
+        'os jovens como irmãos, as idosas como mães '
+        'e as jovens como irmãs, com toda a pureza. '
+        'As viúvas verdadeiramente desamparadas '
+        'devem ser honradas e socorridas, mas os '
+        'filhos e netos têm o dever de cuidar '
+        'primeiro dos seus. Quem não provê aos da '
+        'própria casa negou a fé. A caridade da '
+        'Igreja começa na família e ampara quem não '
+        'tem ninguém.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 5,
+    inicio: 9,
+    fim: 16,
+    titulo: 'Viúvas a serviço da Igreja',
+    texto:
+        'A viúva inscrita para o serviço deve ter '
+        'pelo menos sessenta anos, ter sido fiel no '
+        'matrimônio e ser conhecida pelas boas '
+        'obras: criou filhos, hospedou, lavou os '
+        'pés dos santos, socorreu os aflitos. As '
+        'mais jovens são orientadas a casar, ter '
+        'filhos e governar a casa, evitando '
+        'ociosidade e mexericos. A Igreja socorre '
+        'as viúvas verdadeiras, sem se '
+        'sobrecarregar, para que a caridade seja '
+        'ordenada, justa e realmente eficaz.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 5,
+    inicio: 23,
+    fim: 25,
+    titulo: 'Saúde e juízo das obras',
+    texto:
+        'O conselho de usar um pouco de vinho por '
+        'causa do estômago mostra o cuidado humano '
+        'de Paulo com a saúde de Timóteo: a '
+        'santidade não despreza o corpo. Em '
+        'seguida, ele lembra que os pecados de '
+        'alguns são evidentes antes do juízo, e os '
+        'de outros só depois se manifestam; do '
+        'mesmo modo, as boas obras são evidentes, e '
+        'as que não são não ficarão ocultas. Deus '
+        'vê o que os homens não veem.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 6,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Servos, mestres e contentamento',
+    texto:
+        'Os servos devem honrar os senhores, para '
+        'que o nome de Deus e a doutrina não sejam '
+        'blasfemados, e servir ainda melhor aos '
+        'senhores crentes, como irmãos amados. Quem '
+        'ensina diferente e não se conforma às '
+        'palavras sãs de nosso Senhor Jesus Cristo '
+        'é orgulhoso, nada sabe e adoece em '
+        'contendas, imaginando que a piedade é '
+        'fonte de lucro. A fé verdadeira gera '
+        'respeito, serviço fiel e desapego, nunca '
+        'comércio da religião.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 6,
+    inicio: 13,
+    fim: 16,
+    titulo: 'O Rei dos reis',
+    texto:
+        'Diante de Deus, que dá vida a tudo, e de '
+        'Cristo Jesus, que deu bom testemunho '
+        'diante de Pôncio Pilatos, Timóteo é '
+        'exortado a guardar o mandamento sem mancha '
+        'até a manifestação do Senhor. No tempo '
+        'próprio, Deus a mostrará: o bendito e '
+        'único Soberano, Rei dos reis e Senhor dos '
+        'senhores, imortal, que habita em luz '
+        'inacessível. A honra e o poder eterno '
+        'pertencem a ele, e a nossa esperança '
+        'repousa nele.',
+  ),
+  ComentarioVersiculo(
+    livro: '1TI',
+    capitulo: 6,
+    inicio: 20,
+    fim: 21,
+    titulo: 'Guardar o depósito',
+    texto:
+        'A exortação final resume a missão de '
+        'Timóteo: guardar o depósito da fé, '
+        'evitando conversas vãs e as contradições '
+        'da chamada falsa ciência, que fez alguns '
+        'se desviarem da fé. A Igreja transmite '
+        'fielmente o que recebeu dos apóstolos, sem '
+        'acrescentar nem retirar, e discerne o que '
+        'se apresenta como saber mas afasta de '
+        'Cristo. A graça acompanha a comunidade: é '
+        'ela que guarda o coração e mantém firme a '
+        'profissão da fé.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Fé herdada e sincera',
+    texto:
+        'Paulo, apóstolo segundo a promessa da vida '
+        'em Cristo Jesus, escreve ao amado filho '
+        'Timóteo com graça, misericórdia e paz. Ele '
+        'agradece a Deus, servido com consciência '
+        'pura, lembrando Timóteo noite e dia em '
+        'oração e desejando revê-lo para se encher '
+        'de alegria. A fé sincera que habitou '
+        'primeiro na avó Lóide e na mãe Eunice vive '
+        'também nele: a fé transmite-se na família, '
+        'pelo testemunho e pelo amor.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 1,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Fidelidade na prisão',
+    texto:
+        'Paulo lamenta que os da Ásia o '
+        'abandonaram, entre eles Fígelo e '
+        'Hermógenes, mas bendiz a casa de '
+        'Onesíforo, que muitas vezes o confortou e '
+        'não se envergonhou das suas cadeias, '
+        'procurando-o diligentemente em Roma. A '
+        'fidelidade nos dias maus revela o amor '
+        'verdadeiro. Paulo pede que o Senhor '
+        'conceda misericórdia a Onesíforo naquele '
+        'Dia, pois seus serviços em Éfeso são bem '
+        'conhecidos. Quem ampara o preso por Cristo '
+        'serve ao próprio Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 2,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Soldado, atleta e lavrador',
+    texto:
+        'Timóteo deve fortificar-se na graça em '
+        'Cristo Jesus e transmitir a homens fiéis o '
+        'que ouviu de Paulo diante de muitas '
+        'testemunhas, para que também ensinem '
+        'outros: assim a fé se perpetua. Como bom '
+        'soldado, deve suportar sofrimentos sem se '
+        'embaraçar nos negócios desta vida; como '
+        'atleta, competir segundo as regras; como '
+        'lavrador, trabalhar antes de colher. O '
+        'Senhor dará entendimento em tudo a quem '
+        'serve com perseverança e disciplina.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 2,
+    inicio: 14,
+    fim: 21,
+    titulo: 'Obreiro aprovado',
+    texto:
+        'Timóteo deve recordar essas coisas e '
+        'evitar contendas de palavras, que só '
+        'arruínam os ouvintes. Deve apresentar-se a '
+        'Deus como obreiro aprovado, que não tem de '
+        'que se envergonhar e maneja bem a palavra '
+        'da verdade, fugindo de conversas profanas. '
+        'Quem se purifica torna-se vaso de honra, '
+        'santificado e útil ao Senhor, preparado '
+        'para toda boa obra. A santidade pessoal e '
+        'a fidelidade à verdade caminham juntas no '
+        'ministério.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 3,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Tempos difíceis',
+    texto:
+        'Nos últimos dias virão tempos difíceis: '
+        'homens egoístas, avarentos, orgulhosos, '
+        'blasfemos, desobedientes aos pais, '
+        'ingratos, sem amor, caluniadores, amantes '
+        'dos prazeres mais do que de Deus, com '
+        'aparência de piedade mas negando o seu '
+        'poder. Paulo manda afastar-se deles, pois '
+        'enganam pessoas fracas e nunca chegam ao '
+        'conhecimento da verdade. A descrição '
+        'alerta a Igreja a discernir a piedade '
+        'verdadeira da religiosidade vazia, que usa '
+        'Deus sem se converter.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 3,
+    inicio: 8,
+    fim: 13,
+    titulo: 'Perseguição e perseverança',
+    texto:
+        'Como Janes e Jambres resistiram a Moisés, '
+        'assim homens de mente corrupta resistem à '
+        'verdade, mas a sua insensatez ficará '
+        'manifesta. Timóteo, porém, seguiu de perto '
+        'o ensino, a conduta, a fé, a paciência e '
+        'os sofrimentos de Paulo em Antioquia, '
+        'Icônio e Listra, dos quais o Senhor o '
+        'livrou. Todos os que querem viver '
+        'piedosamente em Cristo serão perseguidos, '
+        'enquanto os maus irão de mal a pior, '
+        'enganando e sendo enganados.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 4,
+    inicio: 9,
+    fim: 15,
+    titulo: 'Solidão e abandono',
+    texto:
+        'Paulo pede que Timóteo venha depressa, '
+        'pois Demas o abandonou por amor a este '
+        'mundo, e outros partiram em missão; só '
+        'Lucas está com ele. Pede que traga Marcos, '
+        'útil para o ministério, e também a capa, '
+        'os livros e os pergaminhos deixados em '
+        'Trôade. Alexandre, o latoeiro, causou-lhe '
+        'muitos males e resistiu às suas palavras: '
+        'Timóteo deve guardar-se dele. O apóstolo '
+        'preso mostra necessidades humanas, amizade '
+        'fiel e prudência diante do mal.',
+  ),
+  ComentarioVersiculo(
+    livro: '2TI',
+    capitulo: 4,
+    inicio: 16,
+    fim: 22,
+    titulo: 'O Senhor esteve comigo',
+    texto:
+        'Na primeira defesa ninguém assistiu Paulo; '
+        'todos o abandonaram, mas ele pede que isso '
+        'não lhes seja imputado. O Senhor esteve ao '
+        'seu lado, fortaleceu-o para que a pregação '
+        'se cumprisse e livrou-o da boca do leão. '
+        'Ele confia que o Senhor o livrará de toda '
+        'obra má e o guardará para o seu Reino '
+        'celestial. As saudações finais e o desejo '
+        'de que o Senhor esteja com o espírito de '
+        'Timóteo encerram a carta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 1,
+    inicio: 1,
+    fim: 4,
+    titulo: 'A esperança da vida eterna',
+    texto:
+        'Paulo apresenta-se como servo de Deus e '
+        'apóstolo de Jesus Cristo, para a fé dos '
+        'eleitos e o conhecimento da verdade '
+        'segundo a piedade, na esperança da vida '
+        'eterna prometida pelo Deus que não mente, '
+        'antes dos tempos eternos. No tempo '
+        'próprio, ele manifestou a sua Palavra na '
+        'pregação confiada a Paulo. Tito é chamado '
+        'filho verdadeiro na fé comum e saudado com '
+        'graça e paz de Deus Pai e de Cristo '
+        'Salvador.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 1,
+    inicio: 10,
+    fim: 16,
+    titulo: 'Repreender os enganadores',
+    texto:
+        'Há muitos insubordinados, faladores vãos e '
+        'enganadores, sobretudo os da circuncisão, '
+        'que perturbam famílias inteiras ensinando '
+        'o que não convém por lucro vergonhoso. '
+        'Tito deve repreendê-los severamente, para '
+        'que sejam sãos na fé e não deem ouvido a '
+        'fábulas judaicas nem a mandamentos de '
+        'homens que se afastam da verdade. Para os '
+        'puros tudo é puro; os que professam '
+        'conhecer Deus mas o negam com as obras são '
+        'reprovados para toda boa obra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Ensino para cada idade',
+    texto:
+        'Tito deve falar o que convém à sã '
+        'doutrina: os idosos sejam sóbrios, dignos, '
+        'prudentes e sãos na fé, no amor e na '
+        'paciência; as idosas, reverentes, não '
+        'caluniadoras nem escravas do vinho, '
+        'mestras do bem, ensinando as jovens a amar '
+        'maridos e filhos, serem prudentes, puras, '
+        'cuidadosas do lar e submissas, para que a '
+        'Palavra de Deus não seja blasfemada. A fé '
+        'forma cada idade e cada estado de vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 2,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Exemplo e fidelidade no trabalho',
+    texto:
+        'Os jovens devem ser prudentes em tudo, e '
+        'Tito deve apresentar-se como modelo de '
+        'boas obras, com ensino íntegro, dignidade '
+        'e palavra sã e irrepreensível, para que o '
+        'adversário se envergonhe. Os servos sejam '
+        'submissos, agradáveis, não contradizentes '
+        'nem desonestos, mostrando perfeita '
+        'fidelidade, para adornarem em tudo a '
+        'doutrina de Deus nosso Salvador. O '
+        'testemunho coerente, no ensino e no '
+        'trabalho, é a melhor defesa da fé diante '
+        'do mundo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 2,
+    inicio: 15,
+    fim: 15,
+    titulo: 'Autoridade para exortar',
+    texto:
+        'Tito deve falar, exortar e repreender com '
+        'toda a autoridade, sem deixar que ninguém '
+        'o despreze. O ministério pastoral inclui '
+        'anunciar a verdade com firmeza e corrigir '
+        'o erro, não por orgulho, mas pelo bem das '
+        'almas e pela integridade da doutrina. Quem '
+        'foi enviado a cuidar da comunidade não '
+        'deve calar-se por medo nem agir com '
+        'dureza: a autoridade cristã serve à '
+        'verdade e à caridade, e merece ser '
+        'respeitada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 3,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Obediência e mansidão',
+    texto:
+        'Os fiéis devem estar sujeitos aos '
+        'governantes e autoridades, obedecer, estar '
+        'prontos para toda boa obra, não difamar '
+        'ninguém, evitar contendas, ser amáveis e '
+        'mostrar mansidão para com todos. A vida '
+        'cristã não se fecha no templo: manifesta- '
+        'se na cidadania responsável, na palavra '
+        'que não fere e na disposição para o bem '
+        'comum. A mansidão não é fraqueza, mas '
+        'força dominada pela caridade, que vence o '
+        'mal sem se tornar mal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'TIT',
+    capitulo: 3,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Saudações e boas obras',
+    texto:
+        'Paulo anuncia o envio de Ártemas ou '
+        'Tíquico e pede que Tito venha a Nicópolis, '
+        'onde passará o inverno, ajudando Zenas e '
+        'Apolo na viagem para que nada lhes falte. '
+        'Os fiéis devem aprender a aplicar-se às '
+        'boas obras para as necessidades urgentes, '
+        'a fim de não serem infrutíferos. As '
+        'saudações dos que estão com Paulo e o '
+        'desejo de graça para todos encerram a '
+        'carta: a fé verdadeira frutifica em '
+        'caridade concreta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHM',
+    capitulo: 1,
+    inicio: 1,
+    fim: 3,
+    titulo: 'A Igreja na casa',
+    texto:
+        'Paulo, prisioneiro de Cristo Jesus, e '
+        'Timóteo escrevem a Filêmon, amado '
+        'cooperador, à amada Áfia, a Arquipo, '
+        'companheiro de lutas, e à Igreja que está '
+        'em sua casa. A fé dos primeiros cristãos '
+        'vivia também no lar, onde a comunidade se '
+        'reunia para orar e partilhar. A saudação '
+        'de graça e paz de Deus Pai e do Senhor '
+        'Jesus Cristo coloca o pedido que virá sob '
+        'a luz da comunhão fraterna.',
+  ),
+  ComentarioVersiculo(
+    livro: 'PHM',
+    capitulo: 1,
+    inicio: 22,
+    fim: 25,
+    titulo: 'Esperança de visita',
+    texto:
+        'Paulo pede que Filêmon lhe prepare '
+        'hospedagem, pois espera, pelas orações '
+        'deles, ser-lhes restituído. As saudações '
+        'de Epafras, prisioneiro com ele em Cristo '
+        'Jesus, e dos cooperadores Marcos, '
+        'Aristarco, Demas e Lucas mostram a rede de '
+        'amizades que sustenta o apóstolo na '
+        'prisão. A bênção final, a graça de nosso '
+        'Senhor Jesus Cristo com o vosso espírito, '
+        'sela a carta: a reconciliação pedida nasce '
+        'e vive dessa graça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 1,
+    inicio: 1,
+    fim: 1,
+    titulo: 'Servo de Deus e do Senhor Jesus',
+    texto:
+        'Tiago apresenta-se não por prestígio '
+        'familiar, mas como servo de Deus e do '
+        'Senhor Jesus Cristo. A carta dirige-se às '
+        'doze tribos dispersas, imagem do povo de '
+        'Deus peregrino no mundo. Desde a saudação, '
+        'a identidade cristã aparece como pertença e '
+        'missão: quem foi alcançado pela graça vive '
+        'enviado, sem perder a raiz da promessa '
+        'feita a Israel.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 1,
+    inicio: 9,
+    fim: 12,
+    titulo: 'O pobre exaltado e o rico passageiro',
+    texto:
+        'O irmão pobre é convidado a gloriar-se na '
+        'dignidade recebida de Deus, enquanto o rico '
+        'deve reconhecer a fragilidade das posses, '
+        'semelhantes à flor que murcha ao sol. A fé '
+        'corrige a medida do mundo: o valor da '
+        'pessoa não está no acúmulo, mas na vida '
+        'nova. Quem persevera na provação recebe a '
+        'coroa prometida aos que amam o Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 1,
+    inicio: 13,
+    fim: 15,
+    titulo: 'A tentação nasce do desejo desordenado',
+    texto:
+        'Ninguém deve atribuir a Deus a própria '
+        'tentação, pois o Senhor não seduz para o '
+        'mal. O desejo desordenado atrai, concebe o '
+        'pecado e, amadurecido, gera a morte '
+        'espiritual. A tradição católica distingue '
+        'sentir a tentação e consentir nela: a graça '
+        'fortalece a liberdade para resistir, buscar '
+        'os sacramentos e cortar as ocasiões que '
+        'alimentam a queda.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 1,
+    inicio: 16,
+    fim: 18,
+    titulo: 'O Pai das luzes e a palavra da verdade',
+    texto:
+        'Todo dom bom desce do Pai das luzes, '
+        'imutável em sua fidelidade, ao contrário '
+        'das sombras passageiras. Por sua vontade, '
+        'ele nos gerou pela palavra da verdade, para '
+        'sermos primícias de suas criaturas. A vida '
+        'cristã é, portanto, nascimento novo: '
+        'acolher a Palavra, deixar-se regenerar pela '
+        'graça e frutificar como sinal da criação '
+        'renovada em Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 2,
+    inicio: 10,
+    fim: 13,
+    titulo: 'A lei da liberdade e a misericórdia',
+    texto:
+        'Quem tropeça num mandamento descobre que a '
+        'lei de Deus forma um todo, porque o mesmo '
+        'Senhor ordena não matar e não adulterar. '
+        'Falar e agir pela lei da liberdade '
+        'significa viver a caridade que resume os '
+        'mandamentos. O juízo sem misericórdia '
+        'aguarda quem não usou de misericórdia; '
+        'esta, porém, triunfa sobre o juízo em quem '
+        'ama concretamente.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 3,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Mestres, freio e leme',
+    texto:
+        'Nem todos devem assumir o ensino, pois quem '
+        'ensina será julgado com maior rigor e todos '
+        'tropeçamos de muitos modos. Como o freio '
+        'guia o cavalo e o leme dirige o navio, a '
+        'língua, pequena, orienta toda a vida. '
+        'Dominar a palavra é obra da graça e do '
+        'exame de consciência: falar com verdade, '
+        'prudência e caridade edifica a comunidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 3,
+    inicio: 6,
+    fim: 9,
+    titulo: 'A língua como fogo',
+    texto:
+        'A língua pode tornar-se fogo que contamina '
+        'o corpo inteiro e incendeia o curso da '
+        'existência, quando se entrega à mentira, à '
+        'maledicência e ao orgulho. Nenhum esforço '
+        'humano sozinho a domestica plenamente; é '
+        'preciso purificação do coração. Com a mesma '
+        'boca bendizemos o Senhor e amaldiçoamos '
+        'pessoas feitas à semelhança de Deus: essa '
+        'contradição deve ser vencida pela '
+        'conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 3,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Da mesma fonte não saem dois sabores',
+    texto:
+        'Bênção e maldição não devem sair da mesma '
+        'boca, como uma fonte não jorra água doce e '
+        'amarga, nem a figueira produz azeitonas. '
+        'Tiago denuncia a incoerência entre fé '
+        'professada e vida praticada. O cristão é '
+        'chamado à unidade interior: coração '
+        'renovado, palavras limpas e obras boas, '
+        'para que o testemunho não desminta o '
+        'Evangelho anunciado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Guerras, desejos e oração mal pedida',
+    texto:
+        'As lutas e discórdias nascem dos desejos '
+        'desordenados que combatem dentro de nós. '
+        'Cobiçar e não alcançar pode levar até a '
+        'matar, ao menos no coração e na reputação '
+        'do irmão. Também a oração fica vazia quando '
+        'pede apenas para gastar nos prazeres. Pedir '
+        'bem é buscar primeiro o Reino, com coração '
+        'purificado, confiança filial e disposição '
+        'para a vontade de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 4,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Amizade do mundo e graça aos humildes',
+    texto:
+        'Chamar de adultério a amizade com o mundo '
+        'revela a aliança exclusiva que Deus quer '
+        'com seu povo. Não se trata de desprezar a '
+        'criação, mas de recusar o espírito de '
+        'egoísmo, vaidade e injustiça contrário ao '
+        'Evangelho. Deus resiste aos soberbos e dá '
+        'graça aos humildes: a humildade abre espaço '
+        'para o Espírito que habita em nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 4,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Resistir ao diabo e aproximar-se de Deus',
+    texto:
+        'Submeter-se a Deus é o primeiro passo para '
+        'resistir ao diabo, que então foge. '
+        'Aproximar-se do Senhor purifica mãos e '
+        'coração, sobretudo de quem vive dividido '
+        'entre dois senhores. O luto pelo pecado, '
+        'longe de ser desespero, é contrição que '
+        'conduz à misericórdia. Humilhar-se diante '
+        'de Deus não rebaixa: ele exalta quem '
+        'reconhece a própria pobreza e confia na '
+        'graça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 4,
+    inicio: 11,
+    fim: 12,
+    titulo: 'Não julgar o irmão',
+    texto:
+        'Falar mal do irmão e julgá-lo é colocar-se '
+        'acima da lei e usurpar o lugar do único '
+        'Legislador e Juiz, que pode salvar e '
+        'perder. A correção fraterna continua '
+        'necessária, mas nasce da caridade, não da '
+        'condenação. Quem somos nós para julgar o '
+        'próximo? A consciência deve começar por si, '
+        'deixando a Deus o juízo definitivo sobre '
+        'cada pessoa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 4,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Planos humanos diante da vontade de Deus',
+    texto:
+        'Planejar viagens, negócios e lucros sem '
+        'contar com Deus revela soberba, porque a '
+        'vida é vapor que aparece e logo se dissipa. '
+        'O cristão planeja com responsabilidade, mas '
+        'diz no coração: se o Senhor quiser. '
+        'Gabar-se do amanhã é pecado; e conhecer o '
+        'bem que se deve fazer e omiti-lo também é '
+        'pecado, pois a caridade pede ação concreta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 5,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Ai dos ricos injustos',
+    texto:
+        'Tiago anuncia choro aos ricos que '
+        'acumularam tesouros nos últimos dias, '
+        'enquanto a riqueza apodrece, as roupas são '
+        'roídas e o ouro enferruja como testemunho '
+        'contra eles. A Escritura não condena '
+        'possuir, mas idolatrar e reter com '
+        'injustiça. Os bens são dom para partilhar; '
+        'guardados só para si, tornam-se acusação '
+        'diante de Deus e fogo para o coração '
+        'endurecido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 5,
+    inicio: 4,
+    fim: 6,
+    titulo: 'O salário retido clama ao céu',
+    texto:
+        'O salário não pago aos trabalhadores clama, '
+        'e o grito dos ceifadores chegou aos ouvidos '
+        'do Senhor dos exércitos. Viver em luxo à '
+        'custa dos pobres engorda o coração para o '
+        'dia da matança, imagem do juízo. Condenar e '
+        'matar o justo, que não resiste, mostra a '
+        'violência dos poderosos. A doutrina social '
+        'da Igreja defende o salário justo como '
+        'exigência de justiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JAS',
+    capitulo: 5,
+    inicio: 12,
+    fim: 12,
+    titulo: 'O sim seja sim',
+    texto:
+        'Acima de tudo, Tiago pede que não se jure '
+        'pelo céu, pela terra ou por qualquer outra '
+        'coisa: o sim seja sim e o não seja não. '
+        'Jesus ensina a mesma simplicidade, para que '
+        'a palavra do discípulo baste sem '
+        'juramentos. A veracidade constante protege '
+        'a comunidade da manipulação e manifesta um '
+        'coração íntegro diante de Deus e dos '
+        'irmãos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Eleitos peregrinos da dispersão',
+    texto:
+        'Pedro escreve aos eleitos que vivem como '
+        'estrangeiros dispersos, escolhidos segundo '
+        'a presciência de Deus Pai, santificados '
+        'pelo Espírito para obedecer a Jesus Cristo '
+        'e ser aspergidos com seu sangue. A saudação '
+        'é profundamente trinitária e batismal. '
+        'Graça e paz em abundância sustentam quem '
+        'vive a fé em terra estranha, sem deixar de '
+        'pertencer ao povo de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 1,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Os profetas e o Espírito de Cristo',
+    texto:
+        'Os profetas investigaram a salvação '
+        'anunciada, movidos pelo Espírito de Cristo, '
+        'que indicava os sofrimentos do Messias e as '
+        'glórias seguintes. Serviam não a si mesmos, '
+        'mas às gerações futuras, e até os anjos '
+        'desejam contemplar esse mistério. A Igreja '
+        'lê o Antigo Testamento à luz de Cristo: '
+        'promessa e cumprimento formam uma só '
+        'história da salvação conduzida por Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 1,
+    inicio: 13,
+    fim: 16,
+    titulo: 'Esperança firme e vida santa',
+    texto:
+        'Cingir os rins da mente significa estar '
+        'prontos, sóbrios e firmes na esperança da '
+        'graça revelada em Jesus Cristo. Como filhos '
+        'obedientes, os cristãos não se conformam '
+        'aos desejos da antiga ignorância, mas '
+        'buscam ser santos em todo o procedimento, '
+        'porque santo é Aquele que os chamou. A '
+        'santidade não é perfeccionismo: é '
+        'participação na vida de Deus pela graça.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 1,
+    inicio: 17,
+    fim: 21,
+    titulo: 'Resgatados pelo sangue do Cordeiro',
+    texto:
+        'Invocar Deus como Pai, que julga '
+        'imparcialmente segundo as obras, pede viver '
+        'com temor reverente durante a peregrinação. '
+        'O resgate não veio de prata ou ouro, mas do '
+        'sangue precioso de Cristo, Cordeiro sem '
+        'defeito, conhecido antes da fundação do '
+        'mundo. Por ele cremos em Deus, que o '
+        'ressuscitou e glorificou; assim nossa fé e '
+        'esperança estão em Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 1,
+    inicio: 22,
+    fim: 25,
+    titulo: 'Amor fraterno e Palavra que permanece',
+    texto:
+        'Purificados pela obediência à verdade, os '
+        'fiéis são chamados ao amor fraterno sincero '
+        'e fervoroso, pois renasceram de semente '
+        'incorruptível, a Palavra viva de Deus. Toda '
+        'carne é como erva que seca e cuja flor cai, '
+        'mas a Palavra do Senhor permanece '
+        'eternamente. Essa Palavra é o Evangelho '
+        'anunciado, que gera vida nova e sustenta a '
+        'caridade entre os irmãos.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 2,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Leite espiritual para crescer',
+    texto:
+        'Deixar malícia, engano, hipocrisia, inveja '
+        'e maledicência é condição para desejar, '
+        'como crianças recém-nascidas, o leite '
+        'espiritual puro que faz crescer para a '
+        'salvação. Quem provou que o Senhor é bom '
+        'não se alimenta de venenos que dividem a '
+        'comunidade. A Palavra, a oração e os '
+        'sacramentos nutrem a vida nova recebida no '
+        'Batismo até a maturidade em Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 2,
+    inicio: 11,
+    fim: 12,
+    titulo: 'Peregrinos de conduta exemplar',
+    texto:
+        'Como estrangeiros e peregrinos, os cristãos '
+        'devem abster-se das paixões carnais que '
+        'combatem contra a alma e manter conduta '
+        'exemplar entre os que não creem. Mesmo '
+        'caluniados como malfeitores, suas boas '
+        'obras podem levar outros a glorificar a '
+        'Deus no dia da visitação. O testemunho '
+        'silencioso e coerente, unido à palavra '
+        'oportuna, é caminho de evangelização e de '
+        'santidade cotidiana.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 2,
+    inicio: 13,
+    fim: 15,
+    titulo: 'Submissão e prática do bem',
+    texto:
+        'Por causa do Senhor, Pedro pede submissão '
+        'às instituições humanas, ao rei e aos '
+        'governadores enviados para punir o mal e '
+        'louvar o bem. Fazer o bem cala a ignorância '
+        'dos insensatos e manifesta liberdade '
+        'verdadeira. A obediência cristã nunca '
+        'obriga a pecar: quando a autoridade manda '
+        'contra Deus, prevalece a consciência '
+        'formada pela fé, com respeito e sem '
+        'violência.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 2,
+    inicio: 16,
+    fim: 17,
+    titulo: 'Livres como servos de Deus',
+    texto:
+        'Viver como livres não é usar a liberdade '
+        'como pretexto para o mal, mas como servos '
+        'de Deus. Daí nascem atitudes concretas: '
+        'honrar a todos, amar os irmãos, temer a '
+        'Deus e honrar o rei. A liberdade cristã é '
+        'dom e responsabilidade; liberta do pecado '
+        'para servir na caridade, reconhecer a '
+        'dignidade de cada pessoa e construir o bem '
+        'comum.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 2,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Sofrimento injusto suportado por Deus',
+    texto:
+        'Pedro dirige-se aos servos, pedindo '
+        'submissão respeitosa mesmo a senhores '
+        'difíceis, sem aprovar a injustiça deles. '
+        'Suportar tristeza sofrendo injustamente, '
+        'por consciência diante de Deus, é graça; já '
+        'sofrer por faltas próprias não tem mérito. '
+        'A paciência cristã não canoniza o abuso, '
+        'mas confia que Deus vê, julga com justiça e '
+        'transforma a fidelidade provada em '
+        'testemunho de Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 3,
+    inicio: 1,
+    fim: 4,
+    titulo: 'A beleza do coração escondido',
+    texto:
+        'As esposas são convidadas a uma conduta '
+        'casta e respeitosa capaz de ganhar, sem '
+        'muitas palavras, maridos que não obedecem à '
+        'Palavra. O adorno verdadeiro não está em '
+        'penteados, ouro ou vestes, mas na pessoa '
+        'interior do coração, com espírito manso e '
+        'tranquilo, precioso diante de Deus. Lido em '
+        'seu contexto, o texto exalta a dignidade e '
+        'a força evangelizadora da mulher.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 3,
+    inicio: 5,
+    fim: 7,
+    titulo: 'Sara, os maridos e a oração comum',
+    texto:
+        'As santas mulheres de outrora esperavam em '
+        'Deus e se adornavam com essa atitude '
+        'interior, como Sara em relação a Abraão. '
+        'Aos maridos, Pedro ordena viver com '
+        'compreensão, honrando a esposa como '
+        'coerdeira da graça da vida, para que as '
+        'orações não sejam impedidas. O matrimônio '
+        'cristão é comunhão de iguais em dignidade, '
+        'sustentada por respeito, ternura e oração '
+        'partilhada.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 3,
+    inicio: 8,
+    fim: 9,
+    titulo: 'Unidade, compaixão e bênção',
+    texto:
+        'Todos devem ter o mesmo sentimento, '
+        'compaixão, amor fraterno, misericórdia e '
+        'humildade, sem retribuir mal com mal nem '
+        'insulto com insulto, mas abençoando. Para '
+        'isso fomos chamados: herdar a bênção. A '
+        'comunidade cristã vence a lógica da '
+        'vingança pela mansidão de Cristo, '
+        'perdoando, intercedendo pelos que ofendem e '
+        'deixando a Deus o juízo e a restauração das '
+        'relações feridas.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 3,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Amar a vida e buscar a paz',
+    texto:
+        'Quem quer amar a vida e ver dias bons '
+        'refreie a língua do mal e os lábios do '
+        'engano, afaste-se do mal, faça o bem e '
+        'busque a paz com empenho. Os olhos do '
+        'Senhor estão sobre os justos e seus ouvidos '
+        'atentos à oração; seu rosto, porém, '
+        'volta-se contra os que praticam o mal. '
+        'Santidade une palavra, ação e oração '
+        'perseverante.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Armados com o pensamento de Cristo',
+    texto:
+        'Cristo sofreu na carne, e quem sofre assim '
+        'rompe com o pecado para viver o tempo '
+        'restante segundo a vontade de Deus, não os '
+        'desejos humanos. O passado já basta para '
+        'excessos, idolatrias e desordens que '
+        'espantam quem ainda vive nelas. A conversão '
+        'batismal pede nova mentalidade: sobriedade, '
+        'domínio de si e fidelidade mesmo quando o '
+        'ambiente pressiona em sentido contrário.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 4,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Estranhados pelo mundo, julgados por Deus',
+    texto:
+        'Os antigos companheiros estranham que os '
+        'cristãos não corram mais aos mesmos '
+        'excessos e por isso os difamam. Mas '
+        'prestarão contas Àquele que está pronto '
+        'para julgar vivos e mortos. O Evangelho foi '
+        'anunciado também aos mortos, para que, '
+        'julgados na carne como os homens, vivam '
+        'segundo Deus no Espírito. A Igreja confia '
+        'os defuntos à misericórdia e reza por eles.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 4,
+    inicio: 12,
+    fim: 14,
+    titulo: 'A prova de fogo e a alegria',
+    texto:
+        'A prova ardente não deve causar estranheza, '
+        'como se algo insólito acontecesse. '
+        'Alegrai-vos por participar dos sofrimentos '
+        'de Cristo, para também exultar na revelação '
+        'de sua glória. Insultados pelo nome de '
+        'Cristo, sois bem-aventurados, porque o '
+        'Espírito da glória e de Deus repousa sobre '
+        'vós. A perseguição fiel não separa de '
+        'Cristo; une mais profundamente ao seu '
+        'mistério pascal.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 4,
+    inicio: 15,
+    fim: 16,
+    titulo: 'Sofrer como cristão, sem vergonha',
+    texto:
+        'Ninguém sofra como homicida, ladrão, '
+        'malfeitor ou intrometido na vida alheia. '
+        'Mas, se sofre como cristão, não se '
+        'envergonhe; glorifique a Deus por esse '
+        'nome. Pedro distingue a cruz assumida por '
+        'fidelidade das consequências dos próprios '
+        'pecados. O nome cristão é honra e '
+        'responsabilidade: pede conduta limpa, '
+        'coragem serena e testemunho que não busca '
+        'provocação nem foge da verdade.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 4,
+    inicio: 17,
+    fim: 19,
+    titulo: 'O juízo começa pela casa de Deus',
+    texto:
+        'Chegou o tempo de o juízo começar pela casa '
+        'de Deus; se começa por nós, qual será o fim '
+        'dos que desobedecem ao Evangelho? Se o '
+        'justo mal se salva, onde aparecerão o ímpio '
+        'e o pecador? Quem sofre segundo a vontade '
+        'de Deus entregue a alma ao Criador fiel, '
+        'praticando o bem. A provação purifica a '
+        'Igreja e chama à conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 5,
+    inicio: 8,
+    fim: 9,
+    titulo: 'Vigiar contra o leão que ruge',
+    texto:
+        'Sede sóbrios e vigiai: o diabo, vosso '
+        'adversário, anda ao redor como leão que '
+        'ruge, buscando a quem devorar. Resisti-lhe '
+        'firmes na fé, sabendo que os mesmos '
+        'sofrimentos atingem os irmãos espalhados '
+        'pelo mundo. A vigilância cristã une oração, '
+        'sacramentos, fuga das ocasiões de pecado e '
+        'solidariedade eclesial; ninguém luta '
+        'sozinho contra o mal nem deve subestimar '
+        'suas astúcias.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 5,
+    inicio: 10,
+    fim: 11,
+    titulo: 'O Deus de toda a graça restaura',
+    texto:
+        'Depois de sofrerdes um pouco, o Deus de '
+        'toda a graça, que vos chamou à sua glória '
+        'eterna em Cristo, vos restaurará, '
+        'confirmará, fortalecerá e firmará. A ele '
+        'pertencem o poder e a glória para sempre. A '
+        'esperança cristã não nega a dor, mas sabe '
+        'que ela não tem a última palavra: a graça '
+        'sustenta agora e conduz à glória '
+        'definitiva.',
+  ),
+  ComentarioVersiculo(
+    livro: '1PE',
+    capitulo: 5,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Silvano, Babilônia e o beijo da caridade',
+    texto:
+        'Pedro escreve brevemente por meio de '
+        'Silvano, irmão fiel, exortando e '
+        'testemunhando que esta é a verdadeira graça '
+        'de Deus, na qual se deve permanecer firme. '
+        'A comunidade eleita em Babilônia e Marcos, '
+        'seu filho, enviam saudações. O beijo da '
+        'caridade e a paz a todos os que estão em '
+        'Cristo encerram a carta com comunhão, afeto '
+        'e esperança partilhada.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Fé igualmente preciosa',
+    texto:
+        'Simão Pedro, servo e apóstolo de Jesus '
+        'Cristo, escreve aos que alcançaram fé '
+        'igualmente preciosa pela justiça de nosso '
+        'Deus e Salvador Jesus Cristo. Graça e paz '
+        'sejam multiplicadas no conhecimento de Deus '
+        'e de Jesus, nosso Senhor. A fé não é '
+        'privilégio de poucos nem opinião privada: é '
+        'dom recebido na Igreja, que cresce pelo '
+        'conhecimento amoroso do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 1,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Lembrar antes de partir',
+    texto:
+        'Pedro quer sempre lembrar essas verdades, '
+        'mesmo a quem já as conhece e está firme na '
+        'verdade presente. Enquanto estiver nesta '
+        'tenda, isto é, no corpo, despertará os '
+        'fiéis com advertências, sabendo que em '
+        'breve deixará a tenda, como o Senhor lhe '
+        'revelou. Esforça-se para que, depois de sua '
+        'partida, possam recordar tudo: a Tradição '
+        'apostólica guarda a memória viva da fé.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Falsos mestres e heresias de perdição',
+    texto:
+        'Como houve falsos profetas no povo, haverá '
+        'falsos mestres que introduzirão heresias de '
+        'perdição, negando o Senhor que os resgatou, '
+        'e atrairão muitos à libertinagem, difamando '
+        'o caminho da verdade. Por ganância, '
+        'explorarão com palavras fingidas. A Igreja '
+        'discerne doutrinas pelo depósito da fé, '
+        'pela comunhão apostólica e pelos frutos; o '
+        'juízo de Deus não dorme diante do engano.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Anjos, Noé e Sodoma',
+    texto:
+        'Deus não poupou anjos que pecaram, nem o '
+        'mundo antigo, mas guardou Noé, pregador da '
+        'justiça, com outros sete, ao trazer o '
+        'dilúvio sobre os ímpios. Também condenou '
+        'Sodoma e Gomorra à destruição, reduzindo-as '
+        'a cinzas como exemplo aos que viveriam '
+        'impiamente. A história bíblica adverte e '
+        'consola: o Senhor julga o mal e sabe '
+        'preservar os que lhe são fiéis.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 7,
+    fim: 9,
+    titulo: 'Ló resgatado e o Senhor que sabe livrar',
+    texto:
+        'Deus resgatou Ló, justo afligido pela '
+        'conduta libertina dos ímpios, pois sua alma '
+        'justa era atormentada ao ver e ouvir obras '
+        'iníquas. O Senhor sabe livrar da provação '
+        'os piedosos e reservar os injustos para o '
+        'castigo no dia do juízo. A providência não '
+        'abandona quem resiste ao ambiente corrupto; '
+        'a perseverança silenciosa também é '
+        'testemunho diante de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Arrogância contra as autoridades',
+    texto:
+        'Especialmente severa é a sorte dos que '
+        'seguem a carne em desejos impuros e '
+        'desprezam a autoridade: atrevidos e '
+        'arrogantes, não temem blasfemar das '
+        'glórias, enquanto anjos, maiores em força, '
+        'não pronunciam juízo blasfemo contra elas '
+        'diante do Senhor. Como animais irracionais, '
+        'falam do que ignoram e perecerão em sua '
+        'corrupção. A humildade reconhece limites e '
+        'respeita o mistério de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 13,
+    fim: 14,
+    titulo: 'Manchas no banquete, olhos de adultério',
+    texto:
+        'Receberão o salário da injustiça os que têm '
+        'prazer em deleitar-se em pleno dia: manchas '
+        'e vergonhas, banqueteando-se em seus '
+        'enganos. Têm olhos cheios de adultério, '
+        'insaciáveis de pecado, seduzem almas '
+        'instáveis e exercitam o coração na '
+        'ganância, filhos de maldição. O texto '
+        'denuncia mestres que transformam a '
+        'comunidade em ocasião de prazer e lucro, '
+        'ferindo os mais frágeis.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 15,
+    fim: 16,
+    titulo: 'O caminho de Balaão',
+    texto:
+        'Abandonando o caminho reto, seguiram o '
+        'caminho de Balaão, filho de Beor, que amou '
+        'o salário da injustiça. Foi repreendido por '
+        'sua transgressão: uma jumenta muda, falando '
+        'com voz humana, conteve a loucura do '
+        'profeta. Deus pode servir-se até do '
+        'improvável para deter quem vende a verdade. '
+        'O amor ao dinheiro cega o discernimento e '
+        'desvia ministros e fiéis da retidão.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Fontes sem água e falsa liberdade',
+    texto:
+        'São fontes sem água e nuvens levadas pela '
+        'tempestade, para quem está reservada a '
+        'escuridão das trevas. Falando palavras '
+        'arrogantes e vazias, seduzem pelos desejos '
+        'da carne quem mal escapou do erro. Prometem '
+        'liberdade, mas são escravos da corrupção, '
+        'pois cada um é escravo daquilo que o '
+        'venceu. A verdadeira liberdade cristã não é '
+        'licenciosidade: é libertação do pecado para '
+        'amar.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 2,
+    inicio: 20,
+    fim: 22,
+    titulo: 'Voltar ao vômito e à lama',
+    texto:
+        'Se, depois de escapar das corrupções do '
+        'mundo pelo conhecimento do Senhor e '
+        'Salvador Jesus Cristo, alguém volta a '
+        'enredar-se e é vencido, seu último estado '
+        'torna-se pior que o primeiro. Melhor seria '
+        'não ter conhecido o caminho da justiça do '
+        'que, conhecendo-o, apartar-se do santo '
+        'mandamento. Os provérbios do cão e da porca '
+        'ilustram a gravidade da recaída obstinada.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 3,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Recordar profetas e apóstolos',
+    texto:
+        'Esta já é a segunda carta, escrita para '
+        'despertar, por lembrança, o entendimento '
+        'sincero dos amados. Devem recordar as '
+        'palavras dos santos profetas e o mandamento '
+        'do Senhor e Salvador transmitido pelos '
+        'apóstolos. A fé católica vive dessa '
+        'memória: Escritura e Tradição apostólica, '
+        'guardadas na Igreja, protegem contra '
+        'novidades que rompem a comunhão e esvaziam '
+        'a esperança da vinda do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 3,
+    inicio: 3,
+    fim: 4,
+    titulo: 'Zombadores nos últimos dias',
+    texto:
+        'Nos últimos dias virão zombadores, andando '
+        'segundo seus desejos e perguntando onde '
+        'está a promessa da vinda, pois desde que os '
+        'pais dormiram tudo continua como desde o '
+        'princípio da criação. A zombaria nasce do '
+        'desejo de viver sem juízo nem conversão. A '
+        'Igreja, porém, mantém a vigilância: a '
+        'demora aparente de Deus é paciência que '
+        'chama ao arrependimento e à santidade.',
+  ),
+  ComentarioVersiculo(
+    livro: '2PE',
+    capitulo: 3,
+    inicio: 5,
+    fim: 7,
+    titulo: 'Pela palavra, água e fogo',
+    texto:
+        'Os zombadores esquecem voluntariamente que '
+        'os céus existiam desde a antiguidade e a '
+        'terra surgiu da água e por meio da água, '
+        'pela palavra de Deus. Por essa palavra, o '
+        'mundo de então pereceu inundado, e os céus '
+        'e a terra atuais estão reservados para o '
+        'fogo, guardados para o juízo e perdição dos '
+        'ímpios. A criação e o juízo pertencem ao '
+        'mesmo Senhor fiel.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Advogado e propiciação pelos pecados',
+    texto:
+        'João escreve para que não pequemos; mas, se '
+        'alguém pecar, temos um advogado junto ao '
+        'Pai, Jesus Cristo, o Justo. Ele é a '
+        'propiciação pelos nossos pecados e não '
+        'somente pelos nossos, mas também pelos do '
+        'mundo inteiro. A misericórdia não banaliza '
+        'o pecado: conduz à contrição, à confissão e '
+        'à emenda, confiando na intercessão '
+        'permanente de Cristo ressuscitado.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 3,
+    fim: 6,
+    titulo: 'Conhecer a Deus guardando os mandamentos',
+    texto:
+        'Sabemos que conhecemos a Deus se guardamos '
+        'seus mandamentos. Quem diz conhecê-lo e não '
+        'os guarda é mentiroso, e a verdade não está '
+        'nele. Quem guarda sua palavra, nele o amor '
+        'de Deus é aperfeiçoado; assim sabemos estar '
+        'nele. Quem afirma permanecer em Cristo deve '
+        'andar como ele andou: conhecimento '
+        'verdadeiro torna-se obediência, caridade e '
+        'imitação do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 7,
+    fim: 8,
+    titulo: 'Mandamento antigo e novo',
+    texto:
+        'João não escreve mandamento novo, mas o '
+        'mandamento antigo, que os fiéis têm desde o '
+        'princípio e que é a palavra ouvida. '
+        'Contudo, é também novo, verdadeiro em '
+        'Cristo e neles, porque as trevas passam e a '
+        'verdadeira luz já brilha. O amor fraterno '
+        'vem da antiga aliança e ganha plenitude em '
+        'Jesus, que o vive até a cruz e o comunica '
+        'pelo Espírito.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Amar o irmão é permanecer na luz',
+    texto:
+        'Quem diz estar na luz e odeia o irmão ainda '
+        'está nas trevas. Quem ama o irmão permanece '
+        'na luz e nele não há tropeço; quem odeia '
+        'anda nas trevas, não sabe para onde vai, '
+        'porque as trevas cegaram seus olhos. A '
+        'caridade é critério de autenticidade '
+        'cristã: não há comunhão com Deus separada '
+        'do amor concreto ao próximo, sobretudo ao '
+        'irmão necessitado.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Filhinhos, pais e jovens',
+    texto:
+        'João escreve aos filhinhos, porque os '
+        'pecados lhes foram perdoados pelo nome de '
+        'Cristo e conhecem o Pai; aos pais, porque '
+        'conhecem Aquele que é desde o princípio; '
+        'aos jovens, porque são fortes, a palavra de '
+        'Deus permanece neles e venceram o Maligno. '
+        'Cada etapa da vida tem dons e combates '
+        'próprios, e a Igreja cresce quando gerações '
+        'se sustentam na fé.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 15,
+    fim: 17,
+    titulo: 'Não amar o mundo que passa',
+    texto:
+        'Não ameis o mundo nem o que há no mundo: se '
+        'alguém ama o mundo, o amor do Pai não está '
+        'nele. Concupiscência da carne, '
+        'concupiscência dos olhos e soberba da vida '
+        'não vêm do Pai, mas do mundo. O mundo passa '
+        'com seus desejos; quem faz a vontade de '
+        'Deus permanece para sempre. Renunciar ao '
+        'espírito mundano liberta para amar a '
+        'criação ordenadamente.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 2,
+    inicio: 28,
+    fim: 29,
+    titulo: 'Permanecer para não se envergonhar',
+    texto:
+        'Permanecei em Cristo, para que, quando ele '
+        'se manifestar, tenhamos confiança e não '
+        'sejamos envergonhados diante dele em sua '
+        'vinda. Se sabeis que ele é justo, '
+        'reconhecei que todo aquele que pratica a '
+        'justiça nasceu dele. A esperança da parusia '
+        'não gera medo servil, mas vigilância '
+        'filial: viver hoje a justiça e a caridade '
+        'que serão reveladas plenamente naquele dia.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 3,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Pecado é iniquidade; Cristo tira os pecados',
+    texto:
+        'Todo aquele que pratica o pecado também '
+        'pratica a iniquidade, pois o pecado é '
+        'iniquidade. Sabeis que Cristo se manifestou '
+        'para tirar os pecados e nele não há pecado. '
+        'Quem permanece nele não vive pecando; quem '
+        'peca não o viu nem o conheceu. A graça não '
+        'convive com o pecado obstinado: ela '
+        'purifica, levanta quem cai e orienta a '
+        'liberdade para o bem.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 3,
+    inicio: 7,
+    fim: 8,
+    titulo: 'Justiça contra as obras do diabo',
+    texto:
+        'Ninguém vos engane: quem pratica a justiça '
+        'é justo, como Cristo é justo. Quem pratica '
+        'o pecado é do diabo, porque o diabo peca '
+        'desde o princípio. Para isso o Filho de '
+        'Deus se manifestou: para destruir as obras '
+        'do diabo. A vida cristã é combate '
+        'espiritual, mas não equilibrado entre dois '
+        'poderes iguais: Cristo já venceu e comunica '
+        'sua vitória aos que permanecem nele.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 3,
+    inicio: 9,
+    fim: 10,
+    titulo: 'A semente de Deus e os filhos',
+    texto:
+        'Quem nasceu de Deus não vive pecando, '
+        'porque sua semente permanece nele; não pode '
+        'viver no pecado, pois nasceu de Deus. Nisto '
+        'se manifestam os filhos de Deus e os filhos '
+        'do diabo: quem não pratica a justiça nem '
+        'ama o irmão não é de Deus. O Batismo gera '
+        'vida nova que deve frutificar em obras, sem '
+        'presunção nem descuido diante das quedas.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 3,
+    inicio: 11,
+    fim: 12,
+    titulo: 'A mensagem desde o princípio e Caim',
+    texto:
+        'A mensagem ouvida desde o princípio é que '
+        'nos amemos uns aos outros, não como Caim, '
+        'que era do Maligno e matou o irmão porque '
+        'suas obras eram más e as do irmão, justas. '
+        'A inveja, quando acolhida, torna-se '
+        'violência. A caridade cristã alegra-se com '
+        'o bem do outro, protege sua vida e recusa '
+        'toda forma de ódio, desprezo e exclusão.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 3,
+    inicio: 13,
+    fim: 15,
+    titulo: 'Passamos da morte para a vida',
+    texto:
+        'Não vos admireis se o mundo vos odeia. '
+        'Sabemos que passamos da morte para a vida '
+        'porque amamos os irmãos; quem não ama '
+        'permanece na morte. Quem odeia o irmão é '
+        'homicida, e nenhum homicida tem a vida '
+        'eterna permanecendo nele. O amor fraterno é '
+        'sinal de ressurreição já iniciada: antecipa '
+        'a vida eterna e vence a lógica da morte '
+        'presente no egoísmo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Provar os espíritos',
+    texto:
+        'Não creiais em todo espírito, mas provai os '
+        'espíritos para ver se são de Deus, porque '
+        'muitos falsos profetas saíram pelo mundo. '
+        'Todo espírito que confessa Jesus Cristo '
+        'vindo na carne é de Deus; o que não o '
+        'confessa não é de Deus e manifesta o '
+        'espírito do anticristo. O discernimento '
+        'eclesial protege a fé na verdadeira '
+        'humanidade e divindade do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 4,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Maior é Aquele que está em vós',
+    texto:
+        'Vós sois de Deus, filhinhos, e vencestes os '
+        'falsos profetas, porque maior é Aquele que '
+        'está em vós do que aquele que está no '
+        'mundo. Eles falam segundo o mundo e o mundo '
+        'os ouve; nós somos de Deus, e quem conhece '
+        'a Deus nos ouve. Assim se conhecem o '
+        'espírito da verdade e o espírito do erro, '
+        'pela escuta apostólica.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 4,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Amor perfeito expulsa o medo',
+    texto:
+        'Nisto o amor é aperfeiçoado em nós: para '
+        'termos confiança no dia do juízo, porque, '
+        'assim como Cristo é, também nós somos neste '
+        'mundo. No amor não há medo; o amor perfeito '
+        'expulsa o medo, pois o medo supõe castigo. '
+        'Nós amamos porque ele nos amou primeiro. A '
+        'confiança filial não elimina a reverência, '
+        'mas supera o terror de quem só espera '
+        'condenação.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 4,
+    inicio: 20,
+    fim: 21,
+    titulo: 'Amar a Deus amando o irmão',
+    texto:
+        'Se alguém diz amar a Deus e odeia o irmão, '
+        'é mentiroso; quem não ama o irmão, a quem '
+        'vê, não pode amar a Deus, a quem não vê. '
+        'Temos dele este mandamento: quem ama a Deus '
+        'ame também o irmão. A caridade visível '
+        'verifica a oração invisível. Deus não '
+        'aceita culto separado da justiça, do perdão '
+        'e do cuidado com o próximo.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 6,
+    fim: 8,
+    titulo: 'Água, sangue e Espírito',
+    texto:
+        'Jesus Cristo veio por água e sangue, não '
+        'somente pela água, mas pela água e pelo '
+        'sangue; e o Espírito testifica, porque o '
+        'Espírito é a verdade. Três são os que '
+        'testificam: o Espírito, a água e o sangue, '
+        'e os três concordam. A tradição lê aqui o '
+        'Batismo e a cruz de Cristo, prolongados nos '
+        'sacramentos que geram e nutrem a Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 9,
+    fim: 10,
+    titulo: 'O testemunho de Deus sobre o Filho',
+    texto:
+        'Se aceitamos o testemunho dos homens, maior '
+        'é o testemunho de Deus, que ele deu acerca '
+        'de seu Filho. Quem crê no Filho tem o '
+        'testemunho em si mesmo; quem não crê faz de '
+        'Deus mentiroso, porque não creu no '
+        'testemunho dado. A fé não é sentimento '
+        'vago: acolhe a revelação divina, confirmada '
+        'pelo Espírito no coração e na vida da '
+        'Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 11,
+    fim: 13,
+    titulo: 'Vida eterna no Filho',
+    texto:
+        'O testemunho é este: Deus nos deu a vida '
+        'eterna, e essa vida está em seu Filho. Quem '
+        'tem o Filho tem a vida; quem não tem o '
+        'Filho de Deus não tem a vida. João escreve '
+        'aos que creem no nome do Filho para que '
+        'saibam que têm a vida eterna. A certeza '
+        'cristã apoia-se na promessa de Deus, não na '
+        'presunção humana.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 14,
+    fim: 15,
+    titulo: 'Confiança ao pedir segundo sua vontade',
+    texto:
+        'Esta é a confiança que temos diante de '
+        'Deus: se pedimos algo segundo sua vontade, '
+        'ele nos ouve. Sabendo que nos ouve em tudo '
+        'o que pedimos, sabemos ter o que lhe '
+        'pedimos. A oração cristã não manipula Deus; '
+        'conforma o coração à sua vontade sábia e '
+        'amorosa. Mesmo quando a resposta difere do '
+        'desejo imediato, o Pai escuta e concede o '
+        'bem verdadeiro.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 16,
+    fim: 17,
+    titulo: 'Interceder pelo irmão que peca',
+    texto:
+        'Se alguém vê o irmão cometer pecado que não '
+        'é para a morte, peça, e Deus lhe dará vida. '
+        'Há pecado para a morte, pelo qual João não '
+        'diz que se peça; toda iniquidade é pecado, '
+        'mas há pecado que não é para a morte. A '
+        'Igreja intercede pelos pecadores e os chama '
+        'à conversão, distinguindo gravidade, '
+        'conhecimento e consentimento na avaliação '
+        'moral.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 18,
+    fim: 19,
+    titulo: 'Nascidos de Deus, guardados do Maligno',
+    texto:
+        'Sabemos que quem nasceu de Deus não vive '
+        'pecando; o Gerado por Deus o guarda, e o '
+        'Maligno não o toca. Sabemos que somos de '
+        'Deus e que o mundo inteiro jaz no Maligno. '
+        'A proteção de Cristo não dispensa '
+        'vigilância, mas funda a confiança: '
+        'pertencemos a Deus, e nenhuma força do mal '
+        'é maior que a graça que nos sustenta na '
+        'comunhão eclesial.',
+  ),
+  ComentarioVersiculo(
+    livro: '1JN',
+    capitulo: 5,
+    inicio: 20,
+    fim: 21,
+    titulo: 'O Deus verdadeiro e os ídolos',
+    texto:
+        'Sabemos que o Filho de Deus veio e nos deu '
+        'entendimento para conhecer o Verdadeiro; '
+        'estamos no Verdadeiro, em seu Filho Jesus '
+        'Cristo. Ele é o Deus verdadeiro e a vida '
+        'eterna. Por isso, filhinhos, guardai-vos '
+        'dos ídolos. A carta termina unindo '
+        'contemplação e vigilância: conhecer Cristo '
+        'exige recusar tudo o que ocupa o lugar de '
+        'Deus no coração.',
+  ),
+  ComentarioVersiculo(
+    livro: '2JN',
+    capitulo: 1,
+    inicio: 1,
+    fim: 3,
+    titulo: 'O ancião, a senhora eleita e a verdade',
+    texto:
+        'O ancião escreve à senhora eleita e a seus '
+        'filhos, amados na verdade por todos os que '
+        'conheceram a verdade que permanece em nós e '
+        'estará conosco para sempre. Graça, '
+        'misericórdia e paz, da parte de Deus Pai e '
+        'de Jesus Cristo, Filho do Pai, estarão '
+        'conosco em verdade e amor. A comunidade é '
+        'família gerada pela verdade, não mero '
+        'agrupamento de opiniões.',
+  ),
+  ComentarioVersiculo(
+    livro: '2JN',
+    capitulo: 1,
+    inicio: 12,
+    fim: 13,
+    titulo: 'Papel, tinta e presença face a face',
+    texto:
+        'Tendo muitas coisas a escrever, o ancião '
+        'não quer fazê-lo com papel e tinta, mas '
+        'espera ir e falar face a face, para que a '
+        'alegria seja completa. Os filhos da irmã '
+        'eleita enviam saudações. A carta valoriza a '
+        'presença e a comunhão entre igrejas: a fé '
+        'se transmite por palavras escritas, mas '
+        'floresce no encontro, na hospitalidade e no '
+        'afeto fraterno.',
+  ),
+  ComentarioVersiculo(
+    livro: '3JN',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'A Gaio, amado na verdade',
+    texto:
+        'O ancião escreve a Gaio, o amado, a quem '
+        'ama na verdade, desejando que prospere em '
+        'tudo e tenha saúde, assim como prospera sua '
+        'alma. A oração cristã abrange corpo e alma, '
+        'sem reduzir a pessoa a uma só dimensão. A '
+        'amizade na verdade intercede pelo bem '
+        'integral do irmão e reconhece que a '
+        'prosperidade maior é crescer na caridade e '
+        'na fé.',
+  ),
+  ComentarioVersiculo(
+    livro: '3JN',
+    capitulo: 1,
+    inicio: 3,
+    fim: 4,
+    titulo: 'Alegria de filhos que andam na verdade',
+    texto:
+        'João alegrou-se muito quando irmãos vieram '
+        'e testemunharam a verdade de Gaio, isto é, '
+        'como ele anda na verdade. Não há maior '
+        'alegria do que ouvir que os filhos andam na '
+        'verdade. A paternidade espiritual não busca '
+        'controle, mas maturidade dos filhos na fé. '
+        'Ver alguém perseverar no Evangelho consola '
+        'quem evangeliza e confirma que a graça '
+        'frutifica além de nossos esforços.',
+  ),
+  ComentarioVersiculo(
+    livro: '3JN',
+    capitulo: 1,
+    inicio: 9,
+    fim: 10,
+    titulo: 'Diótrefes e o amor à primazia',
+    texto:
+        'João escreveu à igreja, mas Diótrefes, que '
+        'ama ter a primazia, não os recebe. Se for, '
+        'lembrará suas obras: palavras maliciosas '
+        'contra os apóstolos, recusa de acolher os '
+        'irmãos, impedimento aos que querem '
+        'recebê-los e expulsão da igreja. O desejo '
+        'de mandar corrompe o serviço eclesial. A '
+        'autoridade cristã é diaconia humilde, '
+        'acolhedora e obediente à verdade, nunca '
+        'dominação sobre os irmãos.',
+  ),
+  ComentarioVersiculo(
+    livro: '3JN',
+    capitulo: 1,
+    inicio: 11,
+    fim: 12,
+    titulo: 'Imitar o bem e o testemunho de Demétrio',
+    texto:
+        'Amado, não imites o mal, mas o bem: quem '
+        'faz o bem é de Deus; quem faz o mal não viu '
+        'a Deus. Demétrio tem bom testemunho de '
+        'todos, da própria verdade, e também dos '
+        'apóstolos, cujo testemunho é verdadeiro. A '
+        'Igreja reconhece santidade por frutos '
+        'verificáveis: caridade, retidão e '
+        'fidelidade. Bons exemplos devem ser '
+        'imitados sem inveja e com gratidão a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: '3JN',
+    capitulo: 1,
+    inicio: 13,
+    fim: 14,
+    titulo: 'Ver em breve e falar face a face',
+    texto:
+        'João tinha muitas coisas a escrever, mas '
+        'não quer fazê-lo com tinta e pena; espera '
+        'vê-lo em breve e falar face a face. Paz '
+        'seja contigo. Os amigos saúdam, e Gaio deve '
+        'saudar os amigos por nome. O fim da carta '
+        'mostra uma Igreja de relações pessoais, '
+        'memória dos nomes e desejo de presença: a '
+        'comunhão cristã nunca é abstração fria, mas '
+        'amizade concreta na verdade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JUD',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Chamados, amados e guardados',
+    texto:
+        'Judas, servo de Jesus Cristo e irmão de '
+        'Tiago, escreve aos chamados, amados em Deus '
+        'Pai e guardados em Jesus Cristo, desejando '
+        'misericórdia, paz e amor multiplicados. A '
+        'identidade do autor coloca-se a serviço do '
+        'Senhor, não em busca de destaque. Os fiéis '
+        'são definidos pelo dom recebido: vocação, '
+        'amor do Pai e guarda de Cristo sustentam a '
+        'perseverança em meio às provações.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JUD',
+    capitulo: 1,
+    inicio: 5,
+    fim: 7,
+    titulo: 'Egito, anjos e Sodoma como exemplos',
+    texto:
+        'Judas recorda que o Senhor, tendo salvado o '
+        'povo da terra do Egito, depois destruiu os '
+        'que não creram. Anjos que não guardaram sua '
+        'posição estão reservados em trevas para o '
+        'juízo do grande dia. Sodoma, Gomorra e '
+        'cidades vizinhas, entregues à imoralidade, '
+        'sofrem a pena do fogo eterno como exemplo. '
+        'A memória bíblica adverte: privilégio sem '
+        'fidelidade não garante salvação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JUD',
+    capitulo: 1,
+    inicio: 8,
+    fim: 10,
+    titulo: 'Sonhos, carne e o arcanjo Miguel',
+    texto:
+        'Os falsos mestres, entregues a sonhos, '
+        'contaminam a carne, rejeitam a autoridade e '
+        'blasfemam das glórias. Miguel, o arcanjo, '
+        'ao contender com o diabo pelo corpo de '
+        'Moisés, não ousou pronunciar juízo '
+        'blasfemo, mas disse: o Senhor te repreenda. '
+        'Eles, porém, blasfemam do que não entendem '
+        'e se corrompem no que conhecem por '
+        'instinto. A reverência diante do mistério '
+        'protege da arrogância espiritual.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JUD',
+    capitulo: 1,
+    inicio: 11,
+    fim: 13,
+    titulo: 'Caim, Balaão, Coré e nuvens sem água',
+    texto:
+        'Ai deles, porque seguiram o caminho de '
+        'Caim, entregaram-se por lucro ao erro de '
+        'Balaão e pereceram na rebelião de Coré. São '
+        'manchas nos ágapes, pastores que só cuidam '
+        'de si, nuvens sem água levadas pelos '
+        'ventos, árvores de outono sem fruto, duas '
+        'vezes mortas e arrancadas, ondas bravias '
+        'espumando vergonhas e estrelas errantes '
+        'para quem está reservada a escuridão. '
+        'Imagens fortes denunciam mestres vazios e '
+        'nocivos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JUD',
+    capitulo: 1,
+    inicio: 14,
+    fim: 16,
+    titulo: 'Enoque anuncia o juízo',
+    texto:
+        'Enoque, sétimo depois de Adão, profetizou '
+        'que o Senhor virá com suas santas miríades '
+        'para exercer juízo e convencer os ímpios de '
+        'suas obras e palavras duras contra ele. São '
+        'murmuradores e queixosos, andando segundo '
+        'seus desejos, com boca arrogante e adulando '
+        'pessoas por interesse. A vinda do Senhor '
+        'consola os fiéis e desmascara a '
+        'religiosidade usada para prestígio, prazer '
+        'e ganho pessoal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JUD',
+    capitulo: 1,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Lembrar as palavras dos apóstolos',
+    texto:
+        'Os amados devem lembrar as palavras dos '
+        'apóstolos de nosso Senhor Jesus Cristo, que '
+        'anunciavam zombadores nos últimos tempos, '
+        'andando segundo desejos ímpios. São os que '
+        'causam divisões, pessoas naturais, sem o '
+        'Espírito. A defesa da fé não se faz por '
+        'novidade agressiva, mas por memória '
+        'apostólica, vida no Espírito e comunhão. '
+        'Quem divide por orgulho afasta-se da '
+        'unidade querida por Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'O casamento como sinal',
+    texto:
+        'Oseias recebe ordem de tomar uma esposa '
+        'infiel, e seu casamento se torna sinal vivo '
+        'da aliança rompida por Israel. Deus não fala '
+        'de longe: faz o profeta experimentar na '
+        'própria casa a dor da traição. Os nomes dos '
+        'filhos anunciam juízo, mas a história já '
+        'nasce dentro de uma relação que Deus não '
+        'abandona.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 1,
+    inicio: 6,
+    fim: 11,
+    titulo: 'Da rejeição à restauração',
+    texto:
+        'Lo-Ruhama e Lo-Ammi dizem que a misericórdia '
+        'e o pertencimento parecem retirados. Contudo, '
+        'a palavra de Deus atravessa o juízo e promete '
+        'descendência incontável e um povo novamente '
+        'chamado filhos do Deus vivo. A Igreja lê aqui '
+        'a fidelidade divina que recria o povo, '
+        'reunindo judeus e gentios sob um só cabeça, '
+        'Cristo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Acusação à esposa infiel',
+    texto:
+        'Israel é chamado a reconhecer a infidelidade: '
+        'buscou nos ídolos e nas alianças humanas '
+        'aquilo que só Deus lhe dera. O profeta '
+        'desmascara a ilusão de que a prosperidade '
+        'vinha de outros senhores. A conversão começa '
+        'quando deixamos de chamar de bênção o que nos '
+        'afasta do Esposo fiel e misericordioso.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 2,
+    inicio: 6,
+    fim: 10,
+    titulo: 'O caminho cercado de espinhos',
+    texto:
+        'Deus cerca o caminho da esposa infiel para '
+        'que ela não encontre os amantes e perceba sua '
+        'miséria. Nem toda frustração é abandono; às '
+        'vezes é misericórdia que impede a perdição '
+        'completa. Ao retirar dons usados contra Ele, '
+        'Deus quer despertar saudade e fazer Israel '
+        'lembrar quem sempre a sustentou.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 2,
+    inicio: 11,
+    fim: 15,
+    titulo: 'Deserto que volta a falar',
+    texto:
+        'As festas vazias cessam e a vinha se torna '
+        'deserto, mas o deserto também é lugar de '
+        'encontro. Deus conduz Israel de novo à '
+        'solidão onde, no êxodo, lhe falara ao '
+        'coração. A Igreja reconhece nesse retorno a '
+        'pedagogia divina: despojar para curar, '
+        'silenciar para que a Palavra volte a ser '
+        'ouvida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 2,
+    inicio: 16,
+    fim: 20,
+    titulo: 'Esposo, não senhor dos ídolos',
+    texto:
+        'Na restauração, Israel chamará Deus de meu '
+        'esposo, e não pelo nome associado aos baais. '
+        'A aliança renovada traz justiça, direito, '
+        'amor fiel e conhecimento de Deus, com paz '
+        'para toda a criação. É promessa que aponta '
+        'para as núpcias de Cristo com a Igreja, '
+        'vínculo eterno fundado na entrega e na '
+        'misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 2,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Semeadura de Deus',
+    texto:
+        'Céus, terra e frutos respondem numa cadeia de '
+        'bênção, e Deus semeia seu povo na terra. Quem '
+        'era não amado recebe misericórdia e quem era '
+        'não povo ouve: tu és meu povo. A graça '
+        'precede a resposta humana; é Deus quem refaz '
+        'a identidade ferida e desperta o sim da fé.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 3,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Amor que resgata',
+    texto:
+        'Oseias resgata a esposa infiel e lhe impõe um '
+        'tempo de espera e purificação. O gesto '
+        'anuncia que Deus ama Israel mesmo quando ele '
+        'se volta a outros deuses, mas esse amor não é '
+        'conivência: conduz à conversão. No fim, o '
+        'povo buscará o Senhor e Davi, seu rei, figura '
+        'do Messias que reúne e governa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 4,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Processo contra a terra',
+    texto:
+        'Não há fidelidade, amor nem conhecimento de '
+        'Deus na terra, e por isso a criação inteira '
+        'sofre. O pecado não é assunto privado: '
+        'violência, mentira e adultério envenenam a '
+        'comunidade e até a natureza. Quando a aliança '
+        'é quebrada, sacerdotes e povo tropeçam '
+        'juntos, pois ninguém se salva isolado da '
+        'verdade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 4,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Falta de conhecimento',
+    texto:
+        'O povo perece por falta de conhecimento, e os '
+        'sacerdotes que rejeitaram a instrução de Deus '
+        'são responsabilizados. Conhecer a Deus, na '
+        'Bíblia, é mais que saber ideias: é viver em '
+        'comunhão e obediência. Quem deveria guardar a '
+        'fé e a troca por ganho acaba comendo sem se '
+        'saciar, prisioneiro do próprio desejo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 4,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Coração roubado pelos ídolos',
+    texto:
+        'Vinho e devassidão roubam o entendimento, e o '
+        'povo consulta madeira e vara como se nelas '
+        'houvesse vida. A idolatria emburrece porque '
+        'entrega o coração a coisas que não falam nem '
+        'salvam. Deus anuncia juízo, mas também expõe '
+        'a raiz: sem discernimento, até o culto vira '
+        'fuga da conversão verdadeira e sincera.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 4,
+    inicio: 15,
+    fim: 19,
+    titulo: 'Não imitar a queda',
+    texto:
+        'Judá é advertido a não seguir o caminho de '
+        'Efraim nem jurar pelo Senhor em lugares de '
+        'culto corrompido. A teimosia de Israel é '
+        'comparada a uma novilha rebelde, incapaz de '
+        'se deixar conduzir. O vento da vergonha '
+        'colherá o que a idolatria semeou. A lição '
+        'permanece: proximidade com o erro exige '
+        'vigilância redobrada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 5,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Armadilha para os chefes',
+    texto:
+        'Sacerdotes, casa real e povo são chamados ao '
+        'juízo porque transformaram lugares de culto '
+        'em armadilha. Deus conhece Efraim por dentro: '
+        'a soberba impede o retorno, mesmo quando a '
+        'culpa é evidente. Não basta frequentar o '
+        'sagrado; se o coração se fecha, a própria '
+        'religião pode virar esconderijo contra Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 5,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Buscar sem se converter',
+    texto:
+        'Israel procura o Senhor com rebanhos e '
+        'sacrifícios, mas não o encontra, porque busca '
+        'o rito sem abandonar a infidelidade. Deus se '
+        'retira de um culto que não muda a vida. A '
+        'Igreja aprende aqui que liturgia e conversão '
+        'caminham juntas: oferecer a Deus exige '
+        'coração contrito e justiça para com o irmão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 5,
+    inicio: 11,
+    fim: 15,
+    titulo: 'Deus se retira para curar',
+    texto:
+        'Efraim segue preceitos humanos e Judá também '
+        'adoece; então Deus se faz como traça e '
+        'podridão, e depois como leão que fere e se '
+        'retira. A imagem é dura, mas tem finalidade '
+        'medicinal: até que reconheçam a culpa e '
+        'busquem sua face. O juízo divino não é '
+        'vingança cega, é chamado ao arrependimento.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 6,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Voltemos ao Senhor',
+    texto:
+        'O povo canta o desejo de voltar: Deus feriu, '
+        'mas curará; depois de dois dias, dará vida. A '
+        'esperança de restauração é verdadeira, embora '
+        'ainda superficial, como orvalho da manhã. A '
+        'tradição cristã lê esse terceiro dia à luz da '
+        'ressurreição de Cristo, em quem Deus levanta '
+        'definitivamente seu povo da morte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 6,
+    inicio: 7,
+    fim: 11,
+    titulo: 'Amor que não dura',
+    texto:
+        'Como Adão, Israel transgride a aliança; '
+        'cidades manchadas de sangue e sacerdotes que '
+        'emboscam no caminho mostram a corrupção. Deus '
+        'viu a impureza de Efraim e anuncia colheita '
+        'também para Judá. A palavra profética corta '
+        'ilusões: amor passageiro, sem fidelidade '
+        'concreta e perseverante, não sustenta a vida '
+        'diante de Deus vivo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 7,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Forno aceso de paixões',
+    texto:
+        'Quando Deus quer curar Israel, aparecem '
+        'iniquidade, mentira e roubo; ninguém crê que '
+        'Ele se lembra do mal. Reis e príncipes se '
+        'alegram com a maldade e se embriagam, como '
+        'forno aceso pelo padeiro. O pecado cultivado '
+        'em segredo fermenta até dominar a casa '
+        'inteira, inclusive quem deveria governar com '
+        'justiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 7,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Bolo não virado',
+    texto:
+        'Efraim se mistura com os povos e perde força '
+        'sem perceber, como bolo não virado, queimado '
+        'de um lado e cru do outro. Estrangeiros '
+        'devoram seu vigor e as cãs aparecem, mas ele '
+        'não volta ao Senhor. A soberba cega para a '
+        'própria decadência; reconhecer a fraqueza é o '
+        'primeiro passo da cura.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 7,
+    inicio: 11,
+    fim: 16,
+    titulo: 'Pomba ingênua',
+    texto:
+        'Efraim é pomba ingênua, voando entre Egito e '
+        'Assíria em busca de socorro, em vez de '
+        'confiar em Deus. O Senhor estende a rede e '
+        'lamenta: eles fogem, mentem e se voltam '
+        'contra Ele mesmo depois de fortalecidos. '
+        'Alianças sem Deus viram armadilha; só o '
+        'retorno humilde devolve liberdade e direção '
+        'ao povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 8,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Trombeta sobre a casa de Deus',
+    texto:
+        'A trombeta anuncia o inimigo porque Israel '
+        'transgrediu a aliança e rejeitou o bem. Dizem '
+        'conhecer a Deus, mas fazem reis sem '
+        'consultá-lo e fabricam ídolos com a própria '
+        'prata. O bezerro de Samaria será despedaçado: '
+        'obra de mãos humanas não pode salvar quem a '
+        'fez. Fé sem obediência vira palavra vazia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 8,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Semear vento, colher tempestade',
+    texto:
+        'Quem semeia vento colhe tempestade: a '
+        'política de alianças e a idolatria produzem '
+        'fruto amargo. Israel se vendeu entre as '
+        'nações e pagará tributo ao rei poderoso. '
+        'Deus, porém, promete reunir os dispersos. O '
+        'juízo desmascara a autossuficiência e prepara '
+        'o coração para reconhecer que a salvação vem '
+        'somente do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 8,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Altares que multiplicam pecado',
+    texto:
+        'Multiplicar altares não aproxima de Deus '
+        'quando a lei é tratada como coisa estranha. '
+        'Sacrifícios comidos sem conversão não '
+        'agradam; Deus se lembra da iniquidade e '
+        'visita o pecado. Israel constrói palácios e '
+        'Judá cidades fortificadas, mas esquece o '
+        'Criador. Segurança verdadeira não nasce de '
+        'muros, e sim de fidelidade ao Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 9,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Festa sem alegria',
+    texto:
+        'Israel não deve se alegrar como os povos, '
+        'porque sua prosperidade foi atribuída à '
+        'infidelidade. O exílio tirará terra, vinho e '
+        'culto; no Egito e na Assíria comerão alimento '
+        'impuro e não poderão oferecer sacrifícios. '
+        'Perder os dons ensina, tarde, que a alegria '
+        'verdadeira estava na comunhão com Deus, não '
+        'nos frutos isolados.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 9,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Dias da retribuição',
+    texto:
+        'Chegam os dias da visitação e o profeta é '
+        'tido por louco, porque a palavra de Deus '
+        'incomoda uma consciência corrompida. Como nos '
+        'dias de Gibeá, a violência antiga reaparece. '
+        'A glória de Efraim voará como ave, e a '
+        'fecundidade cessará. Rejeitar a correção '
+        'profética é escolher a própria ruína com os '
+        'olhos abertos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 9,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Raiz seca',
+    texto:
+        'Efraim, plantado em lugar formoso, verá os '
+        'filhos expostos à violência por causa da '
+        'idolatria de Baal-Peor. A raiz secou e não '
+        'dará fruto; o povo errante entre as nações '
+        'colhe o afastamento de Deus. A imagem '
+        'adverte: quando a fonte da vida é trocada por '
+        'ídolos, até o futuro dos filhos fica '
+        'ameaçado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 10,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Videira que frutifica para si',
+    texto:
+        'Israel é videira luxuriante que usa os frutos '
+        'para multiplicar altares e ídolos. O coração '
+        'dividido produz culto dividido, e Deus '
+        'derrubará esses altares. O bezerro de '
+        'Bet-Aven será levado como tributo, e os '
+        'sacerdotes lamentarão a glória perdida. Dons '
+        'de Deus empregados contra Deus acabam se '
+        'voltando em vergonha para quem os perverte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 10,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Rei como espuma',
+    texto:
+        'O rei de Samaria desaparecerá como espuma '
+        'sobre a água, e os lugares altos serão '
+        'cobertos de espinhos. Diante do juízo, '
+        'pedirão aos montes que os cubram, imagem '
+        'retomada no Novo Testamento para o dia da '
+        'ira. Desde Gibeá o pecado se repete; Deus '
+        'reunirá os povos para disciplinar a dupla '
+        'iniquidade de Israel.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 10,
+    inicio: 11,
+    fim: 15,
+    titulo: 'Semeai justiça',
+    texto:
+        'Efraim, novilha acostumada a trilhar, '
+        'receberá jugo; mas o profeta abre caminho: '
+        'semeai justiça, colhei amor fiel, desbravai o '
+        'campo novo, porque é tempo de buscar o '
+        'Senhor. Quem semeou impiedade colhe injustiça '
+        'e confia na própria força. A conversão é '
+        'trabalho concreto, como arar terra dura antes '
+        'da chuva da graça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 11,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Coração de Deus se comove',
+    texto:
+        'Israel voltará ao cativeiro porque recusou '
+        'retornar a Deus, e a espada o atingirá nas '
+        'cidades. Contudo, o coração divino se comove '
+        'e a compaixão se inflama: como entregar '
+        'Efraim como Adma e Seboim? Deus não age como '
+        'homem vingativo; sua santidade é também '
+        'misericórdia que resiste a destruir o filho '
+        'amado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 11,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Rugido que reúne os filhos',
+    texto:
+        'Deus não executará o furor nem destruirá '
+        'Efraim outra vez, porque é Deus e não homem, '
+        'o Santo no meio do povo. Seu rugido fará os '
+        'filhos virem tremendo do ocidente, do Egito e '
+        'da Assíria, para habitarem suas casas. O '
+        'juízo tem limite diante do amor fiel que '
+        'reúne os dispersos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 12,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Jacó, memória e advertência',
+    texto:
+        'Efraim se alimenta de vento e multiplica '
+        'mentira e violência, buscando alianças com '
+        'Assíria e Egito. Deus tem processo também com '
+        'Judá e lembra Jacó, que lutou, chorou e '
+        'suplicou, encontrando Deus em Betel. A '
+        'memória dos patriarcas não é orgulho vazio: é '
+        'convite a buscar o Senhor com lágrimas e '
+        'perseverança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 12,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Volta, guarda a justiça',
+    texto:
+        'O chamado é claro: volta ao teu Deus, guarda '
+        'amor e justiça e espera sempre nele. Contra '
+        'isso, o comerciante de balança falsa se gaba '
+        'de riqueza sem reconhecer a culpa. Deus, que '
+        'tirou Israel do Egito, ainda falará por '
+        'profetas e parábolas. Prosperidade injusta '
+        'não absolve ninguém diante do Senhor da '
+        'aliança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 12,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Galaad e o profeta do êxodo',
+    texto:
+        'Galaad e Gilgal, cheios de ídolos, '
+        'tornar-se-ão montões de pedras. Jacó serviu '
+        'por uma esposa e guardou rebanhos; por um '
+        'profeta, Deus tirou Israel do Egito e o '
+        'guardou. Efraim provocou amargamente o Senhor '
+        'e carregará sua culpa. A história da salvação '
+        'aumenta a responsabilidade de quem, '
+        'conhecendo o caminho, escolhe abandoná-lo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 13,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Glória que se apaga',
+    texto:
+        'Quando Efraim falava, havia tremor em Israel; '
+        'mas, ao pecar com Baal, morreu. Ídolos de '
+        'prata, beijos em bezerros e sacrifícios '
+        'humanos mostram até onde vai a cegueira. Por '
+        'isso serão como nuvem da manhã e palha levada '
+        'pelo vento. Deus recorda: só Ele é Salvador, '
+        'desde a terra do Egito.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 13,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Esquecimento na fartura',
+    texto:
+        'No deserto Deus conheceu Israel, mas, saciado '
+        'no pasto, o coração se ensoberbeceu e '
+        'esqueceu o Senhor. Então Deus se faz leão, '
+        'leopardo e ursa privada dos filhotes contra '
+        'quem rejeita ajuda. Onde está o rei para '
+        'salvar? Nenhum poder humano substitui Deus '
+        'quando o povo troca gratidão por orgulho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 13,
+    inicio: 11,
+    fim: 16,
+    titulo: 'Morte, onde está teu aguilhão',
+    texto:
+        'A iniquidade de Efraim está guardada, e ele, '
+        'filho sem sabedoria, resiste ao nascimento da '
+        'vida nova. Deus promete resgatar da mão do '
+        'Sheol e da morte, palavra que a Igreja ouve à '
+        'luz da vitória de Cristo. Mas a rebelião '
+        'persistente traz vento oriental que seca '
+        'fontes e devasta Samaria.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 14,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Palavras de retorno',
+    texto:
+        'Israel deve voltar levando palavras, não '
+        'apenas animais: pedir perdão, renunciar a '
+        'Assíria, cavalos e ídolos, e reconhecer que '
+        'no Senhor o órfão encontra misericórdia. Deus '
+        'responde curando a infidelidade e amando '
+        'generosamente, como orvalho que faz '
+        'florescer. A conversão verdadeira nomeia o '
+        'pecado e abandona os apoios que substituíam '
+        'Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HOS',
+    capitulo: 14,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Florescer como lírio',
+    texto:
+        'Restaurado, Israel florescerá como lírio, '
+        'lançará raízes, espalhará ramos e terá '
+        'formosura de oliveira e perfume do Líbano. '
+        'Quem antes dizia aos ídolos meu deus '
+        'aprenderá que de Deus vem o fruto. O livro '
+        'termina com sabedoria: os caminhos do Senhor '
+        'são retos; os justos andam neles, os rebeldes '
+        'neles tropeçam.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 1,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Gafanhotos sobre a terra',
+    texto:
+        'Joel convoca anciãos e moradores a escutar e '
+        'contar aos filhos a devastação dos '
+        'gafanhotos, ondas sucessivas que nada '
+        'deixaram. A praga é descrita como exército '
+        'invasor com dentes de leão sobre a videira de '
+        'Deus. A memória transmitida às gerações '
+        'transforma a calamidade em escola de fé e '
+        'vigilância.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 1,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Luto da videira',
+    texto:
+        'A videira e a figueira desnudadas, o vinho '
+        'novo cortado e as ofertas suspensas fazem a '
+        'terra lamentar como jovem viúva. Sacerdotes, '
+        'lavradores e vinhateiros choram porque trigo, '
+        'cevada e frutos secaram. Quando a criação '
+        'sofre, também o culto sente; a dor partilhada '
+        'deve conduzir o povo inteiro à súplica.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 1,
+    inicio: 15,
+    fim: 20,
+    titulo: 'Dia do Senhor próximo',
+    texto:
+        'O dia do Senhor vem como destruição do '
+        'Todo-Poderoso: alimentos cortados, celeiros '
+        'vazios, gado gemendo e rios secos. Até os '
+        'animais olham para Deus em sua sede. Joel não '
+        'explica a dor com teorias; ele a leva à '
+        'oração, ensinando que a calamidade pode '
+        'despertar o clamor que a fartura adormecera.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 2,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Trombeta em Sião',
+    texto:
+        'A trombeta soa em Sião porque o dia do Senhor '
+        'é trevas, nuvem e escuridão, com um povo '
+        'numeroso como nunca houve. Diante dele o fogo '
+        'devora e atrás fica deserto; nem o jardim do '
+        'Éden escapa. A imagem solene desfaz a falsa '
+        'segurança de quem imagina que Deus nunca '
+        'pedirá contas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 2,
+    inicio: 7,
+    fim: 11,
+    titulo: 'Exército irresistível',
+    texto:
+        'Os invasores correm como valentes, escalam '
+        'muros, não se empurram e atravessam defesas; '
+        'a terra treme e os astros escurecem. O Senhor '
+        'faz ouvir sua voz diante do exército, pois '
+        'grande e terrível é seu dia. Quem poderá '
+        'suportá-lo? A pergunta não é retórica vazia: '
+        'prepara o coração para a conversão que segue.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 2,
+    inicio: 14,
+    fim: 20,
+    titulo: 'Assembleia de jejum',
+    texto:
+        'Sacerdotes choram entre pórtico e altar, '
+        'pedindo que Deus poupe seu povo e não o '
+        'entregue ao escárnio das nações. O Senhor '
+        'responde com zelo e compaixão, prometendo '
+        'trigo, vinho e azeite e afastando o invasor '
+        'do norte. A intercessão humilde, unida ao '
+        'jejum de todos, abre caminho para a '
+        'misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 2,
+    inicio: 21,
+    fim: 27,
+    titulo: 'Não temas, terra',
+    texto:
+        'Terra, animais e filhos de Sião são chamados '
+        'à alegria: chuvas a seu tempo, eiras cheias e '
+        'lagares transbordando. Deus restitui os anos '
+        'comidos pelos gafanhotos e o povo comerá até '
+        'saciar-se, louvando seu nome. A promessa '
+        'maior é presença: sabereis que estou no meio '
+        'de Israel e não sereis envergonhados.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 2,
+    inicio: 28,
+    fim: 32,
+    titulo: 'Derramarei meu Espírito',
+    texto:
+        'Depois disso, Deus derramará seu Espírito '
+        'sobre toda carne: filhos e filhas '
+        'profetizarão, velhos sonharão e jovens terão '
+        'visões, também servos e servas. Sinais no céu '
+        'e na terra precedem o grande dia, e quem '
+        'invocar o nome do Senhor será salvo. São '
+        'Pedro reconhece em Pentecostes o cumprimento '
+        'desta promessa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 3,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Juízo das nações',
+    texto:
+        'Deus reunirá as nações no vale de Josafá para '
+        'julgar o que fizeram a Israel: dispersaram o '
+        'povo, repartiram a terra e venderam crianças '
+        'por vinho e prostituição. Tiro, Sidônia e '
+        'Filisteia ouvirão a retribuição. O juízo '
+        'divino defende os pequenos tratados como '
+        'mercadoria e revela que nenhuma violência '
+        'fica esquecida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 3,
+    inicio: 8,
+    fim: 14,
+    titulo: 'Vale da decisão',
+    texto:
+        'Os filhos dos opressores serão vendidos a '
+        'povos distantes, e as nações são convocadas à '
+        'guerra, transformando arados em espadas. '
+        'Multidões se ajuntam no vale da decisão, onde '
+        'o dia do Senhor está próximo. A colheita e o '
+        'lagar anunciam que a história caminha para um '
+        'julgamento justo, não para o triunfo final do '
+        'mal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JOL',
+    capitulo: 3,
+    inicio: 15,
+    fim: 21,
+    titulo: 'Fonte que sai do templo',
+    texto:
+        'Sol e lua escurecem, mas o Senhor ruge de '
+        'Sião e é refúgio de seu povo; Jerusalém será '
+        'santa e uma fonte sairá da casa do Senhor '
+        'para regar o vale. Egito e Edom, marcados '
+        'pela violência, ficarão desertos, enquanto '
+        'Judá habitará para sempre. Deus purifica o '
+        'sangue inocente e permanece em Sião.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Palavras de Amós, pastor',
+    texto:
+        'Amós, pastor de Técua, fala nos dias de Ozias '
+        'e Jeroboão, antes do terremoto. O Senhor ruge '
+        'de Sião e os pastos secam. Damasco é julgada '
+        'por trilhar Galaad com ferro; seus palácios '
+        'arderão e o povo irá exilado. Deus não é Deus '
+        'só de Israel: também pede contas às nações '
+        'pela crueldade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 1,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Gaza e Tiro julgadas',
+    texto:
+        'Gaza deportou cativos inteiros para Edom e '
+        'Tiro entregou comunidades sem lembrar a '
+        'aliança de irmãos. O fogo consumirá muralhas '
+        'e palácios das cidades filisteias e fenícias. '
+        'Traficar pessoas e quebrar pactos são pecados '
+        'que Deus vê, mesmo quando praticados por '
+        'povos que não receberam a Lei de Moisés no '
+        'Sinai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 1,
+    inicio: 11,
+    fim: 15,
+    titulo: 'Edom e Amom',
+    texto:
+        'Edom perseguiu o irmão com espada e guardou '
+        'ira perpétua; Amom rasgou grávidas de Galaad '
+        'para alargar fronteiras. O juízo atinge Temã, '
+        'Bosra, Rabá e seus reis. Amós ensina que a '
+        'violência contra indefesos e o ódio cultivado '
+        'contra o irmão não são estratégia neutra: são '
+        'crimes diante do Criador de todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Moab e Judá',
+    texto:
+        'Moab queimou os ossos do rei de Edom até '
+        'virar cal, desrespeitando até os mortos; Judá '
+        'rejeitou a lei do Senhor e seguiu mentiras '
+        'dos antepassados. O fogo vem sobre Queriot e '
+        'Jerusalém. Conhecer a aliança não protege '
+        'quem a despreza; pelo contrário, aumenta a '
+        'responsabilidade de Judá diante de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 2,
+    inicio: 6,
+    fim: 11,
+    titulo: 'Israel vende o justo',
+    texto:
+        'Israel vende o justo por prata e o pobre por '
+        'um par de sandálias, pisando a cabeça dos '
+        'fracos e pervertendo o direito. Profanam o '
+        'nome santo e bebem vinho dos multados junto '
+        'ao altar. Deus recorda o êxodo, os amorreus '
+        'vencidos e os profetas e nazireus suscitados: '
+        'a ingratidão torna o pecado ainda maior.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 2,
+    inicio: 12,
+    fim: 16,
+    titulo: 'Profetas silenciados',
+    texto:
+        'Israel fez os nazireus beber vinho e ordenou '
+        'aos profetas que não profetizassem, tentando '
+        'calar a palavra que o corrigia. Então Deus o '
+        'esmagará como carro carregado de feixes; nem '
+        'o veloz, o forte ou o arqueiro escapará. '
+        'Recusar a correção é fechar a porta da '
+        'própria salvação e ficar sem defesa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 3,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Eleição que obriga',
+    texto:
+        'Deus conheceu só Israel entre as famílias da '
+        'terra, por isso o punirá por suas '
+        'iniquidades: privilégio da aliança é '
+        'responsabilidade, não imunidade. Perguntas em '
+        'cadeia mostram que efeitos têm causas; se a '
+        'trombeta soa na cidade, o povo treme. Quando '
+        'Deus fala pelo profeta, algo real está para '
+        'acontecer.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 3,
+    inicio: 6,
+    fim: 10,
+    titulo: 'O leão rugiu',
+    texto:
+        'Se o leão ruge, quem não temerá? Se o Senhor '
+        'fala, quem não profetizará? Amós justifica '
+        'sua missão diante de um povo que acumula '
+        'violência e rapina nos palácios. As nações '
+        'são chamadas a testemunhar a opressão em '
+        'Samaria. Deus não esconde seu desígnio: '
+        'revela-o aos servos profetas para chamar à '
+        'conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 3,
+    inicio: 11,
+    fim: 15,
+    titulo: 'Altares derrubados',
+    texto:
+        'O adversário cercará a terra, derrubará '
+        'fortalezas e saqueará palácios; de Israel '
+        'restarão fragmentos como de ovelha arrancada '
+        'da boca do leão. No dia da visitação, os '
+        'chifres do altar de Betel cairão e casas de '
+        'marfim e de verão serão destruídas. Luxo '
+        'construído sobre injustiça não resistirá ao '
+        'juízo de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 4,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Vacas de Basã',
+    texto:
+        'As mulheres ricas de Samaria, chamadas vacas '
+        'de Basã, oprimem os pobres e pedem bebida aos '
+        'maridos; serão levadas com ganchos como '
+        'peixes. A ironia continua: ide a Betel e '
+        'pecai, multiplicai sacrifícios e dízimos por '
+        'vaidade. Deus rejeita culto usado para '
+        'encobrir injustiça e exibir religiosidade sem '
+        'conversão do coração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 4,
+    inicio: 6,
+    fim: 9,
+    titulo: 'E não voltastes a mim',
+    texto:
+        'Fome, seca seletiva, ferrugem, lagarta e '
+        'gafanhoto atingiram Israel, e a cada golpe '
+        'repete-se o refrão: mas não voltastes a mim. '
+        'As calamidades eram chamados, não apenas '
+        'castigos; Deus queria o retorno do povo. A '
+        'dureza do coração transforma avisos em juízo '
+        'maior, porque recusa ler os sinais com '
+        'humildade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 4,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Prepara-te para o encontro',
+    texto:
+        'Peste, espada, cativeiro e destruição como '
+        'Sodoma e Gomorra também não converteram '
+        'Israel. Então vem a palavra solene: '
+        'prepara-te para te encontrares com teu Deus. '
+        'Ele forma montes, cria o vento e anuncia ao '
+        'homem seu pensamento; seu nome é Senhor dos '
+        'exércitos. A grandeza do Criador torna '
+        'urgente a reconciliação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 5,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Lamento sobre a virgem de Israel',
+    texto:
+        'Amós entoa lamentação: a virgem de Israel '
+        'caiu e não há quem a levante; de mil que '
+        'saem, restam cem. Ainda assim Deus diz: '
+        'buscai-me e vivei, mas não em Betel, Gilgal '
+        'ou Bersabeia corrompidos. Buscar a Deus é '
+        'abandonar a injustiça que transforma direito '
+        'em absinto e justiça em poeira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 5,
+    inicio: 8,
+    fim: 14,
+    titulo: 'Buscai o bem',
+    texto:
+        'Deus fez as Plêiades e Órion, transforma '
+        'trevas em manhã e chama as águas do mar; seu '
+        'nome é Senhor. Contra quem odeia quem '
+        'repreende no tribunal, o profeta ordena: '
+        'buscai o bem e não o mal, amai o bem e '
+        'estabeleci a justiça. Talvez o Senhor tenha '
+        'piedade do resto de José.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 5,
+    inicio: 15,
+    fim: 20,
+    titulo: 'Dia do Senhor, trevas',
+    texto:
+        'O dia do Senhor, esperado como luz por um '
+        'povo injusto, será trevas e não claridade: '
+        'fugir do leão e encontrar o urso, apoiar a '
+        'mão na parede e ser picado pela serpente. '
+        'Deus não abençoa presunção religiosa; sem '
+        'justiça, a festa vira luto e o cântico é '
+        'recusado por Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 5,
+    inicio: 25,
+    fim: 27,
+    titulo: 'Sacrifícios no deserto',
+    texto:
+        'Deus pergunta se no deserto Israel lhe '
+        'ofereceu sacrifícios durante quarenta anos, '
+        'denunciando que carregaram ídolos como Sicut '
+        'e Quium. Por isso serão exilados para além de '
+        'Damasco. A idolatria antiga e persistente '
+        'mostra que o problema não é falta de rito, '
+        'mas um coração que troca o Senhor por deuses '
+        'fabricados.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 6,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Ai dos despreocupados',
+    texto:
+        'Ai dos que vivem tranquilos em Sião e '
+        'Samaria, deitados em leitos de marfim, '
+        'comendo cordeiros e cantando ao som da harpa '
+        'como Davi. Bebem vinho em taças e se ungem '
+        'com óleos finos, sem se afligir pela ruína de '
+        'José. Conforto que ignora a dor do povo '
+        'prepara o exílio.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 6,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Primeiros no exílio',
+    texto:
+        'Os despreocupados serão os primeiros '
+        'deportados, e o banquete dos indolentes '
+        'acabará. Deus jura por si mesmo entregar a '
+        'cidade e tudo o que nela há; casas grandes e '
+        'pequenas serão feridas. Até o silêncio diante '
+        'dos mortos mostrará temor de pronunciar o '
+        'nome santo do Senhor em vão e sem reverência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 6,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Justiça virou veneno',
+    texto:
+        'Cavalos não correm sobre rocha nem se ara o '
+        'mar com bois, mas Israel transformou o '
+        'direito em veneno e o fruto da justiça em '
+        'absinto. Alegram-se com conquistas próprias e '
+        'dizem: não vencemos por nossa força? Deus '
+        'levantará uma nação que oprimirá Israel de '
+        'Hamate até o ribeiro da Arabá.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 7,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Gafanhotos e fogo',
+    texto:
+        'Amós vê gafanhotos devorando a erva tardia e '
+        'clama: perdoa, Senhor, como subsistirá Jacó, '
+        'tão pequeno? Deus se arrepende do castigo; '
+        'depois o fogo ameaça devorar o abismo e '
+        'novamente a intercessão é ouvida. O profeta '
+        'não só denuncia: ele se coloca entre Deus e o '
+        'povo, como mediador que suplica misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 7,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Prumo no meio do povo',
+    texto:
+        'O Senhor está junto a um muro com um prumo na '
+        'mão e o põe no meio de Israel: já não passará '
+        'por alto. Lugares altos e santuários serão '
+        'destruídos e a espada virá contra a casa de '
+        'Jeroboão. Amazias acusa Amós de conspiração e '
+        'manda que fuja para Judá e lá ganhe o pão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 7,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Não sou profeta de profissão',
+    texto:
+        'Amós responde que não era profeta nem filho '
+        'de profeta, mas pastor e colhedor de '
+        'sicômoros chamado por Deus de detrás do '
+        'rebanho. A Amazias anuncia desgraça familiar '
+        'e exílio de Israel. A palavra verdadeira não '
+        'se vende nem se cala por ordem do santuário '
+        'do rei; sua autoridade vem da vocação divina.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 8,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Cesto de frutos maduros',
+    texto:
+        'Um cesto de frutos de verão anuncia que '
+        'chegou o fim para Israel. Os cânticos do '
+        'palácio virarão lamentos e cadáveres serão '
+        'lançados em silêncio. Comerciantes '
+        'impacientes esperam passar a lua nova e o '
+        'sábado para vender, diminuindo medidas e '
+        'falsificando balanças. A ganância profana até '
+        'o tempo sagrado e o descanso do pobre.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 8,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Comprar o pobre',
+    texto:
+        'Compram os pobres por prata e o necessitado '
+        'por sandálias, vendendo até o refugo do '
+        'trigo. Deus jura não esquecer nenhuma obra; a '
+        'terra tremerá, o sol se porá ao meio-dia e as '
+        'festas virarão luto. A injustiça econômica '
+        'não é detalhe moral: é pecado que escurece o '
+        'céu sobre toda a nação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 8,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Fome da palavra',
+    texto:
+        'Vêm dias de fome não de pão nem sede de água, '
+        'mas de ouvir as palavras do Senhor. Errarão '
+        'de mar a mar procurando a palavra e não a '
+        'acharão; jovens desmaiarão de sede. Quem jura '
+        'pelos ídolos de Samaria, Dã e Bersabeia cairá '
+        'e não se levantará. Rejeitar a palavra gera '
+        'vazio mortal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 9,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Ninguém escapa',
+    texto:
+        'O Senhor está junto ao altar e ordena ferir '
+        'os capitéis; ninguém fugirá, nem no Sheol, no '
+        'céu, no Carmelo ou no fundo do mar. Deus toca '
+        'a terra e ela derrete; constrói sua morada '
+        'nos céus e chama as águas. A soberania divina '
+        'alcança todo esconderijo humano e desmascara '
+        'falsas seguranças.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 9,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Peneira entre as nações',
+    texto:
+        'Deus tirou Israel do Egito, mas também os '
+        'filisteus de Caftor e os arameus de Quir: sua '
+        'providência governa todos os povos. O reino '
+        'pecador será destruído, mas a casa de Jacó '
+        'não totalmente; Israel será peneirado entre '
+        'as nações como grão no crivo. Os pecadores '
+        'que dizem o mal não nos alcançará morrerão à '
+        'espada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'AMO',
+    capitulo: 9,
+    inicio: 13,
+    fim: 15,
+    titulo: 'Montes que destilam vinho',
+    texto:
+        'Chegam dias em que o lavrador alcançará o '
+        'ceifeiro e os montes destilarão vinho novo. '
+        'Deus restaurará seu povo: reedificarão '
+        'cidades, plantarão vinhas e pomares e nunca '
+        'mais serão arrancados da terra dada. A '
+        'esperança final não anula o juízo; mostra '
+        'que, depois da peneira, a misericórdia planta '
+        'Israel para sempre.',
+  ),
+  ComentarioVersiculo(
+    livro: 'OBA',
+    capitulo: 1,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Visão de Abdias',
+    texto:
+        'Abdias recebe a visão sobre Edom: um '
+        'mensageiro é enviado às nações para se '
+        'levantarem contra ele. Deus fará Edom pequeno '
+        'entre os povos e grandemente desprezado. O '
+        'livro mais breve do Antigo Testamento começa '
+        'afirmando que nenhuma nação orgulhosa está '
+        'fora do alcance da palavra e do juízo do '
+        'Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'OBA',
+    capitulo: 1,
+    inicio: 5,
+    fim: 9,
+    titulo: 'Nada restará escondido',
+    texto:
+        'Ladrões e vindimadores deixam alguma coisa, '
+        'mas Edom será totalmente vasculhado; seus '
+        'tesouros escondidos serão saqueados e os '
+        'aliados o enganarão e expulsarão. Deus '
+        'destruirá os sábios de Edom e o entendimento '
+        'do monte de Esaú, e seus valentes tremerão. A '
+        'sabedoria e a força sem justiça não salvam no '
+        'dia do juízo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'OBA',
+    capitulo: 1,
+    inicio: 10,
+    fim: 14,
+    titulo: 'Violência contra o irmão',
+    texto:
+        'Edom cobriu-se de vergonha pela violência '
+        'contra Jacó, seu irmão: ficou de longe no dia '
+        'da desgraça, alegrou-se com a queda de Judá, '
+        'saqueou e entregou fugitivos. Deus proíbe '
+        'olhar com prazer a ruína do irmão e fechar o '
+        'caminho dos que escapam. A indiferença '
+        'cúmplice também é pecado diante do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'OBA',
+    capitulo: 1,
+    inicio: 15,
+    fim: 20,
+    titulo: 'Dia do Senhor e restauração',
+    texto:
+        'O dia do Senhor está perto para todas as '
+        'nações: como Edom fez, assim lhe será feito. '
+        'No monte Sião haverá livramento e santidade, '
+        'e a casa de Jacó possuirá sua herança, '
+        'enquanto Esaú será como palha diante do fogo. '
+        'Os exilados voltarão e ocuparão cidades do '
+        'sul e da planície.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 1,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Jonas foge da missão',
+    texto:
+        'A palavra do Senhor manda Jonas ir a Nínive, '
+        'grande cidade cuja maldade subiu até Deus, '
+        'mas o profeta foge para Társis, pagando '
+        'passagem para longe da presença divina. Uma '
+        'tempestade ameaça o navio e os marinheiros '
+        'clamam cada um a seu deus, enquanto Jonas '
+        'dorme no porão. Fugir da vocação põe outros '
+        'em perigo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 1,
+    inicio: 7,
+    fim: 12,
+    titulo: 'A sorte cai sobre Jonas',
+    texto:
+        'Os marinheiros lançam sortes e Jonas confessa '
+        'ser hebreu que teme o Senhor, Deus do céu que '
+        'fez mar e terra. Apavorados, perguntam o que '
+        'fazer; ele reconhece que a tempestade veio '
+        'por sua causa e pede ser lançado ao mar. A '
+        'confissão sincera, mesmo tardia, começa a '
+        'abrir caminho para a salvação de todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 1,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Mar calmo e grande peixe',
+    texto:
+        'Os homens tentam remar para terra, mas não '
+        'conseguem; então clamam ao Senhor, lançam '
+        'Jonas ao mar e a fúria cessa. Temendo a Deus, '
+        'oferecem sacrifícios e fazem votos. O Senhor '
+        'prepara um grande peixe que engole Jonas por '
+        'três dias e três noites, sinal que Jesus '
+        'relacionará à sua morte e ressurreição.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Oração das profundezas',
+    texto:
+        'Do ventre do peixe, Jonas ora ao Senhor: na '
+        'angústia clamou e foi ouvido das entranhas do '
+        'Sheol. As águas o cercaram, algas se '
+        'enrolaram em sua cabeça e ele desceu às '
+        'raízes dos montes. Mesmo expulso da presença '
+        'divina, volta os olhos para o templo santo, '
+        'porque a esperança renasce na oração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 2,
+    inicio: 6,
+    fim: 10,
+    titulo: 'A salvação vem do Senhor',
+    texto:
+        'Quando a vida desfalecia, Jonas se lembra do '
+        'Senhor e sua oração chega ao templo. Quem '
+        'segue ídolos vãos abandona a misericórdia; '
+        'ele, porém, oferecerá sacrifício de louvor e '
+        'cumprirá o voto, pois a salvação vem do '
+        'Senhor. Deus ordena ao peixe, que vomita '
+        'Jonas em terra seca, pronto para recomeçar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 3,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Segunda chamada',
+    texto:
+        'A palavra do Senhor vem segunda vez a Jonas, '
+        'e agora ele se levanta e vai a Nínive, cidade '
+        'imensa de três dias de caminho. Percorre um '
+        'dia anunciando que em quarenta dias Nínive '
+        'será destruída. Deus não desiste do profeta '
+        'fugitivo nem da cidade pagã; sua paciência '
+        'oferece nova chance a ambos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 4,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Jonas se irrita com a misericórdia',
+    texto:
+        'A conversão de Nínive desagrada profundamente '
+        'a Jonas, que ora acusando Deus de ser '
+        'clemente, misericordioso e tardio em irar-se, '
+        'como se isso fosse defeito. Pede para morrer '
+        'e sai da cidade para ver o que acontecerá. O '
+        'profeta aceitou a misericórdia para si, mas '
+        'resiste quando ela alcança seus inimigos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'JON',
+    capitulo: 4,
+    inicio: 6,
+    fim: 9,
+    titulo: 'A planta e o verme',
+    texto:
+        'Deus faz crescer uma planta sobre Jonas para '
+        'lhe dar sombra e livrá-lo do mal-estar, e o '
+        'profeta se alegra muito. Ao amanhecer, um '
+        'verme fere a planta, que seca; sol e vento '
+        'oriental fazem Jonas desejar morrer outra '
+        'vez. Deus pergunta se é justo irar-se pela '
+        'planta, preparando a lição final sobre sua '
+        'compaixão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 1,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Senhor sai de seu lugar',
+    texto:
+        'Miqueias, de Morasti, recebe a palavra nos '
+        'dias de Joatão, Acaz e Ezequias sobre Samaria '
+        'e Jerusalém. Povos e terra são testemunhas: o '
+        'Senhor sai de seu lugar, desce e pisa os '
+        'altos; montes derretem como cera. Samaria '
+        'virará montão de pedras por causa da '
+        'transgressão de Jacó e dos pecados de Israel.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 1,
+    inicio: 7,
+    fim: 11,
+    titulo: 'Ídolos despedaçados',
+    texto:
+        'As imagens de Samaria serão quebradas e seus '
+        'ganhos de prostituição queimados, porque tudo '
+        'foi ajuntado na infidelidade. Miqueias chora '
+        'e anda descalço e nu, uivando como chacais, '
+        'pois a ferida é incurável e chegou até Judá e '
+        'às portas de Jerusalém. O profeta sofre com o '
+        'povo que anuncia, não se alegra com sua '
+        'queda.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 1,
+    inicio: 12,
+    fim: 16,
+    titulo: 'Luto das cidades',
+    texto:
+        'As cidades da planície são nomeadas em '
+        'trocadilhos de luto: Laquis, início do pecado '
+        'para Sião, deve atrelar cavalos de fuga; os '
+        'filhos do deleite irão exilados e a mãe '
+        'raspará a cabeça em sinal de dor. O juízo '
+        'alcança lugares concretos e famílias reais, '
+        'mostrando que o pecado coletivo tem rostos e '
+        'nomes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Ai dos que planejam o mal',
+    texto:
+        'Ai dos que, deitados, planejam iniquidade e '
+        'ao amanhecer a executam porque têm poder: '
+        'cobiçam campos e casas e tomam a herança de '
+        'cada um. Deus planeja contra eles um mal do '
+        'qual não livrarão o pescoço, e a terra será '
+        'repartida a outros. O poder usado para roubar '
+        'atrai o juízo do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 2,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Não profetizeis',
+    texto:
+        'Os falsos profetas mandam calar quem anuncia '
+        'desgraça, dizendo que ela não alcançará o '
+        'povo; mas as obras de Israel são más e Deus '
+        'pergunta se suas palavras não fazem bem a '
+        'quem anda retamente. Expulsam mulheres de '
+        'suas casas e tiram das crianças a glória dada '
+        'por Deus. Silenciar a verdade protege a '
+        'injustiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 2,
+    inicio: 10,
+    fim: 13,
+    titulo: 'O que abre caminho',
+    texto:
+        'Levantai-vos e ide, porque esta terra já não '
+        'é lugar de descanso para quem a contaminou. O '
+        'povo prefere profeta de vinho e bebida forte, '
+        'que promete prosperidade sem conversão. '
+        'Contudo Deus reunirá o resto de Jacó como '
+        'rebanho no aprisco, e aquele que abre caminho '
+        'irá diante deles, com o Senhor à frente.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 3,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Chefes que devoram o povo',
+    texto:
+        'Miqueias acusa os chefes de Jacó, que '
+        'deveriam conhecer o direito, mas odeiam o bem '
+        'e amam o mal, arrancando a pele e a carne do '
+        'povo como quem prepara panela. Clamarão ao '
+        'Senhor e não serão ouvidos. Profetas que '
+        'mordem com os dentes e anunciam paz a quem os '
+        'alimenta também serão envergonhados.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 3,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Noite para os videntes',
+    texto:
+        'Para os profetas venais haverá noite sem '
+        'visão e trevas sem adivinhação; o sol se porá '
+        'e eles cobrirão a barba de vergonha, pois '
+        'Deus não responde. Miqueias, ao contrário, '
+        'está cheio de força, do Espírito do Senhor, '
+        'de justiça e coragem para declarar a '
+        'transgressão de Jacó e o pecado de Israel.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 3,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Sião lavrada como campo',
+    texto:
+        'Sião é edificada com sangue e Jerusalém com '
+        'iniquidade: chefes julgam por suborno, '
+        'sacerdotes ensinam por preço e profetas '
+        'adivinham por dinheiro, dizendo ainda que o '
+        'Senhor está no meio deles. Por isso Sião será '
+        'lavrada como campo e o monte do templo virará '
+        'bosque. Presença de Deus não é talismã para '
+        'injustos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 4,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Monte do Senhor exaltado',
+    texto:
+        'Nos últimos dias, o monte da casa do Senhor '
+        'será exaltado e povos afluirão a ele para '
+        'aprender seus caminhos e andar em suas '
+        'veredas. De Sião sairá a lei e a palavra do '
+        'Senhor de Jerusalém. A Igreja vê aqui o '
+        'destino universal da salvação: nações '
+        'reunidas em torno de Deus para aprender a '
+        'paz.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 4,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Resto reunido e rei ferido',
+    texto:
+        'Deus reunirá a coxa, a dispersa e a afligida, '
+        'fazendo delas um resto forte e nação '
+        'poderosa, com o Senhor reinando no monte Sião '
+        'para sempre. A antiga dominação voltará à '
+        'filha de Jerusalém. Mas antes há grito como '
+        'de parturiente e saída para a Babilônia, onde '
+        'virá o resgate das mãos dos inimigos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 4,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Eira de Sião',
+    texto:
+        'Sião, em dores de parto, sairá da cidade e '
+        'habitará no campo até a Babilônia, onde o '
+        'Senhor a resgatará. Nações reunidas contra '
+        'ela não entendem os desígnios de Deus, que as '
+        'ajunta como feixes na eira. A filha de Sião '
+        'trilhará os povos e consagrará seus ganhos ao '
+        'Senhor de toda a terra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 5,
+    inicio: 5,
+    fim: 10,
+    titulo: 'Pastores contra a Assíria',
+    texto:
+        'Contra o invasor assírio, Deus suscitará sete '
+        'pastores e oito príncipes que governarão a '
+        'terra de Assur e de Ninrode, livrando Israel. '
+        'O resto de Jacó será como orvalho do Senhor e '
+        'como leão entre rebanhos, sem depender de '
+        'homens. Deus cortará cavalos, carros, cidades '
+        'fortificadas e feitiçarias, purificando a '
+        'confiança do povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 5,
+    inicio: 11,
+    fim: 15,
+    titulo: 'Ídolos eliminados',
+    texto:
+        'Deus destruirá imagens esculpidas, colunas e '
+        'bosques sagrados, para que Israel não adore '
+        'obra de suas mãos, e executará vingança '
+        'contra as nações desobedientes. A purificação '
+        'atinge também as seguranças militares e '
+        'religiosas falsas. O povo de Deus deve viver '
+        'só da fidelidade ao Senhor, sem ídolos nem '
+        'alianças que o substituam.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 6,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Processo do Senhor',
+    texto:
+        'O Senhor tem processo com seu povo e chama '
+        'montes e fundamentos da terra como '
+        'testemunhas: que te fiz, em que te cansei? '
+        'Ele recorda a saída do Egito, a redenção da '
+        'casa da servidão e o envio de Moisés, Aarão e '
+        'Maria. A memória dos benefícios divinos '
+        'desarma qualquer queixa ingrata contra Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 6,
+    inicio: 5,
+    fim: 7,
+    titulo: 'Memória e sacrifício',
+    texto:
+        'Deus pede lembrar o conselho de Balaque e a '
+        'resposta de Balaão, e a travessia de Sitim a '
+        'Gilgal, para conhecer sua justiça. O homem '
+        'pergunta com que se apresentará: holocaustos, '
+        'bezerros, milhares de carneiros, rios de '
+        'azeite ou o primogênito? Nenhum exagero '
+        'ritual compra Deus; Ele quer coração '
+        'convertido e vida justa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 6,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Voz do Senhor à cidade',
+    texto:
+        'A voz do Senhor clama à cidade e a sabedoria '
+        'teme seu nome: ainda há tesouros de '
+        'impiedade, medida falsa e balanças enganosas, '
+        'ricos cheios de violência e língua mentirosa. '
+        'Deus não pode aprovar fraude no comércio nem '
+        'riqueza construída com engano. A piedade '
+        'verdadeira aparece também nos pesos e nas '
+        'medidas de cada dia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 6,
+    inicio: 13,
+    fim: 16,
+    titulo: 'Estatutos de Omri',
+    texto:
+        'Por causa da fraude, Deus fere a cidade e a '
+        'torna desolação: comerão sem se saciar, '
+        'semearão sem colher, pisarão azeitonas sem se '
+        'ungir e uvas sem beber vinho. Guardaram os '
+        'estatutos de Omri e as obras de Acabe, por '
+        'isso serão objeto de escárnio. Seguir reis '
+        'ímpios conduz o povo ao mesmo destino deles.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 7,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Ai de mim, colheita acabada',
+    texto:
+        'Miqueias lamenta como quem procura frutos '
+        'depois da colheita e não acha cacho para '
+        'comer: o piedoso desapareceu da terra e todos '
+        'armam ciladas ao irmão. Chefes e juízes pedem '
+        'suborno e tecem o mal juntos; não se pode '
+        'confiar em amigo, esposa ou família. A '
+        'corrupção geral torna o profeta solitário e '
+        'vigilante.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 7,
+    inicio: 7,
+    fim: 13,
+    titulo: 'Olharei para o Senhor',
+    texto:
+        'Contra a escuridão, Miqueias declara: olharei '
+        'para o Senhor, esperarei no Deus da minha '
+        'salvação; meu Deus me ouvirá. Caído, '
+        'levantar-se-á; sentado nas trevas, o Senhor '
+        'será sua luz, e suportará a ira por ter '
+        'pecado até Deus defender sua causa. Jerusalém '
+        'será reedificada e povos virão de longe, '
+        'embora a terra sofra por seus moradores.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MIC',
+    capitulo: 7,
+    inicio: 14,
+    fim: 20,
+    titulo: 'Deus que perdoa',
+    texto:
+        'O profeta pede que Deus apascente seu povo '
+        'com o cajado, como nos dias antigos, e mostre '
+        'maravilhas como na saída do Egito, '
+        'envergonhando as nações. O livro termina em '
+        'louvor: quem é Deus como tu, que perdoas a '
+        'iniquidade e passas por cima da transgressão '
+        'do resto? Ele lança os pecados nas '
+        'profundezas do mar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 1,
+    inicio: 1,
+    fim: 1,
+    titulo: 'Visão contra Nínive',
+    texto:
+        'O título apresenta o livro como visão de '
+        'Naum sobre Nínive, capital da Assíria e '
+        'símbolo de um poder que oprimia os povos. A '
+        'profecia não nasce de ressentimento humano: '
+        'é palavra de Deus que julga a violência '
+        'organizada e consola quem sofreu sob ela. '
+        'Desde o início, o leitor é chamado a confiar '
+        'que nenhum império é eterno diante do '
+        'Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 1,
+    inicio: 4,
+    fim: 6,
+    titulo: 'O Senhor da criação',
+    texto:
+        'Mar, rios, montes e colinas tremem diante de '
+        'Deus, porque toda a criação lhe pertence e '
+        'reconhece a sua majestade. As imagens de '
+        'seca e fogo mostram que o poder assírio, por '
+        'maior que pareça, não resiste ao Criador. A '
+        'ira divina aqui não é capricho, mas juízo '
+        'santo contra a injustiça persistente. Quem '
+        'se julga intocável descobre que nem as '
+        'rochas permanecem firmes sem Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 1,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Fim do opressor',
+    texto:
+        'A inundação anuncia um fim definitivo para '
+        'Nínive e para os planos tramados contra o '
+        'Senhor. O profeta desmascara a soberba de '
+        'quem aconselha o mal e imagina poder '
+        'desafiar Deus sem consequências. Para Judá, '
+        'a promessa de que a aflição não se repetirá '
+        'é consolo concreto. A fé aprende a esperar a '
+        'libertação sem se vingar por conta própria, '
+        'entregando o juízo a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 1,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Boas-novas de paz',
+    texto:
+        'Embora numerosos e fortes, os opressores '
+        'serão ceifados, e o jugo sobre Judá será '
+        'quebrado. Deus põe fim aos ídolos e ao nome '
+        'da casa imperial que se julgava perpétua. '
+        'Então surgem sobre os montes os pés de quem '
+        'anuncia a paz, imagem retomada pela tradição '
+        'cristã para falar do anúncio da salvação. A '
+        'resposta do povo é celebrar as festas e '
+        'cumprir os votos com gratidão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 2,
+    inicio: 1,
+    fim: 4,
+    titulo: 'O cerco de Nínive',
+    texto:
+        'O invasor avança e Nínive é chamada '
+        'ironicamente a guardar fortaleza e vigiar o '
+        'caminho, pois suas defesas não bastarão. Ao '
+        'mesmo tempo, Deus restaura a honra de Jacó e '
+        'de Israel, devastados pelos destruidores. Os '
+        'carros vermelhos e velozes pintam o tumulto '
+        'da batalha e a pressa de um poder que já não '
+        'controla os acontecimentos. A soberba '
+        'militar começa a ruir por dentro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 2,
+    inicio: 5,
+    fim: 7,
+    titulo: 'O palácio se dissolve',
+    texto:
+        'As tropas tropeçam, as comportas se abrem e '
+        'o palácio, centro do orgulho assírio, se '
+        'dissolve como se fosse água. A cidade é '
+        'desnudada e levada cativa, enquanto as '
+        'servas gemem batendo no peito. O profeta '
+        'mostra que estruturas erguidas sobre '
+        'crueldade carregam em si a própria queda. '
+        'Nenhuma muralha protege um reino quando a '
+        'injustiça corrói seus alicerces e Deus '
+        'retira a sua paciência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 2,
+    inicio: 8,
+    fim: 10,
+    titulo: 'Fuga e despojo',
+    texto:
+        'Nínive, antes como tanque cheio de águas e '
+        'riquezas, vê seus habitantes fugirem sem '
+        'olhar para trás. Prata e ouro acumulados '
+        'pela rapina tornam-se despojo, e a cidade '
+        'fica vazia, desolada e devastada. O coração '
+        'derretido e os joelhos trêmulos revelam o '
+        'medo de quem antes aterrorizava os outros. A '
+        'riqueza injusta não salva no dia do juízo; '
+        'só a justiça e a misericórdia permanecem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 2,
+    inicio: 11,
+    fim: 13,
+    titulo: 'A toca dos leões',
+    texto:
+        'A imagem dos leões denuncia Nínive como fera '
+        'que despedaçava povos para alimentar a '
+        'própria casa. Deus pergunta onde ficou a '
+        'toca, pois o predador perdeu o covil e a '
+        'presa. Carros queimados e mensageiros '
+        'silenciados encerram a máquina de guerra e '
+        'propaganda do império. O Senhor se declara '
+        'contra toda força que devora os fracos, e a '
+        'sua palavra põe limite à violência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 3,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Cidade sanguinária',
+    texto:
+        'Ai da cidade cheia de mentira, roubo e '
+        'presas sem fim: o juízo começa nomeando o '
+        'pecado sem rodeios. Chicotes, rodas, espadas '
+        'e cadáveres mostram o fruto amargo de uma '
+        'política feita de sangue. A sedução e a '
+        'feitiçaria descrevem também o poder que '
+        'escraviza nações pelo engano e pelo '
+        'fascínio. Deus não é indiferente ao '
+        'sofrimento das vítimas; ele vê, julga e '
+        'defende os oprimidos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 3,
+    inicio: 5,
+    fim: 7,
+    titulo: 'Vergonha exposta',
+    texto:
+        'O Senhor expõe diante das nações a vergonha '
+        'que Nínive escondia sob esplendor e '
+        'propaganda. Quem antes era temida torna-se '
+        'espetáculo desprezível, e ninguém se oferece '
+        'para consolá-la. A imagem é dura, mas '
+        'expressa a verdade moral do juízo: o mal, '
+        'quando desmascarado, perde o brilho que '
+        'seduzia. A Igreja aprende aqui a não '
+        'confundir sucesso com bênção, nem poder com '
+        'aprovação de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 3,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Como Nô-Amom',
+    texto:
+        'Nínive não é melhor que Nô-Amom, cidade '
+        'cercada de águas e aliada a grandes '
+        'potências, mas igualmente levada ao '
+        'cativeiro. Nem rios, nem exércitos aliados, '
+        'nem filhos e nobres escaparam da queda. O '
+        'exemplo histórico serve de advertência: quem '
+        'se apoia só em alianças e defesas humanas '
+        'repete o destino dos soberbos. A segurança '
+        'verdadeira está em Deus, não nas muralhas '
+        'nem nos tesouros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 3,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Fortalezas como figos',
+    texto:
+        'As fortalezas de Nínive cairão como figos '
+        'maduros ao menor abalo, e suas portas '
+        'ficarão abertas ao inimigo. Nem água para o '
+        'cerco, nem barro, nem tijolos deterão o fogo '
+        'e a espada anunciados. A ironia do profeta '
+        'desmonta a confiança em preparativos tardios '
+        'quando o coração não se converte. Sem '
+        'arrependimento, multiplicar recursos apenas '
+        'adia por pouco tempo a ruína de uma vida '
+        'injusta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'NAM',
+    capitulo: 3,
+    inicio: 16,
+    fim: 19,
+    titulo: 'Pastores adormecidos',
+    texto:
+        'Mercadores, guardas e oficiais, numerosos '
+        'como gafanhotos, desaparecem quando chega o '
+        'dia decisivo. Os pastores do rei da Assíria '
+        'dormitam e o povo se espalha pelos montes '
+        'sem quem o reúna. A ferida de Nínive não tem '
+        'cura, e quem sofreu sua crueldade reconhece '
+        'nisso a justiça de Deus. O livro termina '
+        'lembrando que lideranças negligentes e '
+        'cruéis deixam o povo entregue à dispersão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 1,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Até quando, Senhor?',
+    texto:
+        'Habacuc começa com uma queixa sincera: '
+        'violência, iniquidade e contenda diante dos '
+        'olhos, e Deus parece não ouvir. A lei fica '
+        'paralisada e a justiça sai pervertida porque '
+        'os ímpios cercam o justo. A oração bíblica '
+        'não esconde a dor nem finge respostas '
+        'fáceis; ela leva o escândalo do mal à '
+        'presença de Deus. Perguntar com fé já é um '
+        'modo de continuar confiando.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 1,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Os caldeus se levantam',
+    texto:
+        'Deus responde de modo surpreendente: '
+        'levantará os caldeus, nação amarga e '
+        'impetuosa, como instrumento de juízo. Seus '
+        'cavalos velozes e cavaleiros temíveis '
+        'avançam para tomar moradas que não são suas. '
+        'A resposta não elimina o mistério, pois o '
+        'remédio parece pior que a doença. A profecia '
+        'ensina que Deus conduz a história mesmo por '
+        'caminhos que desconcertam, sem aprovar a '
+        'crueldade dos instrumentos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 1,
+    inicio: 9,
+    fim: 11,
+    titulo: 'A força como deus',
+    texto:
+        'Os invasores vêm para a violência, ajuntam '
+        'prisioneiros como areia e zombam de reis e '
+        'fortalezas. No fim, porém, são culpados, '
+        'porque fizeram da própria força o seu deus. '
+        'Aqui está a raiz de todo império injusto: '
+        'adorar o poder e tratar pessoas como '
+        'despojo. O profeta já anuncia, em germe, que '
+        'quem absolutiza a força será julgado pelo '
+        'Deus verdadeiro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 1,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Meu Santo, minha Rocha',
+    texto:
+        'Habacuc confessa que Deus é desde a '
+        'eternidade, santo e rocha firme, e por isso '
+        'o povo não morrerá. Mas pergunta por que o '
+        'Senhor tolera o traiçoeiro e se cala quando '
+        'o ímpio engole o mais justo. A fé não nega a '
+        'tensão entre a santidade de Deus e o '
+        'sofrimento presente. Ela se apoia na Rocha '
+        'enquanto espera compreender os caminhos do '
+        'Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 1,
+    inicio: 15,
+    fim: 17,
+    titulo: 'A rede do pescador',
+    texto:
+        'O opressor pesca os povos com anzol e rede, '
+        'alegra-se com a captura e até sacrifica à '
+        'própria rede, isto é, ao seu poder. A imagem '
+        'denuncia a idolatria do sucesso: adorar os '
+        'meios que enriquecem, mesmo à custa de '
+        'vidas. Habacuc pergunta se ele esvaziará a '
+        'rede para sempre, matando nações sem '
+        'misericórdia. Deus ouve essa pergunta e '
+        'prepara a resposta do capítulo seguinte.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Esperar a visão',
+    texto:
+        'O profeta sobe ao posto de guarda para '
+        'vigiar e ouvir a resposta de Deus, atitude '
+        'de quem ora sem desistir. O Senhor manda '
+        'escrever a visão com clareza, porque ela tem '
+        'tempo determinado e certamente se cumprirá. '
+        'Embora demore, é preciso esperar: a demora '
+        'de Deus não é ausência nem mentira. A '
+        'esperança cristã vive dessa certeza, '
+        'sustentando o coração entre a promessa e o '
+        'cumprimento.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Ai do extorsionador',
+    texto:
+        'O homem arrogante alarga o desejo como o '
+        'abismo e ajunta nações sem nunca se saciar. '
+        'Por isso as vítimas levantam contra ele um '
+        'provérbio de zombaria: ai de quem enriquece '
+        'por extorsão. Os saqueados se levantarão, e '
+        'o saqueador será saqueado por causa do '
+        'sangue e da violência. A justiça de Deus '
+        'alcança quem constrói fortuna sobre a '
+        'exploração dos outros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 9,
+    fim: 11,
+    titulo: 'A pedra clamará',
+    texto:
+        'Ai de quem busca lucro perverso para pôr o '
+        'ninho no alto e escapar do mal: a própria '
+        'casa se torna vergonha. Exterminar povos '
+        'para garantir segurança é pecar contra a '
+        'própria alma. Até a pedra da parede e a viga '
+        'do madeiramento testemunham contra a '
+        'injustiça embutida na construção. Deus ouve '
+        'o clamor silencioso das vítimas, mesmo '
+        'quando os poderosos tentam abafá-lo com '
+        'muros e luxo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 12,
+    fim: 14,
+    titulo: 'A glória encherá a terra',
+    texto:
+        'Edificar cidade com sangue e iniquidade é '
+        'trabalhar para o fogo e cansar-se por '
+        'vaidade. Contra os projetos violentos dos '
+        'impérios, Deus anuncia um futuro diferente: '
+        'a terra cheia do conhecimento da sua glória, '
+        'como as águas cobrem o mar. A esperança '
+        'última não é a vitória de um império sobre '
+        'outro, mas o reinado de Deus reconhecido por '
+        'todos. Essa promessa sustenta a Igreja em '
+        'missão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 15,
+    fim: 17,
+    titulo: 'O cálice da vergonha',
+    texto:
+        'Ai de quem embriaga o próximo para expô-lo e '
+        'humilhá-lo: a vergonha cairá sobre o próprio '
+        'agressor. O cálice da mão do Senhor chega a '
+        'quem derramou violência sobre o Líbano, os '
+        'animais, a terra e as cidades. O pecado '
+        'contra o próximo e contra a criação não fica '
+        'impune. Deus defende a dignidade de cada '
+        'pessoa e pede respeito também pela obra das '
+        'suas mãos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 2,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Silêncio diante do Senhor',
+    texto:
+        'Ídolos de madeira e pedra, revestidos de '
+        'ouro e prata, não têm fôlego nem podem '
+        'ensinar ou salvar. Confiar neles é confiar '
+        'na obra das próprias mãos. Em contraste, o '
+        'Senhor está no seu santo templo, vivo e '
+        'presente, e toda a terra deve calar-se '
+        'diante dele. O silêncio reverente encerra as '
+        'queixas e prepara o coração para adorar. Na '
+        'liturgia, esse silêncio também é oração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 3,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Na ira, misericórdia',
+    texto:
+        'A oração final de Habacuc recorda a fama e '
+        'as obras de Deus e pede: renova a tua obra '
+        'e, na ira, lembra-te da misericórdia. Deus '
+        'vem de Temã e do monte Parã, com glória que '
+        'cobre os céus e louvor que enche a terra. A '
+        'memória das maravilhas passadas alimenta a '
+        'súplica presente. Quem reza assim não nega o '
+        'juízo, mas apela ao coração misericordioso '
+        'do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 3,
+    inicio: 4,
+    fim: 7,
+    titulo: 'Esplendor e tremor',
+    texto:
+        'O esplendor de Deus é como o nascer do sol, '
+        'com raios que escondem o seu poder. Diante '
+        'dele, pestilência, montes que desmoronam e '
+        'nações que tremem mostram que nenhuma força '
+        'antiga resiste ao Senhor. Tendas de Cusã e '
+        'de Midiã se afligem ao ver a sua passagem. A '
+        'linguagem poética celebra o Deus que '
+        'atravessa a história para salvar, maior que '
+        'todos os poderes da terra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 3,
+    inicio: 8,
+    fim: 11,
+    titulo: 'O mar sob o seu domínio',
+    texto:
+        'O profeta pergunta se a ira de Deus é contra '
+        'rios e mar, e responde com imagens do Senhor '
+        'que fende a terra, faz tremer os montes e '
+        'detém sol e lua. As águas e os astros, '
+        'venerados por outros povos, obedecem ao '
+        'Criador. Nada na natureza escapa ao seu '
+        'governo. Essa certeza consola quem enfrenta '
+        'tempestades: o caos não tem a última palavra '
+        'sobre a vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAB',
+    capitulo: 3,
+    inicio: 12,
+    fim: 16,
+    titulo: 'Salvação do ungido',
+    texto:
+        'Deus marcha para salvar o seu povo e o seu '
+        'ungido, esmagando a casa da maldade e '
+        'libertando o miserável devorado em segredo. '
+        'A tradição cristã lê aqui um anúncio da '
+        'vitória de Cristo, o Ungido, sobre o mal. '
+        'Habacuc ouve e treme, com lábios trêmulos e '
+        'ossos abalados, esperando em silêncio o dia '
+        'da angústia. A fé verdadeira pode tremer e, '
+        'mesmo assim, permanecer firme na espera.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 1,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Palavra nos dias de Josias',
+    texto:
+        'Sofonias recebe a palavra do Senhor nos dias '
+        'do rei Josias, quando Judá ainda precisava '
+        'de profunda conversão. O anúncio de varrer '
+        'tudo da face da terra usa linguagem de juízo '
+        'universal contra o pecado que corrompe '
+        'homens, animais e a própria criação. Não é '
+        'desejo de destruição, mas denúncia da '
+        'gravidade da idolatria. Deus fala para '
+        'despertar o povo antes que seja tarde.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 1,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Contra a idolatria dupla',
+    texto:
+        'O Senhor estende a mão contra Judá para '
+        'exterminar o resto de Baal e os sacerdotes '
+        'idólatras. Condena também quem adora nos '
+        'terraços, jura pelo Senhor e por Malcã ao '
+        'mesmo tempo, ou simplesmente deixou de '
+        'buscá-lo. A fé dividida é uma forma de '
+        'infidelidade: não se pode servir a Deus e '
+        'aos ídolos. A conversão pede coração '
+        'inteiro, sem compartimentos escondidos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 1,
+    inicio: 7,
+    fim: 9,
+    titulo: 'Silêncio: o dia está próximo',
+    texto:
+        'Diante do dia do Senhor, a ordem é silêncio '
+        'reverente, pois Deus preparou um sacrifício '
+        'e consagrou os convidados. Príncipes, filhos '
+        'do rei e quem enche a casa de violência e '
+        'engano serão castigados. Nem posição, nem '
+        'riqueza, nem costumes importados protegem '
+        'quem pratica a injustiça. O silêncio diante '
+        'de Deus ajuda a reconhecer a própria culpa e '
+        'a buscar misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 1,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Jerusalém esquadrinhada',
+    texto:
+        'Gritos na Porta dos Peixes e lamentos nos '
+        'bairros anunciam a ruína dos comerciantes '
+        'carregados de prata. Deus esquadrinhará '
+        'Jerusalém com lâmpadas e castigará os '
+        'acomodados que dizem que o Senhor não faz '
+        'nem bem nem mal. Essa indiferença prática, '
+        'viver como se Deus não existisse, é '
+        'duramente denunciada. Riquezas viram despojo '
+        'e casas ficam vazias para quem confiou só '
+        'nos bens.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 1,
+    inicio: 14,
+    fim: 18,
+    titulo: 'O grande dia do Senhor',
+    texto:
+        'O dia do Senhor é descrito como ira, '
+        'angústia, trevas, trombeta e ruína contra '
+        'cidades fortificadas. Nem prata nem ouro '
+        'livrarão ninguém, porque o juízo alcança a '
+        'raiz do pecado. A Igreja lê essas palavras '
+        'também como chamado permanente à vigilância '
+        'e à conversão, sem esperar o último momento. '
+        'Quem se volta para Deus hoje encontra '
+        'misericórdia; adiar a conversão é o maior '
+        'risco.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 2,
+    inicio: 1,
+    fim: 2,
+    titulo: 'Reúnam-se antes do dia',
+    texto:
+        'O profeta convoca a nação sem pudor a '
+        'reunir-se antes que o dia passe como palha e '
+        'chegue a ira ardente. Ainda há tempo para '
+        'uma decisão comum de arrependimento. A '
+        'urgência não é pânico, mas lucidez: a graça '
+        'chama agora, e a resposta não deve ser '
+        'adiada indefinidamente. Reunir-se para '
+        'buscar Deus é o primeiro passo para sair da '
+        'dispersão do pecado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 2,
+    inicio: 4,
+    fim: 7,
+    titulo: 'O litoral dos filisteus',
+    texto:
+        'Gaza, Ascalom, Asdode e Ecrom serão '
+        'desoladas, e o litoral se tornará pastagem '
+        'para o remanescente de Judá. Deus promete '
+        'visitar e restaurar o seu povo, que '
+        'repousará nas casas antes inimigas. O juízo '
+        'sobre os vizinhos violentos abre espaço para '
+        'a vida simples dos pobres de Deus. A '
+        'restauração não é triunfo orgulhoso, mas dom '
+        'recebido com humildade e confiança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 2,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Orgulho de Moabe e Amom',
+    texto:
+        'Moabe e Amom insultaram o povo de Deus e se '
+        'exaltaram contra o seu território; por isso '
+        'serão como Sodoma e Gomorra, desolação '
+        'perpétua. O orgulho que humilha os outros '
+        'atrai o juízo, enquanto o remanescente '
+        'humilde recebe a herança. No fim, os deuses '
+        'da terra definharão e todos adorarão o '
+        'Senhor, cada um do seu lugar. A esperança é '
+        'universal: também as nações costeiras '
+        'conhecerão Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 2,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Nínive, cidade despreocupada',
+    texto:
+        'Cuxitas e Assíria também caem: Nínive, '
+        'cidade alegre que dizia ser única e sem '
+        'igual, torna-se deserto onde os animais se '
+        'deitam. Quem passa assobia e sacode o punho '
+        'diante da ruína da soberba. A '
+        'autossuficiência que dispensa Deus e os '
+        'outros termina em solidão. O profeta adverte '
+        'cada coração a não repetir, em pequena '
+        'escala, o orgulho das grandes potências.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 3,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Cidade rebelde e opressora',
+    texto:
+        'Jerusalém é chamada rebelde, contaminada e '
+        'opressora porque não ouviu a voz nem aceitou '
+        'a correção. Príncipes como leões, juízes '
+        'como lobos, profetas arrogantes e sacerdotes '
+        'que profanam o santuário mostram a corrupção '
+        'das lideranças. Quando quem deveria guardar '
+        'a fé e a justiça se corrompe, todo o povo '
+        'sofre. A palavra profética continua a pedir '
+        'verdade e santidade de quem serve.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 3,
+    inicio: 5,
+    fim: 8,
+    titulo: 'O Senhor justo no meio dela',
+    texto:
+        'Mesmo na cidade infiel, o Senhor permanece '
+        'no meio dela, justo, fazendo vir à luz a sua '
+        'justiça a cada manhã. Ele recorda as nações '
+        'exterminadas e convida o povo a temê-lo e '
+        'aceitar a correção, mas eles se apressaram a '
+        'corromper as obras. Por isso devem esperar o '
+        'dia em que Deus reunirá as nações para o '
+        'juízo. A presença fiel de Deus é consolo e '
+        'também exigência de conversão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 3,
+    inicio: 9,
+    fim: 13,
+    titulo: 'Lábios purificados e povo pobre',
+    texto:
+        'Depois do juízo, Deus purificará os lábios '
+        'dos povos para que todos invoquem o seu nome '
+        'e o sirvam lado a lado. De além dos rios de '
+        'Cuxe virão adoradores com a oferta, sinal da '
+        'reunião universal. Em Sião restará um povo '
+        'aflito e pobre, refugiado no nome do Senhor, '
+        'sem iniquidade nem mentira. A Igreja '
+        'reconhece aqui o seu chamado: ser pobre, '
+        'verdadeira e aberta a todas as nações.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 3,
+    inicio: 14,
+    fim: 16,
+    titulo: 'Cante, filha de Sião',
+    texto:
+        'O tom muda para festa: canta, filha de Sião, '
+        'porque o Senhor retirou os julgamentos, '
+        'expulsou o inimigo e está no meio do povo '
+        'como Rei. Não há mais medo do mal nem mãos '
+        'enfraquecidas. A alegria nasce da presença '
+        'salvadora de Deus, não da ausência de '
+        'problemas. A liturgia cristã retoma esse '
+        'canto sempre que celebra Cristo no meio da '
+        'sua Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEP',
+    capitulo: 3,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Restauração dos envergonhados',
+    texto:
+        'Deus afastará a tristeza das festas, tratará '
+        'com os opressores, salvará os que mancam e '
+        'reunirá os expulsos. Quem foi envergonhado '
+        'receberá louvor e honra entre os povos, '
+        'quando o Senhor restaurar a sua sorte diante '
+        'dos olhos de todos. A promessa alcança '
+        'especialmente os fracos e dispersos. Nenhuma '
+        'humilhação é definitiva para quem Deus '
+        'decide reunir e levantar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 1,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Ainda não é tempo?',
+    texto:
+        'No segundo ano de Dario, Ageu fala a '
+        'Zorobabel e ao sumo sacerdote Josué contra o '
+        'adiamento do povo: ainda não chegou o tempo '
+        'de reconstruir a casa do Senhor. Enquanto '
+        'isso, moram em casas revestidas de madeira e '
+        'o templo permanece em ruínas. A pergunta de '
+        'Deus expõe prioridades invertidas. Também '
+        'hoje, adiar o essencial em nome do conforto '
+        'enfraquece a vida de fé.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 1,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Esperavam muito, veio pouco',
+    texto:
+        'O povo esperava muito e colheu pouco, porque '
+        'a casa de Deus estava em ruínas enquanto '
+        'cada um cuidava só da própria casa. Céu e '
+        'terra retêm orvalho e frutos, e a seca '
+        'atinge cereal, vinho, azeite, pessoas e '
+        'animais. O profeta liga a esterilidade '
+        'material ao egoísmo espiritual. Quando Deus '
+        'deixa de ser o centro, nem o trabalho mais '
+        'intenso produz fruto duradouro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 1,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Eu estou com vocês',
+    texto:
+        'Zorobabel, Josué e o remanescente obedecem à '
+        'voz do Senhor e temem diante dele. Então '
+        'Ageu transmite a palavra que sustenta toda a '
+        'obra: eu estou com vocês. Deus desperta o '
+        'espírito dos chefes e do povo, e eles '
+        'começam a trabalhar na casa do Senhor. A '
+        'conversão se prova em obras concretas, e a '
+        'presença de Deus transforma medo em coragem '
+        'para recomeçar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Sejam fortes e trabalhem',
+    texto:
+        'Quem lembrava a glória antiga do templo '
+        'achava a nova construção insignificante. '
+        'Deus responde chamando Zorobabel, Josué e '
+        'todo o povo a serem fortes e trabalharem, '
+        'pois ele está com eles. A fidelidade não '
+        'depende de comparar o presente com um '
+        'passado idealizado. Pequenos começos, feitos '
+        'com Deus, valem mais que nostalgia '
+        'paralisante. A coragem nasce da presença '
+        'prometida, não do tamanho da obra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Meu Espírito no meio de vocês',
+    texto:
+        'A aliança feita na saída do Egito continua '
+        'válida, e o Espírito de Deus habita no meio '
+        'do povo: não tenham medo. O Senhor fará '
+        'tremer céus, terra e nações, e o tesouro das '
+        'nações virá para encher a casa de glória. '
+        'Prata e ouro pertencem a Deus, não aos '
+        'impérios. A Igreja confia que o Espírito '
+        'sustenta a sua missão mesmo em tempos de '
+        'escassez.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Santo e impuro',
+    texto:
+        'Ageu consulta os sacerdotes sobre a Lei: o '
+        'alimento tocado por carne consagrada não se '
+        'torna santo, mas o tocado por impuro fica '
+        'impuro. A lição é que a santidade não se '
+        'transmite por contato superficial, enquanto '
+        'a impureza se espalha com facilidade. Não '
+        'basta estar perto das coisas sagradas; é '
+        'preciso coração convertido. O culto sem '
+        'mudança de vida não santifica quem o '
+        'pratica.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 14,
+    fim: 17,
+    titulo: 'Obras impuras, colheita escassa',
+    texto:
+        'Aplicando a resposta dos sacerdotes, Deus '
+        'declara impuras as obras e ofertas de um '
+        'povo que não se voltou para ele. Montes de '
+        'cereal rendiam metade, o lagar rendia muito '
+        'menos, e ferrugem, mofo e granizo feriam o '
+        'trabalho das mãos. As provações eram um '
+        'chamado à conversão, ainda não ouvido. Deus '
+        'corrige para curar, e a sua disciplina quer '
+        'reconduzir os filhos ao caminho da vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 18,
+    fim: 20,
+    titulo: 'A partir de hoje abençoarei',
+    texto:
+        'Deus manda considerar o dia em que os '
+        'alicerces do templo foram lançados: ainda '
+        'sem frutos visíveis, videira, figueira, '
+        'romãzeira e oliveira não produziram. Mesmo '
+        'assim, a promessa é clara: a partir de hoje, '
+        'eu os abençoarei. A bênção começa antes da '
+        'colheita, no ato de obedecer e recomeçar. '
+        'Quem planta com fé aprende a esperar os '
+        'frutos no tempo de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'HAG',
+    capitulo: 2,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Anel de selar',
+    texto:
+        'A Zorobabel, Deus promete abalar céus e '
+        'terra, derrubar tronos e carros de guerra '
+        'das nações. Naquele dia, tomará o seu servo '
+        'e fará dele como um anel de selar, sinal de '
+        'escolha e autoridade. A promessa aponta além '
+        'de Zorobabel para o descendente de Davi que '
+        'reinará com justiça, cumprida em Cristo. '
+        'Deus guarda as suas promessas através das '
+        'gerações, mesmo em tempos frágeis.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 1,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Voltem para mim',
+    texto:
+        'No oitavo mês do segundo ano de Dario, a '
+        'palavra do Senhor vem a Zacarias com um '
+        'chamado direto: voltem para mim, e eu '
+        'voltarei para vocês. Deus se irara contra os '
+        'antepassados, mas a porta da misericórdia '
+        'continua aberta para a nova geração. A '
+        'conversão é movimento dos dois lados, '
+        'iniciado pela graça. Quem dá o primeiro '
+        'passo de volta encontra um Pai que já vem ao '
+        'encontro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 1,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Não sejam como os antepassados',
+    texto:
+        'Os antigos profetas chamaram o povo a '
+        'abandonar maus caminhos e más obras, mas '
+        'eles não ouviram. Antepassados e profetas já '
+        'passaram, porém a palavra de Deus alcançou a '
+        'todos e se cumpriu. Ao reconhecer isso, o '
+        'povo confessa que o Senhor tratou cada um '
+        'conforme os seus caminhos. Aprender com a '
+        'história evita repetir os mesmos erros e '
+        'endurecimentos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 1,
+    inicio: 7,
+    fim: 9,
+    titulo: 'Visão entre as murtas',
+    texto:
+        'Na visão noturna, um homem montado em cavalo '
+        'vermelho está entre as murtas do vale, com '
+        'cavalos vermelhos, marrons e brancos atrás '
+        'dele. Zacarias pergunta o significado, e o '
+        'anjo promete mostrar. Deus revela os seus '
+        'desígnios a quem pergunta com humildade e '
+        'escuta. A noite do exílio não é ausência de '
+        'Deus: ele vigia a terra e prepara a '
+        'consolação do seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 1,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Até quando, Senhor?',
+    texto:
+        'Os enviados percorreram a terra e a acharam '
+        'tranquila e em paz, mas Jerusalém continua '
+        'sob indignação há setenta anos. O anjo '
+        'intercede: até quando não terás '
+        'misericórdia? Deus responde com palavras '
+        'gentis e consoladoras. A paz dos impérios '
+        'não é a paz de Deus enquanto o seu povo '
+        'sofre. A intercessão perseverante, mesmo dos '
+        'anjos, move o coração do Senhor para a '
+        'misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 1,
+    inicio: 14,
+    fim: 17,
+    titulo: 'Zelo por Sião',
+    texto:
+        'Deus declara grande zelo por Jerusalém e ira '
+        'contra as nações tranquilas que agravaram a '
+        'calamidade além da medida. Ele voltou com '
+        'misericórdia: a casa será edificada, a linha '
+        'de medir se estenderá e as cidades '
+        'transbordarão de prosperidade. Sião será '
+        'consolada e Jerusalém, escolhida de novo. O '
+        'zelo divino não é ciúme mesquinho, mas amor '
+        'que defende e restaura a amada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 1,
+    inicio: 18,
+    fim: 21,
+    titulo: 'Quatro chifres e artesãos',
+    texto:
+        'Quatro chifres representam as potências que '
+        'espalharam Judá, Israel e Jerusalém, '
+        'impedindo o povo de levantar a cabeça. Deus '
+        'mostra então quatro artesãos que vêm '
+        'aterrorizar e derrubar esses chifres. Para '
+        'cada força que dispersa, o Senhor prepara '
+        'quem a desfaça. A história não está entregue '
+        'aos chifres dos impérios; Deus trabalha, '
+        'muitas vezes por meios simples, para reunir '
+        'e levantar o seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Muralha de fogo',
+    texto:
+        'Um homem com corda de medir quer medir '
+        'Jerusalém, mas o anjo anuncia que ela será '
+        'habitada como aldeias sem muros, pela '
+        'multidão de homens e animais. O próprio '
+        'Senhor será muralha de fogo ao redor e '
+        'glória no meio dela. A segurança da cidade '
+        'de Deus não está em muros, mas na sua '
+        'presença. A Igreja, aberta a todos os povos, '
+        'vive protegida por essa mesma presença.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 2,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Fujam da terra do norte',
+    texto:
+        'Deus chama os dispersos a fugir da terra do '
+        'norte e de Babilônia, pois foram espalhados '
+        'como os quatro ventos, mas não esquecidos. '
+        'Quem toca no povo de Deus toca na menina do '
+        'seu olho, imagem de ternura e proteção. O '
+        'Senhor sacudirá a mão contra os saqueadores, '
+        'que serão despojo dos que serviam. Sair do '
+        'exílio é também deixar os costumes que '
+        'afastam de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 2,
+    inicio: 10,
+    fim: 13,
+    titulo: 'Ele habitará no meio de ti',
+    texto:
+        'Canta, filha de Sião, porque o Senhor vem '
+        'armar a sua tenda no meio do povo, e muitas '
+        'nações se unirão a ele naquele dia. Judá '
+        'será a sua porção na terra santa e '
+        'Jerusalém, escolhida novamente. Diante dessa '
+        'presença, toda a carne deve calar-se, pois '
+        'Deus despertou da sua santa habitação. Em '
+        'Cristo, Deus armou a sua tenda entre nós de '
+        'modo definitivo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 3,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Josué diante do anjo',
+    texto:
+        'Josué, o sumo sacerdote, está diante do anjo '
+        'do Senhor com Satanás à direita para acusá- '
+        'lo, vestido de vestes imundas. Deus '
+        'repreende o acusador e chama Josué de tição '
+        'tirado do fogo, resgatado da destruição. A '
+        'acusação não tem a última palavra sobre quem '
+        'Deus escolheu. Mesmo com vestes sujas pelo '
+        'pecado e pelo exílio, o sacerdote é '
+        'defendido pela misericórdia do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 3,
+    inicio: 4,
+    fim: 7,
+    titulo: 'Vestes novas',
+    texto:
+        'As vestes imundas são tiradas e Deus '
+        'declara: fiz passar de ti a tua iniquidade e '
+        'te vestirei com vestes finas, com turbante '
+        'limpo na cabeça. Perdoado, Josué recebe '
+        'também uma missão: andar nos caminhos do '
+        'Senhor, guardar os seus átrios e ter acesso '
+        'entre os que estão diante dele. O perdão '
+        'restaura e envia. Quem é revestido pela '
+        'graça é chamado a viver à altura do dom '
+        'recebido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 3,
+    inicio: 8,
+    fim: 10,
+    titulo: 'O Renovo e a pedra',
+    texto:
+        'Josué e seus companheiros são sinal de algo '
+        'maior: Deus trará o seu servo, o Renovo. '
+        'Sobre a pedra com sete olhos, ele removerá a '
+        'iniquidade da terra em um só dia, e cada um '
+        'convidará o próximo para debaixo da videira '
+        'e da figueira. A tradição cristã reconhece '
+        'em Cristo o Renovo e a pedra angular. O '
+        'fruto da salvação é paz partilhada, como '
+        'sombra boa para todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Candelabro de ouro',
+    texto:
+        'O anjo acorda Zacarias como quem desperta do '
+        'sono e lhe mostra um candelabro todo de '
+        'ouro, com sete lâmpadas e duas oliveiras ao '
+        'lado. A luz do templo, alimentada sem '
+        'cessar, simboliza a presença de Deus que '
+        'ilumina o seu povo. Despertar para ver é o '
+        'primeiro passo da missão profética. Deus '
+        'continua a acender a sua luz no meio da '
+        'comunidade que reconstrói.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 4,
+    inicio: 4,
+    fim: 7,
+    titulo: 'Não por força, mas pelo Espírito',
+    texto:
+        'À pergunta do profeta, Deus responde com a '
+        'palavra a Zorobabel: não por força nem por '
+        'poder, mas pelo meu Espírito. A grande '
+        'montanha de obstáculos se tornará planície, '
+        'e a pedra principal será trazida com gritos '
+        'de graça. A obra de Deus não avança pela '
+        'violência nem pelo prestígio humano. É o '
+        'Espírito Santo quem remove montanhas e '
+        'conduz a construção até o fim.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 4,
+    inicio: 8,
+    fim: 10,
+    titulo: 'O dia das pequenas coisas',
+    texto:
+        'As mãos de Zorobabel lançaram os alicerces e '
+        'também terminarão a casa, para que todos '
+        'saibam que o Senhor enviou o profeta. Quem '
+        'despreza o dia das pequenas coisas deve '
+        'alegrar-se ao ver o prumo na mão do '
+        'construtor. Os sete olhos do Senhor '
+        'percorrem toda a terra e veem o que os '
+        'homens não valorizam. Deus abençoa começos '
+        'humildes e perseverantes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 4,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Os dois ungidos',
+    texto:
+        'As duas oliveiras que derramam azeite '
+        'dourado são os dois ungidos que estão diante '
+        'do Senhor de toda a terra, ligados ao '
+        'sacerdote e ao governador. Sacerdócio e '
+        'governo, culto e serviço ao povo, devem '
+        'alimentar a luz sem se apropriarem dela. '
+        'Toda autoridade na Igreja existe para servir '
+        'e manter acesa a lâmpada da fé. O azeite vem '
+        'de Deus, não dos ramos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 5,
+    inicio: 1,
+    fim: 4,
+    titulo: 'O rolo que voa',
+    texto:
+        'Um rolo voador, enorme, atravessa a terra '
+        'como maldição contra quem rouba e quem jura '
+        'falsamente em nome de Deus. Ele entra na '
+        'casa do ladrão e do perjuro e a consome com '
+        'madeira e pedras. O pecado escondido dentro '
+        'de casa também é alcançado pela palavra de '
+        'Deus. Roubo e falso juramento corroem a '
+        'comunidade por dentro e precisam ser '
+        'extirpados com conversão sincera.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 5,
+    inicio: 5,
+    fim: 8,
+    titulo: 'A mulher no cesto',
+    texto:
+        'Um cesto de efa aparece com uma mulher '
+        'sentada dentro, chamada Impiedade, empurrada '
+        'para dentro e selada com tampa de chumbo. A '
+        'imagem mostra Deus contendo e removendo o '
+        'mal que se espalhara por toda a terra. A '
+        'impiedade não terá a última palavra sobre o '
+        'povo restaurado. O Senhor purifica a '
+        'comunidade para que a reconstrução não '
+        'carregue os vícios antigos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 5,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Levada para Sinar',
+    texto:
+        'Duas mulheres com asas de cegonha levantam o '
+        'cesto entre a terra e o céu e o levam para '
+        'edificar-lhe uma casa na terra de Sinar, a '
+        'antiga Babilônia. O mal é deportado para '
+        'longe do povo de Deus, para o lugar que lhe '
+        'corresponde. A purificação completa exige '
+        'separar-se das estruturas do pecado. Deus '
+        'não apenas perdoa: ele afasta o que '
+        'escravizava, para que a vida nova floresça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 6,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Quatro carros',
+    texto:
+        'Quatro carros saem de entre dois montes de '
+        'bronze, com cavalos vermelhos, pretos, '
+        'brancos e malhados, todos poderosos. '
+        'Zacarias pergunta o que são, como sempre faz '
+        'diante das visões. Os montes de bronze '
+        'sugerem a solidez do governo de Deus sobre a '
+        'história. Nada do que acontece nas nações '
+        'escapa ao olhar e ao envio do Senhor de toda '
+        'a terra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 6,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Ventos do céu',
+    texto:
+        'Os carros são os quatro ventos do céu, que '
+        'saem depois de se apresentarem diante do '
+        'Senhor de toda a terra. Uns vão para o '
+        'norte, outros para o sul, percorrendo o '
+        'mundo, e os do norte aquietam o espírito de '
+        'Deus naquela terra. Os impérios que oprimiam '
+        'o povo serão alcançados pelo juízo. Deus '
+        'governa os rumos das nações e põe fim à '
+        'inquietação causada pela injustiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 6,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Coroas para Josué',
+    texto:
+        'Deus manda tomar prata e ouro dos exilados '
+        'que voltaram da Babilônia, fazer coroas e '
+        'colocá-las na cabeça de Josué, o sumo '
+        'sacerdote. O gesto é sinal profético, pois '
+        'coroar um sacerdote era incomum em Israel. '
+        'As ofertas dos que estavam longe participam '
+        'da restauração. Deus usa dons concretos e '
+        'pessoas concretas para anunciar os seus '
+        'desígnios maiores.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 6,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Sacerdote no seu trono',
+    texto:
+        'Eis o homem cujo nome é o Renovo: ele '
+        'construirá o templo do Senhor, carregará a '
+        'glória, governará no trono e será sacerdote '
+        'no seu trono, com conselho de paz entre '
+        'ambos. Os que estão longe virão construir, '
+        'se houver obediência à voz de Deus. A Igreja '
+        'lê esta promessa cumprida em Cristo, rei e '
+        'sacerdote. Nele, realeza e sacerdócio se '
+        'unem para servir e salvar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 7,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Devemos continuar o jejum?',
+    texto:
+        'No quarto ano de Dario, enviados de Betel '
+        'perguntam aos sacerdotes e profetas se devem '
+        'continuar chorando e jejuando no quinto mês, '
+        'como por tantos anos. A pergunta é sincera: '
+        'práticas nascidas da dor do exílio ainda '
+        'fazem sentido na restauração? Deus acolhe '
+        'perguntas honestas sobre a vida espiritual. '
+        'Mas a resposta irá ao fundo: o que importa é '
+        'para quem e como se jejua.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 7,
+    inicio: 4,
+    fim: 7,
+    titulo: 'Jejuaram para mim?',
+    texto:
+        'Deus devolve a pergunta: quando jejuaram e '
+        'lamentaram por setenta anos, foi realmente '
+        'para mim? E quando comem e bebem, não é para '
+        'vocês mesmos? As palavras dos antigos '
+        'profetas já apontavam o essencial quando '
+        'Jerusalém era próspera. Práticas religiosas '
+        'podem virar costume vazio se não nascem do '
+        'amor a Deus e ao próximo. O jejum verdadeiro '
+        'converte o coração e abre a mão para os '
+        'pobres.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 7,
+    inicio: 8,
+    fim: 10,
+    titulo: 'Justiça e compaixão',
+    texto:
+        'O centro da resposta é claro: executem a '
+        'verdadeira justiça e mostrem bondade e '
+        'compaixão cada um para com o seu irmão. Não '
+        'oprimam viúva, órfão, estrangeiro nem pobre, '
+        'e ninguém planeje o mal no coração contra o '
+        'irmão. Antes de discutir calendários de '
+        'jejum, Deus pede relações justas. A '
+        'espiritualidade bíblica une oração e '
+        'misericórdia concreta, sem separar culto e '
+        'vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 7,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Corações de pederneira',
+    texto:
+        'Os antepassados recusaram ouvir, viraram as '
+        'costas, taparam os ouvidos e tornaram o '
+        'coração duro como pederneira para não '
+        'escutar a Lei e os profetas. Por isso veio a '
+        'ira e o povo foi espalhado como por um '
+        'redemoinho, deixando a terra desolada. Quem '
+        'fecha os ouvidos a Deus acaba não sendo '
+        'ouvido quando clama. A advertência é um '
+        'convite a manter o coração macio e dócil.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Cidade da Verdade',
+    texto:
+        'Deus declara grande zelo por Sião e anuncia: '
+        'voltei para Sião e habitarei no meio de '
+        'Jerusalém, que será chamada Cidade da '
+        'Verdade, e o monte do Senhor, Monte Santo. A '
+        'restauração começa pela presença de Deus e '
+        'pela verdade nas relações. Uma comunidade '
+        'habitada por Deus não pode viver de mentira. '
+        'A santidade do lugar pede santidade de vida '
+        'de quem nele habita.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Velhos e crianças nas ruas',
+    texto:
+        'Velhos e velhas voltarão a sentar-se nas '
+        'ruas de Jerusalém, cada um com a sua '
+        'bengala, e as ruas se encherão de meninos e '
+        'meninas brincando. Se isso parecer '
+        'maravilhoso demais ao remanescente, Deus '
+        'pergunta se também seria maravilhoso aos '
+        'seus olhos. A paz de Deus se mede pela '
+        'segurança dos mais frágeis. Onde idosos '
+        'descansam e crianças brincam, a vida venceu '
+        'o medo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Mãos fortes',
+    texto:
+        'Deus salvará o seu povo do oriente e do '
+        'ocidente e o trará para habitar em '
+        'Jerusalém: eles serão o meu povo e eu serei '
+        'o seu Deus, em verdade e justiça. Por isso, '
+        'mãos fortes para quem ouve os profetas desde '
+        'o lançamento dos alicerces. Antes não havia '
+        'salário nem paz; agora a obra avança. A '
+        'aliança renovada pede coragem para continuar '
+        'construindo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 11,
+    fim: 13,
+    titulo: 'De maldição a bênção',
+    texto:
+        'Agora Deus não tratará o remanescente como '
+        'nos dias passados: haverá semente de paz, '
+        'videira com fruto, terra com colheita e céus '
+        'com orvalho. Quem foi maldição entre as '
+        'nações será bênção, por isso não tenham medo '
+        'e fortaleçam as mãos. A bênção recebida tem '
+        'destino missionário: abençoar os outros. '
+        'Deus transforma a história de um povo para '
+        'que ele se torne sinal para todos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 14,
+    fim: 17,
+    titulo: 'Amem a verdade e a paz',
+    texto:
+        'Assim como Deus pensou em fazer o mal quando '
+        'os pais provocaram a sua ira, agora pensa em '
+        'fazer o bem a Jerusalém e a Judá: não tenham '
+        'medo. Mas a bênção pede atitudes: falar a '
+        'verdade, julgar com verdade e paz, não '
+        'planejar o mal nem amar o falso juramento. '
+        'Graça e responsabilidade caminham juntas. '
+        'Receber o bem de Deus compromete a viver de '
+        'modo novo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Jejuns viram festa',
+    texto:
+        'Os jejuns dos meses de luto se tornarão para '
+        'Judá alegria, regozijo e festas alegres; '
+        'portanto, amem a verdade e a paz. A resposta '
+        'à pergunta do capítulo anterior se completa: '
+        'Deus transforma o luto em festa. Muitos '
+        'povos e habitantes de muitas cidades ainda '
+        'virão buscar o Senhor. A alegria restaurada '
+        'de um povo atrai os outros para Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 8,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Iremos com vocês',
+    texto:
+        'Habitantes de uma cidade dirão a outra: '
+        'vamos depressa suplicar o favor do Senhor; '
+        'eu também irei. Naqueles dias, dez homens de '
+        'todas as línguas agarrarão a borda do manto '
+        'de um judeu, dizendo: iremos com vocês, pois '
+        'ouvimos que Deus está com vocês. O '
+        'testemunho de uma comunidade fiel evangeliza '
+        'sem discursos. Quem vive com Deus torna-se '
+        'caminho para os outros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 9,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Contra Hadraque e Tiro',
+    texto:
+        'A palavra do Senhor repousa sobre Hadraque, '
+        'Damasco, Hamate, Tiro e Sidom, cidades '
+        'orgulhosas da própria sabedoria e riqueza. '
+        'Tiro amontoou prata como pó e ouro como '
+        'lama, mas o Senhor a despojará e ela será '
+        'devorada pelo fogo. Nem sabedoria humana nem '
+        'tesouros protegem quem se fecha a Deus. O '
+        'juízo sobre os vizinhos prepara o anúncio do '
+        'Rei humilde que vem a Sião.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 9,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Remanescente dos filisteus',
+    texto:
+        'Asquelom, Gaza, Ecrom e Asdode veem a queda '
+        'de Tiro e temem; o orgulho filisteu será '
+        'eliminado. Mas Deus também purificará a boca '
+        'deles, e até o filisteu será remanescente '
+        'para o nosso Deus, como um líder em Judá. O '
+        'Senhor acampa ao redor da sua casa e nenhum '
+        'opressor passará mais. O juízo de Deus '
+        'inclui misericórdia que incorpora antigos '
+        'inimigos ao povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 9,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Paz às nações',
+    texto:
+        'O Rei humilde anunciado no versículo '
+        'anterior eliminará carros de guerra e '
+        'cavalos, quebrará o arco de batalha e falará '
+        'de paz às nações, com domínio de mar a mar. '
+        'Pelo sangue da aliança, os prisioneiros são '
+        'libertados da cova sem água e chamados '
+        'prisioneiros da esperança, com restauração '
+        'em dobro. Cristo cumpre esta palavra '
+        'entrando em Jerusalém e selando a nova '
+        'aliança com o seu sangue.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 9,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Rebanho e joias da coroa',
+    texto:
+        'Judá é arco nas mãos de Deus e Sião, espada '
+        'de valente contra os filhos da Grécia, mas é '
+        'o Senhor quem aparece, toca a trombeta e '
+        'defende o seu povo. Ele salva o rebanho, e '
+        'os seus são como joias de coroa erguidas '
+        'sobre a terra. Quão grande é a sua bondade e '
+        'a sua beleza: trigo e vinho novo fazem '
+        'florescer os jovens. A vitória pertence a '
+        'Deus, e o povo é o seu tesouro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 10,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Peçam chuva ao Senhor',
+    texto:
+        'Peçam chuva ao Senhor no tempo da primavera, '
+        'pois é ele quem faz as nuvens e dá chuvas '
+        'abundantes, não os terafins nem os adivinhos '
+        'de sonhos falsos. Sem pastor verdadeiro, o '
+        'povo vaga como ovelhas oprimidas. Deus se '
+        'ira contra os pastores negligentes e visita '
+        'o rebanho, fazendo de Judá o seu cavalo '
+        'majestoso. A oração confiante substitui a '
+        'superstição e a adivinhação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 10,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Pedra angular',
+    texto:
+        'De Judá virão a pedra angular, a estaca da '
+        'tenda, o arco de batalha e os governantes; o '
+        'povo lutará porque o Senhor está com ele. '
+        'Deus fortalecerá Judá, salvará a casa de '
+        'José e os trará de volta por misericórdia, '
+        'como se nunca tivessem sido rejeitados. A '
+        'pedra angular anuncia Cristo, fundamento '
+        'firme da construção de Deus. Nele, os '
+        'dispersos encontram de novo o seu lugar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 10,
+    inicio: 7,
+    fim: 9,
+    titulo: 'Semeados entre os povos',
+    texto:
+        'Efraim será valente e o coração se alegrará '
+        'no Senhor; os filhos verão e se alegrarão '
+        'também. Deus fará sinal, ajuntará os '
+        'redimidos e os multiplicará como antes. '
+        'Semeados entre os povos, lembrar-se-ão dele '
+        'em países distantes, viverão com os filhos e '
+        'retornarão. Mesmo a dispersão pode virar '
+        'semeadura quando a memória de Deus permanece '
+        'viva no coração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 10,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Retorno do Egito e da Assíria',
+    texto:
+        'Deus trará o povo de volta do Egito e da '
+        'Assíria para Gileade e o Líbano, até não '
+        'haver espaço suficiente. Ele passará pelo '
+        'mar da aflição, ferirá as ondas e secará as '
+        'profundezas do Nilo, derrubando o orgulho da '
+        'Assíria e o cetro do Egito. Fortalecidos no '
+        'Senhor, andarão em seu nome. O novo êxodo '
+        'confirma que nenhum exílio é definitivo para '
+        'Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 11,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Lamento dos pastores',
+    texto:
+        'Abre as portas, Líbano, para o fogo devorar '
+        'os cedros: ciprestes, carvalhos de Basã e '
+        'pastores lamentam a glória destruída e o '
+        'orgulho do Jordão arruinado. A imagem '
+        'anuncia juízo sobre lideranças e potências '
+        'que se julgavam majestosas como árvores '
+        'antigas. Quando os pastores falham, até a '
+        'paisagem parece chorar. Deus derruba o '
+        'orgulho para preparar um pastor segundo o '
+        'seu coração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 11,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Rebanho destinado à matança',
+    texto:
+        'Deus manda apascentar um rebanho destinado à '
+        'matança, cujos compradores matam impunes e '
+        'vendedores ainda dizem: bendito seja o '
+        'Senhor, estou rico. Os próprios pastores não '
+        'têm pena das ovelhas, e cada um é entregue '
+        'nas mãos do próximo e do rei. É o retrato de '
+        'uma sociedade que lucra com a vida dos '
+        'fracos e ainda usa linguagem religiosa. Deus '
+        'denuncia essa hipocrisia sem meias palavras.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 11,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Favor e União',
+    texto:
+        'O profeta apascenta as ovelhas oprimidas com '
+        'dois cajados, Favor e União, mas elimina '
+        'três pastores em um mês e, diante da '
+        'rejeição, declara que não apascentará mais. '
+        'Quebra o cajado Favor, rompendo a aliança '
+        'feita com os povos. A cena encena a rejeição '
+        'do pastor enviado por Deus. Recusar o '
+        'cuidado do Senhor deixa o rebanho entregue '
+        'às próprias divisões e violências.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 11,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Trinta moedas de prata',
+    texto:
+        'Os pobres do rebanho reconhecem a palavra do '
+        'Senhor quando o pastor pede o salário e '
+        'recebe trinta moedas de prata, preço '
+        'desprezível lançado ao oleiro na casa do '
+        'Senhor. Depois quebra também o cajado União, '
+        'rompendo a fraternidade entre Judá e Israel. '
+        'Os evangelhos veem aqui o anúncio da traição '
+        'de Jesus por trinta moedas. Deus é avaliado '
+        'barato por quem não reconhece o seu amor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 11,
+    inicio: 15,
+    fim: 17,
+    titulo: 'Pastor insensato',
+    texto:
+        'Deus manda tomar os equipamentos de um '
+        'pastor insensato, que não cuidará das que '
+        'perecem, não buscará as dispersas, não '
+        'curará as quebradas nem alimentará as '
+        'sadias, mas devorará as gordas. Ai do pastor '
+        'inútil que abandona o rebanho: a espada '
+        'ferirá o seu braço e o seu olho. A '
+        'autoridade pastoral é serviço; quem a usa '
+        'para si mesmo será julgado com severidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 12,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Pedra pesada',
+    texto:
+        'O Senhor, que estende os céus, lança os '
+        'alicerces da terra e forma o espírito do '
+        'homem, fará de Jerusalém cálice de '
+        'atordoamento e pedra pesada para todos os '
+        'povos. Quem tentar carregá-la se ferirá, e '
+        'cavalos e cavaleiros inimigos serão feridos '
+        'de pânico e cegueira, enquanto Deus abre os '
+        'olhos sobre Judá. A cidade que pertence a '
+        'Deus não pode ser tratada como presa comum.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 12,
+    inicio: 5,
+    fim: 9,
+    titulo: 'Força no Senhor',
+    texto:
+        'Os líderes de Judá reconhecerão que os '
+        'habitantes de Jerusalém são a sua força no '
+        'Senhor dos Exércitos. Deus os fará como '
+        'braseiro e tocha entre feixes, salvará '
+        'primeiro as tendas de Judá para que ninguém '
+        'se engrandeça, e defenderá Jerusalém: o '
+        'fraco será como Davi. A vitória não alimenta '
+        'vaidade, porque vem de Deus e levanta '
+        'justamente os mais fracos do povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 12,
+    inicio: 11,
+    fim: 14,
+    titulo: 'Grande pranto',
+    texto:
+        'Haverá grande pranto em Jerusalém, como o de '
+        'Hadade-Rimom no vale de Megido, e cada '
+        'família pranteará à parte: Davi, Natã, Levi, '
+        'simeítas e todas as restantes, homens e '
+        'mulheres. O luto pelo traspassado, anunciado '
+        'no versículo anterior, é pessoal e '
+        'comunitário ao mesmo tempo. Diante da cruz, '
+        'a Igreja aprende esse pranto que não é '
+        'desespero, mas arrependimento que conduz à '
+        'vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 13,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Fonte aberta',
+    texto:
+        'Naquele dia haverá uma fonte aberta para a '
+        'casa de Davi e para Jerusalém, para o pecado '
+        'e para a impureza. Deus eliminará os nomes '
+        'dos ídolos e fará desaparecer os falsos '
+        'profetas e o espírito de impureza, a ponto '
+        'de os próprios pais rejeitarem quem mentir '
+        'em nome do Senhor. A purificação é dom de '
+        'Deus e exige romper com a mentira religiosa. '
+        'A fonte anuncia a graça que lava e renova.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 13,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Falsos profetas envergonhados',
+    texto:
+        'Os falsos profetas se envergonharão das suas '
+        'visões, não vestirão manto de pelos para '
+        'enganar e dirão: não sou profeta, sou '
+        'lavrador. Perguntados pelas feridas entre os '
+        'braços, responderão que foram feridos na '
+        'casa dos amigos. O texto desmascara a '
+        'religiosidade de fachada e os sinais '
+        'fabricados. Deus quer verdade no culto e na '
+        'palavra, sem encenações para impressionar os '
+        'outros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 13,
+    inicio: 7,
+    fim: 9,
+    titulo: 'Fira o pastor',
+    texto:
+        'Desperta, ó espada, contra o meu pastor, '
+        'contra o homem próximo de mim: fere o pastor '
+        'e as ovelhas serão dispersas. Jesus aplicou '
+        'esta palavra a si mesmo na noite da paixão, '
+        'quando os discípulos se dispersaram. O '
+        'remanescente, uma terceira parte, passará '
+        'pelo fogo como prata e ouro refinados, '
+        'invocará o nome do Senhor e ouvirá: é o meu '
+        'povo. A provação purifica a fé verdadeira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 14,
+    inicio: 1,
+    fim: 3,
+    titulo: 'O dia do Senhor vem',
+    texto:
+        'Vem um dia do Senhor em que os despojos '
+        'serão divididos e todas as nações se '
+        'ajuntarão contra Jerusalém; a cidade será '
+        'tomada e metade irá ao cativeiro, mas o '
+        'restante não será eliminado. Então o próprio '
+        'Senhor sairá e lutará contra essas nações, '
+        'como no dia da batalha. Mesmo na pior crise, '
+        'Deus não abandona o seu povo: ele mesmo '
+        'entra na luta pela salvação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 14,
+    inicio: 4,
+    fim: 8,
+    titulo: 'Águas vivas de Jerusalém',
+    texto:
+        'Os pés do Senhor estarão sobre o monte das '
+        'Oliveiras, que se fenderá formando um grande '
+        'vale de fuga, e o Senhor virá com todos os '
+        'santos. Será um dia único, sem dia nem '
+        'noite, com luz ao cair da tarde. Águas vivas '
+        'sairão de Jerusalém para os mares oriental e '
+        'ocidental, no verão e no inverno. A imagem '
+        'anuncia a vida que brota de Deus para toda a '
+        'terra, sem estação seca.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 14,
+    inicio: 9,
+    fim: 11,
+    titulo: 'O Senhor será Rei',
+    texto:
+        'O Senhor será Rei sobre toda a terra; '
+        'naquele dia, o Senhor será um e o seu nome, '
+        'um. A terra se tornará planície, Jerusalém '
+        'será exaltada e habitada em segurança, sem '
+        'mais maldição. O monoteísmo confessado por '
+        'Israel alcançará todas as nações no reinado '
+        'de Deus. A Igreja reza e trabalha por esse '
+        'reino, já presente em Cristo e ainda '
+        'esperado em plenitude.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 14,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Pânico entre os inimigos',
+    texto:
+        'A praga ferirá os povos que lutaram contra '
+        'Jerusalém, e um grande pânico do Senhor fará '
+        'cada um levantar a mão contra o próximo. '
+        'Judá também lutará, e as riquezas das nações '
+        'vizinhas serão ajuntadas. O mal carrega em '
+        'si a própria destruição e volta-se contra '
+        'quem o pratica. Deus defende a sua cidade e '
+        'faz a violência ruir sobre os violentos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 14,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Festa dos Tabernáculos',
+    texto:
+        'A praga alcançará também os animais dos '
+        'acampamentos inimigos, mas os sobreviventes '
+        'de todas as nações subirão ano a ano para '
+        'adorar o Rei e celebrar a Festa dos '
+        'Tabernáculos. Quem não subir não terá chuva, '
+        'inclusive o Egito. A festa que recordava a '
+        'peregrinação no deserto torna-se celebração '
+        'universal. Todos os povos são convidados a '
+        'reconhecer que a vida e a chuva vêm de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ZEC',
+    capitulo: 14,
+    inicio: 19,
+    fim: 21,
+    titulo: 'Santidade ao Senhor',
+    texto:
+        'O castigo das nações que não subirem é '
+        'reafirmado, mas o horizonte final é de '
+        'santidade: até nos sinos dos cavalos estará '
+        'gravado Santidade ao Senhor. As panelas '
+        'comuns da casa do Senhor serão como bacias '
+        'do altar, e todos os que sacrificarem '
+        'poderão usá-las. Não haverá mais cananeu na '
+        'casa do Senhor. A santidade transborda do '
+        'templo para a vida inteira, consagrando o '
+        'cotidiano.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Eu os amei',
+    texto:
+        'A palavra do Senhor a Israel por meio de '
+        'Malaquias começa com uma declaração de amor: '
+        'eu os amei. Ao povo que pergunta como, Deus '
+        'recorda Jacó escolhido e Esaú e Edom '
+        'desolados, mesmo quando tentam reconstruir '
+        'as ruínas. Os olhos de Israel verão que o '
+        'Senhor é grande até além das suas '
+        'fronteiras. Antes de qualquer repreensão, '
+        'Deus reafirma a eleição gratuita: a correção '
+        'nasce do amor, não da rejeição.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 1,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Onde está a minha honra?',
+    texto:
+        'Se Deus é pai, onde está a sua honra; se é '
+        'senhor, onde está o respeito? Os sacerdotes '
+        'oferecem pão contaminado e animais cegos, '
+        'mancos e doentes, que não ousariam '
+        'apresentar ao governador. Deus preferia '
+        'portas fechadas a fogo aceso em vão no '
+        'altar. O culto descuidado revela desprezo '
+        'disfarçado de religião. Oferecer a Deus o '
+        'resto, o defeituoso e o sem custo é não '
+        'reconhecer a sua grandeza.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 1,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Não tragam o defeituoso',
+    texto:
+        'Enquanto o nome de Deus é grande entre as '
+        'nações, os sacerdotes o profanam chamando a '
+        'sua mesa de contaminada e cansativa, '
+        'trazendo o roubado, o manco e o doente. '
+        'Maldito o enganador que, tendo macho no '
+        'rebanho e feito um voto, sacrifica animal '
+        'defeituoso ao grande Rei. Deus merece o '
+        'melhor, não o que sobra. A generosidade no '
+        'culto educa o coração para a generosidade na '
+        'vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 2,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Mandamento aos sacerdotes',
+    texto:
+        'Aos sacerdotes que não ouvem nem guardam no '
+        'coração dar glória ao nome de Deus, ele '
+        'enviará maldição até sobre as suas bênçãos. '
+        'A vergonha das festas recairá sobre eles, '
+        'para que saibam que o mandamento visa '
+        'preservar a aliança com Levi. Deus corrige '
+        'os ministros para salvar a aliança, não para '
+        'destruí-la. Quem serve ao altar deve levar a '
+        'sério a glória do nome que invoca.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 2,
+    inicio: 5,
+    fim: 9,
+    titulo: 'Aliança com Levi',
+    texto:
+        'A aliança com Levi era de vida e paz: ele '
+        'temia a Deus, tinha a lei da verdade na '
+        'boca, andava em paz e retidão e desviava '
+        'muitos da iniquidade. Os lábios do sacerdote '
+        'devem guardar o conhecimento, pois ele é '
+        'mensageiro do Senhor. Mas os atuais se '
+        'desviaram, fizeram muitos tropeçar e '
+        'mostraram acepção de pessoas; por isso se '
+        'tornaram desprezíveis. O ministério fiel '
+        'ensina com a palavra e com a vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 2,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Um só Pai',
+    texto:
+        'Não temos todos um só pai? Não nos criou um '
+        'só Deus? Por que agir traiçoeiramente contra '
+        'o irmão e profanar a aliança dos pais? Judá '
+        'profanou a santidade do Senhor casando-se '
+        'com filha de deus estrangeiro, isto é, '
+        'aliando-se à idolatria. A fé no Deus único '
+        'pede fraternidade e fidelidade, sem misturar '
+        'o coração com outros senhores. Quem crê no '
+        'Criador de todos não pode trair o irmão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 2,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Lágrimas no altar',
+    texto:
+        'O povo cobre o altar de lágrimas porque Deus '
+        'já não aceita a oferta, e pergunta por quê. '
+        'A resposta: o Senhor foi testemunha entre '
+        'cada um e a mulher da mocidade, contra quem '
+        'agiu traiçoeiramente, embora ela seja '
+        'companheira e mulher da aliança. Deus busca '
+        'descendência piedosa e odeia o divórcio que '
+        'cobre a veste de violência. Guardar o '
+        'espírito e ser fiel no matrimônio faz parte '
+        'do culto verdadeiro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 3,
+    inicio: 2,
+    fim: 5,
+    titulo: 'Fogo do ourives',
+    texto:
+        'Quem suportará o dia da vinda do Senhor? Ele '
+        'é como fogo de ourives e sabão de '
+        'lavandeiros: assenta-se como refinador, '
+        'purifica os filhos de Levi como ouro e '
+        'prata, e então as ofertas serão agradáveis '
+        'como nos dias antigos. Ao mesmo tempo, será '
+        'testemunha veloz contra feiticeiros, '
+        'adúlteros, perjuros e opressores do '
+        'trabalhador, da viúva, do órfão e do '
+        'estrangeiro. A purificação de Deus alcança '
+        'culto e justiça social.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 3,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Voltem para mim',
+    texto:
+        'Eu, o Senhor, não mudo; por isso vocês, '
+        'filhos de Jacó, não são consumidos. Desde os '
+        'pais se desviaram dos decretos, mas Deus '
+        'chama: voltem para mim e eu voltarei para '
+        'vocês. Ao perguntarem como voltar, ouvem a '
+        'denúncia: roubam a Deus nos dízimos e nas '
+        'ofertas, e a nação inteira está sob '
+        'maldição. A conversão começa também por '
+        'restituir a Deus o que lhe pertence.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 3,
+    inicio: 10,
+    fim: 12,
+    titulo: 'Janelas do céu',
+    texto:
+        'Tragam o dízimo todo à casa do tesouro, para '
+        'haver alimento na casa de Deus, e provem-me: '
+        'abrirei as janelas do céu e derramarei '
+        'bênção sem medida. O devorador será '
+        'repreendido, a videira não perderá o fruto e '
+        'todas as nações chamarão o povo bem- '
+        'aventurado, terra deleitável. A generosidade '
+        'confiante experimenta a fidelidade de Deus. '
+        'Dar com alegria liberta o coração da avareza '
+        'e sustenta a comunidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 3,
+    inicio: 13,
+    fim: 15,
+    titulo: 'É inútil servir a Deus?',
+    texto:
+        'As palavras do povo têm sido duras: dizem '
+        'que é inútil servir a Deus, que os '
+        'orgulhosos são felizes e os ímpios prosperam '
+        'e escapam. É a tentação antiga de medir a fé '
+        'pelo sucesso imediato dos maus. Deus '
+        'registra a queixa sem aprová-la e prepara a '
+        'resposta nos versículos seguintes. A '
+        'aparência de prosperidade do ímpio não é a '
+        'palavra final sobre a justiça de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 3,
+    inicio: 16,
+    fim: 18,
+    titulo: 'Livro de memorial',
+    texto:
+        'Os que temiam o Senhor falaram uns com os '
+        'outros, e Deus escutou: um livro de memorial '
+        'foi escrito diante dele para os que honram o '
+        'seu nome. Eles serão a sua propriedade '
+        'peculiar no dia que ele preparar, poupados '
+        'como o filho que serve ao pai. Então se '
+        'discernirá entre justo e ímpio, entre quem '
+        'serve a Deus e quem não serve. Nenhuma '
+        'fidelidade escondida passa despercebida aos '
+        'olhos do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Sol da justiça',
+    texto:
+        'Vem o dia ardente como fornalha, em que '
+        'soberbos e ímpios serão como palha, sem raiz '
+        'nem ramo. Mas para os que temem o nome de '
+        'Deus nascerá o sol da justiça, com cura em '
+        'suas asas, e sairão saltando como bezerros '
+        'da estrebaria. A tradição cristã reconhece '
+        'em Cristo esse sol nascente que cura e '
+        'liberta. O mesmo dia é juízo para o orgulho '
+        'e amanhecer para os humildes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'MAL',
+    capitulo: 4,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Elias e os corações',
+    texto:
+        'O livro termina mandando lembrar a lei de '
+        'Moisés, dada em Horebe para todo Israel, e '
+        'anunciando o envio do profeta Elias antes do '
+        'grande dia do Senhor. Ele voltará os '
+        'corações dos pais para os filhos e dos '
+        'filhos para os pais, para que a terra não '
+        'seja ferida com maldição. Os evangelhos veem '
+        'esse anúncio cumprido em João Batista. A '
+        'reconciliação das gerações prepara o caminho '
+        'do Senhor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Fome, exílio e luto',
+    texto:
+        'Nos dias dos juízes, a fome empurra uma '
+        'família de Belém para Moabe, e ali a morte '
+        'alcança Elimeleque e depois os dois '
+        'filhos. O livro começa sem respostas '
+        'fáceis: Noemi fica viúva e sem '
+        'descendência, e as noras moabitas também '
+        'enviúvam. A história mostrará que Deus '
+        'conduz a salvação por caminhos humildes, '
+        'através da fidelidade de pessoas pobres e '
+        'feridas pela perda.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 6,
+    fim: 10,
+    titulo: 'Deus visita o seu povo com pão',
+    texto:
+        'Noemi ouve que o Senhor visitou o povo '
+        'dando-lhe pão e decide voltar a Judá. Sua '
+        'bênção às noras revela um coração que, '
+        'mesmo na dor, deseja o bem das outras e '
+        'invoca sobre elas a bondade fiel de Deus. '
+        'O choro e a recusa inicial de Orfa e Rute '
+        'mostram um vínculo verdadeiro, nascido na '
+        'partilha do sofrimento e não apenas no '
+        'parentesco.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 11,
+    fim: 15,
+    titulo: 'A despedida de Orfa',
+    texto:
+        'Noemi tenta dissuadir as noras com '
+        'argumentos realistas: é velha, não terá '
+        'outros filhos e sente a mão do Senhor '
+        'contra si. Orfa beija a sogra e volta ao '
+        'seu povo, sem condenação do narrador. '
+        'Rute, ao contrário, apega-se a ela. O '
+        'contraste prepara a grande profissão de fé '
+        'que virá: a fidelidade de Rute nasce de '
+        'uma escolha livre, não de obrigação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 18,
+    fim: 19,
+    titulo: 'Chegada a Belém',
+    texto:
+        'Diante da decisão firme de Rute, Noemi '
+        'deixa de insistir e as duas chegam juntas '
+        'a Belém, onde a cidade se comove. A '
+        'pergunta das mulheres, se aquela é mesmo '
+        'Noemi, mede o quanto o sofrimento a '
+        'transformou. Deus começa a restaurar sua '
+        'vida não com um milagre ruidoso, mas com '
+        'uma companhia fiel ao seu lado e o retorno '
+        'à terra do seu povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 1,
+    inicio: 22,
+    fim: 22,
+    titulo: 'No início da colheita da cevada',
+    texto:
+        'O capítulo termina com uma nota de '
+        'esperança discreta: Noemi e Rute chegam no '
+        'início da colheita da cevada. Quem voltou '
+        'vazia e amargurada chega justamente quando '
+        'o pão começa a ser recolhido. A '
+        'providência divina costuma agir assim, '
+        'preparando em silêncio os meios da '
+        'restauração antes que possamos percebê-la. '
+        'Rute, a estrangeira, entra na história de '
+        'Israel pela porta da fidelidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 1,
+    fim: 5,
+    titulo: 'Rute vai respigar',
+    texto:
+        'Boaz, parente de Elimeleque e homem de '
+        'posses, é apresentado antes de Rute pedir '
+        'para respigar atrás dos ceifeiros. A Lei '
+        'protegia pobres, viúvas e estrangeiros '
+        'deixando-lhes as espigas caídas, e Rute se '
+        'apoia humildemente nesse direito. O '
+        'encontro no campo de Boaz parece acaso, '
+        'mas o leitor percebe a mão de Deus guiando '
+        'passos simples: trabalho honesto e coragem '
+        'de começar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 6,
+    fim: 10,
+    titulo: 'O favor de Boaz',
+    texto:
+        'O servo relata a diligência de Rute desde '
+        'a manhã, e Boaz a protege: que fique junto '
+        'às servas, beba da água e não seja '
+        'molestada. A estrangeira vulnerável '
+        'encontra segurança e respeito. Boaz não se '
+        'limita ao mínimo legal; sua generosidade '
+        'vai além da obrigação. Assim a caridade '
+        'cristã amadurece: da justiça devida ao '
+        'pobre para a atenção pessoal que devolve '
+        'dignidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 13,
+    fim: 16,
+    titulo: 'À mesa e entre os feixes',
+    texto:
+        'Rute reconhece com humildade o consolo '
+        'recebido, e Boaz a convida a comer com os '
+        'ceifeiros, servindo-lhe grãos até sobrar. '
+        'Depois ordena que deixem espigas de '
+        'propósito para ela, sem repreendê-la. A '
+        'mesa partilhada e o trabalho facilitado '
+        'mostram uma bondade delicada, que ajuda '
+        'sem humilhar. Quem recebe, como Rute, '
+        'guarda o que sobra para repartir com Noemi '
+        'em casa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 17,
+    fim: 19,
+    titulo: 'Quase um efa de cevada',
+    texto:
+        'O fruto de um dia de respiga é abundante: '
+        'quase um efa de cevada, além da comida '
+        'guardada para Noemi. A sogra percebe que '
+        'houve favor especial e bendiz quem se '
+        'importou com Rute. O nome de Boaz surge '
+        'então como sinal de esperança. Deus '
+        'responde à fidelidade das duas mulheres '
+        'por meio do trabalho de Rute e da '
+        'generosidade de um homem justo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 2,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Até o fim das colheitas',
+    texto:
+        'Rute continua respigando junto às servas '
+        'de Boaz até terminar a colheita da cevada '
+        'e a do trigo, morando com Noemi. A '
+        'perseverança tranquila marca esta etapa: '
+        'nada de extraordinário, apenas fidelidade '
+        'diária e prudência para permanecer onde há '
+        'proteção. A vida espiritual também cresce '
+        'assim, na constância das pequenas tarefas, '
+        'enquanto Deus prepara o passo seguinte da '
+        'história sem pressa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 3,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Noemi busca um lar para Rute',
+    texto:
+        'Noemi, que antes se dizia vazia, volta a '
+        'agir pensando no futuro da nora e procura '
+        'para ela um lar seguro. O plano da eira, à '
+        'noite, segue os costumes da época para '
+        'pedir a Boaz que assuma o dever de '
+        'resgatador. A cena pede leitura atenta: '
+        'trata-se de uma súplica de proteção e '
+        'casamento legítimo, conduzida com '
+        'discrição e respeito mútuo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 3,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Rute obedece e espera',
+    texto:
+        'Rute responde com obediência confiante e '
+        'faz tudo como Noemi orientou, deitando-se '
+        'aos pés de Boaz depois que ele come e '
+        'bebe. À meia-noite ele se assusta ao '
+        'perceber a mulher ali. O gesto de '
+        'descobrir os pés era um sinal de súplica '
+        'humilde, não de sedução. A coragem de Rute '
+        'se une à pureza de intenção: ela busca '
+        'amparo dentro da ordem de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 3,
+    inicio: 12,
+    fim: 15,
+    titulo: 'Um resgatador mais próximo',
+    texto:
+        'Boaz reconhece o dever de resgate, mas '
+        'lembra que há um parente mais próximo, e '
+        'promete resolver tudo pela manhã, com '
+        'juramento. Ele protege a reputação de '
+        'Rute, fazendo-a sair antes do amanhecer, e '
+        'lhe dá seis medidas de cevada para não '
+        'voltar de mãos vazias. A justiça e a '
+        'delicadeza caminham juntas: nem pressa que '
+        'atropela o direito alheio, nem frieza '
+        'diante da necessidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 3,
+    inicio: 16,
+    fim: 18,
+    titulo: 'Esperar o desfecho',
+    texto:
+        'Rute conta tudo a Noemi e mostra a cevada '
+        'recebida como sinal de que não voltaria '
+        'vazia. Noemi, agora serena, aconselha '
+        'esperar, certa de que Boaz não descansará '
+        'até resolver o assunto naquele dia. Depois '
+        'de agir com coragem, é tempo de confiar e '
+        'aguardar. A esperança cristã sabe alternar '
+        'iniciativa e paciência, entregando a Deus '
+        'o que já não depende de nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 1,
+    fim: 4,
+    titulo: 'À porta da cidade',
+    texto:
+        'Boaz trata do resgate publicamente, à '
+        'porta da cidade, diante de dez anciãos '
+        'como testemunhas. Primeiro oferece ao '
+        'parente mais próximo o direito sobre a '
+        'terra de Elimeleque, e ele aceita. A '
+        'transparência do processo mostra respeito '
+        'pela Lei e pelas pessoas envolvidas. A '
+        'redenção, na Bíblia, não é um arranjo '
+        'escondido: acontece à luz do dia, com '
+        'justiça e responsabilidade diante da '
+        'comunidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 5,
+    fim: 7,
+    titulo: 'O custo do resgate',
+    texto:
+        'Ao saber que resgatar a terra implica '
+        'casar com Rute e manter o nome do '
+        'falecido, o parente mais próximo recua '
+        'para não prejudicar a própria herança. O '
+        'costume da sandália selava a transferência '
+        'do direito. Aqui se revela a diferença '
+        'entre calcular apenas o próprio interesse '
+        'e assumir o custo de cuidar do outro. Boaz '
+        'aceitará esse custo, e nisso se torna '
+        'figura do verdadeiro resgatador.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 8,
+    fim: 10,
+    titulo: 'Boaz assume Rute e a herança',
+    texto:
+        'Diante das testemunhas, Boaz declara que '
+        'compra os bens de Elimeleque e toma Rute '
+        'por esposa, para que o nome do falecido '
+        'não se apague em Israel. A estrangeira '
+        'moabita é acolhida plenamente no povo da '
+        'aliança. Deus cumpre suas promessas também '
+        'através de quem vem de fora e adere a Ele '
+        'com fidelidade. O amor de Boaz une '
+        'justiça, compromisso público e '
+        'misericórdia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'RUT',
+    capitulo: 4,
+    inicio: 16,
+    fim: 16,
+    titulo: 'Noemi toma o menino no colo',
+    texto:
+        'Noemi, que se chamara Mara pela amargura, '
+        'agora embala o filho de Rute e se torna '
+        'sua ama. A restauração é completa e terna: '
+        'a avó vazia recebe vida nova nos braços. O '
+        'menino é Obede, avô de Davi, de cuja '
+        'linhagem nascerá Jesus. Deus escreve a '
+        'história da salvação a partir de dores '
+        'reais, transformando luto em futuro e uma '
+        'família pobre em raiz do Messias.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 1,
+    inicio: 1,
+    fim: 1,
+    titulo: 'As palavras do Pregador',
+    texto:
+        'O livro se apresenta como palavras do '
+        'Pregador, filho de Davi e rei em '
+        'Jerusalém, figura associada à sabedoria de '
+        'Salomão. Ele fala a partir da experiência '
+        'de quem teve poder, riqueza e '
+        'conhecimento, e mesmo assim encontrou '
+        'limites. A Igreja lê este livro como um '
+        'exame honesto da vida terrena: sem Deus '
+        'como fim último, tudo o que passa não pode '
+        'saciar o coração humano.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 1,
+    inicio: 4,
+    fim: 8,
+    titulo: 'Os ciclos da natureza',
+    texto:
+        'Gerações passam e a terra permanece; o sol '
+        'nasce e se põe, o vento gira, os rios '
+        'correm ao mar sem enchê-lo. A natureza '
+        'segue ciclos que não dependem de nós e '
+        'expõem nossa pequenez. O olho não se sacia '
+        'de ver nem o ouvido de ouvir: o desejo '
+        'humano, entregue só às coisas passageiras, '
+        'permanece inquieto. Essa inquietação '
+        'aponta, no fundo, para um bem maior.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 1,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Investigar tudo debaixo do sol',
+    texto:
+        'O Pregador aplicou o coração a investigar '
+        'com sabedoria tudo o que se faz debaixo do '
+        'céu e concluiu que é um fardo pesado dado '
+        'aos homens. Suas obras, vistas sem '
+        'referência a Deus, parecem vaidade e '
+        'correr atrás do vento. O livro não '
+        'despreza o trabalho humano; ele denuncia a '
+        'ilusão de encontrar nele, sozinho, o '
+        'sentido definitivo da existência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 1,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Muita sabedoria, muita tristeza',
+    texto:
+        'O que é torto não se endireita facilmente, '
+        'e nem a maior sabedoria humana elimina o '
+        'sofrimento. Quem aumenta o conhecimento '
+        'percebe melhor as injustiças e os limites '
+        'do mundo, e por isso também aumenta a '
+        'tristeza. A fé não é fuga da realidade: '
+        'ela olha a dor de frente, mas sabe que a '
+        'última palavra não pertence ao absurdo, e '
+        'sim ao Deus que julga e salva.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 1,
+    fim: 4,
+    titulo: 'O teste do prazer e das grandes obras',
+    texto:
+        'O Pregador testa a alegria, o riso e o '
+        'vinho, e depois se lança a grandes obras, '
+        'casas e vinhas. Nem o prazer imediato nem '
+        'os empreendimentos grandiosos preenchem o '
+        'vazio quando são buscados como fim em si '
+        'mesmos. A tradição cristã reconhece a '
+        'bondade das criaturas, mas ensina que elas '
+        'devem ser usadas com gratidão e moderação, '
+        'ordenadas ao amor de Deus e do próximo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Jardins, rebanhos e tesouros',
+    texto:
+        'Jardins, tanques de água, servos, '
+        'rebanhos, prata, ouro e cantores: o '
+        'Pregador acumula tudo o que um rei poderia '
+        'desejar. A lista impressiona justamente '
+        'para mostrar que a abundância, por si só, '
+        'não resolve a pergunta pelo sentido. '
+        'Possuir muito pode até aumentar a '
+        'preocupação de conservar. O coração humano '
+        'foi feito para um tesouro que não se '
+        'perde, e por isso nenhum acúmulo terreno o '
+        'aquieta de vez.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 9,
+    fim: 11,
+    titulo: 'Nada neguei aos meus olhos',
+    texto:
+        'Ele se tornou maior que todos os '
+        'anteriores em Jerusalém e não negou nada '
+        'aos olhos, alegrando-se no próprio '
+        'trabalho. Contudo, ao olhar o conjunto, '
+        'percebe vaidade e nenhum proveito '
+        'duradouro debaixo do sol. A experiência '
+        'desmascara a promessa de que a felicidade '
+        'viria com mais um pouco de tudo. A alegria '
+        'verdadeira nasce de receber a vida como '
+        'dom, e não de possuí-la como conquista '
+        'absoluta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 12,
+    fim: 14,
+    titulo: 'A sabedoria supera a tolice',
+    texto:
+        'Comparando sabedoria e tolice, o Pregador '
+        'reconhece que a sabedoria supera a tolice '
+        'como a luz supera as trevas: o sábio '
+        'enxerga por onde anda. Mas o mesmo destino '
+        'terreno alcança sábio e tolo, pois ambos '
+        'morrem. A sabedoria continua valiosa para '
+        'viver bem, embora não elimine a morte. Só '
+        'a esperança em Deus, que ressuscita os '
+        'mortos, responde plenamente a esse limite.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 15,
+    fim: 17,
+    titulo: 'O mesmo destino do sábio e do tolo',
+    texto:
+        'Se o destino do tolo também o alcançará, '
+        'pergunta o Pregador, de que serviu ser '
+        'mais sábio? Não haverá lembrança eterna de '
+        'nenhum dos dois, e ele chega a odiar a '
+        'vida penosa debaixo do sol. O texto '
+        'expressa a crise de quem mede tudo apenas '
+        'pela duração terrena. A fé católica lê '
+        'essa angústia à luz da vida eterna, onde '
+        'nenhuma obra feita por amor se perde.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 18,
+    fim: 20,
+    titulo: 'Deixar o fruto a outro',
+    texto:
+        'O Pregador sofre ao pensar que deixará '
+        'todo o seu trabalho a quem vier depois, '
+        'sem saber se será sábio ou tolo. O apego '
+        'ao fruto das próprias obras gera '
+        'desespero, porque nada controlamos depois '
+        'da morte. A sabedoria cristã ensina o '
+        'desprendimento: trabalhar com dedicação, '
+        'mas entregar os resultados a Deus, sabendo '
+        'que somos administradores, e não donos '
+        'absolutos dos bens e das obras.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 2,
+    inicio: 21,
+    fim: 23,
+    titulo: 'Trabalhar para o vento',
+    texto:
+        'Há quem trabalhe com sabedoria e '
+        'habilidade e deixe sua porção a quem não '
+        'trabalhou por ela. Os dias de esforço, com '
+        'sofrimento e noites sem descanso, parecem '
+        'então vaidade. O Pregador denuncia uma '
+        'vida consumida pela ansiedade produtiva. O '
+        'descanso, a família e a oração não são '
+        'luxos: fazem parte da ordem querida por '
+        'Deus, que nos criou para mais do que '
+        'produzir sem parar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 3,
+    inicio: 9,
+    fim: 10,
+    titulo: 'Que proveito tem quem trabalha',
+    texto:
+        'Depois do poema dos tempos, o Pregador '
+        'pergunta pelo proveito de quem se esforça '
+        'e chama de fardo a tarefa dada aos filhos '
+        'dos homens. A pergunta é legítima e '
+        'atravessa toda a vida humana. A resposta '
+        'do livro virá aos poucos: o proveito não '
+        'está em dominar o tempo, mas em receber '
+        'cada tempo das mãos de Deus, fazendo o bem '
+        'e alegrando-se com os dons recebidos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 3,
+    inicio: 15,
+    fim: 18,
+    titulo: 'Deus julgará o justo e o ímpio',
+    texto:
+        'O que é já foi, e Deus busca de novo o que '
+        'passou; no lugar da justiça, o Pregador vê '
+        'maldade instalada. Sua certeza, porém, é '
+        'que Deus julgará o justo e o ímpio, pois '
+        'há um tempo para cada obra. A injustiça '
+        'presente não é a palavra final. Para a fé, '
+        'o juízo de Deus consola os oprimidos e '
+        'chama os poderosos à conversão enquanto é '
+        'tempo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 3,
+    inicio: 19,
+    fim: 22,
+    titulo: 'O mesmo fôlego e o pó',
+    texto:
+        'Homens e animais morrem, têm o mesmo '
+        'fôlego e voltam ao pó; o Pregador pergunta '
+        'quem sabe se o espírito do homem sobe. É a '
+        'visão de quem observa apenas debaixo do '
+        'sol, sem ainda a luz plena da revelação. A '
+        'Igreja crê que a alma humana é imortal e '
+        'criada para Deus. Mesmo assim, o texto '
+        'ensina humildade: nossa vida terrena é '
+        'frágil e deve ser vivida com gratidão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 4,
+    inicio: 1,
+    fim: 4,
+    titulo: 'As lágrimas dos oprimidos',
+    texto:
+        'O Pregador vê as opressões debaixo do sol: '
+        'os oprimidos choram sem consolador, '
+        'enquanto o poder está do lado dos '
+        'opressores. Sua reação é forte, a ponto de '
+        'louvar mais os mortos. A Escritura não é '
+        'indiferente à injustiça; ela a denuncia e '
+        'anuncia um Deus que ouve o clamor dos '
+        'pobres. Também a inveja que move tanto '
+        'trabalho é chamada de vaidade e correr '
+        'atrás do vento.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 4,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Um punhado com tranquilidade',
+    texto:
+        'O tolo cruza os braços e se arruína, mas '
+        'também é vaidade trabalhar sem fim, '
+        'sozinho, sem filho nem irmão, sem '
+        'satisfazer os olhos com riquezas. Entre a '
+        'preguiça e a ganância solitária, o '
+        'Pregador propõe um punhado com '
+        'tranquilidade. A medida sábia do trabalho '
+        'protege a alma: nem ociosidade que '
+        'destrói, nem acúmulo que isola e rouba o '
+        'prazer legítimo da vida partilhada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 4,
+    inicio: 13,
+    fim: 16,
+    titulo: 'O jovem pobre e sábio',
+    texto:
+        'Melhor um jovem pobre e sábio do que um '
+        'rei velho e tolo que já não aceita '
+        'conselhos. O jovem sai da prisão para '
+        'reinar e o povo o segue, mas as gerações '
+        'seguintes também não se alegrarão com ele. '
+        'Poder e popularidade passam depressa. A '
+        'lição permanece atual: quem governa '
+        'precisa continuar escutando, e ninguém '
+        'deve apoiar sua identidade na aprovação '
+        'passageira das multidões.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 5,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Aproximar-se para ouvir',
+    texto:
+        'Ao entrar na casa de Deus, o Pregador '
+        'manda guardar os passos e aproximar-se '
+        'para ouvir, em vez de oferecer o '
+        'sacrifício dos tolos. Deus está nos céus e '
+        'nós na terra; por isso, poucas e pensadas '
+        'devem ser as palavras na oração. A '
+        'liturgia católica vive dessa reverência: '
+        'escutar a Palavra, responder com fé e não '
+        'transformar o culto em exibição ou '
+        'tagarelice vazia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 5,
+    inicio: 4,
+    fim: 7,
+    titulo: 'Cumprir o que se votou',
+    texto:
+        'Quem faz um voto a Deus não deve demorar a '
+        'cumpri-lo; melhor não votar do que votar e '
+        'não cumprir. O Pregador adverte contra '
+        'desculpas diante do mensageiro e contra a '
+        'multiplicação de sonhos e palavras. O '
+        'temor de Deus é a atitude certa: promessas '
+        'feitas ao Senhor são sérias, e a vida '
+        'espiritual pede coerência entre o que se '
+        'diz e o que se vive.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 5,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Opressão e amor à prata',
+    texto:
+        'Ver a opressão do pobre e a supressão da '
+        'justiça não deve espantar como se Deus não '
+        'existisse: há autoridades acima das '
+        'autoridades, e o proveito da terra é para '
+        'todos. Quem ama a prata nunca se satisfaz '
+        'com prata, e quando os bens aumentam, '
+        'aumentam também os que os consomem. A '
+        'ganância é uma sede que cresce bebendo; só '
+        'a generosidade liberta o coração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 5,
+    inicio: 12,
+    fim: 15,
+    titulo: 'O sono do trabalhador',
+    texto:
+        'O sono do trabalhador é doce, coma pouco '
+        'ou muito, mas a abundância do rico não o '
+        'deixa dormir. Riquezas guardadas para o '
+        'próprio dano podem perder-se num '
+        'infortúnio, e ninguém leva nada ao sair '
+        'deste mundo, como nada trouxe ao nascer. A '
+        'passagem convida a rever prioridades: '
+        'segurança verdadeira não está no cofre, '
+        'mas em Deus e nas relações que o dinheiro '
+        'não compra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 5,
+    inicio: 16,
+    fim: 20,
+    titulo: 'Comer, beber e alegrar-se: dom de Deus',
+    texto:
+        'Trabalhar para o vento e comer nas trevas, '
+        'com frustração e ira, é um mal terrível. '
+        'Em contraste, o Pregador vê como bom '
+        'comer, beber e desfrutar do bem do próprio '
+        'trabalho durante os dias dados por Deus. '
+        'Receber riquezas e poder alegrar-se nelas '
+        'é dom divino. A alegria simples e grata, '
+        'sem idolatria dos bens, é uma forma de '
+        'louvor ao Criador.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 6,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Riqueza sem poder desfrutar',
+    texto:
+        'Há um mal que pesa sobre os homens: ter '
+        'riquezas, bens e honra, sem faltar nada ao '
+        'desejo, e não ter poder de desfrutar '
+        'disso, enquanto um estranho o consome. Nem '
+        'cem filhos e muitos anos compensam uma '
+        'alma que não se farta do bem. O texto '
+        'desmascara a ideia de que basta possuir; é '
+        'preciso um coração capaz de receber, '
+        'agradecer e partilhar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 6,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Viver sem desfrutar do bem',
+    texto:
+        'Mesmo vivendo duas vezes mil anos sem '
+        'desfrutar do bem, todos vão para o mesmo '
+        'lugar. Todo o trabalho é para a boca, e o '
+        'apetite nunca se satisfaz; que vantagem '
+        'tem então o sábio sobre o tolo? O Pregador '
+        'expõe a fome insaciável do desejo '
+        'desordenado. A temperança cristã não mata '
+        'a alegria: ela a purifica, para que os '
+        'bens sirvam à vida e não a escravizem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 6,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Quem sabe o que é bom para o homem',
+    texto:
+        'Melhor a vista dos olhos do que a '
+        'divagação do desejo, pois correr atrás de '
+        'fantasias é vaidade. O homem não pode '
+        'contender com quem é mais forte que ele, e '
+        'muitas palavras geram vaidade. Quem sabe o '
+        'que é bom para o homem nos dias de sua '
+        'vida passageira, como sombra? A pergunta '
+        'prepara a resposta final do livro: temer a '
+        'Deus e guardar seus mandamentos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 5,
+    fim: 8,
+    titulo: 'A repreensão do sábio',
+    texto:
+        'Melhor ouvir a repreensão do sábio do que '
+        'a canção dos tolos, cujo riso é como '
+        'espinhos estalando debaixo da panela: '
+        'barulho breve e sem fruto. A extorsão '
+        'torna tolo até o sábio, e o suborno '
+        'destrói o entendimento. O fim de uma coisa '
+        'vale mais que o começo, e o paciente de '
+        'espírito supera o orgulhoso. Aceitar '
+        'correção é sinal de maturidade espiritual.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Sabedoria como defesa',
+    texto:
+        'Não se apressar em irar-se, pois a ira '
+        'repousa no seio dos tolos, nem lamentar '
+        'que os dias passados foram melhores. A '
+        'sabedoria é tão boa quanto uma herança e '
+        'ainda mais excelente: como o dinheiro, ela '
+        'defende, mas além disso preserva a vida de '
+        'quem a possui. Buscar sabedoria é investir '
+        'no que protege por dentro, quando os bens '
+        'de fora já não bastam.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 13,
+    fim: 16,
+    titulo: 'Prosperidade e adversidade',
+    texto:
+        'Considere a obra de Deus: quem pode '
+        'endireitar o que ele fez torto? No dia da '
+        'prosperidade, alegre-se; no da '
+        'adversidade, considere, pois Deus fez um '
+        'ao lado do outro. Há justo que perece e '
+        'ímpio que vive muito, e o Pregador adverte '
+        'contra um rigor excessivo que destrói. A '
+        'confiança em Deus sustenta tanto na '
+        'alegria quanto na provação, sem exigir '
+        'explicações imediatas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 17,
+    fim: 20,
+    titulo: 'Temer a Deus e não pecar',
+    texto:
+        'Não ser excessivamente ímpio nem tolo, '
+        'para não morrer antes do tempo: quem teme '
+        'a Deus sai bem de tudo isso. A sabedoria '
+        'fortalece mais que dez governantes de uma '
+        'cidade, e contudo não há justo na terra '
+        'que faça o bem sem pecar. A doutrina '
+        'católica reconhece essa fragilidade '
+        'universal e anuncia a graça de Cristo, que '
+        'perdoa e renova o coração arrependido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 21,
+    fim: 24,
+    titulo: 'Não dar ouvidos a tudo',
+    texto:
+        'Não prestar atenção a todas as palavras '
+        'que se dizem, para não ouvir o servo '
+        'amaldiçoar; o próprio coração sabe quantas '
+        'vezes também amaldiçoamos os outros. O '
+        'Pregador provou tudo na sabedoria e a '
+        'achou longe e profunda demais. Há um '
+        'realismo saudável aqui: nem toda crítica '
+        'merece resposta, e reconhecer as próprias '
+        'faltas torna o juízo sobre os outros mais '
+        'misericordioso.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 7,
+    inicio: 25,
+    fim: 29,
+    titulo: 'Deus fez a humanidade reta',
+    texto:
+        'Buscando a razão das coisas, o Pregador '
+        'conclui que a maldade é estupidez e a '
+        'tolice é loucura, e adverte contra laços '
+        'que prendem o pecador. Sua busca por uma '
+        'explicação completa fracassa, mas uma '
+        'certeza permanece: Deus fez a humanidade '
+        'reta, e os homens buscam muitas invenções. '
+        'O mal não vem de Deus; nasce do mau uso da '
+        'liberdade, que a graça pode curar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 8,
+    inicio: 1,
+    fim: 4,
+    titulo: 'O rosto do sábio brilha',
+    texto:
+        'Quem é como o sábio, que sabe interpretar '
+        'as coisas? A sabedoria faz o rosto brilhar '
+        'e transforma a dureza. Diante do rei, o '
+        'Pregador aconselha guardar o mandamento '
+        'por causa do juramento a Deus, sem pressa '
+        'de sair de sua presença nem persistir no '
+        'mal. Prudência diante da autoridade não é '
+        'servilismo: é reconhecer limites e agir no '
+        'tempo certo, com consciência reta.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 8,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Tempo e procedimento',
+    texto:
+        'Quem guarda o mandamento não sofrerá mal, '
+        'e o coração sábio conhece o tempo e o '
+        'procedimento, embora ninguém saiba o que '
+        'há de ser. Nenhum homem tem poder sobre o '
+        'espírito nem sobre o dia da morte, e a '
+        'impiedade não livra quem a pratica. A '
+        'sabedoria consiste em fazer o bem possível '
+        'hoje, sem pretender controlar o futuro que '
+        'pertence a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 8,
+    inicio: 9,
+    fim: 12,
+    titulo: 'A sentença que tarda',
+    texto:
+        'O Pregador viu ímpios sepultados e '
+        'esquecidos na cidade onde agiram, e '
+        'percebe que a sentença contra o mal, '
+        'quando tarda, encoraja os corações a fazer '
+        'o mal. Mesmo assim, afirma com certeza que '
+        'será melhor para os que temem a Deus. A '
+        'paciência divina não é aprovação do '
+        'pecado: é tempo dado à conversão, e o '
+        'juízo final restabelecerá a justiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 8,
+    inicio: 13,
+    fim: 17,
+    titulo: 'A obra de Deus é insondável',
+    texto:
+        'Não irá bem para o ímpio, que não teme a '
+        'Deus, embora às vezes justos recebam o que '
+        'mereciam os ímpios e vice-versa. Diante '
+        'desse mistério, o Pregador recomenda a '
+        'alegria de comer, beber e alegrar-se no '
+        'trabalho. E confessa que ninguém, por mais '
+        'que investigue, descobre toda a obra de '
+        'Deus debaixo do sol. A humildade diante do '
+        'mistério é parte da fé.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 9,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Nas mãos de Deus',
+    texto:
+        'Os justos, os sábios e suas obras estão '
+        'nas mãos de Deus, embora o homem não saiba '
+        'se o que vem é amor ou ódio. Um mesmo '
+        'destino terreno alcança justo e ímpio, '
+        'puro e impuro, e o coração humano está '
+        'cheio de maldade enquanto vive. O Pregador '
+        'descreve o mundo caído sem maquiagem. A '
+        'esperança cristã não nega essa realidade: '
+        'confia que Deus conduz a história ao juízo '
+        'e à vida eterna.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 9,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Enquanto há vida, há esperança',
+    texto:
+        'Para quem está unido aos vivos há '
+        'esperança: um cão vivo é melhor que um '
+        'leão morto. Os vivos sabem que morrerão, '
+        'mas os mortos, debaixo do sol, não '
+        'participam mais do que se faz aqui, e seu '
+        'amor, ódio e inveja já passaram. O texto '
+        'valoriza o tempo presente como ocasião de '
+        'conversão e de bem. Não adiar para amanhã '
+        'o amor que podemos fazer hoje.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 9,
+    inicio: 11,
+    fim: 14,
+    titulo: 'O tempo e o acaso',
+    texto:
+        'A corrida não é sempre dos velozes, nem a '
+        'batalha dos fortes, nem o pão dos sábios: '
+        'o tempo e o acaso acontecem a todos. Como '
+        'peixes na rede e pássaros na armadilha, os '
+        'homens são surpreendidos pelo tempo mau. '
+        'Isso não anula o esforço, mas quebra a '
+        'ilusão de controle total. A providência de '
+        'Deus governa também o imprevisto, e a '
+        'vigilância espiritual é sempre necessária.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 9,
+    inicio: 15,
+    fim: 18,
+    titulo: 'A sabedoria do homem pobre',
+    texto:
+        'Uma pequena cidade foi livrada pela '
+        'sabedoria de um homem pobre, mas ninguém '
+        'se lembrou dele. A sabedoria é melhor que '
+        'a força e que as armas de guerra, embora a '
+        'do pobre seja desprezada; e um só pecador '
+        'destrói muito bem. Deus frequentemente age '
+        'por instrumentos humildes e esquecidos. '
+        'Valorizar a palavra sábia em silêncio vale '
+        'mais que o grito de quem governa entre '
+        'tolos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 10,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Um pouco de insensatez',
+    texto:
+        'Moscas mortas fazem cheirar mal o óleo do '
+        'perfumista: um pouco de insensatez pesa '
+        'mais que sabedoria e honra. O coração do '
+        'sábio está à direita e o do tolo à '
+        'esquerda, e o tolo revela sua falta de '
+        'entendimento pelo caminho. Se o governante '
+        'se irritar, não abandonar o posto, pois a '
+        'mansidão apazigua grandes ofensas. '
+        'Pequenos descuidos morais podem arruinar '
+        'uma reputação inteira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 10,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Insensatez em grande dignidade',
+    texto:
+        'Há um mal que procede do governante: a '
+        'insensatez colocada em grande dignidade, '
+        'servos a cavalo e príncipes andando como '
+        'servos. Quem cava uma cova pode cair nela, '
+        'e quem rompe um muro pode ser mordido pela '
+        'serpente. A ordem invertida pela '
+        'incompetência faz sofrer o povo, e as '
+        'ações têm consequências que voltam sobre '
+        'quem as pratica. Governar exige sabedoria '
+        'e responsabilidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 10,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Afiar o machado',
+    texto:
+        'Quem extrai pedras pode ferir-se, e quem '
+        'racha lenha corre perigo; se o machado '
+        'está cego, é preciso mais força, mas a '
+        'habilidade traz sucesso. A serpente que '
+        'morde antes do encantamento torna inútil a '
+        'arte do encantador. As palavras do sábio '
+        'são cheias de graça, enquanto o tolo é '
+        'engolido pelos próprios lábios. Preparação '
+        'e prudência evitam esforços inúteis e '
+        'danos previsíveis.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 10,
+    inicio: 13,
+    fim: 16,
+    titulo: 'O tolo multiplica as palavras',
+    texto:
+        'O princípio da fala do tolo é insensatez e '
+        'o fim é loucura maligna; ele multiplica '
+        'palavras sem saber o que há de ser, e seu '
+        'trabalho o fatiga porque nem o caminho da '
+        'cidade conhece. Ai da terra cujo rei é '
+        'criança e cujos príncipes comem de manhã, '
+        'em festa permanente. A palavra sem juízo e '
+        'o governo sem maturidade conduzem a '
+        'comunidade ao cansaço e à desordem.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 10,
+    inicio: 17,
+    fim: 20,
+    titulo: 'Feliz a terra bem governada',
+    texto:
+        'Feliz a terra cujo rei é filho de nobres e '
+        'cujos príncipes comem no tempo devido, '
+        'para se fortalecer e não para bebedeira. '
+        'Pela preguiça o teto cede e a casa tem '
+        'goteiras. O banquete e o vinho alegram, e '
+        'o dinheiro responde a muitas coisas, mas '
+        'nem assim se deve amaldiçoar o rei nem em '
+        'pensamento. Discrição e diligência '
+        'protegem a casa e a cidade.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 11,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Lançar o pão sobre as águas',
+    texto:
+        'Lance o seu pão sobre as águas e o '
+        'encontrará depois de muitos dias; dê '
+        'porção a sete e até a oito, pois não sabe '
+        'que mal haverá sobre a terra. Nuvens '
+        'cheias se esvaziam e a árvore caída fica '
+        'onde caiu. Quem observa o vento não '
+        'semeia, e quem olha as nuvens não colhe. '
+        'Generosidade e iniciativa confiante vencem '
+        'o medo paralisante do futuro incerto.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 11,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Semear de manhã e à tarde',
+    texto:
+        'Como não se conhece o caminho do vento nem '
+        'a formação dos ossos no ventre, assim não '
+        'se conhece a obra de Deus, que faz todas '
+        'as coisas. Por isso, semear de manhã e não '
+        'reter a mão à tarde, pois não se sabe o '
+        'que prosperará. A luz é doce e ver o sol '
+        'agrada aos olhos; quem vive muitos anos '
+        'alegre-se, lembrando também dos dias de '
+        'trevas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 11,
+    inicio: 9,
+    fim: 10,
+    titulo: 'Alegria da juventude e juízo',
+    texto:
+        'Alegra-te, jovem, na tua juventude, e anda '
+        'nos caminhos do teu coração, mas sabe que '
+        'Deus te trará a julgamento por todas essas '
+        'coisas. Afasta a tristeza do coração e o '
+        'mal da carne, pois a juventude e a aurora '
+        'da vida são passageiras. A Igreja não opõe '
+        'alegria e responsabilidade: a juventude é '
+        'dom para ser vivido com entusiasmo, pureza '
+        'e consciência diante de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 12,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Lembra-te do teu Criador',
+    texto:
+        'Lembra-te do teu Criador nos dias da '
+        'juventude, antes que venham os maus dias e '
+        'os anos sem prazer. O poema descreve a '
+        'velhice com imagens: sol e lua se '
+        'escurecem, os guardas da casa tremem, as '
+        'moedoras cessam e as janelas se apagam. '
+        'Buscar a Deus cedo não é medo, é '
+        'sabedoria: quem se entrega jovem colhe na '
+        'velhice uma fé madura e consoladora.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 12,
+    inicio: 5,
+    fim: 8,
+    titulo: 'O pó volta à terra',
+    texto:
+        'Medo das alturas, terrores no caminho, a '
+        'amendoeira em flor e o desejo que falha '
+        'anunciam a partida para a casa eterna. '
+        'Antes que o cordão de prata se rompa e a '
+        'taça de ouro se quebre, o pó volta à terra '
+        'e o espírito volta a Deus, que o deu. A '
+        'morte não é aniquilamento: é retorno ao '
+        'Criador, diante de quem a vida inteira '
+        'ganha seu peso verdadeiro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ECC',
+    capitulo: 12,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Palavras como aguilhões',
+    texto:
+        'O Pregador, sendo sábio, ensinou '
+        'conhecimento ao povo, ponderou e ordenou '
+        'muitos provérbios, procurando palavras '
+        'agradáveis e verdadeiras. As palavras dos '
+        'sábios são como aguilhões e pregos bem '
+        'fixados, dadas por um único pastor. Fazer '
+        'livros não tem fim e muito estudo cansa a '
+        'carne. A sabedoria autêntica não acumula '
+        'informação: ela fere para curar, fixa a '
+        'verdade e conduz ao Pastor único.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 1,
+    inicio: 1,
+    fim: 1,
+    titulo: 'O Cântico dos cânticos',
+    texto:
+        'O título apresenta este como o cântico por '
+        'excelência, ligado a Salomão, rei '
+        'associado à sabedoria e à poesia de '
+        'Israel. É um poema de amor entre esposo e '
+        'esposa, celebrado pela tradição da Igreja '
+        'também como imagem do amor de Deus pelo '
+        'seu povo e de Cristo pela Igreja. A '
+        'linguagem é corporal e alegre, sem '
+        'vergonha: o amor conjugal é dom bom do '
+        'Criador.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 1,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Morena e formosa',
+    texto:
+        'A amada se diz morena e formosa, queimada '
+        'pelo sol porque os irmãos a fizeram '
+        'guardadora das vinhas, enquanto a própria '
+        'vinha não guardou. Ela pergunta onde o '
+        'amado apascenta o rebanho ao meio-dia, '
+        'para não vagar velada junto a outros '
+        'rebanhos. Ele a chama de mais bela entre '
+        'as mulheres e indica o caminho das '
+        'pegadas. O amor verdadeiro vê beleza onde '
+        'o olhar comum só vê marca de trabalho.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 1,
+    inicio: 9,
+    fim: 13,
+    titulo: 'Elogio e perfume',
+    texto:
+        'O amado compara a esposa a uma égua nas '
+        'carruagens do faraó, imagem de porte e '
+        'distinção, e elogia suas faces e pescoço '
+        'adornados. As amigas prometem brincos de '
+        'ouro com cravos de prata. Enquanto o rei '
+        'está à mesa, o perfume dela se espalha, e '
+        'o amado é para ela um saquitel de mirra '
+        'junto ao peito. O amor conjugal cultiva '
+        'admiração, cuidado e presença próxima.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 1,
+    inicio: 14,
+    fim: 17,
+    titulo: 'Olhos de pomba e casa de cedro',
+    texto:
+        'O amado é como cacho de flores de hena das '
+        'vinhas de En-Gedi; ela é linda, com olhos '
+        'de pomba, e ele também é lindo e '
+        'agradável. O leito verdejante e a casa com '
+        'vigas de cedro e caibros de cipreste falam '
+        'de um lar sólido e acolhedor. O poema une '
+        'ternura e estabilidade: o amor não é só '
+        'sentimento, constrói casa, fidelidade e '
+        'futuro comum.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 2,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Lírio entre espinhos',
+    texto:
+        'Ela se chama rosa de Sarom e lírio dos '
+        'vales; ele responde que, como lírio entre '
+        'espinhos, assim é a amada entre as moças. '
+        'Ela o vê como macieira entre as árvores do '
+        'bosque, senta-se à sua sombra com alegria '
+        'e prova seu fruto doce. Levada à sala do '
+        'banquete, declara que o estandarte dele '
+        'sobre ela é o amor: proteção pública e '
+        'pertença alegre.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 2,
+    inicio: 5,
+    fim: 7,
+    titulo: 'Desfalecendo de amor',
+    texto:
+        'Sustentai-me com passas e maçãs, pois '
+        'desfaleço de amor: a amada sente a força '
+        'do desejo e pede apoio. A mão esquerda '
+        'dele sob sua cabeça e a direita a abraça, '
+        'imagem de cuidado e segurança. Então ela '
+        'conjura as filhas de Jerusalém a não '
+        'despertar o amor antes do tempo. A Igreja '
+        'aprende aqui a castidade como respeito '
+        'pelos tempos e pela verdade do amor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 2,
+    inicio: 14,
+    fim: 15,
+    titulo: 'A pomba nas fendas da rocha',
+    texto:
+        'O amado chama a esposa de pomba escondida '
+        'nas fendas da rocha e pede para ver seu '
+        'rosto e ouvir sua voz doce. Em seguida vem '
+        'o apelo para apanhar as raposinhas que '
+        'devastam as vinhas em flor. O amor precisa '
+        'de comunicação confiante e também de '
+        'vigilância: pequenos descuidos, ciúmes e '
+        'hábitos maus, como raposinhas, podem '
+        'estragar uma vinha que está florescendo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 3,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Quem sobe do deserto',
+    texto:
+        'Repete-se a conjura de não despertar o '
+        'amor antes do tempo, e surge a pergunta: '
+        'quem é esta que sobe do deserto como '
+        'colunas de fumaça, perfumada de mirra e '
+        'incenso? É a carruagem de Salomão, cercada '
+        'por sessenta valentes experientes na '
+        'guerra, de espada na coxa por causa do '
+        'temor da noite. A cena celebra a chegada '
+        'solene do esposo, protegido e honrado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 3,
+    inicio: 9,
+    fim: 11,
+    titulo: 'A coroa do dia das núpcias',
+    texto:
+        'A carruagem de madeira do Líbano tem '
+        'colunas de prata, base de ouro e assento '
+        'de púrpura, revestido de amor pelas filhas '
+        'de Jerusalém. As filhas de Sião são '
+        'chamadas a ver o rei Salomão com a coroa '
+        'que sua mãe lhe deu no dia das núpcias, '
+        'dia da alegria do coração. O casamento é '
+        'festa da comunidade, não assunto '
+        'escondido: o amor fiel alegra todos ao '
+        'redor.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 4,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Toda linda, meu amor',
+    texto:
+        'O esposo elogia a amada em detalhe: olhos '
+        'de pomba atrás do véu, cabelos como '
+        'rebanho de cabras descendo de Gileade, '
+        'dentes como ovelhas recém-tosquiadas e '
+        'lavadas, lábios como fio escarlate e '
+        'têmporas como romã. As imagens são do '
+        'mundo pastoril e agrícola de Israel. O '
+        'olhar amoroso percebe a pessoa inteira com '
+        'gratidão, sem reduzir o outro a objeto de '
+        'uso.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 4,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Torre de Davi e monte de mirra',
+    texto:
+        'O pescoço dela é como a torre de Davi com '
+        'mil escudos dos valentes, sinal de '
+        'dignidade e força; os seios, como filhotes '
+        'gêmeos de corça entre lírios, falam de '
+        'ternura e fecundidade. Até o dia esfriar e '
+        'as sombras fugirem, ele irá ao monte de '
+        'mirra e à colina de incenso. O poema '
+        'mantém juntos respeito, desejo ordenado e '
+        'espera pelo momento certo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 4,
+    inicio: 11,
+    fim: 11,
+    titulo: 'Mel e leite debaixo da língua',
+    texto:
+        'Os lábios da noiva gotejam favo de mel; '
+        'mel e leite estão debaixo da sua língua, e '
+        'o cheiro das vestes é como o do Líbano. A '
+        'palavra da esposa é doce e nutritiva, '
+        'capaz de consolar e fortalecer. No '
+        'matrimônio, o modo de falar constrói ou '
+        'fere todos os dias. A tradição lê também '
+        'aqui a doçura da Palavra de Deus acolhida '
+        'pela Igreja esposa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 4,
+    inicio: 16,
+    fim: 16,
+    titulo: 'Soprem no meu jardim',
+    texto:
+        'A amada chama os ventos norte e sul para '
+        'soprarem no jardim e fazerem fluir as '
+        'especiarias, e convida o amado a entrar e '
+        'provar os frutos preciosos. Depois do '
+        'jardim fechado, vem a abertura livre e '
+        'exclusiva ao esposo. O dom de si no '
+        'matrimônio é livre, fiel e fecundo. Na '
+        'vida espiritual, a alma também pede que o '
+        'Espírito sopre e frutifique para Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 5,
+    inicio: 1,
+    fim: 1,
+    titulo: 'Comam e bebam, amigos',
+    texto:
+        'O esposo entra no jardim, colhe mirra e '
+        'especiaria, come o favo com o mel e bebe '
+        'vinho com leite; os amigos são convidados '
+        'a comer e beber fartamente. A união dos '
+        'esposos é celebrada como banquete e '
+        'alegria partilhada, não como vergonha. A '
+        'Igreja reconhece no amor conjugal um sinal '
+        'do banquete das núpcias do Cordeiro, onde '
+        'Cristo se entrega totalmente à sua Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 5,
+    inicio: 7,
+    fim: 10,
+    titulo: 'Ferida pelos guardas, fiel ao amado',
+    texto:
+        'Na busca noturna, os guardas encontram a '
+        'amada, espancam-na e tiram seu manto; '
+        'mesmo ferida, ela conjura as filhas de '
+        'Jerusalém a dizer ao amado que desfalece '
+        'de amor. Perguntada em que ele é melhor '
+        'que outro, responde que é branco e corado, '
+        'o melhor entre dez mil. O amor provado na '
+        'dor não desiste: continua buscando e '
+        'testemunhando a beleza do amado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 5,
+    inicio: 11,
+    fim: 13,
+    titulo: 'Cabeça de ouro, lábios de lírio',
+    texto:
+        'Ela descreve o amado: cabeça como ouro '
+        'puro, cabelos ondulados e negros como o '
+        'corvo, olhos como pombas junto às águas, '
+        'lavados em leite e engastados como joias. '
+        'As faces são canteiro de especiarias e os '
+        'lábios, lírios gotejando mirra. O elogio '
+        'mútuo dos esposos mostra que conhecer e '
+        'admirar o outro sustenta o amor ao longo '
+        'do tempo, contra a indiferença.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 5,
+    inicio: 14,
+    fim: 16,
+    titulo: 'Ele é totalmente desejável',
+    texto:
+        'As mãos dele são anéis de ouro com berilo, '
+        'o corpo obra de marfim com safiras, as '
+        'pernas colunas de mármore sobre bases de '
+        'ouro, e a aparência como o Líbano e os '
+        'cedros. Sua boca é doçura e ele é '
+        'totalmente desejável: este é o meu amado e '
+        'meu amigo. No matrimônio cristão, esposos '
+        'são também amigos, e a amizade fortalece a '
+        'aliança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 6,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Eu sou do meu amado',
+    texto:
+        'As amigas perguntam para onde foi o amado, '
+        'para buscá-lo com ela; a esposa responde '
+        'que ele desceu ao jardim, aos canteiros de '
+        'especiarias, para apascentar e colher '
+        'lírios. Eu sou do meu amado e ele é meu: a '
+        'pertença mútua restaura a paz depois da '
+        'busca dolorosa. Ele a chama linda como '
+        'Tirza, adorável como Jerusalém e imponente '
+        'como exército com bandeiras.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 6,
+    inicio: 5,
+    fim: 8,
+    titulo: 'Desvie os olhos de mim',
+    texto:
+        'O esposo confessa que os olhos dela o '
+        'dominaram e repete o elogio aos cabelos, '
+        'dentes e têmporas. Há sessenta rainhas, '
+        'oitenta concubinas e virgens sem número, '
+        'mas a amada se destaca de todas. O poema '
+        'usa a linguagem da corte antiga para '
+        'afirmar a unicidade da esposa. A '
+        'fidelidade conjugal, na fé católica, é '
+        'exclusiva e para sempre, imagem da aliança '
+        'de Cristo com a Igreja.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 6,
+    inicio: 9,
+    fim: 13,
+    titulo: 'Quem desponta como a manhã',
+    texto:
+        'A pomba perfeita é única, filha única de '
+        'sua mãe, chamada bem-aventurada pelas '
+        'filhas e louvada por rainhas e concubinas. '
+        'Quem é esta que desponta como a manhã, '
+        'bela como a lua, clara como o sol e '
+        'imponente como exército? A tradição '
+        'aplicou estas imagens também à Virgem '
+        'Maria, toda bela e cheia de graça. O '
+        'esposo desce ao bosque e a sulamita é '
+        'chamada a voltar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 7,
+    inicio: 1,
+    fim: 4,
+    titulo: 'Filha do príncipe',
+    texto:
+        'O elogio recomeça pelos pés nas sandálias '
+        'da filha do príncipe, sobe pelas curvas '
+        'como joias de artífice, ventre como taça '
+        'de vinho, cintura como monte de trigo '
+        'cercado de lírios e seios como crias '
+        'gêmeas de gazela. Pescoço de torre de '
+        'marfim, olhos como tanques de Hesbom e '
+        'nariz como torre do Líbano completam o '
+        'retrato. A beleza é celebrada com arte e '
+        'reverência.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 7,
+    inicio: 5,
+    fim: 9,
+    titulo: 'O rei cativo nas tranças',
+    texto:
+        'A cabeça dela se ergue como o Carmelo, o '
+        'cabelo é como púrpura e o rei está cativo '
+        'em suas tranças. Como você é linda e '
+        'agradável, ó amor, com suas delícias! A '
+        'estatura é como palmeira e os seios como '
+        'frutos; ele deseja subir à palmeira e '
+        'segurar os frutos, e a boca dela é como o '
+        'melhor vinho. O desejo conjugal, ordenado '
+        'pela aliança, é bênção e não pecado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 8,
+    inicio: 1,
+    fim: 3,
+    titulo: 'Como um irmão',
+    texto:
+        'A amada deseja que o esposo fosse como '
+        'irmão de leite, para beijá-lo fora de casa '
+        'sem desprezo, guiá-lo à casa da mãe e dar- '
+        'lhe vinho com especiarias e suco de romã. '
+        'A mão esquerda dele sob sua cabeça e a '
+        'direita a abraçando repetem o gesto de '
+        'cuidado. O amor maduro une intimidade, '
+        'liberdade e respeito social, sem esconder- '
+        'se nem exibir-se.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 8,
+    inicio: 4,
+    fim: 5,
+    titulo: 'Apoiado em seu amado',
+    texto:
+        'Pela última vez, as filhas de Jerusalém '
+        'são conjuradas a não despertar o amor '
+        'antes do tempo. Então surge a pergunta: '
+        'quem é esta que sobe do deserto, apoiada '
+        'em seu amado? Debaixo da macieira, onde a '
+        'mãe dele o concebeu, ela o despertou. A '
+        'imagem do apoio mútuo resume o matrimônio: '
+        'caminhar juntos, sustentando-se um ao '
+        'outro na travessia do deserto da vida.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 8,
+    inicio: 8,
+    fim: 11,
+    titulo: 'Eu sou um muro',
+    texto:
+        'Os irmãos falam da irmãzinha ainda sem '
+        'seios e do que fazer quando for pedida em '
+        'casamento: se for muro, torre de prata; se '
+        'for porta, tábuas de cedro. Ela responde: '
+        'eu sou um muro, e meus seios são torres; '
+        'aos olhos dele, encontrei a paz. A '
+        'maturidade e a firmeza protegem o amor. '
+        'Salomão tinha uma vinha em Baal-Hamom, '
+        'arrendada a guardadores por mil siclos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'SNG',
+    capitulo: 8,
+    inicio: 12,
+    fim: 14,
+    titulo: 'Venha depressa, meu amado',
+    texto:
+        'A minha vinha está diante de mim: os mil '
+        'siclos são para Salomão e duzentos para os '
+        'guardadores do fruto. A esposa guarda o '
+        'que é seu e não se vende; o amor não tem '
+        'preço. O esposo pede para ouvir a voz dela '
+        'nos jardins, e ela responde com o desejo '
+        'final: venha depressa, meu amado, como '
+        'gazela sobre os montes de especiarias. O '
+        'poema termina em espera amorosa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 1,
+    inicio: 4,
+    fim: 6,
+    titulo: 'Caminhos de luto',
+    texto:
+        'Os caminhos de Sião estão de luto: ninguém '
+        'sobe às festas, as portas estão desoladas, os '
+        'sacerdotes suspiram e as virgens se afligem. '
+        'Os adversários tornaram-se cabeça e os filhos '
+        'foram levados ao cativeiro, pois o Senhor '
+        'afligiu Jerusalém por suas muitas '
+        'transgressões. O lamento reconhece, sem '
+        'rodeios, que o pecado desfigura a vida comum '
+        'e até o culto; a conversão começa por olhar '
+        'essa verdade de frente.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 1,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Memória, vergonha e súplica',
+    texto:
+        'Jerusalém recorda os bens dos dias antigos '
+        'enquanto os adversários zombam de sua '
+        'desolação. Ela confessa ter pecado '
+        'gravemente, vê o santuário invadido e o povo '
+        'trocar seus tesouros por pão. Então a cidade '
+        'personificada clama: olha, Senhor, a minha '
+        'aflição, e pergunta aos que passam se há dor '
+        'como a sua. A memória do bem perdido, unida à '
+        'confissão, transforma a vergonha em súplica '
+        'dirigida a Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 1,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Fogo nos ossos, mãos estendidas',
+    texto:
+        'Do alto veio fogo aos ossos, uma rede foi '
+        'estendida aos pés e o jugo das transgressões '
+        'pesou sobre o pescoço, até os valentes serem '
+        'reduzidos a nada e a filha de Judá pisada '
+        'como num lagar. Por isso os olhos derramam '
+        'águas: o consolador está longe e Sião estende '
+        'as mãos sem ninguém que a console. A '
+        'Escritura não apressa o consolo; ensina a '
+        'chorar diante de Deus sem perder o endereço '
+        'da oração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 1,
+    inicio: 18,
+    fim: 22,
+    titulo: 'O Senhor é justo',
+    texto:
+        'Jerusalém declara que o Senhor é justo, pois '
+        'ela se rebelou contra o seu mandamento. Os '
+        'amantes a enganaram, sacerdotes e anciãos '
+        'morreram buscando comida, e o coração se '
+        'revira de angústia: fora, a espada; dentro, '
+        'como a morte. Ela pede que a maldade dos '
+        'inimigos venha diante de Deus. Entregar o '
+        'juízo a Deus, em vez de tomá-lo nas próprias '
+        'mãos, é o caminho da oração nas injustiças '
+        'sofridas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 2,
+    inicio: 1,
+    fim: 6,
+    titulo: 'A beleza lançada por terra',
+    texto:
+        'O Senhor cobriu a filha de Sião com uma nuvem '
+        'de ira, lançou por terra a beleza de Israel, '
+        'derrubou fortalezas e palácios, curvou o arco '
+        'como inimigo e fez esquecer a festa e o '
+        'sábado, desprezando rei e sacerdote. As '
+        'imagens são duras porque a aliança violada '
+        'tem consequências reais. Deus não é '
+        'indiferente ao pecado do seu povo; o juízo, '
+        'porém, ainda é palavra de um Pai que corrige '
+        'para restaurar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 2,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Altar rejeitado, crianças famintas',
+    texto:
+        'O altar foi rejeitado, os muros entregues ao '
+        'inimigo, os portões afundaram na terra e os '
+        'profetas já não encontram visão. Os anciãos '
+        'sentam-se em silêncio com pó na cabeça, '
+        'enquanto crianças desmaiam nas ruas pedindo '
+        'trigo e vinho às mães. O sofrimento dos '
+        'inocentes é apresentado sem explicação fácil. '
+        'A fé não o banaliza: coloca-o diante de Deus '
+        'e desperta em nós compaixão e '
+        'responsabilidade pelos pequenos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 2,
+    inicio: 13,
+    fim: 18,
+    titulo: 'Ferida grande como o mar',
+    texto:
+        'O poeta não sabe a que comparar Jerusalém '
+        'para consolá-la, pois sua ferida é grande '
+        'como o mar. Os profetas tinham visto visões '
+        'falsas, sem expor a iniquidade que levaria ao '
+        'cativeiro; agora os que passam batem palmas, '
+        'assobiam e os inimigos dizem ter engolido a '
+        'cidade. Mesmo assim, o coração clama ao '
+        'Senhor e as lágrimas devem correr como rio, '
+        'de dia e de noite: a verdade, ainda que '
+        'tardia, abre caminho à oração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 2,
+    inicio: 21,
+    fim: 22,
+    titulo: 'Jovens e velhos nas ruas',
+    texto:
+        'Jovens e velhos jazem no chão das ruas, '
+        'virgens e rapazes caíram à espada, e ninguém '
+        'escapou no dia da ira do Senhor, que convocou '
+        'terrores de todos os lados como para uma '
+        'festa solene. O livro termina o capítulo sem '
+        'consolo apressado. Diante de tragédias assim, '
+        'a Igreja aprende primeiro a lamentar com os '
+        'que choram e a interceder, antes de qualquer '
+        'palavra de explicação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 1,
+    fim: 6,
+    titulo: 'O homem que viu a aflição',
+    texto:
+        'Eu sou o homem que viu a aflição pela vara da '
+        'ira de Deus: guiado nas trevas e não na luz, '
+        'com a carne envelhecida, os ossos quebrados, '
+        'cercado de amargura e posto em lugares '
+        'escuros, como os mortos de há muito. A voz '
+        'individual assume a dor de todo o povo. Em '
+        'Cristo, que assumiu o sofrimento humano, '
+        'nenhum abismo fica fora do alcance da '
+        'misericórdia de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Muro, corrente e flechas',
+    texto:
+        'Cercado por um muro para não sair, com a '
+        'corrente pesada, o orante clama e sente a '
+        'oração rejeitada; os caminhos estão '
+        'bloqueados com pedras lavradas e tornados '
+        'tortuosos. Deus lhe parece um urso à '
+        'espreita, um leão escondido, um arqueiro que '
+        'o pôs como alvo das flechas. A Bíblia acolhe '
+        'até essa percepção de Deus como adversário, '
+        'sem condenar quem sofre por dizê-la em oração '
+        'sincera.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 13,
+    fim: 18,
+    titulo: 'Absinto, cinzas e esperança perdida',
+    texto:
+        'As flechas atingem os rins, o povo zomba dele '
+        'o dia todo, a amargura e o absinto o fartam, '
+        'os dentes se quebram com cascalho e ele é '
+        'coberto de cinzas. Afastado da paz, esquecido '
+        'da prosperidade, declara: a minha força '
+        'pereceu, junto com a minha esperança no '
+        'Senhor. É o ponto mais baixo do capítulo, e '
+        'justamente dele nascerá a recordação da '
+        'fidelidade divina. Deus não abandona quem '
+        'chegou ao fundo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 34,
+    fim: 39,
+    titulo: 'O Senhor não aprova a injustiça',
+    texto:
+        'Esmagar prisioneiros, negar o direito de um '
+        'homem diante do Altíssimo e subverter a causa '
+        'de alguém são coisas que o Senhor não aprova. '
+        'Quem fala e acontece sem que o Senhor o '
+        'ordene? Do Altíssimo procedem tanto o mal '
+        'quanto o bem, no sentido de que nada escapa à '
+        'sua soberania. Por isso, em vez de apenas '
+        'reclamar da punição, o homem vivo é chamado a '
+        'reconhecer os próprios pecados e a confiar no '
+        'Deus justo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 40,
+    fim: 45,
+    titulo: 'Esquadrinhemos os nossos caminhos',
+    texto:
+        'Esquadrinhemos e provemos os nossos caminhos, '
+        'e voltemos para o Senhor; levantemos o '
+        'coração com as mãos a Deus nos céus. A '
+        'confissão é clara: transgredimos e nos '
+        'rebelamos. Ainda assim, a ira cobre o povo '
+        'como nuvem que impede a oração de passar, e '
+        'ele se torna escória no meio dos povos. O '
+        'exame de consciência e o retorno a Deus são a '
+        'resposta fecunda à provação, mais do que a '
+        'revolta estéril.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 46,
+    fim: 51,
+    titulo: 'Olhos que choram sem cessar',
+    texto:
+        'Todos os inimigos abriram a boca contra o '
+        'povo; terror, cova, devastação e destruição '
+        'vieram sobre ele. Os olhos do orante derramam '
+        'correntes de água pela destruição da filha do '
+        'seu povo e choram sem intervalo, até que o '
+        'Senhor olhe desde o céu. A intercessão '
+        'perseverante, que não se cansa nem se distrai '
+        'da dor alheia, é uma forma alta de amor e de '
+        'fé.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 52,
+    fim: 57,
+    titulo: 'Do fundo da masmorra',
+    texto:
+        'Caçado como pássaro por inimigos sem motivo, '
+        'com a vida cortada na masmorra, uma pedra '
+        'sobre si e as águas acima da cabeça, o orante '
+        'julga-se perdido. Mas do mais profundo clama '
+        'pelo nome do Senhor, e Deus ouve o seu '
+        'suspiro, aproxima-se e diz: não tenhas medo. '
+        'Nenhuma profundidade, nem a da culpa nem a do '
+        'sofrimento, é funda demais para a voz que '
+        'chama por Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 58,
+    fim: 63,
+    titulo: 'Deus defende a minha causa',
+    texto:
+        'O Senhor defendeu as causas da alma do orante '
+        'e redimiu a sua vida; viu a injustiça, a '
+        'vingança e os planos dos adversários, ouviu '
+        'as ofensas e as conspirações de todo o dia. '
+        'Por isso ele pede: julga a minha causa. Quem '
+        'foi injustiçado pode entregar a defesa a '
+        'Deus, que vê o que os homens escondem, sem '
+        'alimentar o desejo de vingança pessoal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 3,
+    inicio: 64,
+    fim: 66,
+    titulo: 'A retribuição nas mãos de Deus',
+    texto:
+        'O capítulo termina pedindo que o Senhor dê '
+        'aos inimigos a retribuição segundo a obra das '
+        'suas mãos, dureza de coração, maldição e '
+        'perseguição debaixo dos céus. É a linguagem '
+        'áspera de quem sofreu violência e entrega o '
+        'juízo a Deus em vez de executá-lo. À luz de '
+        'Cristo, que manda amar os inimigos, lemos '
+        'este clamor como confiança de que a justiça '
+        'final pertence a Deus, e não a nós.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 4,
+    inicio: 1,
+    fim: 6,
+    titulo: 'O ouro perdeu o brilho',
+    texto:
+        'Como o ouro perdeu o brilho e as pedras do '
+        'santuário se espalharam pelas esquinas! Os '
+        'filhos preciosos de Sião, comparáveis ao ouro '
+        'fino, são tidos como vasos de barro; até os '
+        'chacais amamentam os filhotes, mas as '
+        'crianças pedem pão e ninguém o reparte. Quem '
+        'comia iguarias abraça monturos. A iniquidade '
+        'de Jerusalém é dita maior que a de Sodoma: '
+        'quanto maior o dom recebido, maior a '
+        'responsabilidade de quem o despreza.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 4,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Da neve ao carvão',
+    texto:
+        'Os nobres, antes mais puros que a neve e mais '
+        'brancos que o leite, têm agora o rosto mais '
+        'negro que o carvão e a pele grudada nos '
+        'ossos. Melhor sorte tiveram os mortos à '
+        'espada que os mortos de fome, e mulheres '
+        'compassivas chegaram a cozinhar os próprios '
+        'filhos. O Senhor cumpriu a sua ira e acendeu '
+        'fogo em Sião, para espanto dos reis da terra. '
+        'O texto não poupa o horror do cerco nem a '
+        'gravidade do pecado.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 4,
+    inicio: 13,
+    fim: 17,
+    titulo: 'Cegos pelas ruas',
+    texto:
+        'A calamidade veio pelos pecados dos profetas '
+        'e sacerdotes, que derramaram o sangue dos '
+        'justos; agora vagam como cegos pelas ruas, '
+        'contaminados de sangue, e todos gritam: '
+        'afastem-se, impuros! Entre as nações diz-se '
+        'que não podem mais morar ali, e os olhos do '
+        'povo desfalecem esperando em vão socorro de '
+        'uma nação que não podia salvar. Quem deveria '
+        'guiar e santificar, quando se corrompe, '
+        'arrasta muitos consigo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 4,
+    inicio: 18,
+    fim: 22,
+    titulo: 'O cálice passará também a Edom',
+    texto:
+        'Os passos são caçados, o fim está próximo, os '
+        'perseguidores são mais rápidos que águias e o '
+        'ungido do Senhor foi capturado nas '
+        'armadilhas, ele de cuja sombra o povo '
+        'esperava viver entre as nações. Mas o '
+        'capítulo fecha com uma reviravolta: Edom, que '
+        'se alegrou, também beberá o cálice, enquanto '
+        'o castigo de Sião está cumprido e ela não irá '
+        'mais ao cativeiro. O juízo de Deus tem medida '
+        'e fim; a misericórdia, não.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 5,
+    inicio: 1,
+    fim: 6,
+    titulo: 'Lembra-te, Senhor',
+    texto:
+        'A oração final pede: lembra-te, Senhor, do '
+        'que nos aconteceu; olha e vê a nossa desonra. '
+        'A herança passou a estranhos, somos órfãos '
+        'sem pai, pagamos pela água e pela lenha, '
+        'estamos exaustos sem descanso e estendemos as '
+        'mãos ao Egito e à Assíria por pão. Apresentar '
+        'a Deus, com simplicidade, a lista concreta '
+        'das humilhações é oração verdadeira: ele '
+        'conhece, mas quer ser invocado como Pai.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 5,
+    inicio: 7,
+    fim: 12,
+    titulo: 'Carregamos as iniquidades',
+    texto:
+        'Nossos pais pecaram e já não existem; nós '
+        'carregamos as suas iniquidades. Servos '
+        'dominam, o pão se ganha com risco de vida, a '
+        'pele está negra como forno pela fome, '
+        'mulheres foram violadas, príncipes enforcados '
+        'e anciãos desonrados. O pecado tem '
+        'consequências que atravessam gerações, mas a '
+        'Escritura também anuncia que cada um responde '
+        'por si e que Deus pode romper cadeias '
+        'herdadas pela conversão e pela graça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'LAM',
+    capitulo: 5,
+    inicio: 13,
+    fim: 18,
+    titulo: 'A dança virou luto',
+    texto:
+        'Os jovens carregam pedras de moinho, os '
+        'meninos tropeçam sob fardos, os anciãos '
+        'deixaram a porta da cidade e os jovens, a sua '
+        'música. A alegria do coração cessou, a dança '
+        'se transformou em luto e a coroa caiu da '
+        'cabeça: ai de nós, porque pecamos! O coração '
+        'desfalece diante do monte Sião desolado, onde '
+        'andam as raposas. Nomear o pecado sem '
+        'desculpas é o primeiro passo da restauração.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 1,
+    inicio: 1,
+    fim: 7,
+    titulo: 'O livro lido na Babilônia',
+    texto:
+        'Baruc, filho de Nerias, escreveu estas '
+        'palavras na Babilônia, depois que os caldeus '
+        'tomaram e incendiaram Jerusalém. Leu o livro '
+        'diante do rei Jeconias, dos poderosos, dos '
+        'anciãos e de todo o povo junto ao rio Sud; '
+        'eles choraram, jejuaram e oraram diante do '
+        'Senhor, e fizeram uma coleta para enviar a '
+        'Jerusalém. No exílio, a Palavra lida em '
+        'comunidade, com jejum e partilha, mantém viva '
+        'a fé de um povo sem templo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 1,
+    inicio: 8,
+    fim: 14,
+    titulo: 'Ofertas e oração pelos reis',
+    texto:
+        'O dinheiro enviado a Jerusalém devia comprar '
+        'holocaustos, ofertas pelo pecado e incenso '
+        'para o altar do Senhor. Os exilados pedem '
+        'orações pela vida de Nabucodonosor e de '
+        'Baltasar, para viverem à sua sombra e '
+        'encontrarem favor, e também por si mesmos, '
+        'pois pecaram. O livro devia ser lido na casa '
+        'do Senhor em dia de festa, para confissão. '
+        'Rezar até pelos governantes estrangeiros e '
+        'confessar as próprias culpas caminham juntos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 1,
+    inicio: 19,
+    fim: 22,
+    titulo: 'Desobedientes desde o Egito',
+    texto:
+        'Desde o dia em que o Senhor tirou os '
+        'antepassados do Egito até hoje, o povo foi '
+        'desobediente e negligente em ouvir a sua voz; '
+        'por isso se apegaram a ele as pragas e a '
+        'maldição anunciadas por Moisés. Não deram '
+        'ouvidos aos profetas e cada um seguiu a '
+        'imaginação do seu coração perverso, servindo '
+        'deuses estrangeiros. A confissão é coletiva e '
+        'histórica: reconhecer a longa infidelidade é '
+        'condição para recomeçar.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 2,
+    inicio: 1,
+    fim: 10,
+    titulo: 'A palavra cumprida',
+    texto:
+        'O Senhor cumpriu a palavra pronunciada contra '
+        'juízes, reis, príncipes e povo, trazendo '
+        'calamidades como jamais houve debaixo do céu, '
+        'conforme escrito na Lei de Moisés, até o '
+        'horror de comer a carne dos próprios filhos '
+        'no cerco. Entregues à sujeição dos reinos ao '
+        'redor, foram humilhados porque pecaram e não '
+        'buscaram o favor do Senhor, afastando-se do '
+        'coração perverso. A Deus pertence a justiça; '
+        'ao povo, a vergonha confessada.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 2,
+    inicio: 11,
+    fim: 18,
+    titulo: 'Ouve, Senhor, a nossa súplica',
+    texto:
+        'A oração recorda a saída do Egito com mão '
+        'poderosa, sinais e prodígios, e confessa: '
+        'pecamos, fomos ímpios e agimos mal. Pede que '
+        'a ira se afaste, pois restam poucos entre as '
+        'nações, e que Deus os livre por causa de si '
+        'mesmo, para que toda a terra saiba que ele é '
+        'o Senhor. Os mortos no Hades não dão glória a '
+        'Deus; é a alma aflita e faminta que proclama '
+        'a sua justiça.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 2,
+    inicio: 19,
+    fim: 26,
+    titulo: 'Não por nossa justiça',
+    texto:
+        'A súplica não se apoia na justiça dos '
+        'antepassados nem dos reis, mas na '
+        'misericórdia de Deus, que enviou a sua ira '
+        'como falara pelos profetas: inclinar os '
+        'ombros ao rei da Babilônia ou ver cessar a '
+        'alegria e a terra ficar desolada. Como não '
+        'ouviram, os ossos dos reis foram retirados '
+        'dos lugares e a casa chamada pelo nome de '
+        'Deus ficou como está. A oração humilde '
+        'reconhece a verdade sem negociar com Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 2,
+    inicio: 27,
+    fim: 35,
+    titulo: 'Aliança eterna prometida',
+    texto:
+        'Mesmo no castigo, Deus tratou o povo segundo '
+        'a sua bondade e grande misericórdia, como '
+        'falara por Moisés: reduzidos a pequeno número '
+        'entre as nações, na terra do cativeiro '
+        'levariam isso ao coração, receberiam coração '
+        'e ouvidos para ouvir, louvariam a Deus e '
+        'voltariam da obstinação. Ele os traria de '
+        'volta à terra prometida a Abraão, Isaque e '
+        'Jacó, multiplicando-os, numa aliança eterna. '
+        'A última palavra da história é a fidelidade '
+        'de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 3,
+    inicio: 1,
+    fim: 8,
+    titulo: 'A alma angustiada clama',
+    texto:
+        'Ó Senhor Todo-Poderoso, Deus de Israel, a '
+        'alma angustiada e o espírito perturbado '
+        'clamam a ti: ouve e tem misericórdia, pois '
+        'pecamos diante de ti. Tu estás entronizado '
+        'para sempre, enquanto nós perecemos. Pede-se '
+        'que Deus não se lembre das iniquidades dos '
+        'antepassados, mas do seu poder e do seu nome, '
+        'pois pôs o seu temor no coração do povo para '
+        'que invocasse o seu nome, mesmo no cativeiro.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 3,
+    inicio: 15,
+    fim: 23,
+    titulo: 'Quem encontrou a sabedoria',
+    texto:
+        'Quem encontrou o lugar da sabedoria e entrou '
+        'em seus tesouros? Onde estão os príncipes das '
+        'nações, os que acumulavam prata e ouro sem '
+        'limite? Desapareceram, desceram ao Hades, e '
+        'outros surgiram em seu lugar. Os jovens viram '
+        'a luz, mas não conheceram o caminho do '
+        'conhecimento; não se ouviu falar dele em '
+        'Canaã nem em Temã, nem os mercadores e '
+        'autores de fábulas o conheceram. Poder e '
+        'riqueza não compram a sabedoria verdadeira.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 3,
+    inicio: 24,
+    fim: 31,
+    titulo: 'Deus conhece a sabedoria',
+    texto:
+        'Ó Israel, como é grande a casa de Deus e '
+        'vasto o lugar da sua possessão! Ali nasceram '
+        'os gigantes famosos, mas Deus não os escolheu '
+        'nem lhes deu o caminho do conhecimento, e '
+        'pereceram por insensatez. Quem subiu ao céu '
+        'para tomar a sabedoria ou atravessou o mar '
+        'para trazê-la por ouro? Ninguém conhece o seu '
+        'caminho. A sabedoria não é conquista humana: '
+        'é dom que só Deus possui e concede.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 4,
+    inicio: 1,
+    fim: 7,
+    titulo: 'A Lei que permanece para sempre',
+    texto:
+        'Este é o livro dos mandamentos de Deus e a '
+        'Lei que permanece para sempre: os que se '
+        'apegam a ela viverão, os que a abandonam '
+        'morrerão. Volta, ó Jacó, e apega-te a ela; '
+        'caminha em direção ao brilho da sua luz, sem '
+        'entregar a tua glória a outro. Feliz Israel, '
+        'pois o que agrada a Deus lhe foi revelado. O '
+        'povo não foi vendido para ser destruído, mas '
+        'entregue aos adversários por ter provocado a '
+        'ira de Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 4,
+    inicio: 8,
+    fim: 14,
+    titulo: 'Jerusalém, viúva abandonada',
+    texto:
+        'Esqueceram o Deus eterno que os criou e '
+        'entristeceram Jerusalém, que os amamentou. A '
+        'cidade, como viúva abandonada, viu o '
+        'cativeiro dos filhos e das filhas: criou-os '
+        'com alegria e mandou-os embora com choro, '
+        'desolada porque se afastaram da Lei e não '
+        'andaram nos caminhos dos mandamentos. Ela '
+        'pede que os vizinhos de Sião se lembrem do '
+        'cativeiro dos seus filhos. A imagem materna '
+        'da cidade torna a dor do exílio profundamente '
+        'pessoal.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 4,
+    inicio: 15,
+    fim: 20,
+    titulo: 'Quem poderá ajudar-vos',
+    texto:
+        'Uma nação de longe, insolente e de língua '
+        'estranha, que não respeitou os idosos nem '
+        'teve compaixão das crianças, levou os filhos '
+        'queridos da viúva e a deixou sozinha. Mas eu, '
+        'como poderia ajudar vocês? Aquele que trouxe '
+        'as calamidades os livrará das mãos dos '
+        'inimigos. Jerusalém tira a roupa da paz, '
+        'veste pano de saco e promete clamar ao Eterno '
+        'enquanto viver. A intercessão perseverante '
+        'sustenta a esperança dos ausentes.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 4,
+    inicio: 30,
+    fim: 37,
+    titulo: 'Coragem, ó Jerusalém',
+    texto:
+        'Tenha coragem, ó Jerusalém, pois aquele que a '
+        'chamou pelo nome a consolará. Miseráveis os '
+        'que a afligiram e se alegraram com a sua '
+        'queda: como ela se satisfez com a ruína de '
+        'Sião, também ficará triste com a própria '
+        'desolação, e o fogo do Eterno virá sobre ela. '
+        'Jerusalém deve olhar para o leste e ver os '
+        'filhos reunidos do leste ao oeste, pela '
+        'palavra do Santo, alegrando-se na glória de '
+        'Deus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 5,
+    inicio: 6,
+    fim: 9,
+    titulo: 'Carregados com glória',
+    texto:
+        'Os filhos partiram a pé, levados pelos '
+        'inimigos, mas Deus os traz de volta '
+        'carregados no alto com glória, como sobre um '
+        'trono real. Toda montanha será rebaixada e os '
+        'vales preenchidos, para Israel caminhar em '
+        'segurança na glória de Deus; os bosques darão '
+        'sombra por ordem sua. Deus conduzirá Israel '
+        'com alegria, à luz da sua glória, com '
+        'misericórdia e justiça. O retorno do exílio '
+        'prefigura toda libertação que Deus realiza.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 1,
+    fim: 9,
+    titulo: 'Carta de Jeremias aos cativos',
+    texto:
+        'Esta é a cópia da carta que Jeremias enviou '
+        'aos que seriam levados cativos à Babilônia: '
+        'por seus pecados ficarão ali muitos anos, '
+        'sete gerações, e depois Deus os tirará em '
+        'paz. Lá verão deuses de prata, ouro e madeira '
+        'carregados sobre ombros, causando temor. Não '
+        'se tornem semelhantes aos estrangeiros nem '
+        'tenham medo: digam no coração que só ao '
+        'Senhor devem adorar, pois o anjo de Deus está '
+        'com eles e cuida de suas almas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 10,
+    fim: 18,
+    titulo: 'Deuses que não se protegem',
+    texto:
+        'Os sacerdotes tiram ouro e prata dos ídolos e '
+        'gastam consigo mesmos e com prostitutas, '
+        'vestindo-os como homens; mas esses deuses não '
+        'se protegem da ferrugem nem das traças, e é '
+        'preciso limpar-lhes o rosto da poeira do '
+        'templo. Um segura cetro sem poder matar quem '
+        'o ofende; outro, punhal e machado, sem '
+        'livrar-se da guerra nem dos ladrões. Fica '
+        'evidente que não são deuses: não tenham medo '
+        'deles.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 19,
+    fim: 27,
+    titulo: 'Lâmpadas para quem não vê',
+    texto:
+        'Acendem para os ídolos mais lâmpadas do que '
+        'para si mesmos, embora nenhum deles enxergue; '
+        'são como vigas corroídas por dentro, com o '
+        'rosto escurecido pela fumaça, e morcegos, '
+        'andorinhas e gatos pousam sobre eles. Sem '
+        'fôlego, são comprados por qualquer preço e, '
+        'sem pés, carregados sobre ombros, '
+        'demonstrando que não valem nada. Se caem, não '
+        'se levantam sozinhos. A sátira desmascara a '
+        'idolatria com humor e razão.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 28,
+    fim: 36,
+    titulo: 'Não retribuem bem nem mal',
+    texto:
+        'Os sacerdotes vendem o que é oferecido aos '
+        'ídolos e nada dão aos pobres; mulheres '
+        'colocam comida diante de deuses de prata, '
+        'ouro e madeira. Nos templos, sacerdotes de '
+        'roupas rasgadas rugem como em banquete '
+        'fúnebre e vestem esposas e filhos com as '
+        'roupas dos ídolos. Estes não retribuem mal '
+        'nem bem, não estabelecem nem removem reis, '
+        'não dão riquezas, não salvam da morte nem '
+        'livram o fraco do poderoso.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 37,
+    fim: 45,
+    titulo: 'Como pedras da montanha',
+    texto:
+        'Os ídolos não devolvem a visão ao cego, não '
+        'livram quem está em aflição, não têm '
+        'misericórdia da viúva nem fazem bem ao órfão. '
+        'São como pedras cortadas da montanha, e os '
+        'que os servem ficarão envergonhados. Até os '
+        'caldeus os desonram, levando um mudo a Bel '
+        'para pedir que invoque o deus, como se ele '
+        'entendesse. Tudo o que se faz entre eles é '
+        'falso: são obra de carpinteiros e ourives.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 46,
+    fim: 54,
+    titulo: 'Mentiras para os que vêm depois',
+    texto:
+        'Os próprios fabricantes dos ídolos não vivem '
+        'muito tempo; como poderiam viver as coisas '
+        'feitas por eles? Deixaram mentiras e vergonha '
+        'para os que vieram depois. Na guerra ou na '
+        'calamidade, os sacerdotes discutem onde se '
+        'esconder com seus deuses, que não salvam nem '
+        'a si mesmos. Não estabelecem rei, não dão '
+        'chuva, não julgam a própria causa: são como '
+        'corvos entre o céu e a terra.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 55,
+    fim: 63,
+    titulo: 'A criação obedece, o ídolo não',
+    texto:
+        'Se cai fogo sobre o templo, os sacerdotes '
+        'fogem e os ídolos queimam como vigas; não '
+        'resistem a rei nem a inimigos, nem escapam de '
+        'ladrões, que lhes tiram ouro, prata e roupas. '
+        'Melhor um rei valoroso, um utensílio útil, '
+        'uma porta ou uma coluna do que esses falsos '
+        'deuses. O sol, a lua, as estrelas, o '
+        'relâmpago, o vento, as nuvens e o fogo '
+        'obedecem a Deus; os ídolos, não.',
+  ),
+  ComentarioVersiculo(
+    livro: 'BAR',
+    capitulo: 6,
+    inicio: 64,
+    fim: 73,
+    titulo: 'Melhor o justo sem ídolos',
+    texto:
+        'Os ídolos não amaldiçoam nem abençoam reis, '
+        'não mostram sinais nos céus, não brilham como '
+        'o sol nem dão luz como a lua; até os animais '
+        'são melhores, pois procuram abrigo e cuidam '
+        'de si. São como espantalho em plantação de '
+        'pepinos, espinheiro onde pousa qualquer '
+        'pássaro ou cadáver lançado no escuro, e a '
+        'púrpura apodrece sobre eles. Melhor é o homem '
+        'justo que não tem ídolos, pois estará longe '
+        'da vergonha.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 1,
+    inicio: 1,
+    fim: 5,
+    titulo: 'O sonho de Mardoqueu',
+    texto:
+        'O texto grego abre com o sonho de Mardoqueu '
+        'em Susã: vozes, trovões, terremoto, duas '
+        'grandes serpentes prontas para o conflito, as '
+        'nações preparadas contra a nação dos justos e '
+        'um dia de trevas e angústia. Do clamor do '
+        'povo sai, de uma pequena fonte, um grande '
+        'rio; nascem a luz e o sol, e os humildes são '
+        'exaltados. Mardoqueu guarda a visão no '
+        'coração e ainda descobre a conspiração de '
+        'dois camareiros contra o rei.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 1,
+    inicio: 6,
+    fim: 12,
+    titulo: 'O banquete e a recusa de Vasti',
+    texto:
+        'O pátio do palácio exibia tecidos finos, '
+        'colunas de mármore, divãs de ouro e prata e '
+        'vinho em abundância, servido segundo a '
+        'vontade do rei. A rainha Vasti também '
+        'oferecia banquete às mulheres. No sétimo dia, '
+        'o rei mandou trazê-la coroada para mostrar '
+        'sua beleza aos príncipes e às nações, mas ela '
+        'se recusou a vir, e o rei ficou triste e '
+        'irado. O luxo do império contrasta com a '
+        'fragilidade das suas decisões.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 1,
+    inicio: 13,
+    fim: 18,
+    titulo: 'O julgamento de Vasti',
+    texto:
+        'O rei consultou seus amigos e os príncipes '
+        'dos persas e medos sobre o que fazer com '
+        'Vasti, que não obedecera à ordem transmitida '
+        'pelos camareiros. Memucã argumentou que ela '
+        'ofendera não só o rei, mas todos os '
+        'governantes, e que as esposas dos chefes, ao '
+        'saberem, ousariam desonrar os maridos da '
+        'mesma maneira. O medo de perder autoridade '
+        'transforma um episódio doméstico em questão '
+        'de Estado, com consequências '
+        'desproporcionais.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 1,
+    inicio: 19,
+    fim: 22,
+    titulo: 'Um decreto irrevogável',
+    texto:
+        'Memucã propôs um decreto real, escrito entre '
+        'as leis dos medos e persas e sem poder ser '
+        'revogado: a rainha não entraria mais na '
+        'presença do rei, e seu lugar seria dado a uma '
+        'mulher melhor que ela. O decreto seria '
+        'anunciado em todo o reino, para as mulheres '
+        'honrarem os maridos, do mais pobre ao mais '
+        'rico. O conselho agradou ao rei, que enviou '
+        'cartas a cada província em sua própria '
+        'língua. Deus escreverá direito também por '
+        'linhas tortas.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 2,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Ester, órfã criada por Mardoqueu',
+    texto:
+        'Acalmada a ira, o rei já não mencionava '
+        'Vasti, e os servos propuseram procurar jovens '
+        'belas e castas em todas as províncias; a que '
+        'agradasse ao rei seria rainha em seu lugar. '
+        'Em Susã vivia Mardoqueu, judeu da tribo de '
+        'Benjamim levado cativo de Jerusalém, que '
+        'criava Ester, filha de seu tio Aminadabe, '
+        'órfã de pai e mãe, como sua própria filha. A '
+        'Providência prepara, na obscuridade, o '
+        'instrumento da salvação do povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 2,
+    inicio: 8,
+    fim: 14,
+    titulo: 'Favor aos olhos de Hegai',
+    texto:
+        'Divulgada a ordem do rei, muitas jovens foram '
+        'reunidas em Susã sob os cuidados de Hegai, e '
+        'Ester também foi levada. Ela agradou a Hegai, '
+        'que se apressou a dar-lhe os produtos de '
+        'purificação, sua porção e sete criadas '
+        'escolhidas, tratando-a muito bem. Ester não '
+        'revelou sua origem, como Mardoqueu ordenara, '
+        'e ele passeava todos os dias diante do pátio '
+        'das mulheres para saber como ela estava. O '
+        'cuidado fiel acompanha mesmo à distância.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 2,
+    inicio: 19,
+    fim: 23,
+    titulo: 'A conspiração descoberta',
+    texto:
+        'Mardoqueu servia no pátio e Ester ainda não '
+        'revelara sua origem, guardando os mandamentos '
+        'como quando vivia com ele. Dois camareiros, '
+        'chefes da guarda, ressentidos com a promoção '
+        'de Mardoqueu, procuraram matar o rei Assuero. '
+        'Mardoqueu descobriu o plano, contou a Ester e '
+        'ela informou o rei; os camareiros foram '
+        'enforcados e o fato registrado na biblioteca '
+        'real, para memória do bom serviço de '
+        'Mardoqueu. Um registro esquecido será '
+        'decisivo depois.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 3,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Mardoqueu não se curva',
+    texto:
+        'O rei honrou grandemente Hamã e pôs seu '
+        'assento acima de todos os seus amigos; todos '
+        'no palácio se curvavam diante dele, menos '
+        'Mardoqueu. Interrogado todos os dias, ele não '
+        'dava ouvidos, e contaram a Hamã que resistia '
+        'por ser judeu. Hamã, cheio de ira, planejou a '
+        'destruição de todos os judeus sob o domínio '
+        'de Assuero e lançou sortes para escolher o '
+        'dia. A fidelidade a Deus pode custar caro, '
+        'mas não se negocia.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 3,
+    inicio: 14,
+    fim: 15,
+    titulo: 'A cidade em confusão',
+    texto:
+        'Cópias das cartas foram publicadas em cada '
+        'província, com ordem a todas as nações de se '
+        'prepararem para aquele dia, e a execução foi '
+        'apressada em Susã. O rei e Hamã começaram a '
+        'beber, mas a cidade ficou em confusão. O '
+        'contraste é eloquente: enquanto o poder '
+        'celebra sem consciência, o povo percebe o '
+        'peso da injustiça decretada. Deus, porém, já '
+        'está agindo nos bastidores da história, mesmo '
+        'quando tudo parece perdido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 4,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Pano de saco e cinzas',
+    texto:
+        'Ao saber do decreto, Mardoqueu rasgou as '
+        'roupas, vestiu pano de saco, cobriu-se de pó '
+        'e clamou pela praça que uma nação inocente '
+        'seria destruída, sem poder entrar no palácio '
+        'assim vestido. Em cada província houve '
+        'clamor, lamentação e grande luto entre os '
+        'judeus. Ester, angustiada, enviou Hataque '
+        'para saber a verdade; Mardoqueu mostrou a '
+        'promessa dos dez mil talentos e a cópia do '
+        'decreto, pedindo que ela intercedesse junto '
+        'ao rei pelo povo.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 4,
+    inicio: 9,
+    fim: 12,
+    titulo: 'Trinta dias sem ser chamada',
+    texto:
+        'Hataque contou a Ester todas as palavras de '
+        'Mardoqueu. Ela respondeu que todos sabiam: '
+        'quem entrasse no pátio interno sem ser '
+        'chamado deveria morrer, a menos que o rei '
+        'estendesse o cetro de ouro; e fazia trinta '
+        'dias que ela não era chamada à presença do '
+        'rei. O medo de Ester é realista, não '
+        'covardia. A coragem cristã não ignora o '
+        'perigo: mede-o, reza e, mesmo tremendo, dá o '
+        'passo necessário.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 4,
+    inicio: 18,
+    fim: 27,
+    titulo: 'A oração de Mardoqueu',
+    texto:
+        'O texto grego conserva a oração de Mardoqueu: '
+        'Senhor Deus, Rei que governa sobre tudo, '
+        'ninguém pode opor-se a ti quando decides '
+        'salvar Israel. Ele confessa que não recusou '
+        'curvar-se a Hamã por insolência ou amor à '
+        'glória, pois beijaria a sola dos pés dele '
+        'pela segurança de Israel, mas para não pôr a '
+        'glória de um homem acima da glória de Deus. '
+        'Pede que Deus poupe o seu povo e transforme o '
+        'luto em alegria.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 4,
+    inicio: 28,
+    fim: 36,
+    titulo: 'Ester busca refúgio no Senhor',
+    texto:
+        'Todo Israel clamou com todas as forças, pois '
+        'a morte estava diante dos seus olhos. Ester '
+        'buscou refúgio no Senhor, tirou as roupas '
+        'esplêndidas, vestiu-se de aflição e luto, '
+        'cobriu a cabeça de cinzas e suplicou: somente '
+        'tu és nosso Rei, ajuda-me, estou desamparada '
+        'e não tenho outro auxílio além de ti. Recorda '
+        'a eleição de Israel, confessa o pecado do '
+        'povo e reconhece a justiça de Deus, mesmo na '
+        'provação.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 4,
+    inicio: 37,
+    fim: 47,
+    titulo: 'Livra-me do meu medo',
+    texto:
+        'Ester pede que Deus não entregue o seu cetro '
+        'aos que não existem, volte os planos dos '
+        'inimigos contra si mesmos e lhe dê coragem e '
+        'palavras harmoniosas diante do leão, isto é, '
+        'do rei. Confessa odiar a glória dos '
+        'transgressores e abominar o símbolo da sua '
+        'posição, que não usa nos dias de '
+        'tranquilidade; sua única alegria é o Senhor, '
+        'Deus de Abraão. Termina pedindo: livra-me do '
+        'meu medo. A oração sincera precede a ação '
+        'corajosa.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 5,
+    inicio: 1,
+    fim: 8,
+    titulo: 'Deus muda o espírito do rei',
+    texto:
+        'No terceiro dia, Ester vestiu seus trajes '
+        'esplêndidos, invocou a Deus e entrou diante '
+        'do rei, resplandecente, mas com o coração '
+        'cheio de medo. Ao ver o rosto irado do rei, '
+        'desmaiou; mas Deus mudou o espírito do rei, '
+        'tornando-o brando: ele saltou do trono, '
+        'tomou-a nos braços e a consolou. Ester pediu '
+        'então que o rei e Hamã viessem ao banquete '
+        'daquele dia e, depois, ao do dia seguinte, '
+        'adiando com prudência o seu pedido.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 5,
+    inicio: 9,
+    fim: 14,
+    titulo: 'A forca de cinquenta côvados',
+    texto:
+        'Hamã saiu alegre e satisfeito, mas, ao ver '
+        'Mardoqueu no pátio, encheu-se de ira. Em '
+        'casa, exibiu riquezas, glória e o convite '
+        'exclusivo da rainha, confessando que nada o '
+        'satisfazia enquanto visse Mardoqueu. Zeres e '
+        'os amigos aconselharam preparar uma forca de '
+        'cinquenta côvados e pedir ao rei, pela manhã, '
+        'o enforcamento dele. A sugestão agradou a '
+        'Hamã. O orgulho ferido planeja a morte de '
+        'quem apenas não se curvou.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 6,
+    inicio: 1,
+    fim: 9,
+    titulo: 'O rei não consegue dormir',
+    texto:
+        'Naquela noite, o Senhor tirou o sono do rei, '
+        'que mandou ler os registros dos '
+        'acontecimentos diários e encontrou o relato '
+        'do serviço de Mardoqueu, a quem nenhuma honra '
+        'fora concedida. Hamã, que chegava para pedir '
+        'o enforcamento de Mardoqueu, foi consultado '
+        'sobre como honrar um homem e, julgando '
+        'tratar-se de si, descreveu manto real, cavalo '
+        'do rei e proclamação pelas ruas. A '
+        'Providência age também numa insônia e numa '
+        'leitura aparentemente casual.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 6,
+    inicio: 14,
+    fim: 14,
+    titulo: 'Levado às pressas ao banquete',
+    texto:
+        'Enquanto Hamã ainda falava com Zeres e os '
+        'amigos sobre a humilhação sofrida, chegaram '
+        'os camareiros e se apressaram em levá-lo ao '
+        'banquete que Ester havia preparado. Não há '
+        'tempo para ele se recompor nem mudar de '
+        'planos: a história avança e o cerco se fecha. '
+        'Deus conduz os acontecimentos com um ritmo '
+        'que escapa ao controle dos poderosos, e a '
+        'queda do orgulhoso já começou.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 7,
+    inicio: 1,
+    fim: 2,
+    titulo: 'O segundo banquete',
+    texto:
+        'O rei e Hamã foram beber com a rainha e, no '
+        'banquete do segundo dia, o rei repetiu a '
+        'pergunta: qual é o teu pedido, rainha Ester, '
+        'ainda que seja até metade do meu reino? O '
+        'momento preparado pela oração, pelo jejum e '
+        'pela prudência de Ester finalmente chegou. '
+        'Saber esperar a hora certa, sem precipitação '
+        'nem adiamento covarde, faz parte da sabedoria '
+        'de quem intercede pelos outros.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 8,
+    inicio: 1,
+    fim: 8,
+    titulo: 'O anel entregue a Mardoqueu',
+    texto:
+        'Naquele dia, o rei deu a Ester tudo o que '
+        'pertencia a Hamã, chamou Mardoqueu e lhe '
+        'entregou o anel retirado do caluniador. Ester '
+        'caiu aos pés do rei e suplicou que anulasse o '
+        'mal planejado contra os judeus, pois não '
+        'suportaria ver a aflição do seu povo. O rei '
+        'respondeu que o escrito selado com seu anel '
+        'não podia ser revogado, mas autorizou '
+        'escrever em seu nome o que lhes parecesse '
+        'bom.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 8,
+    inicio: 9,
+    fim: 13,
+    titulo: 'Cartas em favor dos judeus',
+    texto:
+        'Os escribas foram chamados no vigésimo '
+        'terceiro dia de nisã e escreveram ordens aos '
+        'judeus e aos governadores das cento e vinte e '
+        'sete províncias, cada um em sua língua, '
+        'seladas com o anel do rei e enviadas por '
+        'mensageiros. Nelas, o rei permitia aos judeus '
+        'usar suas próprias leis, ajudar-se mutuamente '
+        'e defender-se dos adversários no décimo '
+        'terceiro dia de adar. A carta reconhece os '
+        'judeus como filhos do Deus vivo e condena a '
+        'trama de Hamã.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 8,
+    inicio: 14,
+    fim: 17,
+    titulo: 'Luz e alegria para os judeus',
+    texto:
+        'Os cavaleiros partiram apressadamente e o '
+        'decreto foi publicado em Susã. Mardoqueu saiu '
+        'vestido com roupas reais, coroa de ouro e '
+        'diadema de linho fino púrpura, e o povo se '
+        'alegrou. Para os judeus houve luz e alegria; '
+        'em cada cidade e província, júbilo, banquetes '
+        'e celebrações. Muitos gentios se '
+        'circuncidaram e se tornaram judeus por medo. '
+        'A libertação de um povo ameaçado torna-se '
+        'festa que transborda para os vizinhos.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 9,
+    inicio: 1,
+    fim: 10,
+    titulo: 'O dia em que tudo se inverteu',
+    texto:
+        'No décimo terceiro dia de adar, os '
+        'adversários dos judeus pereceram, pois '
+        'ninguém lhes resistiu, e os chefes e escribas '
+        'reais honravam os judeus pelo temor de '
+        'Mardoqueu. Em Susã foram mortos quinhentos '
+        'homens, incluindo os dez filhos de Hamã, mas '
+        'os judeus não saquearam os bens. O relato '
+        'pertence ao seu contexto de defesa diante de '
+        'um extermínio decretado; à luz de Cristo, não '
+        'celebramos a vingança, mas a preservação da '
+        'vida inocente.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 9,
+    inicio: 11,
+    fim: 19,
+    titulo: 'Descanso depois da aflição',
+    texto:
+        'Informado do número de mortos em Susã, o rei '
+        'perguntou a Ester o que mais desejava; ela '
+        'pediu mais um dia de defesa na cidade e que '
+        'os corpos dos dez filhos de Hamã fossem '
+        'pendurados. Os demais judeus do reino também '
+        'se reuniram, obtiveram descanso dos inimigos '
+        'e não tomaram despojos. Descansaram e '
+        'celebraram com alegria e júbilo, enviando '
+        'presentes de comida ao próximo. A festa nasce '
+        'do alívio e se expressa em partilha.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 9,
+    inicio: 29,
+    fim: 32,
+    titulo: 'Ester confirma a carta de Purim',
+    texto:
+        'A rainha Ester, filha de Aminadabe, e '
+        'Mardoqueu escreveram tudo o que haviam feito '
+        'e confirmaram a carta a respeito de Purim, '
+        'estabelecendo a decisão por sua própria '
+        'autoridade e comprometendo o próprio bem- '
+        'estar com esse plano. Ester confirmou tudo '
+        'por uma ordem perpétua, escrita como '
+        'memorial. Guardar a memória da libertação, '
+        'transmitindo-a às gerações, é dever de '
+        'gratidão: quem esquece os benefícios de Deus '
+        'perde também a esperança.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 10,
+    inicio: 1,
+    fim: 7,
+    titulo: 'Estas coisas vieram de Deus',
+    texto:
+        'O rei impôs tributo sobre a terra e o mar, e '
+        'sua força e glória ficaram registradas no '
+        'livro dos persas e medos. Mardoqueu tornou-se '
+        'vice-rei, grande e honrado, amado por toda a '
+        'sua nação. Ele declara: estas coisas vieram '
+        'de Deus, e relê o sonho inicial: a pequena '
+        'fonte que se tornou rio é Ester; as duas '
+        'serpentes, Hamã e ele; as nações, as que se '
+        'uniram para destruir os judeus.',
+  ),
+  ComentarioVersiculo(
+    livro: 'ESG',
+    capitulo: 10,
+    inicio: 8,
+    fim: 14,
+    titulo: 'Deus se lembrou do seu povo',
+    texto:
+        'Israel clamou a Deus e foi libertado: o '
+        'Senhor resgatou o seu povo de todas as '
+        'calamidades e realizou sinais e grandes '
+        'maravilhas como nunca entre as nações. '
+        'Estabeleceu duas sortes, uma para o povo de '
+        'Deus e outra para as demais nações, que '
+        'chegaram no tempo determinado, no dia do '
+        'julgamento diante de Deus. Ele se lembrou do '
+        'seu povo e fez justiça à sua herança; por '
+        'isso os dias de adar seriam celebrados com '
+        'alegria por todas as gerações.',
   ),
 ];
 

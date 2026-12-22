@@ -21,10 +21,22 @@ void main() {
       expect(livrosComComentario.length, 73);
       expect(
         livrosComComentario,
-        containsAll(['GEN', 'DEU', 'PSA', 'ISA', 'EZK', 'MAL', 'MAT', 'ACT', 'ROM', 'HEB', 'REV']),
+        containsAll([
+          'GEN',
+          'DEU',
+          'PSA',
+          'ISA',
+          'EZK',
+          'MAL',
+          'MAT',
+          'ACT',
+          'ROM',
+          'HEB',
+          'REV',
+        ]),
       );
-      expect(comentariosBiblia.length, greaterThanOrEqualTo(840));
-      expect(versiculosComComentario, greaterThan(5500));
+      expect(comentariosBiblia.length, greaterThanOrEqualTo(1452));
+      expect(versiculosComComentario, greaterThanOrEqualTo(8249));
       for (final livro in ['MAT', 'MRK', 'LUK', 'JHN']) {
         expect(
           comentariosBiblia.where((c) => c.livro == livro).length,

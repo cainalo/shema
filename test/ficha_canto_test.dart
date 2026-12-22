@@ -135,8 +135,15 @@ void main() {
         .state<FichaCantoPainelState>(find.byType(FichaCantoPainel))
         .escanearDeNovo()
         .ignore();
-    // Recorte automático + tratamento + tentativa de IA sem
-    // sessão: cai direto na revisão antes de salvar.
+    // Sem recorte automático: ajusta os quatro cantos logo
+    // depois de escanear; só depois trata e tenta a IA.
+    await espera('Ajusta os cantos · 1/4');
+    expect(find.text('Ajusta os cantos · 1/4'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Próximo canto'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Tratar a ficha'));
     await espera('Confere a ficha');
     expect(find.text('Confere a ficha'), findsOneWidget);
     expect(find.text('Ajustar cantos'), findsOneWidget);

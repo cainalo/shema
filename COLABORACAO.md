@@ -726,3 +726,137 @@ tour em stories só da última versão. Prints das novidades vão no
 repo e no APK em `assets/novidades_b64/*.b64` (a integração do
 GitHub não deixa alterar o workflow); o app decodifica o print
 embutido e, na versão antiga, busca o `.b64` no GitHub.
+
+## 2026-12-22 — Páginas principais sem setinha de voltar
+
+Pedido do Cainã: as páginas da barra inferior (lista de Cantos,
+Orações etc.) ainda mostravam a setinha de voltar no topo, de
+antes da barra existir, e ela não fazia nada. `Cabecalho` ganhou
+`voltar` (padrão true, telas de detalhe intactas); Preparação,
+Cantos (página principal), Orações e Bíblia usam `voltar: false`
+— sem setinha mesmo se a página for empilhada sobre outra tela.
+O catálogo de Cantos como escolha dentro da Preparação mantém a
+setinha (`voltar: widget.escolher`). Liturgia já não tinha.
+Prints em ~/workspace/shema-apk/prints-sem-setinha/ (01–04
+principais empilhadas sem setinha, 05 detalhe de controle com
+setinha), harness tool/prints_sem_setinha_test.dart com
+asserções. Sem bump, sem push, sem APK: aguardando aprovação.
+
+## 2026-12-22 — Arte: canto branco branco e montagem ampliada
+
+Pedido do Cainã: no estilo Marfim os cards gerais eram brancos e o
+canto branco ficava cinza/apagado. Agora canto branco é branco puro
+chapado (sem degradê de vidro) e os cards gerais dos estilos claros
+são tingidos (`EstiloArte.cartao`/`corCartao`). Painel Montar arte
+ampliado e sobre a arte (não espreme): 13 estilos (novos Roxo,
+Vermelho, Turquesa, Areia, Céu, Rosa, Menta), fundo com imagem
+(Cor, Caverna, Preparação, Cantos, Natal, Páscoa, Advento,
+Quaresma, Pentecostes — assets existentes, véu na cor do estilo),
+formato com 1/2 colunas, 1/2 partes e cantos
+Quadrado/Suave/Redondo/Pílula; escolha de fundo persiste em prefs.
+Tocar na arte abre ela inteira em tela cheia com zoom
+(`_ArteInteiraScreen`, fecha no X, arrasta entre partes). Navegação
+das partes flutua no topo da arte para o painel não cobrir.
+Prints em ~/workspace/shema-apk/prints-arte-montagem/ (01 marfim,
+02 painel, 03 marfim+fundo, 04 arte inteira), harness
+tool/prints_arte_montagem_test.dart. Sem bump, sem push, sem APK:
+aguardando aprovação junto das outras correções locais.
+
+## 2026-12-22 — Arte: texturas de fundo
+
+Pedido do Cainã: textura de fundo para as artes. Painel Montar arte
+ganhou a seção TEXTURA (entre FUNDO e FORMATO) com 11 opções
+desenhadas em código (`TexturaArte`/`TexturaFundoArte` em
+lib/roteiro_arte.dart, sem asset novo): Nenhuma, Papel, Linho,
+Pedra, Madeira, Mármore, Vitral, Cruzes, Estrelas, Ondas e Ramos.
+A textura é tingida pelo acento do estilo, fica sobre a cor/imagem
+de fundo e atrás dos cards, combina com qualquer estilo/fundo,
+sai na imagem baixada/partilhada e na arte inteira em tela cheia;
+a escolha persiste em prefs (`shema_arte_textura`). Densidade
+acompanha o tamanho para a miniatura não virar rabisco. Prints em
+~/workspace/shema-apk/prints-arte-montagem/ (05 painel textura,
+06 marfim+mármore, 07 dourado+cruzes, 08 amostra de todas),
+harness tool/prints_arte_montagem_test.dart. Sem bump, sem push,
+sem APK: aguardando aprovação junto das outras correções locais.
+
+## 2026-12-22 — Fichas embutidas no código
+
+Pedido do Cainã: ficha escaneada/reconstruída salva no código,
+embutida no APK, para todos baixarem pronta (sem escanear, sem
+internet, sem crédito de IA). Novo `lib/fichas_embutidas.dart` +
+`assets/fichas_b64/` (manifest.json, `<slug>.jpg.b64`,
+`<slug>.json`, `<slug>.txt`; pubspec atualizado).
+`carregarFicha` junta aparelho + código (aparelho manda,
+embutida completa o que falta; sem nada no aparelho, mostra a
+embutida inteira); embutida completa sai da fila da IA e já
+nasce com marca de escaneada na lista; apagar nas configurações
+vale também para a embutida naquele aparelho
+(`.embutidas-apagadas.json`). Muse grava ficha nova com
+`tool/embalar_ficha.py` (valida e atualiza o manifesto); guia em
+FICHAS_EMBUTIDAS.md. Manifesto começa vazio: nenhuma ficha real
+embutida ainda (as dele estão só no celular; repo público =
+letra distribuída, conferir antes de embalar cada uma).
+Testes: fichas_embutidas 5/5 + fila/canto verdes (31 no lote),
+analyze limpo nos arquivos mexidos, embalar testado com ficha
+sintética fora do repo. Sem bump, sem push, sem APK: aguardando
+aprovação junto das outras correções locais.
+
+## 2026-12-22 — Arte: estilos temáticos da época do ano
+
+Pedido do Cainã: estilos temáticos da época do ano na arte (ex.:
+no Advento, temática de Natal). Painel Montar arte ganhou a seção
+ÉPOCA DO ANO no topo, com Sem tema + 9 temas (Advento, Natal,
+Quaresma, Semana Santa, Páscoa, Pentecostes, Tempo Comum, Mariano,
+Santos): um toque aplica estilo + fundo + textura do tema e liga o
+ornamento próprio desenhado em código atrás dos cards
+(`TemaEpocaArte`/`DecoracaoEpocaArte` em lib/roteiro_arte.dart —
+coroa e 4 velas do Advento, guirlanda/estrela/manjedoura do Natal,
+deserto da Quaresma, palmas e 3 cruzes da Semana Santa, amanhecer
+e lírios da Páscoa sem coelho, chamas de Pentecostes, trigo do
+Tempo Comum, manto e rosas do Mariano, auréolas dos Santos). O tema
+da data da celebração ganha selo "agora" (`temaEpocaParaData` pelo
+tempo litúrgico; Sagrada Família cai em Natal, não Mariano) e a
+arte já nasce nele; escolha guardada manda (prefs
+`shema_arte_tema_epoca`), e trocar estilo/fundo/textura depois não
+tira o ornamento. Sai na imagem baixada/partilhada e na arte
+inteira. Prints em ~/workspace/shema-apk/prints-arte-montagem/
+(09 painel época, 10 Advento, 11 Natal, 12 amostra de todos),
+harness tool/prints_arte_montagem_test.dart. Sem bump, sem push,
+sem APK: aguardando aprovação junto das outras correções locais.
+
+## Rota privada de atualização (transição repo privado)
+
+Cainã decidiu embutir as fichas no código, privatizar
+`cainalo/shema` e passar o APK só para família/poucas pessoas,
+sem token no APK. Preparado o lado do app: `buscarReleaseMaisRecente`
+tenta primeiro a rota privada do backend Shemá IA
+(`/api/public/atualizacao`, `/apk`, `/print`, com a sessão do
+login único; token do GitHub só como segredo do servidor) e cai
+na reserva pública do GitHub enquanto o repo for público — a
+versão com esta rota sai ANTES de privatizar, prova a rota com o
+repo aberto, e só então fecha. Sessão só vai para a origem do
+backend (`urlEhBackendPrivado`); manifesto `{versao, corpo}`
+reusa o parser de novidades. Endpoints do backend, token
+fine-grained read-only e ordem da transição em
+`ATUALIZACAO-PRIVADA.md` — backend ainda NÃO publicado, repo
+ainda NÃO privatizado. Testes `atualizacao_privada_test` +
+tour/instalar 12/12, analyze limpo. Sem bump, sem push, sem APK:
+aguardando aprovação junto das outras correções locais.
+
+## 2026-12-22 — Arte: tema da época é formatação, não fundo
+
+Correção do Cainã: estilo de Natal/época é formatação — fontes,
+cores e desenho —, não imagem de fundo. `TemaEpocaArte` refeito:
+cada época tem paleta própria, fonte do título/detalhe (ShemaSerif
+ou Roboto), caixa alta/espaçamento, itálico, raio e borda dos
+cards, forma do medalhão e sinal desenhado em código no divisor
+(`SinalEpocaArte`; glifos ✦❋ não existem nas fontes). Removidos o
+ornamento atrás dos cards (`DecoracaoEpocaArte`) e o fundo/textura
+impostos pelo tema: aplicar tema não toca FUNDO nem TEXTURA, a
+arte nasce com fundo Cor/textura Nenhuma, e migração
+(`shema_arte_tema_formato`) limpa o fundo/textura que o tema antigo
+gravou. Miniatura do painel mostra a formatação (Aa + card), sem
+imagem. Prints 09–12 regenerados em
+~/workspace/shema-apk/prints-arte-montagem/. Analyze limpo,
+roteiro_arte_test 10/10 + prints verdes. Sem bump, sem push, sem
+APK: aguardando aprovação junto das outras correções locais.

@@ -2385,8 +2385,16 @@ class Cabecalho extends StatelessWidget {
     this.acoes = const [],
     this.compacto = false,
     this.centro,
+    this.voltar = true,
   });
   final String titulo;
+
+  /// Setinha de voltar à esquerda. Nas páginas principais da
+  /// barra inferior (Preparação, Cantos, Orações, Bíblia) ela
+  /// não aparece: não há para onde voltar, a navegação é pela
+  /// barra e pelo gesto lateral (Cainã, 2026-12-22). Nas telas
+  /// de detalhe continua, quando há página anterior.
+  final bool voltar;
 
   /// Uma ação só, no seu próprio fundo flutuante.
   final Widget? acao;
@@ -2425,7 +2433,7 @@ class Cabecalho extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final podeVoltar = Navigator.of(context).canPop();
+    final podeVoltar = voltar && Navigator.of(context).canPop();
     final baixa = MediaQuery.sizeOf(context).height < 520;
     final lado = compacto ? 38.0 : 44.0;
     final acoes = _acoes;

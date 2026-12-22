@@ -149,7 +149,7 @@ class _OracoesScreenState extends State<OracoesScreen> {
           ),
           child: Column(
             children: [
-              const Cabecalho(titulo: 'Orações'),
+              const Cabecalho(titulo: 'Orações', voltar: false),
               Expanded(
                 child: deitado
                     ? Row(

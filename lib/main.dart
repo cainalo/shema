@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 
 import 'avisos.dart';
 import 'conta_dabar.dart';
+import 'ficha_canto.dart';
 import 'ficha_ia.dart';
+import 'notificacoes.dart';
 import 'biblia.dart';
 import 'screens.dart';
 import 'sound.dart';
@@ -23,16 +25,15 @@ Future<void> main() async {
   // Android recolhem e voltam ao passar o dedo na borda, sumindo
   // de novo sozinhas — immersiveSticky é exatamente esse gesto.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
+  // Sempre vertical (Cainã, 2026-12-22): o Dabar inteiro em pé.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final store = ShemaStore();
   await store.carregar();
   ShemaSom.instancia.ligado = store.perfil.somLigado;
   // Avisos das celebrações marcadas, reagendados a cada abertura.
   unawaited(AvisosCelebracao.instancia.reagendarTodas(store.preparacoes));
+  // Liturgia/terço/exame: reagenda a fila de 30 dias a cada abertura.
+  unawaited(NotificacoesDabar.instancia.reagendar());
   runApp(ShemaApp(store: store));
 }
 
@@ -60,6 +61,7 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   final _mensageiro = GlobalKey<ScaffoldMessengerState>();
   final _navegador = GlobalKey<NavigatorState>();
   bool _entrou = false;
+  Timer? _timerFilaIa;
   bool _checagemAberturaPronta = false;
   bool? _contaPronta;
 
@@ -88,11 +90,20 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
       );
       if (mounted) setState(() => _checagemAberturaPronta = true);
       ShemaSom.instancia.trilhaHome();
+      // Fila das fichas sem reconstrução: verifica na abertura
+      // e de tempos em tempos com o app aberto. A própria fila
+      // segura a verificação quando os créditos acabaram.
+      unawaited(_processarFilaIa());
+      _timerFilaIa = Timer.periodic(
+        const Duration(minutes: 15),
+        (_) => unawaited(_processarFilaIa()),
+      );
     });
   }
 
   @override
   void dispose() {
+    _timerFilaIa?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -108,6 +119,20 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
       // Voltando ao app, as barras do Android recolhem de novo.
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       ShemaSom.instancia.trilhaHome();
+      unawaited(_processarFilaIa());
+    }
+  }
+
+  Future<void> _processarFilaIa() async {
+    try {
+      final resumo = await FilaFichasIa.instancia.processar();
+      if (!mounted || resumo.concluidas == 0) return;
+      final texto = resumo.concluidas == 1
+          ? 'Ficha reconstruída: ${resumo.nomesConcluidos.first}'
+          : '${resumo.concluidas} fichas reconstruídas automaticamente';
+      _mensageiro.currentState?.showSnackBar(SnackBar(content: Text(texto)));
+    } catch (_) {
+      // Fila em segundo plano nunca derruba o app.
     }
   }
 

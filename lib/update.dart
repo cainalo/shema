@@ -9,7 +9,11 @@
 /// DAQUELA versão — nunca o histórico de todas — com opção de
 /// pular; visto ou pulado, não aparece de novo.
 ///
-/// Fonte: releases do GitHub cainalo/shema. As novidades vêm do
+/// Fonte: rota privada do backend Shemá IA
+/// (`/api/public/atualizacao`, com a sessão da pessoa; o token do
+/// GitHub fica só no servidor, nunca no APK) e, durante a
+/// transição para o repositório privado, reserva nas releases
+/// públicas do GitHub cainalo/shema. As novidades vêm do
 /// NOVIDADES.md da versão, que o CI copia para o corpo da release:
 ///
 ///     Shema-Novidades:
@@ -35,6 +39,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'ficha_ia.dart';
 import 'marca.dart';
 import 'models.dart';
 import 'store.dart';
@@ -46,9 +51,14 @@ class AtualizacaoInfo {
     required this.versao,
     required this.urlDownload,
     this.novidades = const [],
+    this.fonte = 'github',
   });
   final String versao;
   final String urlDownload;
+
+  /// `privada` (backend, com sessão) ou `github` (reserva pública
+  /// da transição). Só diagnóstico/teste; a tela não mostra.
+  final String fonte;
 
   /// Novidades só desta versão, uma por story.
   final List<NovidadeAtualizacao> novidades;
@@ -179,6 +189,14 @@ Future<File> baixarApkAtualizacao(
   try {
     final requisicao = await cliente.getUrl(Uri.parse(url));
     requisicao.headers.set('User-Agent', 'Shema-Android');
+    if (urlEhBackendPrivado(url)) {
+      // APK da rota privada: quem autoriza é a sessão da pessoa,
+      // nunca um token embutido no app.
+      final token = await ClienteIaFicha().tokenValido();
+      if (token != null && token.isNotEmpty) {
+        requisicao.headers.set('Authorization', 'Bearer $token');
+      }
+    }
     // followRedirects é o padrão: github.com → arquivo da release.
     final resposta = await requisicao.close();
     if (resposta.statusCode != 200) {
@@ -218,10 +236,85 @@ Future<File> baixarApkAtualizacao(
   }
 }
 
-/// Release mais recente do GitHub, seja ela mais nova, igual ou
-/// mais velha que a instalada. `null` sem internet ou sem os
-/// marcadores da versão/APK no corpo da release.
+/// A URL é do backend privado (mesma origem da IA)? Só para ela
+/// o download leva a sessão; URL pública não recebe credencial.
+bool urlEhBackendPrivado(String url, {ConfigIa config = ConfigIa.atual}) {
+  final alvo = Uri.tryParse(url);
+  final base = Uri.tryParse(config.url);
+  if (alvo == null || base == null || base.host.isEmpty) return false;
+  return alvo.scheme == base.scheme && alvo.host == base.host;
+}
+
+/// Manifesto da rota privada: `{versao, corpo}` — o corpo é o da
+/// release (com `Shema-Version:`/`Shema-Novidades:`), então o
+/// mesmo parser de novidades vale nas duas rotas. O download
+/// aponta para o proxy do backend, que entrega o APK da release
+/// privada sem token no app. Manifesto torto vira `null`.
+AtualizacaoInfo? atualizacaoDoManifestoPrivado(
+  Map<String, dynamic> dados, {
+  ConfigIa config = ConfigIa.atual,
+}) {
+  final versao = dados['versao'] as String? ?? '';
+  if (!RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$').hasMatch(versao)) {
+    return null;
+  }
+  final corpo = dados['corpo'] as String? ?? '';
+  return AtualizacaoInfo(
+    versao: versao,
+    urlDownload: config.endpointAtualizacaoApk,
+    novidades: novidadesDaRelease(corpo),
+    fonte: 'privada',
+  );
+}
+
+/// Release mais recente pela rota privada do backend. Exige a
+/// sessão salva do login único; sem sessão (primeira instalação)
+/// ou com o backend fora, `null` e quem chama cai na reserva
+/// pública enquanto o repositório for público.
+Future<AtualizacaoInfo?> buscarReleasePrivada({
+  ClienteIaFicha? clienteConta,
+}) async {
+  final conta = clienteConta ?? ClienteIaFicha();
+  if (!conta.config.pronta) return null;
+  final token = await conta.tokenValido();
+  if (token == null || token.isEmpty) return null;
+  HttpClient? cliente;
+  try {
+    cliente = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    final requisicao =
+        await cliente.getUrl(Uri.parse(conta.config.endpointAtualizacao));
+    requisicao.headers.set('Authorization', 'Bearer $token');
+    requisicao.headers.set('Accept', 'application/json');
+    final resposta = await requisicao.close();
+    if (resposta.statusCode != 200) {
+      await resposta.drain<void>();
+      return null;
+    }
+    final corpo = await resposta.transform(utf8.decoder).join();
+    final dados = (jsonDecode(corpo) as Map).cast<String, dynamic>();
+    return atualizacaoDoManifestoPrivado(dados, config: conta.config);
+  } catch (_) {
+    return null;
+  } finally {
+    cliente?.close(force: true);
+  }
+}
+
+/// Release mais recente: primeiro a rota privada; se ela não
+/// responder (sem sessão, backend fora ou ainda sem a rota), a
+/// reserva pública do GitHub — que só funciona enquanto o
+/// repositório for público. É a ordem da transição: a versão com
+/// esta rota sai ANTES de privatizar, prova a rota privada com o
+/// repo ainda público, e só então o repo fecha sem deixar
+/// ninguém sem atualização.
 Future<AtualizacaoInfo?> buscarReleaseMaisRecente() async {
+  return await buscarReleasePrivada() ?? await buscarReleasePublicaGithub();
+}
+
+/// Release mais recente do GitHub público (reserva da transição),
+/// seja ela mais nova, igual ou mais velha que a instalada.
+/// `null` sem internet ou sem os marcadores da versão/APK.
+Future<AtualizacaoInfo?> buscarReleasePublicaGithub() async {
   HttpClient? cliente;
   try {
     cliente = HttpClient()..connectionTimeout = const Duration(seconds: 8);
@@ -1221,6 +1314,31 @@ Future<Uint8List?> _buscaPrintNovidade(String caminho) async {
     return base64Decode(embutido.trim());
   } catch (_) {
     // Versão antiga sem o print: busca no GitHub abaixo.
+  }
+  // Rota privada primeiro (repo privado não serve raw público);
+  // a reserva raw só vale durante a transição.
+  try {
+    final conta = ClienteIaFicha();
+    final token = await conta.tokenValido();
+    if (token != null && token.isNotEmpty) {
+      final clientePrivado = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 15);
+      try {
+        final pedido = await clientePrivado
+            .getUrl(Uri.parse(conta.config.endpointAtualizacaoPrint(nome)));
+        pedido.headers.set('Authorization', 'Bearer $token');
+        final resposta = await pedido.close();
+        if (resposta.statusCode == 200) {
+          final texto = await resposta.transform(utf8.decoder).join();
+          return base64Decode(texto.trim());
+        }
+        await resposta.drain<void>();
+      } finally {
+        clientePrivado.close(force: true);
+      }
+    }
+  } catch (_) {
+    // Cai para a reserva pública abaixo.
   }
   final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {

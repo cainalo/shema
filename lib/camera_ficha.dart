@@ -244,7 +244,11 @@ class AnalisadorEscaneamento {
     // mede ~0,40 — o limiar antigo de 0,40 deixava a captura
     // automática oscilando no fio, sem nunca acumular sequência.
     String? problema;
-    if (area < 0.26) {
+    // A ficha enchendo a moldura da tela ocupa só ~0,26 do
+    // quadro do sensor (a prévia cover corta as laterais):
+    // limiar em 0,26 fazia a tela pedir "chega mais perto"
+    // para sempre, mesmo com a ficha certinha na moldura.
+    if (area < 0.16) {
       problema = 'Chega mais perto';
     } else if (cortada || area > 0.97) {
       problema = 'Enquadra a ficha inteira';
@@ -906,6 +910,7 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   );
   CantosFicha? _cantosAoVivo;
   bool _lanterna = false;
+  bool _alternandoLanterna = false;
   bool _capturando = false;
   bool _analisando = false;
   DateTime _ultimaAnalise = DateTime.fromMillisecondsSinceEpoch(0);
@@ -962,13 +967,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    // Restaura o que o main.dart permite: retrato e paisagem.
+    // O Dabar inteiro é sempre vertical: mantém em pé.
     unawaited(
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]),
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
     );
     _timerFoco?.cancel();
     _timerTeste?.cancel();
@@ -1015,6 +1016,10 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
         return;
       }
       _controlador = controlador;
+      // Controlador novo nasce com a lanterna apagada: sem
+      // zerar, o ícone dizia acesa e o primeiro toque só
+      // "apagava" — precisava de dois toques para acender.
+      _lanterna = false;
       _inicioEtapa = DateTime.now();
       setState(() => _estado = _EstadoCamera.pronta);
       await controlador.startImageStream(_analisarQuadro);
@@ -1402,16 +1407,50 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     }());
   }
 
+  /// Um toque acende, um toque apaga. O estado muda na hora
+  /// (ícone responde no toque) e, se o aparelho recusar o
+  /// torch com o fluxo de imagens rodando, tenta uma vez
+  /// pausando e retomando o fluxo. Falhando de verdade, o
+  /// ícone volta e ele fica sabendo — nada de toque morto.
   Future<void> _alternarLanterna() async {
     final controlador = _controlador;
-    if (controlador == null) return;
+    if (controlador == null || _alternandoLanterna) return;
+    final acender = !_lanterna;
+    _alternandoLanterna = true;
+    if (mounted) setState(() => _lanterna = acender);
+    final modo = acender ? FlashMode.torch : FlashMode.off;
     try {
-      await controlador.setFlashMode(
-        _lanterna ? FlashMode.off : FlashMode.torch,
-      );
-      if (mounted) setState(() => _lanterna = !_lanterna);
+      try {
+        await controlador.setFlashMode(modo);
+      } catch (_) {
+        if (controlador.value.isStreamingImages) {
+          await controlador.stopImageStream();
+          try {
+            await controlador.setFlashMode(modo);
+          } finally {
+            if (mounted && !_capturando) {
+              await controlador.startImageStream(_analisarQuadro);
+            }
+          }
+        } else {
+          rethrow;
+        }
+      }
     } catch (_) {
-      // Sem lanterna neste aparelho: segue sem.
+      if (mounted) {
+        setState(() => _lanterna = !acender);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              acender
+                  ? 'Não consegui acender a lanterna neste aparelho.'
+                  : 'Não consegui apagar a lanterna neste aparelho.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      _alternandoLanterna = false;
     }
   }
 
@@ -1640,6 +1679,9 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                         icone: _lanterna
                             ? Icons.flashlight_on
                             : Icons.flashlight_off,
+                        rotulo: _lanterna
+                            ? 'Apagar lanterna'
+                            : 'Acender lanterna',
                         onPressed: _modoTeste ? null : _alternarLanterna,
                       ),
                     ],
@@ -1980,10 +2022,15 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
     );
   }
 
-  Widget _botaoRedondo({required IconData icone, VoidCallback? onPressed}) {
+  Widget _botaoRedondo({
+    required IconData icone,
+    VoidCallback? onPressed,
+    String? rotulo,
+  }) {
     return Semantics(
       button: true,
       enabled: onPressed != null,
+      label: rotulo,
       child: Vidro(
         cor: ShemaColors.noite,
         raio: BorderRadius.circular(999),

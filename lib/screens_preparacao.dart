@@ -502,7 +502,10 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
                         18,
                         0,
                       ),
-                      child: const Cabecalho(titulo: 'Preparação'),
+                      child: const Cabecalho(
+                        titulo: 'Preparação',
+                        voltar: false,
+                      ),
                     ),
                     Expanded(
                       child: Padding(
@@ -1961,6 +1964,20 @@ class _CatalogoCantosScreen extends StatefulWidget {
 class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
   String _etapa = '';
 
+  /// Cantos com ficha já escaneada: ícone no card da lista.
+  Set<String> _escaneados = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _recarregarEscaneados();
+  }
+
+  Future<void> _recarregarEscaneados() async {
+    final slugs = await slugsFichasEscaneadas(widget.baseFicha);
+    if (mounted) setState(() => _escaneados = slugs);
+  }
+
   /// Filtros nascem escondidos (Cainã, 2026-12-22): o botão
   /// redondo embaixo à esquerda, simétrico ao de escanear à
   /// direita, mostra/esconde os filtros no topo, abaixo da logo
@@ -1989,7 +2006,10 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
               topo: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Cabecalho(titulo: widget.titulo),
+                  // Página principal de Cantos: sem setinha.
+                  // Como escolha dentro da Preparação, a setinha
+                  // fica para voltar à celebração.
+                  Cabecalho(titulo: widget.titulo, voltar: widget.escolher),
                   // Filtros escondidos até tocar no botão redondo
                   // embaixo à esquerda; quando aparecem, ficam no
                   // topo abaixo da logo e do título, em UMA linha
@@ -2073,7 +2093,9 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                                   escolhido.isNotEmpty &&
                                   context.mounted) {
                                 Navigator.of(context).pop(escolhido);
+                                return;
                               }
+                              await _recarregarEscaneados();
                             },
                             child: Row(
                               children: [
@@ -2120,6 +2142,33 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                                     ],
                                   ),
                                 ),
+                                if (_escaneados.contains(
+                                  slugFicha(canto.nome),
+                                )) ...[
+                                  const SizedBox(width: 10),
+                                  Semantics(
+                                    label: 'Ficha escaneada',
+                                    child: Vidro(
+                                      cor: ShemaColors.dourado,
+                                      raio: BorderRadius.circular(999),
+                                      alphaTopo: .62,
+                                      alphaBase: .52,
+                                      bordaCor: ShemaColors.dourado,
+                                      bordaLargura: 1.4,
+                                      elevacao: .9,
+                                      padding: EdgeInsets.zero,
+                                      child: const SizedBox(
+                                        width: 38,
+                                        height: 38,
+                                        child: Icon(
+                                          Icons.document_scanner,
+                                          size: 21,
+                                          color: ShemaColors.tinta,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -2164,6 +2213,7 @@ class _CatalogoCantosScreenState extends State<_CatalogoCantosScreen> {
                               ),
                             ),
                           );
+                      await _recarregarEscaneados();
                       if (canto != null && context.mounted) {
                         await Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -2641,6 +2691,7 @@ class _CantoCaminhoScreenState extends State<CantoCaminhoScreen> {
       canto: canto,
       base: widget.baseFicha,
       embutido: true,
+      mostrarFilaIa: true,
       fichaInicial: _ficha,
       topo: cabecalho,
       rodape: rodape,

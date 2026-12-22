@@ -272,6 +272,18 @@ void main() {
     expect(q.pronto, isFalse);
     expect(q.mensagem, 'Chega mais perto');
 
+    // Ficha enchendo a moldura da tela ocupa ~0,25 do quadro
+    // do sensor (prévia cover): não pode pedir "chega mais
+    // perto" para sempre nem ficar em "procurando".
+    final moldura = AnalisadorEscaneamento();
+    QualidadeQuadro? qm;
+    for (var i = 0; i < 8; i++) {
+      qm = moldura.analisar(quadroComFicha(margem: 0.10), 640, 480);
+    }
+    expect(qm!.area, lessThan(0.26));
+    expect(qm.mensagem, isNot('Chega mais perto'));
+    expect(qm.pronto, isTrue);
+
     // Sem ficha: procurando, sequência zerada.
     final perdido = AnalisadorEscaneamento();
     perdido.analisar(quadroComFicha(), 640, 480);

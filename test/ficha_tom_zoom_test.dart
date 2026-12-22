@@ -338,7 +338,20 @@ void main() {
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Escanear'));
-    // Reconhecimento do recorte + tratamento rodam em isolate.
+    await tester.pumpAndSettle();
+    // Sem recorte automático: logo depois de escanear ele
+    // ajusta os quatro cantos; só depois a IA reconstrói.
+    expect(find.text('Ajusta os cantos · 1/4'), findsOneWidget);
+    expect(find.text('4,5×'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Aumentar zoom do canto'));
+    await tester.pumpAndSettle();
+    expect(find.text('5,0×'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Próximo canto'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Tratar a ficha'));
+    // Tratamento + reconstrução rodam em isolate.
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 250)),
@@ -347,8 +360,8 @@ void main() {
       if (find.text('Confere a ficha').evaluate().isNotEmpty) break;
     }
     await tester.pumpAndSettle();
-    // Direto na revisão, já reconstruída e reconhecida, sem
-    // ajuste manual e sem escolher canto antes.
+    // Na revisão, já reconstruída e reconhecida, sem
+    // escolher canto antes.
     expect(find.text('Confere a ficha'), findsOneWidget);
     expect(find.text('Canto reconhecido'), findsOneWidget);
     expect(find.text('Canto de teste'), findsWidgets);
@@ -402,7 +415,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('reconhecimento do recorte: ficha na foto recorta sozinha', () {
+  test('reconhecimento do recorte: sugere cantos da ficha na foto', () {
     final foto = img.Image(width: 400, height: 500);
     img.fill(foto, color: img.ColorRgb8(70, 60, 50));
     img.fillRect(

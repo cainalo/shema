@@ -30,6 +30,7 @@ import 'liturgia.dart';
 import 'marca.dart';
 import 'media.dart';
 import 'models.dart';
+import 'notificacoes.dart';
 import 'oracoes.dart';
 import 'preparacao_data.dart';
 import 'screens_preparacao_data.dart';
@@ -1127,6 +1128,17 @@ class ConfiguracoesScreen extends StatelessWidget {
                       }
                       store.atualizar();
                     },
+                  ),
+                  const SizedBox(height: 12),
+                  BotaoPrincipal(
+                    texto: 'Notificações',
+                    icone: Icons.notifications_active,
+                    cor: ShemaColors.ceu,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificacoesScreen(),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   BotaoPrincipal(

@@ -1,6 +1,6 @@
-Shema-Version: 2.26.1+52
+Shema-Version: 2.27.0+53
 Shema-Novidades:
-- Ficha no teu tom | Troca o tom e todas as notas acompanham; a braçadeira marca a casa sem recriar a ficha. | assets/novidades/ficha-tom-bracadeira.webp
-- Escaneia e confere | Foto no teu toque, recorte automático e a ficha tratada, reconstruída e transcrita para conferir antes de salvar. | assets/novidades/ficha-revisao.webp
-- Canto limpo, botões de vidro | Na página do canto ficam só Escaneada, Digital, Transcrita e Gravar, com botões transparentes vitrificados. | assets/novidades/canto-vidro.webp
-- Atualização em tela inteira | As novidades aparecem antes de baixar e, depois de instalar, um tour em stories mostra só o que mudou nesta versão. | assets/intencoes/fe.webp
+- Arte da época do ano | Natal, Advento, Quaresma, Páscoa e outras épocas mudam fontes, cores e formatação da arte, com texturas e mais opções para montar. | assets/novidades/arte-natal.webp
+- Notificações | Liturgia do dia, Terço e Exame da noite com horário escolhido nas configurações e botão para testar na hora. | assets/novidades/notificacoes.webp
+- Fichas sem esperar | Ficha escaneada entra na fila e reconstrói sozinha quando os créditos voltarem; a lista marca os cantos já escaneados. | assets/novidades/cantos-escaneados.webp
+- Recorte nas tuas mãos | A IA não recorta mais: tu ajustas os quatro cantos com zoom grande, lanterna num toque e foto só no teu toque. | assets/novidades/cantos-escaneados.webp

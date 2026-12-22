@@ -124,7 +124,7 @@ class _BibliaScreenState extends State<BibliaScreen> {
           topo: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Cabecalho(titulo: 'Bíblia'),
+              const Cabecalho(titulo: 'Bíblia', voltar: false),
               ListenableBuilder(
                 listenable: marcacoes,
                 builder: (context, _) {

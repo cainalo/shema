@@ -31,6 +31,17 @@ class ConfigIa {
       url.isNotEmpty && supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
   String get endpoint =>
       '${url.replaceAll(RegExp(r'/+$'), '')}/api/public/reconstruir';
+
+  /// Rota privada de atualização (transição para o repositório
+  /// privado, Cainã 2026-12-22): o backend guarda o token do
+  /// GitHub como segredo do servidor e devolve manifesto/APK só
+  /// para quem tem sessão do Dabar. Nenhum token vai no APK —
+  /// a única credencial que o app manda é a sessão da pessoa.
+  String get _base => url.replaceAll(RegExp(r'/+$'), '');
+  String get endpointAtualizacao => '$_base/api/public/atualizacao';
+  String get endpointAtualizacaoApk => '$_base/api/public/atualizacao/apk';
+  String endpointAtualizacaoPrint(String nome) =>
+      '$_base/api/public/atualizacao/print?nome=${Uri.encodeQueryComponent(nome)}';
   static const atual = ConfigIa(
     url: String.fromEnvironment(
       'DABAR_IA_URL',
@@ -286,7 +297,10 @@ class ClienteIaFicha {
         (prefs.getString(_kRefresh)?.isNotEmpty ?? false);
   }
 
-  Future<String?> _tokenValido() async {
+  /// Token da sessão salva, renovado se preciso. `null` sem
+  /// sessão ou sem internet para renovar — quem chama decide a
+  /// reserva (na atualização, a rota pública da transição).
+  Future<String?> tokenValido() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(_kToken);
     final expira = prefs.getInt(_kExpira) ?? 0;
@@ -331,7 +345,7 @@ class ClienteIaFicha {
         'A foto tratada passou de 8 MB. A ficha ficou salva sem reconstrução.',
       );
     }
-    final token = await _tokenValido();
+    final token = await tokenValido();
     if (token == null || token.isEmpty) {
       throw const FormatException(
         'A tua conta ainda não entrou. Fecha e abre o Dabar para entrar uma vez.',

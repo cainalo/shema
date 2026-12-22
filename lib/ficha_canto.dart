@@ -10,6 +10,8 @@
 /// tentativas fica fora do fluxo até uma solução melhor existir.
 library;
 
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -25,6 +27,7 @@ import 'camera_ficha.dart';
 import 'cantos_caminho.dart';
 import 'ficha_digital.dart';
 import 'ficha_fusao.dart';
+import 'fichas_embutidas.dart';
 import 'ficha_ia.dart';
 import 'theme.dart';
 
@@ -101,9 +104,49 @@ Future<Directory> pastaFichas([Directory? base]) async {
   return pasta;
 }
 
+/// Slugs de fichas embutidas que ele apagou neste aparelho:
+/// apagar tem que valer também para a que veio no código,
+/// senão ela ressuscita a cada abertura.
+Future<Set<String>> _embutidasApagadas(Directory pasta) async {
+  try {
+    final arquivo = File('${pasta.path}/.embutidas-apagadas.json');
+    if (!await arquivo.exists()) return const {};
+    final json = jsonDecode(await arquivo.readAsString());
+    return {for (final slug in (json as List? ?? const [])) '$slug'};
+  } catch (_) {
+    return const {};
+  }
+}
+
+/// Junta a ficha do aparelho com a embutida no código. A do
+/// aparelho manda (escaneamento e correção dele vencem); a
+/// embutida só completa o que falta — quem baixa o app já
+/// recebe escaneada, Digital e Transcrita prontas.
+FichaGuardada? mesclarComEmbutida(
+  FichaGuardada? local,
+  FichaEmbutida? embutida,
+) {
+  if (embutida == null) return local;
+  if (local == null) {
+    return FichaGuardada(
+      imagemBytes: embutida.imagemBytes,
+      texto: embutida.texto,
+      digital: embutida.digital,
+    );
+  }
+  if (local.digital != null && local.texto.trim().isNotEmpty) return local;
+  return FichaGuardada(
+    imagem: local.imagem,
+    imagemBytes: local.imagemBytes ?? embutida.imagemBytes,
+    texto: local.texto.trim().isEmpty ? embutida.texto : local.texto,
+    digital: local.digital ?? embutida.digital,
+  );
+}
+
 Future<FichaGuardada?> carregarFicha(
   String nomeCanto, [
   Directory? base,
+  LeitorAssetFicha? leitorEmbutidas,
 ]) async {
   final pasta = await pastaFichas(base);
   final slug = slugFicha(nomeCanto);
@@ -115,14 +158,29 @@ Future<FichaGuardada?> carregarFicha(
   final digital = await digitalArquivo.exists()
       ? FichaDigital.fromJsonString(await digitalArquivo.readAsString())
       : null;
-  if (!temImagem && digital == null) return null;
-  final textoArquivo = File('${pasta.path}/$slug.txt');
-  return FichaGuardada(
-    imagem: temImagem ? imagem : null,
-    imagemBytes: temImagem ? await imagem.readAsBytes() : null,
-    texto: await textoArquivo.exists() ? await textoArquivo.readAsString() : '',
-    digital: digital,
+  FichaGuardada? local;
+  if (temImagem || digital != null) {
+    final textoArquivo = File('${pasta.path}/$slug.txt');
+    local = FichaGuardada(
+      imagem: temImagem ? imagem : null,
+      imagemBytes: temImagem ? await imagem.readAsBytes() : null,
+      texto: await textoArquivo.exists()
+          ? await textoArquivo.readAsString()
+          : '',
+      digital: digital,
+    );
+  }
+  if (local != null &&
+      local.digital != null &&
+      local.texto.trim().isNotEmpty) {
+    return local;
+  }
+  if ((await _embutidasApagadas(pasta)).contains(slug)) return local;
+  final embutida = await carregarFichaEmbutida(
+    slug,
+    leitor: leitorEmbutidas,
   );
+  return mesclarComEmbutida(local, embutida);
 }
 
 /// Guarda a foto tratada da ficha. Um escaneamento novo substitui
@@ -195,6 +253,329 @@ Future<void> apagarFicha(String nomeCanto, [Directory? base]) async {
   for (final extensao in ['jpg', 'txt', 'json']) {
     final arquivo = File('${pasta.path}/$slug.$extensao');
     if (await arquivo.exists()) await arquivo.delete();
+  }
+  // A embutida no código não dá para apagar do APK: fica
+  // marcada como apagada neste aparelho e não volta.
+  final apagadas = {...await _embutidasApagadas(pasta), slug};
+  await File('${pasta.path}/.embutidas-apagadas.json')
+      .writeAsString(jsonEncode(apagadas.toList()), flush: true);
+}
+
+// ---------------------------------------------------------------------------
+// Fila automática das fichas sem reconstrução/transcrição
+// ---------------------------------------------------------------------------
+
+/// A fila não é uma lista separada que possa dessincronizar: ela
+/// é derivada dos arquivos guardados. Ficha escaneada salva, sem
+/// Digital e sem Transcrita, está pendente — inclusive as que já
+/// estavam no aparelho antes desta função existir (Cainã,
+/// 2026-12-22: continuar escaneando sem créditos e, quando eles
+/// voltarem, reconstruir tudo sozinho, sem pedir).
+bool fichaPendenteIa(FichaGuardada? ficha) =>
+    ficha != null &&
+    (ficha.imagem != null || ficha.imagemBytes != null) &&
+    ficha.digital == null &&
+    ficha.texto.trim().isEmpty;
+
+bool erroSemCreditosIa(Object erro) {
+  final texto = '$erro'.toLowerCase();
+  return texto.contains('payment_required') ||
+      texto.contains('créditos de ia acabaram') ||
+      texto.contains('creditos de ia acabaram') ||
+      texto.contains('sem créditos') ||
+      texto.contains('sem creditos') ||
+      texto.contains('insufficient') ||
+      texto.contains('quota') ||
+      texto.contains('billing') ||
+      texto.contains('402');
+}
+
+bool _erroParaFilaIa(Object erro) {
+  final texto = '$erro'.toLowerCase();
+  return erroSemCreditosIa(erro) ||
+      texto.contains('sem internet') ||
+      texto.contains('conta ainda não entrou') ||
+      texto.contains('sessão da ia vencida') ||
+      texto.contains('sessao da ia vencida') ||
+      texto.contains('ia ainda não') ||
+      texto.contains('ia ainda nao');
+}
+
+bool _erroDaFichaIa(Object erro) {
+  final texto = '$erro'.toLowerCase();
+  return texto.contains('não reconheceu') ||
+      texto.contains('nao reconheceu') ||
+      texto.contains('legível') ||
+      texto.contains('legivel') ||
+      texto.contains('passou de 8 mb');
+}
+
+class ResumoFilaFichasIa {
+  const ResumoFilaFichasIa({
+    this.tentadas = 0,
+    this.concluidas = 0,
+    this.restantes = 0,
+    this.parouSemCreditos = false,
+    this.nomesConcluidos = const [],
+  });
+  final int tentadas;
+  final int concluidas;
+  final int restantes;
+  final bool parouSemCreditos;
+  final List<String> nomesConcluidos;
+}
+
+class _EstadoFilaIa {
+  DateTime? ultimaSemCreditos;
+  final bloqueadas = <String, String>{};
+}
+
+Future<File> _arquivoEstadoFilaIa(Directory? base) async =>
+    File('${(await pastaFichas(base)).path}/.fila-ia.json');
+
+Future<_EstadoFilaIa> _lerEstadoFilaIa(Directory? base) async {
+  final estado = _EstadoFilaIa();
+  try {
+    final arquivo = await _arquivoEstadoFilaIa(base);
+    if (!await arquivo.exists()) return estado;
+    final json = jsonDecode(await arquivo.readAsString());
+    if (json is! Map) return estado;
+    final ultima = (json['ultimaSemCreditos'] as num?)?.toInt();
+    if (ultima != null) {
+      estado.ultimaSemCreditos = DateTime.fromMillisecondsSinceEpoch(ultima);
+    }
+    final bloqueadas = json['bloqueadas'];
+    if (bloqueadas is Map) {
+      for (final entrada in bloqueadas.entries) {
+        estado.bloqueadas['${entrada.key}'] = '${entrada.value}';
+      }
+    }
+  } catch (_) {
+    // Estado ilegível não pode travar a fila: recomeça limpo.
+  }
+  return estado;
+}
+
+Future<void> _gravarEstadoFilaIa(_EstadoFilaIa estado, Directory? base) async {
+  final arquivo = await _arquivoEstadoFilaIa(base);
+  await arquivo.writeAsString(
+    jsonEncode({
+      'ultimaSemCreditos': estado.ultimaSemCreditos?.millisecondsSinceEpoch,
+      'bloqueadas': estado.bloqueadas,
+    }),
+    flush: true,
+  );
+}
+
+String _assinaturaFichaIa(Uint8List bytes) {
+  // FNV-1a: basta para saber se a foto trocou durante a IA.
+  var hash = 0x811c9dc5;
+  for (final byte in bytes) {
+    hash ^= byte;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return '${bytes.length}-$hash';
+}
+
+Future<bool> _pendenteNoDisco(Directory pasta, String slug) async {
+  if (!await File('${pasta.path}/$slug.jpg').exists()) return false;
+  if (await File('${pasta.path}/$slug.json').exists()) return false;
+  final texto = File('${pasta.path}/$slug.txt');
+  return !await texto.exists() || (await texto.readAsString()).trim().isEmpty;
+}
+
+/// Slugs pendentes, da ficha escaneada mais antiga para a mais
+/// nova. Só entram as sem Digital **e** sem Transcrita: ficha
+/// com uma das versões pode ter correção manual e a fila nunca
+/// sobrescreve trabalho dele.
+Future<List<String>> fichasPendentesIa([Directory? base]) async {
+  final pasta = await pastaFichas(base);
+  // Ficha já pronta no código não espera crédito de IA.
+  final prontasNoCodigo = await slugsFichasEmbutidasCompletas();
+  final apagadas = await _embutidasApagadas(pasta);
+  final pendentes = <(DateTime, String)>[];
+  await for (final entidade in pasta.list()) {
+    if (entidade is! File || !entidade.path.endsWith('.jpg')) continue;
+    final nome = entidade.uri.pathSegments.last;
+    final slug = nome.substring(0, nome.length - 4);
+    if (slug.isEmpty || slug.startsWith('.')) continue;
+    if (prontasNoCodigo.contains(slug) && !apagadas.contains(slug)) {
+      continue;
+    }
+    if (await _pendenteNoDisco(pasta, slug)) {
+      pendentes.add(((await entidade.stat()).modified, slug));
+    }
+  }
+  pendentes.sort((a, b) {
+    final porData = a.$1.compareTo(b.$1);
+    return porData != 0 ? porData : a.$2.compareTo(b.$2);
+  });
+  return [for (final pendente in pendentes) pendente.$2];
+}
+
+/// Slugs com ficha escaneada guardada (foto tratada no
+/// aparelho): a lista de cantos marca esses com ícone.
+Future<Set<String>> slugsFichasEscaneadas([Directory? base]) async {
+  final pasta = await pastaFichas(base);
+  // As embutidas no código também contam como já escaneadas:
+  // a marca na lista vale para quem acabou de baixar o app.
+  final apagadas = await _embutidasApagadas(pasta);
+  final slugs = <String>{
+    for (final slug in await slugsFichasEmbutidas())
+      if (!apagadas.contains(slug)) slug,
+  };
+  await for (final entidade in pasta.list()) {
+    if (entidade is! File || !entidade.path.endsWith('.jpg')) continue;
+    final nome = entidade.uri.pathSegments.last;
+    final slug = nome.substring(0, nome.length - 4);
+    if (slug.isNotEmpty && !slug.startsWith('.')) slugs.add(slug);
+  }
+  return slugs;
+}
+
+String _nomeCantoDoSlug(String slug) {
+  for (final canto in catalogoCantosCaminho) {
+    if (slugFicha(canto.nome) == slug) return canto.nome;
+  }
+  return slug;
+}
+
+/// Processa a fila uma ficha por vez. Sem saldo não há como
+/// consultar os créditos sem gastar: a própria tentativa na
+/// ficha mais antiga é a verificação. Se voltar
+/// `payment_required`/sem créditos, para na hora e só verifica
+/// de novo depois de [intervalo] (ou na virada do mês, quando o
+/// grant renova) — abrir e fechar o app não fica batendo na IA.
+/// Erro da própria ficha (ilegível, foto grande demais) bloqueia
+/// só aquela foto; escanear de novo troca a assinatura e ela
+/// volta para a fila. Erro desconhecido também bloqueia aquela
+/// foto e para a fila, para nunca reenviar sozinho algo que pode
+/// já ter sido cobrado.
+class FilaFichasIa {
+  FilaFichasIa._();
+  static final instancia = FilaFichasIa._();
+
+  /// Sobe quando a fila conclui algo: a página do canto aberta
+  /// recarrega e mostra Digital/Transcrita sem sair e voltar.
+  final versao = ValueNotifier<int>(0);
+
+  Future<ResumoFilaFichasIa>? _rodando;
+
+  Future<void> registrarSemCreditos([Directory? base]) async {
+    final estado = await _lerEstadoFilaIa(base);
+    estado.ultimaSemCreditos = DateTime.now();
+    await _gravarEstadoFilaIa(estado, base);
+  }
+
+  Future<ResumoFilaFichasIa> processar({
+    Directory? base,
+    ReconstrutorIa? reconstrutorIa,
+    DateTime? agora,
+    Duration intervalo = const Duration(hours: 1),
+    bool forcar = false,
+  }) {
+    final rodando = _rodando;
+    if (rodando != null) return rodando;
+    late final Future<ResumoFilaFichasIa> futuro;
+    futuro =
+        _processar(
+          base: base,
+          reconstrutorIa: reconstrutorIa,
+          agora: agora ?? DateTime.now(),
+          intervalo: intervalo,
+          forcar: forcar,
+        ).whenComplete(() {
+          if (identical(_rodando, futuro)) _rodando = null;
+        });
+    _rodando = futuro;
+    return futuro;
+  }
+
+  Future<ResumoFilaFichasIa> _processar({
+    required Directory? base,
+    required ReconstrutorIa? reconstrutorIa,
+    required DateTime agora,
+    required Duration intervalo,
+    required bool forcar,
+  }) async {
+    final pasta = await pastaFichas(base);
+    final estado = await _lerEstadoFilaIa(base);
+    var pendentes = await fichasPendentesIa(base);
+    if (pendentes.isEmpty) return const ResumoFilaFichasIa();
+
+    final ultima = estado.ultimaSemCreditos;
+    final virouMes =
+        ultima != null &&
+        (ultima.year != agora.year || ultima.month != agora.month);
+    if (!forcar &&
+        ultima != null &&
+        !virouMes &&
+        agora.difference(ultima) < intervalo) {
+      return ResumoFilaFichasIa(
+        restantes: pendentes.length,
+        parouSemCreditos: true,
+      );
+    }
+
+    var tentadas = 0;
+    var concluidas = 0;
+    var parouSemCreditos = false;
+    final nomes = <String>[];
+
+    for (final slug in List.of(pendentes)) {
+      if (!await _pendenteNoDisco(pasta, slug)) continue;
+      final bytes = await File('${pasta.path}/$slug.jpg').readAsBytes();
+      final assinatura = _assinaturaFichaIa(bytes);
+      if (estado.bloqueadas[slug] == assinatura) continue;
+      tentadas++;
+      try {
+        final resultado = await _reconstruirIaSemGuardar(
+          imagemTratada: bytes,
+          reconstrutorIa: reconstrutorIa,
+        );
+        // Se ele escaneou/editou/apagou no meio, o resultado é
+        // da foto antiga: não sobrescreve a ficha atual.
+        if (!await _pendenteNoDisco(pasta, slug)) continue;
+        final atuais = await File('${pasta.path}/$slug.jpg').readAsBytes();
+        if (_assinaturaFichaIa(atuais) != assinatura) continue;
+        await guardarFicha(
+          slug,
+          bytes,
+          resultado.poema,
+          base,
+          resultado.digital,
+        );
+        estado.bloqueadas.remove(slug);
+        concluidas++;
+        nomes.add(_nomeCantoDoSlug(slug));
+      } catch (erro) {
+        if (erroSemCreditosIa(erro)) {
+          estado.ultimaSemCreditos = agora;
+          parouSemCreditos = true;
+          break;
+        }
+        if (_erroParaFilaIa(erro)) break;
+        // Ilegível/grande demais: só esta foto sai da fila.
+        // Desconhecido/interrompido: bloqueia esta foto e para,
+        // sem reenviar sozinho o que pode já ter sido cobrado.
+        estado.bloqueadas[slug] = assinatura;
+        if (!_erroDaFichaIa(erro)) break;
+      }
+    }
+
+    if (concluidas > 0) {
+      estado.ultimaSemCreditos = null;
+      versao.value++;
+    }
+    await _gravarEstadoFilaIa(estado, base);
+    pendentes = await fichasPendentesIa(base);
+    return ResumoFilaFichasIa(
+      tentadas: tentadas,
+      concluidas: concluidas,
+      restantes: pendentes.length,
+      parouSemCreditos: parouSemCreditos,
+      nomesConcluidos: nomes,
+    );
   }
 }
 
@@ -3537,6 +3918,7 @@ class FichaCantoPainel extends StatefulWidget {
     this.analisador,
     this.reconstrutorIa,
     this.embutido = false,
+    this.mostrarFilaIa = false,
     this.fichaInicial,
     this.aoMudar,
     this.topo,
@@ -3549,6 +3931,10 @@ class FichaCantoPainel extends StatefulWidget {
   final TranscritorFicha? transcritor;
   final AnalisadorFicha? analisador;
   final bool embutido;
+
+  /// Página do canto (ficha guardada): mostra o selo da fila e
+  /// recarrega quando ela conclui. Revisão de rascunho, não.
+  final bool mostrarFilaIa;
   final FichaGuardada? fichaInicial;
   final ValueChanged<FichaGuardada?>? aoMudar;
 
@@ -3577,9 +3963,17 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
 
   @override
   void dispose() {
+    FilaFichasIa.instancia.versao.removeListener(_filaConcluiu);
     _paginas.dispose();
     _zoomFoto.dispose();
     super.dispose();
+  }
+
+  /// A fila automática concluiu alguma ficha: se esta página
+  /// mostra a ficha guardada (não um rascunho de revisão),
+  /// recarrega para Digital/Transcrita aparecerem sozinhas.
+  void _filaConcluiu() {
+    if (mounted && widget.mostrarFilaIa) _recarregar();
   }
 
   void _irParaAba(int aba) {
@@ -3596,6 +3990,7 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
   @override
   void initState() {
     super.initState();
+    FilaFichasIa.instancia.versao.addListener(_filaConcluiu);
     if (widget.fichaInicial != null) {
       _ficha = widget.fichaInicial;
       _carregando = false;
@@ -3636,8 +4031,8 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
     try {
       // Câmera do Dabar sem foto automática: enquadramento
       // verde indica a ficha reconhecida e ele toca no botão
-      // manual; depois recorta, trata, reconstrói e transcreve
-      // direto para a revisão antes de salvar.
+      // manual; logo depois ajusta os quatro cantos e só
+      // então a ficha é tratada e a IA reconstrói.
       final captura = await _capturarFotoFicha(context, widget.seletorFoto);
       if (captura.bytes == null || !mounted) return;
       final resultado = await Navigator.of(context)
@@ -3694,6 +4089,9 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
         _aviso('Reconstrução cancelada. A ficha continua como estava.');
       }
     } on FormatException catch (e) {
+      if (erroSemCreditosIa(e)) {
+        unawaited(FilaFichasIa.instancia.registrarSemCreditos(widget.base));
+      }
       if (mounted) _aviso(e.message);
     } catch (_) {
       if (mounted) {
@@ -3901,7 +4299,6 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
           bytesFoto: bytes,
           base: widget.base,
           fichaExistente: ficha,
-          forcarManual: true,
           seletorFoto: widget.seletorFoto,
         ),
       ),
@@ -4097,6 +4494,43 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
             ],
           );
 
+    // Ficha salva ainda sem Digital/Transcrita está na fila
+    // automática: quando os créditos voltarem, ela reconstrói
+    // sozinha. Rascunho de revisão não mostra o selo.
+    final seloFila = fichaPendenteIa(ficha) && widget.mostrarFilaIa
+        ? Center(
+            child: Vidro(
+              cor: ShemaColors.dourado,
+              raio: BorderRadius.circular(999),
+              alphaTopo: .62,
+              alphaBase: .52,
+              desfoque: 10,
+              bordaCor: ShemaColors.dourado,
+              bordaLargura: 1.4,
+              elevacao: 1.1,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    size: 20,
+                    color: corTextoSobreVidro(ShemaColors.dourado),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Na fila da IA',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: corTextoSobreVidro(ShemaColors.dourado),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : const SizedBox.shrink();
     // Três botões de vidro translúcido embaixo, acima do Gravar
     // da página do canto: escaneada, digital e transcrita, cada
     // um tingido na própria cor. Tocar também troca, e o
@@ -4165,6 +4599,9 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
               ),
               const SizedBox(height: 9),
             ],
+            seloFila,
+            if (fichaPendenteIa(ficha) && widget.mostrarFilaIa)
+              const SizedBox(height: 9),
             if (temVersoes) ...[iconesVersoes, const SizedBox(height: 9)],
             if (widget.rodape != null) ...[
               const SizedBox(height: 9),
@@ -4182,7 +4619,12 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
           base: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [if (temVersoes) iconesVersoes],
+            children: [
+              seloFila,
+              if (fichaPendenteIa(ficha) && widget.mostrarFilaIa)
+                const SizedBox(height: 9),
+              if (temVersoes) iconesVersoes,
+            ],
           ),
         ),
       ),
@@ -4472,12 +4914,12 @@ class _ResultadoRevisaoFicha {
   final CantoCaminho canto;
 }
 
-/// Recorte da ficha: primeiro o reconhecimento automático
-/// (Cainã, 2026-12-22) — a IA local reconhece a ficha na foto
-/// e recorta só ela, sem a volta, direto para a revisão. O
-/// ajuste manual em quatro cantos com zoom é só reserva:
-/// quando o reconhecimento não tem confiança, ou quando ele
-/// pede para reajustar na revisão/configurações.
+/// Recorte da ficha sem recorte automático (Cainã,
+/// 2026-12-22): logo depois de fotografar, ele ajusta os
+/// quatro cantos um por um, com zoom, e só depois de confirmar
+/// o quarto canto a ficha é tratada e a IA reconstrói. Os
+/// cantos podem começar numa posição sugerida, mas nada é
+/// recortado sem ele passar pelas quatro etapas.
 class _RecorteFichaScreen extends StatefulWidget {
   const _RecorteFichaScreen({
     required this.canto,
@@ -4487,7 +4929,6 @@ class _RecorteFichaScreen extends StatefulWidget {
     this.reconstrutorIa,
     this.fichaExistente,
     this.soTratar = false,
-    this.forcarManual = false,
     this.reconhecerCanto = false,
     this.catalogo = catalogoCantosCaminho,
     this.seletorFoto,
@@ -4498,10 +4939,6 @@ class _RecorteFichaScreen extends StatefulWidget {
 
   /// Devolve só a imagem tratada + cantos (reajuste na revisão).
   final bool soTratar;
-
-  /// Ajuste manual direto, sem tentar o automático (reajustar
-  /// na revisão, editar o escaneado nas configurações).
-  final bool forcarManual;
 
   /// Escanear ficha qualquer: a revisão reconhece o canto.
   final bool reconhecerCanto;
@@ -4522,11 +4959,14 @@ class _RecorteFichaScreen extends StatefulWidget {
 class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
   late CantosFicha _cantos;
   bool _processando = false;
-  bool _reconhecendo = false;
 
   /// Quatro etapas, uma por canto, com zoom no canto da vez:
   /// ajustar um de cada vez, bem de perto, e só depois tratar.
   int _etapaCanto = 0;
+
+  /// Zoom do ajuste: bem maior que antes (2,4×), regulável
+  /// de 2,5× a 8× para pousar a linha exatamente na borda.
+  double _zoomCanto = 4.5;
   static const _nomesCantos = [
     'Canto superior esquerdo',
     'Canto superior direito',
@@ -4547,36 +4987,9 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
         orientada.height.toDouble(),
       );
     }
-    if (!widget.forcarManual) {
-      _reconhecendo = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _automatico());
-    } else if (widget.cantosIniciais == null) {
+    if (widget.cantosIniciais == null) {
+      // Só ponto de partida para ele ajustar: não recorta.
       _cantos = detectarCantosBytes(widget.bytesFoto);
-    }
-  }
-
-  /// Recorte automático: reconhece a ficha e, com confiança,
-  /// recorta/trata direto — sem passar pelo ajuste manual.
-  /// Sem confiança, cai para o ajuste em quatro cantos já com
-  /// os cantos detectados como ponto de partida.
-  Future<void> _automatico() async {
-    try {
-      final reconhecimento = await reconhecerRecorteFichaEmIsolate(
-        widget.bytesFoto,
-        cantosAoVivo: widget.cantosIniciais,
-      );
-      if (!mounted) return;
-      setState(() {
-        _cantos = List.of(reconhecimento.cantos);
-        _reconhecendo = false;
-      });
-      if (reconhecimento.automatico) await _recortar();
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _cantos = detectarCantosBytes(widget.bytesFoto);
-        _reconhecendo = false;
-      });
     }
   }
 
@@ -4642,7 +5055,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_reconhecendo || _processando) {
+    if (_processando) {
       return Scaffold(
         body: FundoShema(
           child: Center(
@@ -4656,9 +5069,7 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  _reconhecendo
-                      ? 'Reconhecendo a ficha…'
-                      : 'Recortando e tratando…',
+                  'Recortando e tratando…',
                   textAlign: TextAlign.center,
                   style: estiloTitulo(26),
                 ),
@@ -4694,10 +5105,10 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                   builder: (context, limites) {
                     final caixa = Size(limites.maxWidth, limites.maxHeight);
                     final foto = _retanguloFoto(caixa);
-                    // Zoom no canto da etapa: ele fica no centro
-                    // da tela, grande, para pousar a linha exata
-                    // na borda da ficha.
-                    const zoom = 2.4;
+                    // Zoom grande no canto da etapa: ele fica no
+                    // centro da tela, bem detalhado, para pousar
+                    // a linha exata na borda da ficha.
+                    final zoom = _zoomCanto;
                     final foco = Offset(
                       foto.left + _cantos[_etapaCanto].dx * foto.width,
                       foto.top + _cantos[_etapaCanto].dy * foto.height,
@@ -4739,25 +5150,27 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                                     left:
                                         foto.left +
                                         _cantos[i].dx * foto.width -
-                                        3,
+                                        4 / zoom,
                                     top:
                                         foto.top +
                                         _cantos[i].dy * foto.height -
-                                        3,
+                                        4 / zoom,
                                     child: Container(
-                                      width: 6,
-                                      height: 6,
+                                      width: 8 / zoom,
+                                      height: 8 / zoom,
                                       decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: ShemaColors.dourado,
                                       ),
                                     ),
                                   ),
-                              // Botão do canto menor: 20 no zoom
-                              // (≈48 na tela), arrastável.
+                              // Anel do canto: tamanho na tela fica
+                              // ~56px em qualquer zoom e o centro é
+                              // vazado, com cruz fina marcando o
+                              // ponto exato do corte.
                               Positioned(
-                                left: foco.dx - 10,
-                                top: foco.dy - 10,
+                                left: foco.dx - 28 / zoom,
+                                top: foco.dy - 28 / zoom,
                                 child: Semantics(
                                   label: _nomesCantos[_etapaCanto],
                                   child: GestureDetector(
@@ -4777,21 +5190,20 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                                       });
                                     },
                                     child: Container(
-                                      width: 20,
-                                      height: 20,
-                                      decoration: decoracaoVidro(
-                                        cor: ShemaColors.dourado,
-                                        raio: BorderRadius.circular(999),
-                                        alphaTopo: 0.62,
-                                        alphaBase: 0.52,
-                                        bordaCor: ShemaColors.dourado,
-                                        bordaLargura: 1.4,
-                                        elevacao: 0.9,
+                                      width: 56 / zoom,
+                                      height: 56 / zoom,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: ShemaColors.dourado.withValues(
+                                          alpha: 0.18,
+                                        ),
+                                        border: Border.all(
+                                          color: ShemaColors.dourado,
+                                          width: 2.2 / zoom,
+                                        ),
                                       ),
-                                      child: const Icon(
-                                        Icons.open_with,
-                                        size: 12,
-                                        color: ShemaColors.tinta,
+                                      child: CustomPaint(
+                                        painter: _CruzCantoPainter(zoom),
                                       ),
                                     ),
                                   ),
@@ -4805,7 +5217,71 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Semantics(
+                    button: true,
+                    label: 'Diminuir zoom do canto',
+                    child: Vidro(
+                      cor: ShemaColors.azul,
+                      raio: BorderRadius.circular(999),
+                      alphaTopo: 0.62,
+                      alphaBase: 0.52,
+                      bordaCor: ShemaColors.azul,
+                      onTap: _zoomCanto <= 2.5
+                          ? null
+                          : () => setState(
+                              () => _zoomCanto = (_zoomCanto - 0.5).clamp(
+                                2.5,
+                                8.0,
+                              ),
+                            ),
+                      child: const SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(Icons.zoom_out, size: 26),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${_zoomCanto.toStringAsFixed(1).replaceAll('.', ',')}×',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: ShemaColors.douradoClaro,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Semantics(
+                    button: true,
+                    label: 'Aumentar zoom do canto',
+                    child: Vidro(
+                      cor: ShemaColors.azul,
+                      raio: BorderRadius.circular(999),
+                      alphaTopo: 0.62,
+                      alphaBase: 0.52,
+                      bordaCor: ShemaColors.azul,
+                      onTap: _zoomCanto >= 8
+                          ? null
+                          : () => setState(
+                              () => _zoomCanto = (_zoomCanto + 0.5).clamp(
+                                2.5,
+                                8.0,
+                              ),
+                            ),
+                      child: const SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(Icons.zoom_in, size: 26),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   if (_etapaCanto > 0) ...[
@@ -4847,6 +5323,36 @@ class _RecorteFichaScreenState extends State<_RecorteFichaScreen> {
       ),
     );
   }
+}
+
+/// Cruz fina no centro do anel do canto: o ponto exato onde
+/// a linha do corte pousa, visível mesmo com o zoom no máximo.
+class _CruzCantoPainter extends CustomPainter {
+  const _CruzCantoPainter(this.zoom);
+  final double zoom;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tinta = Paint()
+      ..color = ShemaColors.dourado
+      ..strokeWidth = 1.6 / zoom;
+    final centro = Offset(size.width / 2, size.height / 2);
+    final braco = size.width * 0.30;
+    canvas.drawLine(
+      Offset(centro.dx - braco, centro.dy),
+      Offset(centro.dx + braco, centro.dy),
+      tinta,
+    );
+    canvas.drawLine(
+      Offset(centro.dx, centro.dy - braco),
+      Offset(centro.dx, centro.dy + braco),
+      tinta,
+    );
+    canvas.drawCircle(centro, 2.4 / zoom, Paint()..color = ShemaColors.dourado);
+  }
+
+  @override
+  bool shouldRepaint(_CruzCantoPainter antigo) => antigo.zoom != zoom;
 }
 
 class _QuadPainter extends CustomPainter {
@@ -4893,11 +5399,11 @@ class _QuadPainter extends CustomPainter {
 }
 
 /// Revisão antes de salvar (Cainã, 2026-12-22): depois de
-/// fotografar, a ficha já vem recortada, tratada, reconstruída
-/// e transcrita direto aqui — escaneada, digital e transcrita
-/// para conferir, com a barra de ferramentas (corrigir frase,
-/// escanear de novo, reconstruir, tom e braçadeira, apagar) e
-/// o ajuste manual dos cantos como reserva. Nada é gravado na
+/// fotografar e ajustar os quatro cantos, a ficha vem tratada,
+/// reconstruída e transcrita aqui — escaneada, digital e
+/// transcrita para conferir, com a barra de ferramentas
+/// (corrigir frase, escanear de novo, reconstruir, tom e
+/// braçadeira, apagar) e reajuste dos cantos. Nada é gravado na
 /// página do canto até tocar em salvar; apagar aqui apaga só o
 /// rascunho, nunca a ficha que já estava salva.
 class _RevisaoFichaScreen extends StatefulWidget {
@@ -4994,6 +5500,9 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
         _status = '';
       });
     } on FormatException catch (e) {
+      if (erroSemCreditosIa(e)) {
+        unawaited(FilaFichasIa.instancia.registrarSemCreditos(widget.base));
+      }
       if (mounted) _aviso(e.message);
     } catch (_) {
       if (mounted) {
@@ -5057,36 +5566,23 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
     try {
       final captura = await _capturarFotoFicha(context, widget.seletorFoto);
       if (!mounted || captura.bytes == null) return;
-      final reconhecimento = await reconhecerRecorteFichaEmIsolate(
-        captura.bytes!,
-        cantosAoVivo: captura.cantos,
-      );
-      if (!mounted) return;
-      _ResultadoRecorte? recorte;
-      if (reconhecimento.automatico) {
-        final tratada = await processarFichaEmIsolate(
-          captura.bytes!,
-          reconhecimento.cantos,
-        );
-        recorte = _ResultadoRecorte(tratada, reconhecimento.cantos);
-      } else {
-        recorte = await Navigator.of(context).push<_ResultadoRecorte>(
-          MaterialPageRoute<_ResultadoRecorte>(
-            builder: (_) => _RecorteFichaScreen(
-              canto: widget.canto,
-              bytesFoto: captura.bytes!,
-              cantosIniciais: reconhecimento.cantos,
-              base: widget.base,
-              soTratar: true,
-              forcarManual: true,
-            ),
+      // Sem recorte automático: ajusta os quatro cantos logo
+      // depois de escanear; só então a IA reconstrói.
+      final recorte = await Navigator.of(context).push<_ResultadoRecorte>(
+        MaterialPageRoute<_ResultadoRecorte>(
+          builder: (_) => _RecorteFichaScreen(
+            canto: widget.canto,
+            bytesFoto: captura.bytes!,
+            cantosIniciais: captura.cantos,
+            base: widget.base,
+            soTratar: true,
           ),
-        );
-      }
+        ),
+      );
       if (recorte == null || !mounted) return;
       setState(() {
         _fotoOriginal = captura.bytes!;
-        _cantos = List.of(recorte!.cantos);
+        _cantos = List.of(recorte.cantos);
         _rascunho = FichaGuardada(imagemBytes: recorte.tratada, texto: '');
         if (widget.reconhecerCanto) _destino = null;
         _ocupado = false;
@@ -5109,7 +5605,6 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
           cantosIniciais: _cantos,
           base: widget.base,
           soTratar: true,
-          forcarManual: true,
         ),
       ),
     );
@@ -5203,6 +5698,11 @@ class _RevisaoFichaScreenState extends State<_RevisaoFichaScreen> {
         widget.base,
         rascunho.digital,
       );
+      // Salvou sem Digital/Transcrita (sem créditos, por
+      // exemplo): entra na fila automática na hora.
+      if (fichaPendenteIa(guardada)) {
+        unawaited(FilaFichasIa.instancia.processar(base: widget.base));
+      }
       if (mounted) {
         Navigator.of(context).pop(_ResultadoRevisaoFicha(guardada, destino));
       }
@@ -5701,9 +6201,9 @@ class _EscanearFichaQualquerScreenState
   }
 
   /// Sem escolher canto antes e sem foto automática: ele
-  /// enquadra (verde = reconhecida), toca no botão manual e a
-  /// ficha já vem recortada, tratada, reconstruída e
-  /// transcrita na revisão, com o canto reconhecido. Salvar é
+  /// enquadra (verde = reconhecida), toca no botão manual,
+  /// ajusta os quatro cantos e só depois a IA reconstrói e
+  /// transcreve na revisão, com o canto reconhecido. Salvar é
   /// o toque final; trocar de canto, só se reconhecer errado.
   Future<void> _escanear() async {
     if (_ocupado) return;

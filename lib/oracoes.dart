@@ -318,6 +318,170 @@ const oracaoProvidencia = Oracao(
       'Amen.',
 );
 
+/// Angelus: rezado tradicionalmente às 06:00, 12:00 e 18:00.
+/// No Tempo Pascal, a Igreja o substitui pelo Regina Caeli.
+const oracaoAngelus = Oracao(
+  id: 'angelus',
+  titulo: 'Angelus',
+  tituloLatim: 'Angelus Domini',
+  simbolo: 'asa',
+  portugues:
+      'V. O anjo do Senhor anunciou a Maria.\n'
+      'R. E ela concebeu do Espírito Santo.\n\n'
+      'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois '
+      'vós entre as mulheres, e bendito é o fruto do vosso ventre, '
+      'Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, '
+      'agora e na hora de nossa morte. Amém.\n\n'
+      'V. Eis aqui a escrava do Senhor.\n'
+      'R. Faça-se em mim segundo a vossa palavra.\n\n'
+      'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois '
+      'vós entre as mulheres, e bendito é o fruto do vosso ventre, '
+      'Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, '
+      'agora e na hora de nossa morte. Amém.\n\n'
+      'V. E o Verbo se fez carne.\n'
+      'R. E habitou entre nós.\n\n'
+      'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois '
+      'vós entre as mulheres, e bendito é o fruto do vosso ventre, '
+      'Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, '
+      'agora e na hora de nossa morte. Amém.\n\n'
+      'V. Rogai por nós, santa Mãe de Deus.\n'
+      'R. Para que sejamos dignos das promessas de Cristo.\n\n'
+      'Oremos. Infundi, Senhor, em nossos corações a vossa graça, '
+      'para que, conhecendo pela anunciação do anjo a encarnação de '
+      'Cristo, vosso Filho, cheguemos, pela sua paixão e cruz, à '
+      'glória da ressurreição. Por Cristo, nosso Senhor. Amém.',
+  latim:
+      'V. Angelus Domini nuntiavit Mariae.\n'
+      'R. Et concepit de Spiritu Sancto.\n\n'
+      'Ave Maria, gratia plena, Dominus tecum; benedicta tu in '
+      'mulieribus, et benedictus fructus ventris tui, Iesus. Sancta '
+      'Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora '
+      'mortis nostrae. Amen.\n\n'
+      'V. Ecce ancilla Domini.\n'
+      'R. Fiat mihi secundum verbum tuum.\n\n'
+      'Ave Maria, gratia plena, Dominus tecum; benedicta tu in '
+      'mulieribus, et benedictus fructus ventris tui, Iesus. Sancta '
+      'Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora '
+      'mortis nostrae. Amen.\n\n'
+      'V. Et Verbum caro factum est.\n'
+      'R. Et habitavit in nobis.\n\n'
+      'Ave Maria, gratia plena, Dominus tecum; benedicta tu in '
+      'mulieribus, et benedictus fructus ventris tui, Iesus. Sancta '
+      'Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora '
+      'mortis nostrae. Amen.\n\n'
+      'V. Ora pro nobis, sancta Dei Genetrix.\n'
+      'R. Ut digni efficiamur promissionibus Christi.\n\n'
+      'Oremus. Gratiam tuam, quaesumus, Domine, mentibus nostris '
+      'infunde; ut qui, angelo nuntiante, Christi Filii tui '
+      'incarnationem cognovimus, per passionem eius et crucem ad '
+      'resurrectionis gloriam perducamur. Per eundem Christum '
+      'Dominum nostrum. Amen.',
+);
+
+/// Regina Caeli: substitui o Angelus no Tempo Pascal, da Páscoa
+/// a Pentecostes, nos mesmos horários.
+const oracaoReginaCaeli = Oracao(
+  id: 'regina-caeli',
+  titulo: 'Regina Caeli',
+  tituloLatim: 'Regina Caeli',
+  simbolo: 'coroa',
+  portugues:
+      'Rainha do céu, alegrai-vos, aleluia.\n'
+      'Porque aquele que merecestes trazer em vosso seio, aleluia.\n'
+      'Ressuscitou como disse, aleluia.\n'
+      'Rogai a Deus por nós, aleluia.\n\n'
+      'V. Alegrai-vos e exultai, ó Virgem Maria, aleluia.\n'
+      'R. Porque o Senhor ressuscitou verdadeiramente, aleluia.\n\n'
+      'Oremos. Ó Deus, que vos dignastes alegrar o mundo com a '
+      'ressurreição de vosso Filho, nosso Senhor Jesus Cristo, '
+      'concedei-nos, por intercessão da Virgem Maria, sua Mãe, '
+      'alcançar as alegrias da vida eterna. Por Cristo, nosso '
+      'Senhor. Amém.',
+  latim:
+      'Regina caeli, laetare, alleluia.\n'
+      'Quia quem meruisti portare, alleluia.\n'
+      'Resurrexit, sicut dixit, alleluia.\n'
+      'Ora pro nobis Deum, alleluia.\n\n'
+      'V. Gaude et laetare, Virgo Maria, alleluia.\n'
+      'R. Quia surrexit Dominus vere, alleluia.\n\n'
+      'Oremus. Deus, qui per resurrectionem Filii tui, Domini '
+      'nostri Iesu Christi, mundum laetificare dignatus es: praesta, '
+      'quaesumus; ut, per eius Genetricem Virginem Mariam, '
+      'perpetuae capiamus gaudia vitae. Per eundem Christum '
+      'Dominum nostrum. Amen.',
+);
+
+/// Oferecimento do dia, ao acordar: fórmula tradicional do
+/// Apostolado da Oração.
+const oracaoOferecimentoDia = Oracao(
+  id: 'oferecimento-do-dia',
+  titulo: 'Oferecimento do dia',
+  tituloLatim: 'Oblatio diei',
+  simbolo: 'sol',
+  portugues:
+      'Ó Jesus, por meio do Coração Imaculado de Maria, eu vos '
+      'ofereço as orações, obras, alegrias e sofrimentos deste dia, '
+      'em reparação das ofensas e por todas as intenções do vosso '
+      'Sagrado Coração. Amém.',
+  latim:
+      'O Iesu, per Cor Immaculatum Mariae, tibi offero preces, '
+      'opera, gaudia et dolores huius diei, in reparationem '
+      'offensarum et pro omnibus intentionibus Sacri Cordis tui. '
+      'Amen.',
+);
+
+/// Hora da Misericórdia, às 15:00: memória da Paixão na hora em
+/// que Cristo expirou na cruz.
+const oracaoHoraMisericordia = Oracao(
+  id: 'hora-da-misericordia',
+  titulo: 'Hora da Misericórdia',
+  tituloLatim: 'Hora Misericordiae',
+  simbolo: 'coracao',
+  portugues:
+      'Senhor Jesus, nesta hora em que expirastes na cruz por amor '
+      'de nós, eu me uno à vossa Paixão. Pela vossa dolorosa Paixão, '
+      'tende misericórdia de nós e do mundo inteiro. Jesus, eu '
+      'confio em vós. Amém.',
+  latim:
+      'Domine Iesu, hac hora qua in cruce pro nobis exspirasti, '
+      'passioni tuae me coniungo. Per dolorosam passionem tuam, '
+      'miserere nobis et totius mundi. Iesu, in te confido. Amen.',
+);
+
+/// Exame da noite, antes de dormir: agradecer, rever o dia,
+/// pedir perdão e propor a emenda.
+const oracaoExameNoite = Oracao(
+  id: 'exame-da-noite',
+  titulo: 'Exame da noite',
+  tituloLatim: 'Examen noctis',
+  simbolo: 'estrela',
+  portugues:
+      'Meu Deus, eu vos agradeço por este dia e por todos os '
+      'benefícios recebidos. Iluminai-me para conhecer as minhas '
+      'faltas.\n\n'
+      'Revejo, em silêncio, o dia que passou: os pensamentos, as '
+      'palavras, as obras e as omissões.\n\n'
+      'Meu Deus, porque sois infinitamente bom e vos amo de todo o '
+      'meu coração, pesa-me de vos ter ofendido e, com o auxílio da '
+      'vossa divina graça, proponho firmemente emendar-me e nunca '
+      'mais vos tornar a ofender. Peço e espero o perdão das minhas '
+      'culpas pela vossa infinita misericórdia. Amém.\n\n'
+      'Maria, minha Mãe, guardai-me nesta noite. Anjo de Deus, meu '
+      'zeloso guardador, regei-me, guardai-me, governai-me e '
+      'iluminai-me. Amém.',
+  latim:
+      'Deus meus, tibi gratias ago pro hac die et pro omnibus '
+      'beneficiis acceptis. Illumina me, ut culpas meas cognoscam.\n\n'
+      'In silentio diem praeteritam recenseo: cogitationes, verba, '
+      'opera et omissiones.\n\n'
+      'Deus meus, ex toto corde paenitet me omnium meorum '
+      'peccatorum, eaque detestor, quia offendi te, summum bonum, '
+      'ac dignum qui super omnia diligaris. Ideo firmiter propono, '
+      'adiuvante gratia tua, de cetero me non peccaturum. Amen.\n\n'
+      'Maria, Mater mea, hac nocte me custodi. Angele Dei, qui '
+      'custos es mei, me illumina, custodi, rege et guberna. Amen.',
+);
+
 /// Ó meu Jesus como o Cainã reza depois de cada Glória, com o
 /// Abençoai Santo Padre em seguida, numa só oração.
 const textoOhMeuJesusTerco =
@@ -348,6 +512,11 @@ const oracoesConhecidas = <Oracao>[
   oracaoOhMeuJesus,
   oracaoImaculada,
   oracaoProvidencia,
+  oracaoAngelus,
+  oracaoReginaCaeli,
+  oracaoOferecimentoDia,
+  oracaoHoraMisericordia,
+  oracaoExameNoite,
 ];
 
 Oracao oracaoPorId(String id) => oracoesConhecidas.firstWhere(

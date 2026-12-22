@@ -92,6 +92,77 @@ class BlocoDigital {
   );
 }
 
+/// BIS lateral com traço, como impresso na ficha: o traço
+/// vertical fica à direita dos versos abrangidos e o rótulo
+/// ("BIS", "BIS A.") ao lado dele. Abrangência por índices na
+/// coluna/blocos/linhas originais — nunca entra como verso.
+class BisDigital {
+  const BisDigital({
+    required this.rotulo,
+    required this.coluna,
+    required this.blocoInicio,
+    required this.linhaInicio,
+    required this.blocoFim,
+    required this.linhaFim,
+  });
+
+  final String rotulo;
+  final int coluna;
+  final int blocoInicio;
+  final int linhaInicio;
+  final int blocoFim;
+  final int linhaFim;
+
+  bool cobre(int coluna, int bloco, int linha) {
+    if (coluna != this.coluna) return false;
+    if (bloco < blocoInicio || bloco > blocoFim) return false;
+    if (bloco == blocoInicio && linha < linhaInicio) return false;
+    if (bloco == blocoFim && linha > linhaFim) return false;
+    return true;
+  }
+
+  Map<String, Object?> toJson() => {
+    'rotulo': rotulo,
+    'coluna': coluna,
+    'blocoInicio': blocoInicio,
+    'linhaInicio': linhaInicio,
+    'blocoFim': blocoFim,
+    'linhaFim': linhaFim,
+  };
+
+  factory BisDigital.fromJson(Map<String, Object?> json) => BisDigital(
+    rotulo: json['rotulo'] as String? ?? 'BIS',
+    coluna: (json['coluna'] as num?)?.toInt() ?? 0,
+    blocoInicio: (json['blocoInicio'] as num?)?.toInt() ?? 0,
+    linhaInicio: (json['linhaInicio'] as num?)?.toInt() ?? 0,
+    blocoFim: (json['blocoFim'] as num?)?.toInt() ?? 0,
+    linhaFim: (json['linhaFim'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// Diagrama de acorde do pé da ficha (grade de violão deitada,
+/// como impresso: pestana grossa à esquerda, cordas na
+/// horizontal da aguda para a grave). [cordas] tem 6 valores:
+/// casa do dedo, 0 = solta, -1 = silenciada marcada com X,
+/// null = não tocar sem marca, como na ficha.
+class DiagramaAcordeDigital {
+  const DiagramaAcordeDigital({required this.nome, required this.cordas});
+
+  final String nome;
+  final List<int?> cordas;
+
+  Map<String, Object?> toJson() => {'nome': nome, 'cordas': cordas};
+
+  factory DiagramaAcordeDigital.fromJson(Map<String, Object?> json) =>
+      DiagramaAcordeDigital(
+        nome: json['nome'] as String? ?? '',
+        cordas: [
+          for (final c in (json['cordas'] as List? ?? const []))
+            (c as num?)?.toInt(),
+        ],
+      );
+}
+
 /// A ficha inteira redesenhada: cabeçalho e colunas de blocos.
 class FichaDigital {
   const FichaDigital({
@@ -102,6 +173,11 @@ class FichaDigital {
     this.confianca,
     this.semitonsTransposicao = 0,
     this.bracadeira = 0,
+    this.etapa,
+    this.bis = const [],
+    this.notasRodape = const [],
+    this.diagramas = const [],
+    this.posicaoDiagramas = 'direita',
   });
 
   final String titulo;
@@ -124,6 +200,23 @@ class FichaDigital {
   /// quem sobe o tom é a braçadeira, não a mão.
   final int bracadeira;
 
+  /// Cabeçalho de etapa impresso acima do título quando a
+  /// ficha abre a etapa (ex.: "PRÉ-CATECUMENATO").
+  final String? etapa;
+
+  /// BIS laterais com traço, como impressos.
+  final List<BisDigital> bis;
+
+  /// Notas de rodapé do pé da folha (ex.: "* Pode-se
+  /// substituir por Sol# dim 7").
+  final List<String> notasRodape;
+
+  /// Diagramas de acorde do pé da folha.
+  final List<DiagramaAcordeDigital> diagramas;
+
+  /// Onde os diagramas ficam no pé: 'direita' ou 'centro'.
+  final String posicaoDiagramas;
+
   bool get vazia =>
       colunas.every((coluna) => coluna.every((bloco) => bloco.linhas.isEmpty));
 
@@ -141,6 +234,11 @@ class FichaDigital {
     double? confianca,
     int? semitonsTransposicao,
     int? bracadeira,
+    String? etapa,
+    List<BisDigital>? bis,
+    List<String>? notasRodape,
+    List<DiagramaAcordeDigital>? diagramas,
+    String? posicaoDiagramas,
   }) => FichaDigital(
     titulo: titulo ?? this.titulo,
     referencia: referencia ?? this.referencia,
@@ -149,6 +247,11 @@ class FichaDigital {
     confianca: confianca ?? this.confianca,
     semitonsTransposicao: semitonsTransposicao ?? this.semitonsTransposicao,
     bracadeira: bracadeira ?? this.bracadeira,
+    etapa: etapa ?? this.etapa,
+    bis: bis ?? this.bis,
+    notasRodape: notasRodape ?? this.notasRodape,
+    diagramas: diagramas ?? this.diagramas,
+    posicaoDiagramas: posicaoDiagramas ?? this.posicaoDiagramas,
   );
 
   /// A mesma ficha em outro tom. As notas guardadas continuam
@@ -163,6 +266,23 @@ class FichaDigital {
   FichaDigital get exibida {
     if (semitonsTransposicao == 0) return this;
     return copyWith(
+      diagramas: [
+        for (final d in diagramas)
+          DiagramaAcordeDigital(
+            nome: transporAcorde(d.nome, semitonsTransposicao),
+            cordas: d.cordas,
+          ),
+      ],
+      notasRodape: [
+        for (final nota in notasRodape)
+          diagramas.fold(
+            nota,
+            (texto, d) => texto.replaceAll(
+              d.nome,
+              transporAcorde(d.nome, semitonsTransposicao),
+            ),
+          ),
+      ],
       colunas: [
         for (final coluna in colunas)
           [
@@ -202,6 +322,11 @@ class FichaDigital {
     'confianca': confianca,
     'semitonsTransposicao': semitonsTransposicao,
     'bracadeira': bracadeira,
+    'etapa': etapa,
+    'bis': [for (final b in bis) b.toJson()],
+    'notasRodape': notasRodape,
+    'diagramas': [for (final d in diagramas) d.toJson()],
+    'posicaoDiagramas': posicaoDiagramas,
     'colunas': [
       for (final coluna in colunas)
         [for (final bloco in coluna) bloco.toJson()],
@@ -223,10 +348,20 @@ class FichaDigital {
         ]);
       }
       if (colunas.isEmpty) return null;
+      // Tolerante a tipo: a ponte já entregou `pagina` como
+      // número (27 em vez de "27") e o cast derrubava a ficha
+      // inteira — o app tratava a entrega pronta como se ainda
+      // estivesse aguardando e o selo nunca saía (2026-12-22).
+      String? textoOuNull(Object? valor) => switch (valor) {
+        null => null,
+        String texto => texto,
+        num numero => '$numero',
+        _ => null,
+      };
       return FichaDigital(
-        titulo: mapa['titulo'] as String? ?? '',
-        referencia: mapa['referencia'] as String?,
-        pagina: mapa['pagina'] as String?,
+        titulo: textoOuNull(mapa['titulo']) ?? '',
+        referencia: textoOuNull(mapa['referencia']),
+        pagina: textoOuNull(mapa['pagina']),
         confianca: (mapa['confianca'] as num?)?.toDouble(),
         semitonsTransposicao:
             (mapa['semitonsTransposicao'] as num?)?.toInt() ?? 0,
@@ -235,6 +370,21 @@ class FichaDigital {
             (mapa['bracadeira'] as num?)?.toInt() ??
             (mapa['abracadeira'] as num?)?.toInt() ??
             0,
+        etapa: textoOuNull(mapa['etapa']),
+        bis: [
+          for (final b in (mapa['bis'] as List? ?? const []))
+            if (b is Map) BisDigital.fromJson(b.cast<String, Object?>()),
+        ],
+        notasRodape: [
+          for (final n in (mapa['notasRodape'] as List? ?? const []))
+            if (n is String) n,
+        ],
+        diagramas: [
+          for (final d in (mapa['diagramas'] as List? ?? const []))
+            if (d is Map)
+              DiagramaAcordeDigital.fromJson(d.cast<String, Object?>()),
+        ],
+        posicaoDiagramas: textoOuNull(mapa['posicaoDiagramas']) ?? 'direita',
         colunas: colunas,
       );
     } catch (_) {
@@ -1125,6 +1275,220 @@ const _vermelhoFicha = Color(0xFFA61E1E);
 const _tintaFicha = Color(0xFF1B1B1B);
 const _papelFicha = Color(0xFFFFFEF9);
 
+/// Formato único de TODA ficha Digital (regra de Cainã,
+/// 2026-12-22 20:07): mesma proporção e mesmo tamanho de folha
+/// para todas, como a ficha física do livro (quase quadrada,
+/// ~1,02). Nunca mudar o formato por ficha.
+const proporcaoFolhaFichaDigital = 1.02;
+
+/// Teto da fonte do verso, proporcional ao da ficha física
+/// escaneada (regra de Cainã, 2026-12-22 20:14): nada de letra
+/// grande para encher a folha — ficha com pouco conteúdo fica
+/// com respiro embaixo, como a original. Na folha de referência
+/// de 1000 de largura, o verso da ficha do livro mede ~19.
+const fonteMaximaVersoFichaDigital = 19.5;
+
+/// Colunas como a Digital é exibida: as da ficha original,
+/// dentro da folha única (regra de Cainã, 2026-12-22 20:14 —
+/// seguir o mesmo padrão da ficha escaneada: estrofe, verso e
+/// acorde sobre a mesma palavra). Redistribuir uma coluna em
+/// duas espremia o verso e quebrava a linha; duas colunas só
+/// entram se a coluna única não couber legível na folha (ver
+/// [FichaDigitalView]), redistribuindo blocos inteiros.
+List<List<BlocoDigital>> colunasExibicaoFichaDigital(FichaDigital ficha) {
+  final comConteudo = [
+    for (final coluna in ficha.colunas)
+      if (coluna.any((bloco) => bloco.linhas.isNotEmpty)) coluna,
+  ];
+  if (comConteudo.length > 2) {
+    // Mais de duas: achata na ordem e redistribui em duas.
+    return _dividirEmDuas([for (final c in comConteudo) ...c]);
+  }
+  if (comConteudo.isEmpty) return const [<BlocoDigital>[]];
+  return comConteudo;
+}
+
+/// A mesma ficha redistribuída em duas colunas (blocos
+/// inteiros, ordem de leitura), para quando a coluna única
+/// não cabe legível na folha.
+List<List<BlocoDigital>> colunasDuasFichaDigital(FichaDigital ficha) =>
+    _dividirEmDuas([for (final c in ficha.colunas) ...c]);
+
+List<List<BlocoDigital>> _dividirEmDuas(List<BlocoDigital> blocos) {
+  final uteis = [
+    for (final bloco in blocos)
+      if (bloco.linhas.isNotEmpty) bloco,
+  ];
+  if (uteis.isEmpty) return const [<BlocoDigital>[], <BlocoDigital>[]];
+  if (uteis.length == 1) {
+    // Bloco único: parte os versos ao meio; a continuação na
+    // coluna da direita mantém o recuo sem repetir o rótulo.
+    final bloco = uteis.single;
+    if (bloco.linhas.length < 2) return [uteis, const <BlocoDigital>[]];
+    final meio = (bloco.linhas.length + 1) ~/ 2;
+    return [
+      [
+        BlocoDigital(
+          indicacao: bloco.indicacao,
+          linhas: bloco.linhas.sublist(0, meio),
+        ),
+      ],
+      [
+        BlocoDigital(
+          indicacao: bloco.indicacao == null ? null : '',
+          linhas: bloco.linhas.sublist(meio),
+        ),
+      ],
+    ];
+  }
+  // Peso = altura estimada do bloco: verso NUNCA quebra de
+  // linha (regra de Cainã, 2026-12-22 20:14), então cada verso
+  // pesa uma linha só, mais a linha de acordes quando há.
+  double peso(BlocoDigital bloco) => bloco.linhas.fold(
+    0.8,
+    (soma, linha) => soma + (linha.acordes.isEmpty ? 1.68 : 2.38),
+  );
+  final total = uteis.fold(0.0, (soma, bloco) => soma + peso(bloco));
+  var acumulado = 0.0;
+  var corte = 1;
+  var melhorDiferenca = double.infinity;
+  for (var i = 0; i < uteis.length - 1; i++) {
+    acumulado += peso(uteis[i]);
+    final diferenca = (total - 2 * acumulado).abs();
+    if (diferenca < melhorDiferenca) {
+      melhorDiferenca = diferenca;
+      corte = i + 1;
+    }
+  }
+  return [uteis.sublist(0, corte), uteis.sublist(corte)];
+}
+
+TextStyle _estiloVersoFicha(LinhaDigital linha, double fonte) => TextStyle(
+  fontFamily: 'Roboto',
+  letterSpacing: 0,
+  fontSize: fonte,
+  height: 1.12,
+  fontWeight: linha.destaque ? FontWeight.w800 : FontWeight.w500,
+);
+
+double _larguraTextoFicha(String texto, TextStyle estilo) {
+  final medidor = TextPainter(
+    text: TextSpan(text: texto, style: estilo),
+    textDirection: TextDirection.ltr,
+    textScaler: TextScaler.noScaling,
+  )..layout();
+  return medidor.size.width;
+}
+
+/// Largura do rótulo de quem canta, medida de verdade por
+/// coluna: "S." é curto, mas "Mulheres:"/"Homens:" precisam da
+/// palavra inteira na horizontal.
+double larguraRotuloFichaDigital(List<BlocoDigital> coluna, double fonte) {
+  var maior = fonte * 1.55;
+  for (final bloco in coluna) {
+    final rotulo = bloco.indicacao;
+    if (rotulo == null || rotulo.isEmpty) continue;
+    final largura = _larguraTextoFicha(
+      rotulo,
+      TextStyle(
+        fontFamily: 'Roboto',
+        letterSpacing: 0,
+        fontSize: fonte,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+    maior = math.max(maior, largura + fonte * 0.55);
+  }
+  return maior;
+}
+
+/// Fonte do verso para estas colunas nesta folha: a maior que
+/// respeita ao mesmo tempo o teto proporcional da ficha física
+/// ([fonteMaximaVersoFichaDigital]), a altura da folha e —
+/// regra de Cainã, 2026-12-22 20:14 — a largura do verso mais
+/// longo INTEIRO numa linha só, com o rótulo ao lado. Verso
+/// nunca quebra: quem diminui é a fonte.
+/// Largura reservada ao traço + rótulo do BIS lateral.
+const larguraBisFichaDigital = 84.0;
+
+double fonteVersoFichaDigital({
+  required List<List<BlocoDigital>> colunas,
+  required double larguraFolha,
+  required double alturaUtil,
+  required double escala,
+  List<BisDigital> bis = const [],
+}) {
+  final larguraColuna =
+      (larguraFolha - 92 * escala - 54 * escala * (colunas.length - 1)) /
+      colunas.length;
+  // Teto pela largura: mede cada verso numa fonte de referência
+  // e escala — largura de texto e de rótulo crescem linearmente
+  // com a fonte.
+  const referencia = 100.0;
+  var tetoLargura = double.infinity;
+  for (var c = 0; c < colunas.length; c++) {
+    final coluna = colunas[c];
+    for (var b = 0; b < coluna.length; b++) {
+      final bloco = coluna[b];
+      // Recuo por bloco, como na ficha: "S." perto do verso,
+      // "Mulheres:" com a largura da palavra.
+      final rotulo = larguraRotuloFichaDigital([bloco], referencia);
+      for (var i = 0; i < bloco.linhas.length; i++) {
+        final linha = bloco.linhas[i];
+        final larguraVerso = _larguraTextoFicha(
+          linha.texto,
+          _estiloVersoFicha(linha, referencia),
+        );
+        // Verso abrangido pelo BIS divide a coluna com o
+        // traço lateral: a fonte diminui, o verso não quebra.
+        final reserva = bis.any((x) => x.cobre(c, b, i))
+            ? larguraBisFichaDigital * escala
+            : 0.0;
+        if (larguraVerso + rotulo > 0) {
+          tetoLargura = math.min(
+            tetoLargura,
+            (larguraColuna - reserva) * referencia / (larguraVerso + rotulo),
+          );
+        }
+      }
+    }
+  }
+  double alturaColuna(List<BlocoDigital> coluna, double fonte) {
+    var total = 0.0;
+    for (var b = 0; b < coluna.length; b++) {
+      if (b > 0) total += fonte * 0.8;
+      for (final linha in coluna[b].linhas) {
+        total +=
+            (linha.acordes.isEmpty ? fonte * 0.22 : fonte * 0.92) +
+            fonte * 1.12 +
+            fonte * 0.34;
+      }
+    }
+    return total;
+  }
+
+  var fonte = math.min(
+    fonteMaximaVersoFichaDigital * escala,
+    tetoLargura * 0.995,
+  );
+  // Teto pela altura, por busca binária.
+  var baixa = 0.0;
+  var alta = fonte;
+  for (var i = 0; i < 24; i++) {
+    final meio = (baixa + alta) / 2;
+    final cabe = colunas.every(
+      (coluna) => alturaColuna(coluna, meio) <= alturaUtil * 0.98,
+    );
+    if (cabe) {
+      baixa = meio;
+    } else {
+      alta = meio;
+    }
+  }
+  fonte = baixa;
+  return fonte;
+}
+
 /// A ficha digital desenhada em código, como uma ficha nova:
 /// papel claro, título vermelho centrado, referência, página no
 /// canto, colunas com versos, indicações e notas vermelhas acima
@@ -1172,77 +1536,149 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
         final alturaMax = limites.maxHeight.isFinite
             ? limites.maxHeight
             : 980.0;
-        final larguraFolha = math.min(larguraMax, alturaMax * 1.02);
+        // Formato único para todas as fichas (regra de Cainã,
+        // 2026-12-22 20:07): mesma folha quase quadrada da
+        // ficha física, sem mudar por ficha. Uma coluna vira
+        // duas dentro da mesma folha.
+        const proporcao = proporcaoFolhaFichaDigital;
+        final larguraFolha = math.min(larguraMax, alturaMax * proporcao);
         return Center(
           child: SizedBox(
             width: larguraFolha,
-            height: larguraFolha / 1.02,
+            height: larguraFolha / proporcao,
             child: AspectRatio(
-              aspectRatio: 1.02,
+              aspectRatio: proporcao,
               child: LayoutBuilder(
                 builder: (context, limites) {
                   final largura = limites.maxWidth;
                   final escala = largura / 1000;
-                  final colunas = ficha.colunas.isEmpty
-                      ? const [<BlocoDigital>[]]
-                      : ficha.colunas;
-                  // Fonte do verso medida de verdade: maior tamanho em
-                  // que a coluna mais alta cabe na folha, contando a
-                  // quebra de linha de cada verso na largura real.
-                  final larguraColuna =
-                      (largura -
-                          92 * escala -
-                          54 * escala * (colunas.length - 1)) /
-                      colunas.length;
-                  final alturaUtil = largura / 1.02 - 220 * escala;
-                  double alturaColuna(List<BlocoDigital> coluna, double fonte) {
-                    var total = 0.0;
-                    for (var b = 0; b < coluna.length; b++) {
-                      if (b > 0) total += fonte * 0.85;
-                      for (final linha in coluna[b].linhas) {
-                        final medidor =
-                            TextPainter(
-                              text: TextSpan(
-                                text: linha.texto,
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: fonte,
-                                  height: 1.12,
-                                  fontWeight: linha.destaque
-                                      ? FontWeight.w800
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                              textDirection: TextDirection.ltr,
-                              textScaler: TextScaler.noScaling,
-                            )..layout(
-                              maxWidth: math.max(
-                                20,
-                                larguraColuna - fonte * 1.55,
-                              ),
-                            );
-                        total +=
-                            fonte * 0.92 + medidor.size.height + fonte * 0.34;
-                      }
-                    }
-                    return total;
+                  var colunas = colunasExibicaoFichaDigital(ficha);
+
+                  // Cabeçalho medido, na proporção da ficha
+                  // física: título pode quebrar em duas linhas
+                  // e a referência nem sempre existe.
+                  double alturaTexto(
+                    String texto,
+                    TextStyle estilo,
+                    double larguraMaxima,
+                  ) {
+                    final medidor = TextPainter(
+                      text: TextSpan(text: texto, style: estilo),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                      textScaler: TextScaler.noScaling,
+                    )..layout(maxWidth: larguraMaxima);
+                    return medidor.size.height;
                   }
 
-                  var fonteMin = 11.0 * escala;
-                  var fonteMax = 31.0 * escala;
-                  for (var i = 0; i < 18; i++) {
-                    final meio = (fonteMin + fonteMax) / 2;
-                    final cabe = colunas.every(
-                      (coluna) =>
-                          alturaColuna(coluna, meio) <= alturaUtil * 0.90,
+                  final temLinhaTopo =
+                      ficha.bracadeira > 0 ||
+                      ficha.semitonsTransposicao != 0 ||
+                      ficha.pagina != null ||
+                      ficha.etapa != null;
+                  final temRodape =
+                      ficha.notasRodape.isNotEmpty ||
+                      ficha.diagramas.isNotEmpty;
+                  final alturaRodape = temRodape ? 128 * escala : 0.0;
+                  // Título e referência numa linha só, como na
+                  // ficha impressa: quem diminui é a fonte.
+                  double fonteCabecalho(
+                    String texto,
+                    double teto,
+                    TextStyle Function(double) estilo,
+                    double larguraMaxima,
+                  ) {
+                    final larguraTexto = _larguraTextoFicha(texto, estilo(100));
+                    if (larguraTexto <= 0) return teto;
+                    return math.min(teto, larguraMaxima * 100 / larguraTexto);
+                  }
+
+                  final fonteTitulo = fonteCabecalho(
+                    ficha.titulo,
+                    31 * escala,
+                    (f) => TextStyle(
+                      fontFamily: 'ShemaSerif',
+                      fontSize: f,
+                      height: 1.05,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6 * escala * f / (31 * escala),
+                    ),
+                    largura - 92 * escala - 40 * escala,
+                  );
+                  final fonteReferencia = ficha.referencia == null
+                      ? 18 * escala
+                      : fonteCabecalho(
+                          ficha.referencia!,
+                          18 * escala,
+                          (f) => TextStyle(
+                            fontFamily: 'ShemaSerif',
+                            fontStyle: FontStyle.italic,
+                            fontSize: f,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          largura - 92 * escala,
+                        );
+                  final alturaCabecalho =
+                      34 * escala +
+                      (temLinhaTopo ? 40 * escala : 0) +
+                      alturaTexto(
+                        ficha.titulo,
+                        TextStyle(
+                          fontFamily: 'ShemaSerif',
+                          fontSize: fonteTitulo,
+                          height: 1.05,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6 * escala,
+                        ),
+                        largura - 92 * escala - 40 * escala,
+                      ) +
+                      (ficha.referencia == null
+                          ? 0
+                          : 4 * escala +
+                                alturaTexto(
+                                  ficha.referencia!,
+                                  TextStyle(
+                                    fontFamily: 'ShemaSerif',
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: fonteReferencia,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  largura - 92 * escala,
+                                )) +
+                      22 * escala +
+                      30 * escala;
+                  final alturaUtil =
+                      largura / proporcao - alturaCabecalho - alturaRodape;
+                  // Fonte no padrão da ficha escaneada, verso
+                  // inteiro numa linha só (ver
+                  // fonteVersoFichaDigital). Colunas como na
+                  // original; duas colunas só se a coluna única
+                  // não couber legível — aí redistribui blocos
+                  // inteiros dentro da mesma folha.
+                  var fonte = fonteVersoFichaDigital(
+                    colunas: colunas,
+                    larguraFolha: largura,
+                    alturaUtil: alturaUtil,
+                    escala: escala,
+                    bis: ficha.bis,
+                  );
+                  var bisNaTela = ficha.bis;
+                  if (colunas.length == 1 && fonte < 14 * escala) {
+                    final duas = colunasDuasFichaDigital(ficha);
+                    final fonteDuas = fonteVersoFichaDigital(
+                      colunas: duas,
+                      larguraFolha: largura,
+                      alturaUtil: alturaUtil,
+                      escala: escala,
                     );
-                    if (cabe) {
-                      fonteMin = meio;
-                    } else {
-                      fonteMax = meio;
+                    if (fonteDuas > fonte) {
+                      colunas = duas;
+                      fonte = fonteDuas;
+                      // Redistribuiu: índices do BIS são das
+                      // colunas originais, não desenha torto.
+                      bisNaTela = const [];
                     }
                   }
-                  final fonte = fonteMin;
                   return Container(
                     // Folha de papel flutuando: sem borda nenhuma,
                     // só a sombra macia descolando do fundo.
@@ -1264,6 +1700,7 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
                         ),
                       ],
                     ),
+                    clipBehavior: Clip.antiAlias,
                     padding: EdgeInsets.fromLTRB(
                       46 * escala,
                       34 * escala,
@@ -1272,67 +1709,104 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
                     ),
                     child: Column(
                       children: [
-                        Stack(
-                          children: [
-                            Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 60 * escala,
-                                ),
-                                child: Text(
-                                  ficha.titulo,
-                                  textAlign: TextAlign.center,
-                                  textScaler: TextScaler.noScaling,
-                                  style: TextStyle(
-                                    fontFamily: 'ShemaSerif',
-                                    fontSize: 43 * escala,
-                                    height: 1.05,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.6 * escala,
-                                    color: _vermelhoFicha,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (ficha.bracadeira > 0 ||
-                                ficha.semitonsTransposicao != 0)
-                              Positioned(
-                                left: 0,
-                                top: 0,
-                                child: Text(
-                                  [
-                                    if (ficha.bracadeira > 0)
-                                      'Braçadeira ${ficha.bracadeira}ª casa',
-                                    if (ficha.semitonsTransposicao != 0)
-                                      rotuloTransposicao(
-                                        ficha.semitonsTransposicao,
+                        // Linha do topo como na ficha física:
+                        // braçadeira pequena à esquerda, página
+                        // à direita, título livre no meio — a
+                        // braçadeira sobreposta ao título (antes)
+                        // escondia o começo dele.
+                        if (temLinhaTopo)
+                          SizedBox(
+                            height: 40 * escala,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Número da página como no livro:
+                                // par à esquerda, ímpar à direita.
+                                if (ficha.pagina != null &&
+                                    (int.tryParse(ficha.pagina!) ?? 1).isEven)
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      right: 16 * escala,
+                                    ),
+                                    child: Text(
+                                      ficha.pagina!,
+                                      textScaler: TextScaler.noScaling,
+                                      style: TextStyle(
+                                        fontFamily: 'Roboto',
+                                        fontSize: 27 * escala,
+                                        height: 1.1,
+                                        fontWeight: FontWeight.w600,
+                                        color: _tintaFicha,
                                       ),
-                                  ].join('\n'),
-                                  textScaler: TextScaler.noScaling,
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 21 * escala,
-                                    height: 1.15,
-                                    fontWeight: FontWeight.w800,
-                                    color: _vermelhoFicha,
+                                    ),
                                   ),
+                                Expanded(
+                                  child: ficha.etapa != null
+                                      ? Text(
+                                          ficha.etapa!,
+                                          textAlign: TextAlign.center,
+                                          textScaler: TextScaler.noScaling,
+                                          style: TextStyle(
+                                            fontFamily: 'Roboto',
+                                            fontSize: 29 * escala,
+                                            height: 1.1,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 0.4 * escala,
+                                            color: _tintaFicha,
+                                          ),
+                                        )
+                                      : Text(
+                                          [
+                                            if (ficha.bracadeira > 0)
+                                              'Braçadeira ${ficha.bracadeira}º Traste',
+                                            if (ficha.semitonsTransposicao != 0)
+                                              rotuloTransposicao(
+                                                ficha.semitonsTransposicao,
+                                              ),
+                                          ].join(' · '),
+                                          textScaler: TextScaler.noScaling,
+                                          style: TextStyle(
+                                            fontFamily: 'Roboto',
+                                            fontSize: 15 * escala,
+                                            height: 1.15,
+                                            fontWeight: FontWeight.w800,
+                                            color: _vermelhoFicha,
+                                          ),
+                                        ),
                                 ),
-                              ),
-                            if (ficha.pagina != null)
-                              Positioned(
-                                right: 0,
-                                top: 0,
-                                child: Text(
-                                  ficha.pagina!,
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 34 * escala,
-                                    fontWeight: FontWeight.w600,
-                                    color: _tintaFicha,
+                                if (ficha.pagina != null &&
+                                    (int.tryParse(ficha.pagina!) ?? 1).isOdd)
+                                  Text(
+                                    ficha.pagina!,
+                                    textScaler: TextScaler.noScaling,
+                                    style: TextStyle(
+                                      fontFamily: 'Roboto',
+                                      fontSize: 27 * escala,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.w600,
+                                      color: _tintaFicha,
+                                    ),
                                   ),
-                                ),
-                              ),
-                          ],
+                              ],
+                            ),
+                          ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 20 * escala,
+                          ),
+                          child: Text(
+                            ficha.titulo,
+                            textAlign: TextAlign.center,
+                            textScaler: TextScaler.noScaling,
+                            style: TextStyle(
+                              fontFamily: 'ShemaSerif',
+                              fontSize: fonteTitulo,
+                              height: 1.05,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6 * escala,
+                              color: _vermelhoFicha,
+                            ),
+                          ),
                         ),
                         if (ficha.referencia != null)
                           Padding(
@@ -1344,30 +1818,43 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
                               style: TextStyle(
                                 fontFamily: 'ShemaSerif',
                                 fontStyle: FontStyle.italic,
-                                fontSize: 25 * escala,
+                                fontSize: fonteReferencia,
                                 fontWeight: FontWeight.w700,
                                 color: _tintaFicha,
                               ),
                             ),
                           ),
-                        SizedBox(height: 26 * escala),
+                        SizedBox(height: 22 * escala),
                         Expanded(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (var c = 0; c < colunas.length; c++) ...[
-                                if (c > 0) SizedBox(width: 54 * escala),
-                                Expanded(
-                                  child: _ColunaFicha(
-                                    blocos: colunas[c],
-                                    fonte: fonte,
-                                    escala: escala,
+                          // Nunca vaza do papel: se o conteúdo passar
+                          // da folha, rola por dentro dela.
+                          child: SingleChildScrollView(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (var c = 0; c < colunas.length; c++) ...[
+                                  if (c > 0) SizedBox(width: 54 * escala),
+                                  Expanded(
+                                    child: _ColunaFicha(
+                                      blocos: colunas[c],
+                                      fonte: fonte,
+                                      escala: escala,
+                                      bis: [
+                                        for (final b in bisNaTela)
+                                          if (b.coluna == c) b,
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
+                        if (temRodape)
+                          SizedBox(
+                            height: alturaRodape,
+                            child: _RodapeFicha(ficha: ficha, escala: escala),
+                          ),
                       ],
                     ),
                   );
@@ -1400,31 +1887,284 @@ class _ColunaFicha extends StatelessWidget {
     required this.blocos,
     required this.fonte,
     required this.escala,
+    this.bis = const [],
   });
 
   final List<BlocoDigital> blocos;
   final double fonte;
   final double escala;
 
+  /// BIS laterais desta coluna (índices dos blocos originais).
+  final List<BisDigital> bis;
+
   @override
   Widget build(BuildContext context) {
+    // Versos na ordem, agrupando os abrangidos por cada BIS:
+    // o traço vertical fica à direita do trecho, com o rótulo
+    // ao lado, como impresso na ficha.
+    final widgets = <Widget>[];
+    var b = 0;
+    var i = 0;
+    Widget verso(int bloco, int linha) => _VersoFicha(
+      linha: blocos[bloco].linhas[linha],
+      indicacao: linha == 0 ? blocos[bloco].indicacao : null,
+      recuo: blocos[bloco].indicacao != null,
+      fonte: fonte,
+      escala: escala,
+      larguraRotulo: larguraRotuloFichaDigital([blocos[bloco]], fonte),
+    );
+    while (b < blocos.length) {
+      if (i >= blocos[b].linhas.length) {
+        b++;
+        i = 0;
+        continue;
+      }
+      if (b > 0 && i == 0) widgets.add(SizedBox(height: fonte * 0.8));
+      final trecho = bis.where((x) => x.cobre(x.coluna, b, i)).firstOrNull;
+      if (trecho == null) {
+        widgets.add(verso(b, i));
+        i++;
+        continue;
+      }
+      final versosTrecho = <Widget>[];
+      var larguraTrecho = 0.0;
+      while (b < blocos.length &&
+          i < blocos[b].linhas.length &&
+          trecho.cobre(trecho.coluna, b, i)) {
+        if (i == 0 && b > trecho.blocoInicio) {
+          versosTrecho.add(SizedBox(height: fonte * 0.8));
+        }
+        versosTrecho.add(verso(b, i));
+        larguraTrecho = math.max(
+          larguraTrecho,
+          larguraRotuloFichaDigital([blocos[b]], fonte) +
+              _larguraTextoFicha(
+                blocos[b].linhas[i].texto,
+                _estiloVersoFicha(blocos[b].linhas[i], fonte),
+              ),
+        );
+        i++;
+        if (i >= blocos[b].linhas.length && b < trecho.blocoFim) {
+          b++;
+          i = 0;
+        }
+      }
+      widgets.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Traço logo depois dos versos abrangidos, como
+              // impresso — em coluna única ele não vai para a
+              // borda direita da folha.
+              Flexible(
+                child: SizedBox(
+                  width: larguraTrecho + 10 * escala,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: versosTrecho,
+                  ),
+                ),
+              ),
+              SizedBox(width: 14 * escala),
+              Container(width: 2.2 * escala + 0.6, color: _tintaFicha),
+              SizedBox(
+                width: larguraBisFichaDigital * escala - 16 * escala,
+                child: Center(
+                  child: Text(
+                    trecho.rotulo,
+                    softWrap: false,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      letterSpacing: 0,
+                      fontSize: fonte * 0.92,
+                      fontWeight: FontWeight.w700,
+                      color: _tintaFicha,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      children: widgets,
+    );
+  }
+}
+
+/// Pé da folha como impresso: nota de rodapé à esquerda (com o
+/// fio acima) e diagramas de acorde à direita ou no centro.
+class _RodapeFicha extends StatelessWidget {
+  const _RodapeFicha({required this.ficha, required this.escala});
+
+  final FichaDigital ficha;
+  final double escala;
+
+  @override
+  Widget build(BuildContext context) {
+    final diagramas = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (var b = 0; b < blocos.length; b++) ...[
-          if (b > 0) SizedBox(height: fonte * 0.85),
-          for (var i = 0; i < blocos[b].linhas.length; i++)
-            _VersoFicha(
-              linha: blocos[b].linhas[i],
-              indicacao: i == 0 ? blocos[b].indicacao : null,
-              recuo: blocos[b].indicacao != null,
-              fonte: fonte,
-              escala: escala,
-            ),
+        for (var d = 0; d < ficha.diagramas.length; d++) ...[
+          if (d > 0) SizedBox(width: 34 * escala),
+          _DiagramaAcorde(diagrama: ficha.diagramas[d], escala: escala),
         ],
       ],
     );
+    return Stack(
+      children: [
+        if (ficha.notasRodape.isNotEmpty)
+          Positioned(
+            left: 0,
+            bottom: 6 * escala,
+            width: 430 * escala,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 300 * escala,
+                  height: 1.4 * escala + 0.4,
+                  color: _tintaFicha,
+                ),
+                SizedBox(height: 10 * escala),
+                for (final nota in ficha.notasRodape)
+                  Text(
+                    nota,
+                    softWrap: false,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontFamily: 'Roboto',
+                      letterSpacing: 0,
+                      fontSize: 16.5 * escala,
+                      fontWeight: FontWeight.w600,
+                      color: _tintaFicha,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (ficha.diagramas.isNotEmpty)
+          Align(
+            alignment: ficha.posicaoDiagramas == 'centro'
+                ? const Alignment(0.35, 1)
+                : Alignment.bottomRight,
+            child: diagramas,
+          ),
+      ],
+    );
   }
+}
+
+/// Diagrama de acorde desenhado: nome vermelho acima, grade
+/// deitada com pestana grossa à esquerda, 6 cordas na
+/// horizontal (aguda em cima) e 5 casas, pontos nos dedos e
+/// X nas cordas silenciadas marcadas — como na ficha.
+class _DiagramaAcorde extends StatelessWidget {
+  const _DiagramaAcorde({required this.diagrama, required this.escala});
+
+  final DiagramaAcordeDigital diagrama;
+  final double escala;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          diagrama.nome,
+          softWrap: false,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            letterSpacing: 0,
+            fontSize: 17 * escala,
+            fontWeight: FontWeight.w800,
+            color: _vermelhoFicha,
+          ),
+        ),
+        SizedBox(height: 5 * escala),
+        CustomPaint(
+          size: Size(124 * escala, 82 * escala),
+          painter: _DiagramaPainter(diagrama.cordas, escala),
+        ),
+      ],
+    );
+  }
+}
+
+class _DiagramaPainter extends CustomPainter {
+  const _DiagramaPainter(this.cordas, this.escala);
+
+  final List<int?> cordas;
+  final double escala;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tinta = Paint()
+      ..color = _tintaFicha
+      ..strokeWidth = math.max(0.7, 1.1 * escala);
+    final esquerda = 16 * escala; // espaço do X
+    final larguraGrade = size.width - esquerda;
+    final casa = larguraGrade / 5;
+    final margemY = 7 * escala;
+    final corda = (size.height - 2 * margemY) / 5;
+    // Cordas (horizontais) e casas (verticais).
+    for (var i = 0; i < 6; i++) {
+      final y = margemY + i * corda;
+      canvas.drawLine(Offset(esquerda, y), Offset(size.width, y), tinta);
+    }
+    for (var i = 1; i <= 5; i++) {
+      final x = esquerda + i * casa;
+      canvas.drawLine(
+        Offset(x, margemY),
+        Offset(x, size.height - margemY),
+        tinta,
+      );
+    }
+    // Pestana grossa à esquerda, como impresso.
+    canvas.drawRect(
+      Rect.fromLTWH(
+        esquerda - 3 * escala,
+        margemY - 2 * escala,
+        7 * escala,
+        size.height - 2 * margemY + 4 * escala,
+      ),
+      Paint()..color = _tintaFicha,
+    );
+    for (var i = 0; i < cordas.length && i < 6; i++) {
+      final valor = cordas[i];
+      final y = margemY + i * corda;
+      if (valor == null || valor == 0) continue;
+      if (valor < 0) {
+        // X de corda silenciada, à esquerda da pestana.
+        final r = 5.5 * escala;
+        final centro = Offset(6 * escala, y);
+        canvas.drawLine(
+          centro + Offset(-r, -r),
+          centro + Offset(r, r),
+          tinta..strokeWidth = math.max(1, 1.8 * escala),
+        );
+        canvas.drawLine(centro + Offset(-r, r), centro + Offset(r, -r), tinta);
+      } else {
+        canvas.drawCircle(
+          Offset(esquerda + (valor - 0.5) * casa, y),
+          6.2 * escala,
+          Paint()..color = _tintaFicha,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DiagramaPainter old) =>
+      old.cordas != cordas || old.escala != escala;
 }
 
 class _VersoFicha extends StatelessWidget {
@@ -1434,6 +2174,7 @@ class _VersoFicha extends StatelessWidget {
     required this.recuo,
     required this.fonte,
     required this.escala,
+    required this.larguraRotulo,
   });
 
   final LinhaDigital linha;
@@ -1441,17 +2182,18 @@ class _VersoFicha extends StatelessWidget {
   final bool recuo;
   final double fonte;
   final double escala;
+  final double larguraRotulo;
 
   @override
   Widget build(BuildContext context) {
-    final larguraIndicacao = fonte * 1.55;
+    final larguraIndicacao = larguraRotulo;
     return Padding(
       padding: EdgeInsets.only(bottom: fonte * 0.34),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: fonte * 0.92,
+            height: linha.acordes.isEmpty ? fonte * 0.22 : fonte * 0.92,
             child: LayoutBuilder(
               builder: (context, limites) {
                 final larguraUtil = limites.maxWidth - larguraIndicacao;
@@ -1470,7 +2212,7 @@ class _VersoFicha extends StatelessWidget {
                     ),
                   ),
                   textDirection: TextDirection.ltr,
-                )..layout(maxWidth: larguraUtil);
+                )..layout();
                 final larguraVerso = math.min(larguraUtil, medidor.size.width);
                 // Notas perto uma da outra não se sobrepõem:
                 // mede cada uma, empurra para a direita o
@@ -1562,6 +2304,7 @@ class _VersoFicha extends StatelessWidget {
                     ? null
                     : Text(
                         indicacao!,
+                        softWrap: false,
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
                           fontFamily: 'Roboto',
@@ -1576,6 +2319,12 @@ class _VersoFicha extends StatelessWidget {
               Expanded(
                 child: Text(
                   linha.texto,
+                  // Verso nunca quebra de linha (regra de
+                  // Cainã, 2026-12-22 20:14): uma linha só,
+                  // como na ficha original; a fonte já foi
+                  // dimensionada para o verso mais longo caber.
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
                   textScaler: TextScaler.noScaling,
                   style: TextStyle(
                     fontFamily: 'Roboto',

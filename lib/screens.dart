@@ -36,6 +36,7 @@ import 'preparacao_data.dart';
 import 'screens_preparacao_data.dart';
 import 'room.dart';
 import 'santos_base.dart';
+import 'santos_completos.dart';
 import 'roteiro_arte.dart';
 import 'sound.dart';
 import 'store.dart';
@@ -51,6 +52,7 @@ part 'screens_liturgia.dart';
 part 'screens_oracoes.dart';
 part 'screens_sala.dart';
 part 'screens_progressao.dart';
+part 'screens_santo_perfil.dart';
 
 class AreaInfo {
   const AreaInfo({
@@ -1136,7 +1138,26 @@ class ConfiguracoesScreen extends StatelessWidget {
                     cor: ShemaColors.ceu,
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const NotificacoesScreen(),
+                        builder: (contexto) => NotificacoesScreen(
+                          aoAbrirOracao: (id) => Navigator.of(contexto).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => OracaoScreen(
+                                store: store,
+                                oracao: oracaoPorId(id),
+                              ),
+                            ),
+                          ),
+                          aoAbrirLiturgia: () => Navigator.of(contexto).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => LiturgiaScreen(store: store),
+                            ),
+                          ),
+                          aoAbrirTerco: () => Navigator.of(contexto).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TercoInicioScreen(store: store),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1688,144 +1709,6 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                 },
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// História do santo em páginas simples, sem rolagem: fatos verificáveis
-/// da base, frase, padroeiro e o que não se sabe com certeza.
-class HistoriaSantoScreen extends StatefulWidget {
-  const HistoriaSantoScreen({super.key, required this.decoracao});
-  final DecoracaoTempo decoracao;
-
-  @override
-  State<HistoriaSantoScreen> createState() => _HistoriaSantoScreenState();
-}
-
-class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
-  int _pagina = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = widget.decoracao;
-    final info =
-        santoInfoPorNome(d.liturgia.santo) ?? santoInfoPorData(d.liturgia.data);
-    final paginas = <(String, List<String>)>[];
-    if (info == null) {
-      paginas.add((
-        'O que se sabe',
-        [
-          'Hoje a Igreja celebra ${d.liturgia.santo}.',
-          'A história completa ainda não entrou na base do Dabar.',
-        ],
-      ));
-    } else {
-      for (var i = 0; i < info.fatos.length; i += 2) {
-        paginas.add((
-          i == 0 ? 'Quem foi' : 'História',
-          info.fatos.skip(i).take(2).toList(),
-        ));
-      }
-      final extras = <String>[
-        if (info.frase.isNotEmpty) info.frase,
-        if (info.padroeiro.isNotEmpty) 'Padroeiro: ${info.padroeiro}',
-        if (info.incerteza.isNotEmpty) info.incerteza,
-      ];
-      if (extras.isNotEmpty) paginas.add(('Para guardar', extras));
-    }
-    final pagina = _pagina.clamp(0, paginas.length - 1);
-    final (tituloPagina, textos) = paginas[pagina];
-    final baixa = MediaQuery.sizeOf(context).height < 520;
-    return TemaLiturgicoScope(
-      paleta: d.paleta,
-      child: Scaffold(
-        body: IlustracaoTelaInteira(
-          caminho: d.imagem,
-          simbolo: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(22, 8, 22, baixa ? 12 : 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    _voltarVidro(context, d.paleta.acentoClaro),
-                    Expanded(
-                      child: Text(
-                        d.liturgia.santo,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: estiloTitulo(24, cor: d.paleta.acentoClaro),
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  tituloPagina,
-                  textAlign: TextAlign.center,
-                  style: estiloTitulo(
-                    baixa ? 23 : 30,
-                    cor: d.paleta.acentoClaro,
-                  ),
-                ),
-                SizedBox(height: baixa ? 8 : 16),
-                ShemaCard(
-                  padding: EdgeInsets.all(baixa ? 12 : 18),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final texto in textos)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: baixa ? 6 : 12),
-                          child: Text(
-                            texto,
-                            textAlign: TextAlign.justify,
-                            style: TextStyle(
-                              fontSize: baixa ? 15 : 18,
-                              height: baixa ? 1.3 : 1.45,
-                              fontWeight: FontWeight.w600,
-                              color: ShemaColors.marfim,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: 'Anterior',
-                        altura: 54,
-                        cor: ShemaColors.azul,
-                        onPressed: pagina == 0
-                            ? null
-                            : () => setState(() => _pagina = pagina - 1),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('${pagina + 1} de ${paginas.length}'),
-                    ),
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: 'Próxima',
-                        altura: 54,
-                        cor: d.paleta.acento,
-                        onPressed: pagina >= paginas.length - 1
-                            ? null
-                            : () => setState(() => _pagina = pagina + 1),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ),
       ),

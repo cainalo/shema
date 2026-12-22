@@ -12,12 +12,36 @@ class SantoInfo {
     this.padroeiro = '',
     this.incerteza = '',
     this.fonte = '',
+    this.tipo = '',
+    this.historia = const [],
+    this.oracao = '',
+    this.atributos = '',
+    this.imagem = '',
+    this.imagemCredito = '',
   });
   final String nome; // exato como no calendário do app/CNBB
   final String data; // 'mes-dia' ou 'movel'
   final String grau;
   final List<String> fatos; // 3-4, pt-BR, curtos
   final String frase, padroeiro, incerteza, fonte;
+
+  /// Martirológio: mártir, confessor, virgem, doutor, abade etc.
+  final String tipo;
+
+  /// História completa em parágrafos próprios (quando já escrita);
+  /// vazia = a página mostra os fatos enquanto a leva não chega.
+  final List<String> historia;
+
+  /// Oração tradicional segura (texto antigo/domínio público).
+  final String oracao;
+
+  /// Atributos iconográficos verificados (ex.: lírio, livro, palma).
+  final String atributos;
+
+  /// Pintura clássica real verificada em assets/santos_b64/ (sem marca
+  /// d'água, domínio público); crédito em [imagemCredito]/Créditos.
+  final String imagem;
+  final String imagemCredito;
 }
 
 const _cnbb =
@@ -868,7 +892,232 @@ const santosBase = <SantoInfo>[
     'Fora chanceler do rei Henrique II antes de se tornar arcebispo.',
     'Seu túmulo virou um dos maiores centros de peregrinação da Inglaterra medieval.',
   ]),
+  // Leva martirológio 2026-12-22: próximos dias e dias vazios
+  // (dezembro a fevereiro), fatos próprios a partir de fontes
+  // confiáveis (calendário CNBB, Vatican News, Martirológio Romano
+  // como referência de data/nome — texto não copiado).
+  SantoInfo('São João Câncio', '12-23', 'Memória facultativa', [
+    'Padre e professor polonês (1390-1473), da Universidade de Cracóvia.',
+    'Conhecido pela caridade com os pobres e pela vida austera.',
+    'Padroeiro da Polônia e dos estudantes.',
+  ], tipo: 'Confessor', padroeiro: 'Polônia; estudantes.'),
+  SantoInfo('Natal do Senhor', '12-25', 'Solenidade', [
+    'Nascimento de Jesus em Belém, anunciado aos pastores (Lc 2,1-20).',
+    'O Verbo se fez carne e habitou entre nós (Jo 1,14).',
+    'Solenidade central do tempo do Natal, com oitava até 1º de janeiro.',
+  ], frase: '«Hoje vos nasceu um Salvador, que é Cristo Senhor» (Lc 2,11).'),
+  SantoInfo('Sagrada Família de Jesus, Maria e José', 'movel', 'Festa', [
+    'Jesus, Maria e José em Nazaré: vida escondida de trabalho, oração e obediência (Lc 2,39-52).',
+    'Celebrada no domingo dentro da oitava do Natal.',
+    'Modelo das famílias cristãs.',
+  ]),
+  SantoInfo('São Félix I', '12-30', 'Martirológio', [
+    'Papa de 269 a 274, no tempo das perseguições romanas.',
+    'Defendeu a unidade de Cristo contra heresias da época.',
+    'A tradição o venera como mártir.',
+  ], tipo: 'Papa e mártir', incerteza: 'Detalhes do martírio são tradição.'),
+  SantoInfo('São Basílio Magno e São Gregório Nazianzeno', '1-2', 'Memória', [
+    'Bispos e doutores do século IV, amigos desde os estudos em Atenas.',
+    'Basílio organizou a vida monástica e a caridade em Cesareia; Gregório, grande pregador da Trindade.',
+    'Juntos defenderam a fé de Niceia contra o arianismo.',
+  ], tipo: 'Bispos e doutores'),
+  SantoInfo('Santíssimo Nome de Jesus', '1-3', 'Memória facultativa', [
+    'Venera o nome de Jesus, dado pelo anjo antes da concepção (Lc 1,31).',
+    'São Bernardino de Sena difundiu a devoção no século XV.',
+    '«Não há debaixo do céu outro nome dado aos homens pelo qual devamos ser salvos» (At 4,12).',
+  ]),
+  SantoInfo('Santa Ângela de Foligno', '1-4', 'Martirológio', [
+    'Mística franciscana italiana (1248-1309), viúva convertida.',
+    'Suas visões e ensinamentos foram ditados a um frade confessor.',
+    'Chamada «mestra dos teólogos» pela profundidade espiritual.',
+  ], tipo: 'Viúva e mística'),
+  SantoInfo('São João Nepomuceno Neumann', '1-5', 'Martirológio', [
+    'Redentorista boêmio (1811-1860), bispo da Filadélfia, nos Estados Unidos.',
+    'Organizou escolas paroquiais para imigrantes pobres.',
+    'Primeiro bispo canonizado nos Estados Unidos (1977).',
+  ], tipo: 'Bispo'),
+  SantoInfo('Epifania do Senhor', '1-6', 'Solenidade', [
+    'Manifestação de Jesus às nações, representada pelos magos do Oriente (Mt 2,1-12).',
+    'No Brasil é celebrada no domingo entre 2 e 8 de janeiro.',
+    'Os dons — ouro, incenso e mirra — reconhecem Cristo rei, Deus e homem sofredor.',
+  ], frase: '«Vimos a sua estrela no Oriente e viemos adorá-lo» (Mt 2,2).'),
+  SantoInfo('São Raimundo de Penafort', '1-7', 'Memória facultativa', [
+    'Dominicano catalão (c. 1175-1275), grande canonista.',
+    'Organizou as Decretais a pedido do papa Gregório IX.',
+    'Ajudou a fundar a ordem dos mercedários para resgatar cativos.',
+  ], tipo: 'Confessor', padroeiro: 'Canonistas.'),
+  SantoInfo('São Severino', '1-8', 'Martirológio', [
+    'Monge e apóstolo da Nórica, região do Danúbio, no século V.',
+    'Protegeu cidades e pobres na queda do Império Romano do Ocidente.',
+    'Morreu em 482; sua vida foi escrita por um discípulo.',
+  ], tipo: 'Abade'),
+  SantoInfo('Santo Adriano de Cantuária', '1-9', 'Martirológio', [
+    'Monge africano (c. 635-710), abade em Cantuária, na Inglaterra.',
+    'Com o arcebispo Teodoro, renovou o ensino e a Igreja inglesa.',
+    'Formou gerações de monges e bispos.',
+  ], tipo: 'Abade'),
+  SantoInfo('São Gregório de Nissa', '1-10', 'Martirológio', [
+    'Bispo e teólogo do século IV, irmão de São Basílio Magno.',
+    'Um dos grandes defensores da divindade do Espírito Santo.',
+    'Escreveu sobre a vida espiritual como subida contínua para Deus.',
+  ], tipo: 'Bispo e doutor'),
+  SantoInfo('São Higino', '1-11', 'Martirológio', [
+    'Papa por volta de 136 a 140, grego de nascimento.',
+    'Combateu os primeiros mestres gnósticos em Roma.',
+    'A tradição o conta entre os mártires.',
+  ], tipo: 'Papa', incerteza: 'Pouco se sabe com segurança de seu pontificado.'),
+  SantoInfo('São Bento Biscop', '1-12', 'Martirológio', [
+    'Nobre inglês (c. 628-690) que se fez monge e peregrinou a Roma.',
+    'Fundou os mosteiros de Wearmouth e Jarrow, centros de cultura.',
+    'Trouxe livros, cantores e artesãos romanos para a Inglaterra.',
+  ], tipo: 'Abade'),
+  SantoInfo('Santo Hilário de Poitiers', '1-13', 'Memória facultativa', [
+    'Bispo de Poitiers (c. 315-367), exilado por defender a fé de Niceia.',
+    'Escreveu o grande tratado «Sobre a Trindade».',
+    'Doutor da Igreja, chamado «Atanásio do Ocidente».',
+  ], tipo: 'Bispo e doutor'),
+  SantoInfo('São Félix de Nola', '1-14', 'Martirológio', [
+    'Padre de Nola, na Itália, perseguido no século III.',
+    'Sobreviveu às torturas e viveu pobre, cultivando um pequeno campo.',
+    'Seu túmulo virou centro de peregrinação antigo.',
+  ], tipo: 'Confessor'),
+  SantoInfo('São Paulo, eremita', '1-15', 'Martirológio', [
+    'Egípcio que fugiu da perseguição de Décio para o deserto, no século III.',
+    'A tradição o apresenta como o primeiro eremita cristão.',
+    'Santo Antão o visitou já muito idoso, segundo a vida escrita por São Jerônimo.',
+  ], tipo: 'Eremita', incerteza: 'A vida narrada por Jerônimo mistura história e edificação.'),
+  SantoInfo('São Marcelo I', '1-16', 'Martirológio', [
+    'Papa de 308 a 309, depois da grande perseguição de Diocleciano.',
+    'Reorganizou a Igreja de Roma e a reconciliação dos que tinham caído.',
+    'Exilado pelo imperador, morreu longe de Roma.',
+  ], tipo: 'Papa'),
+  SantoInfo('Santa Margarida da Hungria', '1-18', 'Martirológio', [
+    'Princesa húngara (1242-1270), dominicana desde criança.',
+    'Recusou casamentos reais para viver pobre e servir os doentes.',
+    'Filha do rei Bela IV, oferecida a Deus pela libertação do país dos tártaros.',
+  ], tipo: 'Virgem'),
+  SantoInfo('São Canuto', '1-19', 'Martirológio', [
+    'Rei da Dinamarca (c. 1043-1086), defensor da Igreja e dos pobres.',
+    'Morto por revoltosos dentro de uma igreja, em Odense.',
+    'Primeiro santo dinamarquês canonizado.',
+  ], tipo: 'Rei e mártir'),
+  SantoInfo('São Fabiano', '1-20', 'Memória facultativa', [
+    'Papa de 236 a 250, eleito segundo a tradição quando uma pomba pousou sobre ele.',
+    'Organizou a Igreja de Roma em distritos de caridade.',
+    'Morreu mártir na perseguição de Décio.',
+  ], tipo: 'Papa e mártir'),
+  SantoInfo('São Vicente', '1-22', 'Memória facultativa', [
+    'Diácono de Saragoça, martirizado em Valência em 304.',
+    'Suportou torturas sem renegar a fé, segundo as atas antigas.',
+    'Um dos mártires mais venerados da Hispânia.',
+  ], tipo: 'Diácono e mártir', padroeiro: 'Lisboa (tradição).'),
+  SantoInfo('Santo Ildefonso', '1-23', 'Martirológio', [
+    'Arcebispo de Toledo (c. 607-667), discípulo de Santo Isidoro.',
+    'Grande defensor da virgindade perpétua de Maria.',
+    'A tradição conta que Maria lhe entregou uma casula em visão.',
+  ], tipo: 'Bispo'),
+  SantoInfo('Santa Ângela Mérici', '1-27', 'Memória facultativa', [
+    'Italiana (1474-1540), fundadora das Ursulinas, primeira ordem feminina de ensino.',
+    'Dedicou-se à educação cristã das meninas pobres de Bréscia.',
+    'Sua companhia nasceu em 1535, sem clausura no início.',
+  ], tipo: 'Virgem e fundadora', padroeiro: 'Educadoras.'),
+  SantoInfo('São Valério', '1-29', 'Martirológio', [
+    'Segundo bispo de Tréveris, na Alemanha, no século III.',
+    'Discípulo, segundo a tradição, de São Pedro.',
+    'Evangelizou a região do Mosela.',
+  ], tipo: 'Bispo', incerteza: 'Datas e detalhes são tradição tardia.'),
+  SantoInfo('Santa Martina', '1-30', 'Martirológio', [
+    'Jovem romana martirizada no século III, segundo a tradição.',
+    'Recusou sacrificar aos ídolos diante do imperador.',
+    'Padroeira de Roma.',
+  ], tipo: 'Virgem e mártir', incerteza: 'Atas tardias; culto antigo em Roma.'),
+  SantoInfo('Santa Brígida da Irlanda', '2-1', 'Martirológio', [
+    'Abadessa irlandesa (c. 451-525), fundadora do mosteiro de Kildare.',
+    'Com São Patrício e São Columba, é padroeira da Irlanda.',
+    'Famosa pela caridade com os pobres e os viajantes.',
+  ], tipo: 'Abadessa', padroeiro: 'Irlanda.'),
+  SantoInfo('São Brás', '2-3', 'Memória facultativa', [
+    'Bispo de Sebaste, na Armênia, mártir no século IV.',
+    'A tradição conta que curou uma criança engasgada com uma espinha.',
+    'No seu dia abençoam-se as gargantas com duas velas cruzadas.',
+  ], tipo: 'Bispo e mártir', padroeiro: 'Doenças da garganta.'),
+  SantoInfo('São João de Brito', '2-4', 'Martirológio', [
+    'Jesuíta português (1647-1693), missionário na Índia.',
+    'Adotou costumes locais para anunciar o Evangelho aos pobres.',
+    'Martirizado em Oriur, depois de longa prisão e torturas.',
+  ], tipo: 'Mártir'),
+  SantoInfo('São Paulo Miki e companheiros', '2-6', 'Memória', [
+    'Vinte e seis mártires crucificados em Nagasaki, Japão, em 1597.',
+    'Paulo Miki, jesuíta japonês, pregou da cruz aos que assistiam.',
+    'Entre eles havia franciscanos, jesuítas e leigos, inclusive crianças.',
+  ], tipo: 'Mártires'),
+  SantoInfo('São Ricardo', '2-7', 'Martirológio', [
+    'Rei inglês do século VIII, pai de santos missionários.',
+    'Morreu em peregrinação a Roma, em Lucca, na Itália.',
+    'Pai de São Vilibaldo, Santa Valburga e São Vunibaldo.',
+  ], tipo: 'Confessor', incerteza: 'Detalhes vêm de vidas posteriores dos filhos.'),
+  SantoInfo('São Miguel Febres Cordero', '2-9', 'Martirológio', [
+    'Irmão lassalista equatoriano (1854-1910), educador e escritor.',
+    'Nasceu com os pés deformados e dedicou-se aos livros e aos alunos.',
+    'Primeiro santo nascido no Equador.',
+  ], tipo: 'Confessor'),
+  SantoInfo('Santa Eulália', '2-12', 'Martirológio', [
+    'Jovem mártir de Barcelona, na perseguição de Diocleciano (c. 303).',
+    'A tradição a apresenta confessando Cristo diante do juiz.',
+    'Padroeira de Barcelona.',
+  ], tipo: 'Virgem e mártir', incerteza: 'Atas tardias e semelhança com Eulália de Mérida.'),
+  SantoInfo('Santa Catarina de Ricci', '2-13', 'Martirológio', [
+    'Dominicana florentina (1522-1590), mística e priora.',
+    'Correspondia-se com santos e príncipes, aconselhando reformas.',
+    'Recebeu os estigmas, segundo testemunhas do mosteiro.',
+  ], tipo: 'Virgem'),
+  SantoInfo('São Cláudio La Colombière', '2-15', 'Martirológio', [
+    'Jesuíta francês (1641-1682), diretor espiritual de Santa Margarida Maria.',
+    'Ajudou a difundir a devoção ao Sagrado Coração de Jesus.',
+    'Preso na Inglaterra por ser padre católico.',
+  ], tipo: 'Confessor'),
+  SantoInfo('Sete Santos Fundadores dos Servitas', '2-17', 'Memória facultativa', [
+    'Sete mercadores de Florença que, em 1233, retiraram-se para servir Maria.',
+    'Fundaram a Ordem dos Servos de Maria (servitas).',
+    'Canonizados juntos em 1888.',
+  ], tipo: 'Confessores'),
+  SantoInfo('São Conrado de Piacenza', '2-19', 'Martirológio', [
+    'Nobre italiano (1290-1351) que, após um incêndio causado por ele, fez-se eremita.',
+    'Viveu em grutas da Sicília, em oração e penitência.',
+    'Venerado como protetor contra hérnias, por tradição popular.',
+  ], tipo: 'Eremita'),
+  SantoInfo('Santos Francisco e Jacinta Marto', '2-20', 'Memória facultativa', [
+    'Pastorinhos de Fátima (1908-1919 e 1910-1920), videntes das aparições de 1917.',
+    'Ofereceram sacrifícios e orações pela conversão dos pecadores.',
+    'Canonizados em Fátima em 2017, as crianças não mártires mais jovens canonizadas.',
+  ], tipo: 'Confessores'),
+  SantoInfo('São Pedro Damião', '2-21', 'Memória facultativa', [
+    'Monge e cardeal italiano (1007-1072), reformador da Igreja.',
+    'Combateu a simonia e a corrupção do clero com escritos fortes.',
+    'Doutor da Igreja.',
+  ], tipo: 'Bispo e doutor'),
+  SantoInfo('Santa Valburga', '2-25', 'Martirológio', [
+    'Abadessa inglesa (c. 710-779), missionária na Alemanha.',
+    'Irmã de São Vilibaldo, governou mosteiro duplo de monges e monjas.',
+    'Seu túmulo em Eichstätt é centro antigo de peregrinação.',
+  ], tipo: 'Abadessa'),
+  SantoInfo('São Alexandre de Alexandria', '2-26', 'Martirológio', [
+    'Bispo de Alexandria (m. 328) que condenou Ário e defendeu a divindade de Cristo.',
+    'Levou ao Concílio de Niceia (325) o jovem diácono Atanásio.',
+    'Preparou a sucessão de Atanásio como bispo.',
+  ], tipo: 'Bispo'),
+  SantoInfo('São Gabriel de Nossa Senhora das Dores', '2-27', 'Martirológio', [
+    'Jovem passionista italiano (1838-1862), de nome Francisco Possenti.',
+    'Deixou a vida mundana após uma procissão e entrou no noviciado.',
+    'Morreu de tuberculose aos 23 anos, modelo dos jovens.',
+  ], tipo: 'Confessor', padroeiro: 'Jovens; seminaristas.'),
+  SantoInfo('São Romão', '2-28', 'Martirológio', [
+    'Eremita do Jura, na França (c. 390-460), fundador de mosteiros.',
+    'Com o irmão Lupicino, evangelizou a região das montanhas.',
+    'Acolheu leprosos e pobres em sua solidão.',
+  ], tipo: 'Abade'),
 ];
+
 
 /// Procura pelo nome do calendário; sem ficha, devolve null e a tela
 /// diz só o que se sabe.
@@ -896,3 +1145,13 @@ SantoInfo? santoInfoPorData(DateTime data) {
   }
   return null;
 }
+
+/// Todos os santos do dia (o martirológio tem vários por dia).
+List<SantoInfo> santosDoDia(DateTime data) {
+  final chave = '${data.month}-${data.day}';
+  return santosBase.where((s) => s.data == chave).toList();
+}
+
+/// Dias do ano (mes-dia) com pelo menos um santo na base.
+int get diasDoAnoCobertos =>
+    santosBase.map((s) => s.data).where((d) => d != 'movel').toSet().length;

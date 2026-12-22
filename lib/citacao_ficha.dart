@@ -14,8 +14,9 @@
 /// [ResultadoCitacao.revisao] e quem chamou registra a pendência.
 ///
 /// Numeração: a da Bíblia do app (hebraica nos Salmos). Ficha no
-/// padrão do livro "Salmo 129 (130)" usa o número entre parênteses,
-/// que é o hebraico; sem parênteses, o número impresso manda.
+/// padrão do livro "Salmo 123 (122)" traz o hebraico primeiro e a
+/// LXX entre parênteses (conferido na ficha de "A ti levanto meus
+/// olhos", 2026-12-22) — vale o primeiro número.
 library;
 
 import 'cantos_biblia.dart';
@@ -1484,7 +1485,7 @@ final _aliasOrdenados = () {
 /// Interpreta a citação impressa na ficha de [nomeCanto].
 ///
 /// Aceita "Ct 1,2-8", "Cântico dos Cânticos 1, 2-8", "Sl 23",
-/// "Salmo 129 (130)", "Lc 1,28 e 42", "Is 61,1-3 / Lc 4,16-21".
+/// "Salmo 123 (122)", "Lc 1,28 e 42", "Is 61,1-3 / Lc 4,16-21".
 /// Qualquer parte que não valide derruba a citação inteira para
 /// revisão: ligação pela metade também é chute.
 ResultadoCitacao analisarCitacaoFicha(String nomeCanto, String? referencia) {
@@ -1528,7 +1529,7 @@ ResultadoCitacao analisarCitacaoFicha(String nomeCanto, String? referencia) {
     }
     final livro = _livros[codigo]!;
 
-    // Resto: "1,2-8", "129 (130)", "23", ou continuação "42" /
+    // Resto: "1,2-8", "123 (122)", "23", ou continuação "42" /
     // "1,42" herdando livro (e capítulo, se só vier o versículo).
     final m = RegExp(
       r'^(\d+)(?:\s*\((\d+)\))?(?:\s*[,.:]\s*(\d+)\s*(?:[-–—]\s*(\d+))?\s*(ss|ff)?)?$',
@@ -1541,7 +1542,8 @@ ResultadoCitacao analisarCitacaoFicha(String nomeCanto, String? referencia) {
         revisao: 'citação sem fim definido ("${m.group(5)}"): "$bruta"',
       );
     }
-    var capitulo = int.parse(m.group(2) ?? m.group(1)!);
+    // Salmo "123 (122)": hebraico primeiro, LXX entre parênteses.
+    var capitulo = int.parse(m.group(1)!);
     int? inicio = m.group(3) == null ? null : int.parse(m.group(3)!);
     int? fim = m.group(4) == null ? inicio : int.parse(m.group(4)!);
     final herdouLivro = resto == parte;

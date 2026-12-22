@@ -87,11 +87,11 @@ const passagensDosCantos = <PassagemCanto>[
   ),
   PassagemCanto(
     canto: 'A voz do meu amado',
-    referencia: 'Ct 2,8-14',
+    referencia: 'Ct 2,8-17',
     livro: 'SNG',
     capitulo: 2,
     inicio: 8,
-    fim: 14,
+    fim: 17,
   ),
   PassagemCanto(
     canto: 'Aclamai o Senhor',
@@ -985,12 +985,23 @@ const passagensDosCantos = <PassagemCanto>[
   // pastores" tem citação na ficha, Cânticos alguma coisa, e não
   // aparecia nem na página do canto nem na leitura). Correção
   // dele no mesmo dia: a fonte primária é a citação marcada na
-  // própria ficha reconstruída/transcrita — estas vieram de
-  // fonte externa (índice analítico do Ressuscitou + letra
-  // pública batendo com a Bíblia embutida) e ficam PROVISÓRIAS,
-  // falta conferir na ficha de cada canto. Quando a ficha
-  // sincronizar pela ponte, a citação dela manda e substitui a
-  // daqui (ver passagensDoCanto). Salmos na numeração hebraica.
+  // própria ficha reconstruída/transcrita. Na noite de
+  // 2026-12-22 a ponte sincronizou as fichas prontas dele e
+  // confirmou na ficha: A cabana dos pastores "Cântico dos
+  // Cânticos 1, 2-8" (deixou de ser provisória), A ceifa das
+  // nações "João 4, 31-38" e A Espada "Ezequiel 21, 14-22"
+  // (novas). Na mesma noite as fichas pendentes subiram pela
+  // ponte e confirmaram na ficha: A Ti, Senhor, com minha voz
+  // gritando imploro "Salmo 142 (141)", Abba, Pai "Romanos 8,
+  // 15-17" (intervalo corrigido, era só o v. 15) e Abraão
+  // "Teofania de Mambré - Gênesis 18, 1-5" (deixaram de ser
+  // provisórias; reconstruídas pelo Muse e embaladas).
+  // As demais desta leva vieram de fonte externa
+  // (índice analítico do Ressuscitou + letra pública batendo
+  // com a Bíblia embutida) e ficam PROVISÓRIAS, falta conferir
+  // na ficha de cada canto. Quando a ficha sincronizar pela
+  // ponte, a citação dela manda e substitui a daqui (ver
+  // passagensDoCanto). Salmos na numeração hebraica.
   PassagemCanto(
     canto: 'A cabana dos pastores',
     referencia: 'Ct 1,2-8',
@@ -998,6 +1009,22 @@ const passagensDosCantos = <PassagemCanto>[
     capitulo: 1,
     inicio: 2,
     fim: 8,
+  ),
+  PassagemCanto(
+    canto: 'A ceifa das nações',
+    referencia: 'Jo 4,31-38',
+    livro: 'JHN',
+    capitulo: 4,
+    inicio: 31,
+    fim: 38,
+  ),
+  PassagemCanto(
+    canto: 'A Espada',
+    referencia: 'Ez 21,14-22',
+    livro: 'EZK',
+    capitulo: 21,
+    inicio: 14,
+    fim: 22,
   ),
   PassagemCanto(
     canto: 'A Ti, Senhor, com minha voz gritando imploro',
@@ -1009,11 +1036,11 @@ const passagensDosCantos = <PassagemCanto>[
   ),
   PassagemCanto(
     canto: 'Abba, Pai',
-    referencia: 'Rm 8,15',
+    referencia: 'Rm 8,15-17',
     livro: 'ROM',
     capitulo: 8,
     inicio: 15,
-    fim: 15,
+    fim: 17,
   ),
   PassagemCanto(
     canto: 'Abraão',

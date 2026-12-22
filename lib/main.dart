@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'avisos.dart';
+import 'cantos_caminho.dart';
 import 'conta_dabar.dart';
 import 'ficha_canto.dart';
 import 'ficha_ia.dart';
 import 'notificacoes.dart';
+import 'oracoes.dart';
 import 'biblia.dart';
 import 'screens.dart';
 import 'sound.dart';
@@ -69,6 +71,45 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Tocar no aviso "Ficha pronta" abre a página do canto.
+    NotificacoesDabar.aoTocarFichaPronta = (nomeCanto) {
+      final canto = cantoDoCatalogo(nomeCanto);
+      if (canto == null) return;
+      _navegador.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => CantoCaminhoScreen(canto: canto, store: widget.store),
+        ),
+      );
+    };
+    // Tocar num aviso da rotina abre direto aquela oração; o da
+    // Liturgia abre a Liturgia e o do terço, o terço guiado.
+    NotificacoesDabar.aoTocarOracao = (oracaoId) {
+      _navegador.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => OracaoScreen(
+            store: widget.store,
+            oracao: oracaoPorId(oracaoId),
+          ),
+        ),
+      );
+    };
+    NotificacoesDabar.aoTocarLiturgia = () {
+      _navegador.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => LiturgiaScreen(store: widget.store),
+        ),
+      );
+    };
+    NotificacoesDabar.aoTocarTerco = () {
+      _navegador.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => TercoInicioScreen(store: widget.store),
+        ),
+      );
+    };
+    // App aberto pelo toque num aviso: abre o destino agora que
+    // quem abre cada tela já está registrado.
+    unawaited(NotificacoesDabar.instancia.processarToqueInicial());
     // Login único: confere a sessão salva enquanto a abertura
     // está na tela; com sessão, entra direto sem pedir nada.
     (widget.clienteConta ?? ClienteIaFicha()).temSessao().then((tem) {
@@ -128,7 +169,9 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
 
   Future<void> _processarFilaIa() async {
     try {
-      final resumo = await FilaFichasIa.instancia.processar();
+      final resumo = await FilaFichasIa.instancia.processar(
+        avisarFichaPronta: NotificacoesDabar.instancia.avisarFichaPronta,
+      );
       if (!mounted || resumo.concluidas == 0) return;
       final texto = resumo.concluidas == 1
           ? 'Ficha reconstruída: ${resumo.nomesConcluidos.first}'

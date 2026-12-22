@@ -137,7 +137,26 @@ FichaGuardada? mesclarComEmbutida(
       digital: embutida.digital,
     );
   }
-  if (local.digital != null && local.texto.trim().isNotEmpty) return local;
+  if (local.digital != null && local.texto.trim().isNotEmpty) {
+    // Completa só metadado que falta (página/referência da
+    // ficha física) sem tocar no conteúdo dele.
+    final d = local.digital!;
+    final e = embutida.digital;
+    if (e != null &&
+        ((d.pagina == null && e.pagina != null) ||
+            (d.referencia == null && e.referencia != null))) {
+      return FichaGuardada(
+        imagem: local.imagem,
+        imagemBytes: local.imagemBytes,
+        texto: local.texto,
+        digital: d.copyWith(
+          pagina: d.pagina ?? e.pagina,
+          referencia: d.referencia ?? e.referencia,
+        ),
+      );
+    }
+    return local;
+  }
   return FichaGuardada(
     imagem: local.imagem,
     imagemBytes: local.imagemBytes ?? embutida.imagemBytes,
@@ -734,6 +753,11 @@ class FilaFichasIa {
     DateTime? agora,
     Duration intervalo = const Duration(hours: 1),
     bool forcar = false,
+
+    /// Aviso de ficha pronta (notificação local), chamado uma
+    /// vez quando o retorno da ponte é salvo no aparelho.
+    /// Sincronização de ficha já pronta não avisa.
+    Future<void> Function(String nomeCanto)? avisarFichaPronta,
   }) {
     final rodando = _rodando;
     if (rodando != null) return rodando;
@@ -751,6 +775,7 @@ class FilaFichasIa {
           agora: agora ?? DateTime.now(),
           intervalo: intervalo,
           forcar: forcar,
+          avisarFichaPronta: avisarFichaPronta,
         ).whenComplete(() {
           if (identical(_rodando, futuro)) _rodando = null;
         });
@@ -765,6 +790,7 @@ class FilaFichasIa {
     required DateTime agora,
     required Duration intervalo,
     required bool forcar,
+    required Future<void> Function(String nomeCanto)? avisarFichaPronta,
   }) async {
     final pasta = await pastaFichas(base);
     final estado = await _lerEstadoFilaIa(base);
@@ -837,10 +863,29 @@ class FilaFichasIa {
           estado.bloqueadas.remove(slug);
           concluidas++;
           nomes.add(_nomeCantoDoSlug(slug));
+          // Notificação de ficha pronta (Cainã, 2026-12-22): uma
+          // vez só — depois de salva, a ficha sai da fila e a
+          // mesma entrega não volta a avisar.
+          try {
+            await avisarFichaPronta?.call(_nomeCantoDoSlug(slug));
+          } catch (_) {
+            // Aviso nunca desfaz a ficha já salva.
+          }
           continue;
         } on PonteIndisponivel {
           // Backend sem a rota, sem internet ou sem sessão:
           // cai para a reserva da IA logo abaixo.
+        } on RetornoPonteInvalido {
+          // Entrega pronta mas ilegível: fica guardada na
+          // ponte para correção/reentrega. Não cai para a IA
+          // (gastaria crédito por defeito de formato) nem
+          // bloqueia a foto; a próxima abertura tenta de novo.
+          continue;
+        } on FileSystemException {
+          // Falha ao salvar no aparelho: a entrega continua
+          // pronta na ponte (buscar não apaga) e baixa de
+          // novo na próxima abertura. Não cai para a IA.
+          continue;
         }
       }
 
@@ -4587,14 +4632,15 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
           titulo: 'Ficha digital',
           builder: (context) {
             final tamanho = MediaQuery.sizeOf(context);
+            const proporcao = proporcaoFolhaFichaDigital;
             final largura = math.min(
               tamanho.width - 16,
-              (tamanho.height - 16) * 1.02,
+              (tamanho.height - 16) * proporcao,
             );
             return Center(
               child: SizedBox(
                 width: largura,
-                height: largura / 1.02,
+                height: largura / proporcao,
                 child: FichaDigitalView(
                   ficha: digital,
                   corPapel: _corPapelFicha(widget.canto),

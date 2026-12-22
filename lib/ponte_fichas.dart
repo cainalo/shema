@@ -31,6 +31,19 @@ class PonteIndisponivel implements Exception {
   String toString() => 'Ponte indisponível: $motivo';
 }
 
+/// A ponte devolveu uma entrega pronta, mas ela não pôde ser
+/// lida (Digital/Transcrita inválidas). Diferente de
+/// [PonteIndisponivel]: a entrega continua guardada na ponte
+/// para ser corrigida/reentregue, a ficha segue pendente e a
+/// fila **não** cai para a IA nem bloqueia a foto — cair para
+/// a IA gastaria crédito por um defeito de formato nosso.
+class RetornoPonteInvalido implements Exception {
+  const RetornoPonteInvalido(this.motivo);
+  final String motivo;
+  @override
+  String toString() => 'Retorno da ponte inválido: $motivo';
+}
+
 /// Contrato da ponte, injetável nos testes da fila.
 abstract interface class PonteFichas {
   /// Sobe a foto tratada pendente. Idempotente por
@@ -225,7 +238,15 @@ class ClientePonteFichas implements PonteFichas {
       if (json is! Map) return null;
       final mapa = json.cast<String, Object?>();
       if (mapa['estado'] == 'aguardando') return null;
-      return resultadoPonteDeJson(mapa);
+      final resultado = resultadoPonteDeJson(mapa);
+      if (resultado == null) {
+        // Pronta mas ilegível não é "aguardando": tratar como
+        // aguardando prendia o selo para sempre, sem sinal.
+        throw const RetornoPonteInvalido(
+          'entrega pronta sem Digital/Transcrita legível',
+        );
+      }
+      return resultado;
     } on SocketException {
       throw const PonteIndisponivel('sem internet');
     } on FormatException {

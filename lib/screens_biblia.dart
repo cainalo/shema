@@ -864,23 +864,21 @@ class _LeituraBibliaScreenState extends State<LeituraBibliaScreen> {
             builder: (context, _) => widget.versiculos.isEmpty
                 ? const _Vazio(icone: Icons.menu_book, texto: 'Sem texto')
                 : SingleChildScrollView(
-                    // O card da leitura passa atrás do cabeçalho e
-                    // dos botões flutuantes ao rolar; as folgas
-                    // medidas fazem o começo e o fim pararem
+                    // Texto corrido direto sobre o fundo, sem card
+                    // atrás (Cainã, 2026-12-22), passando atrás do
+                    // cabeçalho e dos botões flutuantes ao rolar; as
+                    // folgas medidas fazem o começo e o fim pararem
                     // inteiros.
-                    padding: EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase),
-                    child: ShemaCard(
-                      padding: const EdgeInsets.all(14),
-                      // Coluna inteira, não lista preguiçosa: abrir
-                      // já num versículo (busca, marcações, canto)
-                      // precisa dele montado para rolar até ele, e
-                      // um capítulo cabe montado de uma vez.
-                      child: Column(
-                        children: [
-                          for (final versiculo in widget.versiculos)
-                            _blocoVersiculo(versiculo),
-                        ],
-                      ),
+                    padding: EdgeInsets.fromLTRB(14, folgaTopo, 14, folgaBase),
+                    // Coluna inteira, não lista preguiçosa: abrir
+                    // já num versículo (busca, marcações, canto)
+                    // precisa dele montado para rolar até ele, e
+                    // um capítulo cabe montado de uma vez.
+                    child: Column(
+                      children: [
+                        for (final versiculo in widget.versiculos)
+                          _blocoVersiculo(versiculo),
+                      ],
                     ),
                   ),
           ),
@@ -1273,7 +1271,8 @@ Future<void> _mostrarComentariosDaFaixa(
 }
 
 /// Comentário da passagem na folha do versículo: chama, título,
-/// texto e quem assina — vidro dourado flutuante, sem borda.
+/// texto e quem assina, direto sobre o fundo da folha, sem card
+/// atrás (Cainã, 2026-12-22).
 class _CardComentario extends StatelessWidget {
   const _CardComentario({required this.comentario});
 
@@ -1281,58 +1280,50 @@ class _CardComentario extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Vidro(
-      cor: ShemaColors.pastelDourado,
-      raio: BorderRadius.circular(22),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      alphaTopo: 0.92,
-      alphaBase: 0.80,
-      elevacao: 0.9,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const IconeComentarioVersiculo(tamanho: 27),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  comentario.titulo,
-                  style: estiloTitulo(20, cor: ShemaColors.douradoClaro),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const IconeComentarioVersiculo(tamanho: 27),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                comentario.titulo,
+                style: estiloTitulo(20, cor: ShemaColors.douradoClaro),
               ),
-              Text(
-                comentario.referencia,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  color: ShemaColors.areia,
-                ),
+            ),
+            Text(
+              comentario.referencia,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                color: ShemaColors.areia,
               ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          Text(
-            comentario.texto,
-            textAlign: TextAlign.justify,
-            style: const TextStyle(
-              fontSize: 16.5,
-              height: 1.48,
-              color: ShemaColors.marfim,
             ),
+          ],
+        ),
+        const SizedBox(height: 9),
+        Text(
+          comentario.texto,
+          textAlign: TextAlign.justify,
+          style: const TextStyle(
+            fontSize: 16.5,
+            height: 1.48,
+            color: ShemaColors.marfim,
           ),
-          const SizedBox(height: 9),
-          Text(
-            comentario.autor,
-            style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.4,
-              color: ShemaColors.douradoClaro,
-            ),
+        ),
+        const SizedBox(height: 9),
+        Text(
+          comentario.autor,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.4,
+            color: ShemaColors.douradoClaro,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -1589,15 +1580,12 @@ class _NotaScreenState extends State<_NotaScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Cabecalho(titulo: 'Nota · ${widget.versiculo.referencia}'),
-              ShemaCard(
-                cor: ShemaColors.pastelAzul,
-                padding: const EdgeInsets.all(14),
-                child: Text(
-                  widget.versiculo.texto.trim(),
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16.5, height: 1.4),
-                ),
+              // Versículo direto sobre o fundo, sem card atrás.
+              Text(
+                widget.versiculo.texto.trim(),
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 16.5, height: 1.4),
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -2906,87 +2894,85 @@ class _EscolherVersiculosScreenState extends State<_EscolherVersiculosScreen> {
             controller: _rolagem,
             padding: EdgeInsets.fromLTRB(20, folgaTopo, 20, folgaBase),
             children: [
-              ShemaCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  children: [
-                    for (final versiculo in versiculos)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            key: Key('versiculo-${versiculo.numero}'),
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () => setState(() {
-                              if (!_escolhidos.remove(versiculo.numero)) {
-                                _escolhidos.add(versiculo.numero);
-                              }
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 7,
-                              ),
-                              // Sem anel: escolhido acende em vidro
-                              // dourado com halo e ganha o check no
-                              // fim do versículo.
-                              decoration: _escolhidos.contains(versiculo.numero)
-                                  ? decoracaoVidro(
-                                      cor: Color.lerp(
-                                        ShemaColors.dourado,
-                                        ShemaColors.noite,
-                                        0.38,
-                                      )!,
-                                      raio: BorderRadius.circular(16),
-                                      alphaTopo: 0.94,
-                                      alphaBase: 0.84,
-                                      elevacao: 1.1,
-                                    )
-                                  : BoxDecoration(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                              child: RichText(
-                                textAlign: TextAlign.justify,
-                                text: TextSpan(
-                                  style: const TextStyle(
-                                    fontFamily: 'Roboto',
-                                    color: ShemaColors.marfim,
-                                    fontSize: 17,
-                                    height: 1.45,
+              // Texto direto sobre o fundo, sem card atrás.
+              Column(
+                children: [
+                  for (final versiculo in versiculos)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: Key('versiculo-${versiculo.numero}'),
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => setState(() {
+                            if (!_escolhidos.remove(versiculo.numero)) {
+                              _escolhidos.add(versiculo.numero);
+                            }
+                          }),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            // Sem anel: escolhido acende em vidro
+                            // dourado com halo e ganha o check no
+                            // fim do versículo.
+                            decoration: _escolhidos.contains(versiculo.numero)
+                                ? decoracaoVidro(
+                                    cor: Color.lerp(
+                                      ShemaColors.dourado,
+                                      ShemaColors.noite,
+                                      0.38,
+                                    )!,
+                                    raio: BorderRadius.circular(16),
+                                    alphaTopo: 0.94,
+                                    alphaBase: 0.84,
+                                    elevacao: 1.1,
+                                  )
+                                : BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                  children: [
-                                    TextSpan(
-                                      text: '${versiculo.numero} ',
-                                      style: const TextStyle(
+                            child: RichText(
+                              textAlign: TextAlign.justify,
+                              text: TextSpan(
+                                style: const TextStyle(
+                                  fontFamily: 'Roboto',
+                                  color: ShemaColors.marfim,
+                                  fontSize: 17,
+                                  height: 1.45,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: '${versiculo.numero} ',
+                                    style: const TextStyle(
+                                      color: ShemaColors.douradoClaro,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  TextSpan(text: versiculo.texto.trim()),
+                                  if (_escolhidos.contains(
+                                    versiculo.numero,
+                                  )) ...[
+                                    const TextSpan(text: ' '),
+                                    const WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Icon(
+                                        Icons.check_circle,
+                                        size: 19,
                                         color: ShemaColors.douradoClaro,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 13,
                                       ),
                                     ),
-                                    TextSpan(text: versiculo.texto.trim()),
-                                    if (_escolhidos.contains(
-                                      versiculo.numero,
-                                    )) ...[
-                                      const TextSpan(text: ' '),
-                                      const WidgetSpan(
-                                        alignment: PlaceholderAlignment.middle,
-                                        child: Icon(
-                                          Icons.check_circle,
-                                          size: 19,
-                                          color: ShemaColors.douradoClaro,
-                                        ),
-                                      ),
-                                    ],
                                   ],
-                                ),
+                                ],
                               ),
                             ),
                           ),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ],
           ),

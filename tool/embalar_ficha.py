@@ -17,6 +17,12 @@ e atualiza manifest.json (ordenado por slug, sem duplicar).
 
 Quem baixar o app recebe a ficha pronta: sem escanear, sem
 internet e sem crédito de IA. Ver FICHAS_EMBUTIDAS.md.
+
+Citação (Cainã, 2026-12-22): a `referencia` da Digital é
+validada contra a Bíblia embutida e gravada no manifesto
+(`referencia` + `citacao`); o app liga canto ↔ leitura nos dois
+sentidos na abertura. Sem citação confirmável, só embala com
+--sem-citacao-confirmado e o manifesto marca `citacaoRevisao`.
 """
 import argparse
 import base64
@@ -25,6 +31,9 @@ import pathlib
 import re
 import sys
 import unicodedata
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from citacao_ficha import conferir_citacao_da_digital  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "assets" / "fichas_b64"
@@ -62,6 +71,12 @@ def main() -> int:
     ap.add_argument("--escaneada", type=pathlib.Path, help="JPG tratado")
     ap.add_argument("--digital", type=pathlib.Path, help="JSON da Digital")
     ap.add_argument("--transcrita", type=pathlib.Path, help="TXT dos versos")
+    ap.add_argument(
+        "--sem-citacao-confirmado",
+        action="store_true",
+        help="a ficha não traz citação utilizável (confirmado "
+        "olhando a imagem); embala marcando citacaoRevisao",
+    )
     args = ap.parse_args()
 
     if not (args.escaneada or args.digital or args.transcrita):
@@ -76,8 +91,14 @@ def main() -> int:
             raise SystemExit(f"Escaneada não é JPG: {args.escaneada}")
         b64 = base64.encodebytes(bytes_foto).decode("ascii")
         (PASTA / f"{slug}.jpg.b64").write_text(b64, encoding="ascii")
+    digital = None
+    passagens, revisao = [], None
     if args.digital:
-        validar_digital(args.digital)
+        digital = validar_digital(args.digital)
+        passagens, revisao = conferir_citacao_da_digital(
+            digital,
+            sem_citacao_confirmado=args.sem_citacao_confirmado,
+        )
         (PASTA / f"{slug}.json").write_text(
             args.digital.read_text(encoding="utf-8").strip() + "\n",
             encoding="utf-8",
@@ -93,12 +114,22 @@ def main() -> int:
     if manifesto_caminho.exists():
         manifesto = json.loads(manifesto_caminho.read_text(encoding="utf-8"))
     fichas = {f["slug"]: f for f in manifesto.get("fichas", [])}
+    anterior = fichas.get(slug, {})
     fichas[slug] = {
         "slug": slug,
         "nome": args.nome,
         "temEscaneada": (PASTA / f"{slug}.jpg.b64").exists(),
         "temDigital": (PASTA / f"{slug}.json").exists(),
         "temTranscrita": (PASTA / f"{slug}.txt").exists(),
+        "referencia": (
+            (digital or {}).get("referencia")
+            if digital is not None
+            else anterior.get("referencia")
+        ),
+        "citacao": passagens if digital is not None
+        else anterior.get("citacao", []),
+        "citacaoRevisao": bool(revisao) if digital is not None
+        else anterior.get("citacaoRevisao", False),
     }
     manifesto["fichas"] = [fichas[s] for s in sorted(fichas)]
     manifesto_caminho.write_text(
@@ -112,6 +143,12 @@ def main() -> int:
         f"digital={info['temDigital']} transcrita={info['temTranscrita']} "
         f"-> {'PRONTA no código' if pronta else 'ainda incompleta'}"
     )
+    if digital is not None:
+        if revisao:
+            print(f"Citação EM REVISÃO (sem ligação): {revisao}")
+        else:
+            ligadas = ", ".join(p["referencia"] for p in passagens)
+            print(f"Citação no manifesto, ligada nos dois sentidos: {ligadas}")
     print(f"Total embutidas: {len(manifesto['fichas'])}")
     return 0
 

@@ -6,6 +6,13 @@
 /// sem citação segura fica sem ligação nesta leva e entra quando a
 /// ficha dele confirmar a referência.
 ///
+/// Além da lista fixa abaixo, a citação impressa em cada ficha
+/// reconstruída (ponte do Muse ou IA) vira ligação sozinha no
+/// aparelho: `citacao_ficha.dart` interpreta/valida a referência
+/// da Digital e `ficha_canto.dart` registra em
+/// [passagensDasFichas], que as consultas somam à lista fixa
+/// (pedido do Cainã, 2026-12-22).
+///
 /// A numeração segue a Bíblia embutida no app (Bíblia Portuguesa
 /// Mundial, numeração hebraica nos Salmos: Sl 23, Sl 130...).
 library;
@@ -974,11 +981,174 @@ const passagensDosCantos = <PassagemCanto>[
     inicio: 1,
     fim: 3,
   ),
+  // Leva de 2026-12-22, a pedido do Cainã ("A cabana dos
+  // pastores" tem citação na ficha, Cânticos alguma coisa, e não
+  // aparecia nem na página do canto nem na leitura). Correção
+  // dele no mesmo dia: a fonte primária é a citação marcada na
+  // própria ficha reconstruída/transcrita — estas vieram de
+  // fonte externa (índice analítico do Ressuscitou + letra
+  // pública batendo com a Bíblia embutida) e ficam PROVISÓRIAS,
+  // falta conferir na ficha de cada canto. Quando a ficha
+  // sincronizar pela ponte, a citação dela manda e substitui a
+  // daqui (ver passagensDoCanto). Salmos na numeração hebraica.
+  PassagemCanto(
+    canto: 'A cabana dos pastores',
+    referencia: 'Ct 1,2-8',
+    livro: 'SNG',
+    capitulo: 1,
+    inicio: 2,
+    fim: 8,
+  ),
+  PassagemCanto(
+    canto: 'A Ti, Senhor, com minha voz gritando imploro',
+    referencia: 'Sl 142',
+    livro: 'PSA',
+    capitulo: 142,
+    inicio: 1,
+    fim: 7,
+  ),
+  PassagemCanto(
+    canto: 'Abba, Pai',
+    referencia: 'Rm 8,15',
+    livro: 'ROM',
+    capitulo: 8,
+    inicio: 15,
+    fim: 15,
+  ),
+  PassagemCanto(
+    canto: 'Abraão',
+    referencia: 'Gn 18,1-5',
+    livro: 'GEN',
+    capitulo: 18,
+    inicio: 1,
+    fim: 5,
+  ),
+  PassagemCanto(
+    canto: 'Aleluia! Louvai o Senhor',
+    referencia: 'Sl 150',
+    livro: 'PSA',
+    capitulo: 150,
+    inicio: 1,
+    fim: 6,
+  ),
+  PassagemCanto(
+    canto: 'Ao despertar',
+    referencia: 'Sl 17',
+    livro: 'PSA',
+    capitulo: 17,
+    inicio: 1,
+    fim: 15,
+  ),
+  PassagemCanto(
+    canto: 'Até quando?',
+    referencia: 'Sl 13',
+    livro: 'PSA',
+    capitulo: 13,
+    inicio: 1,
+    fim: 6,
+  ),
+  PassagemCanto(
+    canto: 'Balaão',
+    referencia: 'Nm 23,7-24',
+    livro: 'NUM',
+    capitulo: 23,
+    inicio: 7,
+    fim: 24,
+  ),
+  PassagemCanto(
+    canto: 'Graças a Iahweh',
+    referencia: 'Sl 136',
+    livro: 'PSA',
+    capitulo: 136,
+    inicio: 1,
+    fim: 26,
+  ),
+  PassagemCanto(
+    canto: 'O mesmo Deus',
+    referencia: '2Cor 4,6-10',
+    livro: '2CO',
+    capitulo: 4,
+    inicio: 6,
+    fim: 10,
+  ),
+  PassagemCanto(
+    canto: 'Olhai que estupendo',
+    referencia: 'Sl 133',
+    livro: 'PSA',
+    capitulo: 133,
+    inicio: 1,
+    fim: 3,
+  ),
+  PassagemCanto(
+    canto: 'Quem é esta que sobe do deserto',
+    referencia: 'Ct 8,5-7',
+    livro: 'SNG',
+    capitulo: 8,
+    inicio: 5,
+    fim: 7,
+  ),
+  PassagemCanto(
+    canto: 'Senhor, não me corrijas na tua cólera',
+    referencia: 'Sl 6',
+    livro: 'PSA',
+    capitulo: 6,
+    inicio: 1,
+    fim: 10,
+  ),
+  PassagemCanto(
+    canto: 'Tu és formoso',
+    referencia: 'Sl 45',
+    livro: 'PSA',
+    capitulo: 45,
+    inicio: 1,
+    fim: 17,
+  ),
 ];
+
+/// Ligações vindas da citação impressa nas fichas reconstruídas
+/// neste aparelho (ou embutidas no código), registradas por
+/// `ficha_canto.dart` ao salvar/carregar a ficha. Somam-se à
+/// lista fixa nas consultas; duplicata exata da lista fixa não
+/// entra duas vezes.
+final passagensDasFichas = <PassagemCanto>[];
+
+/// Registra (ou troca) as passagens que a ficha de [nomeCanto]
+/// trouxe. Lista vazia limpa a ligação vinda da ficha — a da
+/// lista fixa, se houver, continua valendo.
+void registrarPassagensDaFicha(
+  String nomeCanto,
+  List<PassagemCanto> passagens,
+) {
+  passagensDasFichas.removeWhere((p) => p.canto == nomeCanto);
+  for (final passagem in passagens) {
+    final jaNaFixa = passagensDosCantos.any(
+      (p) =>
+          p.canto == passagem.canto &&
+          p.livro == passagem.livro &&
+          p.capitulo == passagem.capitulo &&
+          p.inicio == passagem.inicio &&
+          p.fim == passagem.fim,
+    );
+    if (!jaNaFixa) passagensDasFichas.add(passagem);
+  }
+}
+
+/// Todas as ligações valendo agora. A citação marcada na ficha
+/// do canto é a fonte primária (Cainã, 2026-12-22): canto com
+/// ligação vinda da ficha não usa a da lista fixa, que é
+/// provisória até conferir na ficha.
+List<PassagemCanto> get todasPassagensDosCantos {
+  final comFicha = {for (final p in passagensDasFichas) p.canto};
+  return [
+    for (final p in passagensDosCantos)
+      if (!comFicha.contains(p.canto)) p,
+    ...passagensDasFichas,
+  ];
+}
 
 /// Passagens de um canto, pelo nome exato do catálogo.
 List<PassagemCanto> passagensDoCanto(String nomeCanto) => [
-  for (final passagem in passagensDosCantos)
+  for (final passagem in todasPassagensDosCantos)
     if (passagem.canto == nomeCanto) passagem,
 ];
 
@@ -988,7 +1158,7 @@ List<PassagemCanto> cantosDaPassagem(
   int capitulo,
   int versiculo,
 ) => [
-  for (final passagem in passagensDosCantos)
+  for (final passagem in todasPassagensDosCantos)
     if (passagem.contem(livroCodigo, capitulo, versiculo)) passagem,
 ];
 
@@ -1014,4 +1184,4 @@ List<PassagemCanto> cantosDaSelecao(
 
 /// Quantos cantos do catálogo já têm passagem ligada.
 int get cantosComPassagem =>
-    passagensDosCantos.map((passagem) => passagem.canto).toSet().length;
+    todasPassagensDosCantos.map((passagem) => passagem.canto).toSet().length;

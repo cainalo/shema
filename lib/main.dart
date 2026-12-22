@@ -78,6 +78,9 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
     // (1,4 MB comprimidos): a página dela abre pronta, sem pagar
     // descompressão e interpretação no meio do gesto lateral.
     unawaited(Biblia.carregar().then((_) {}, onError: (_) {}));
+    // Citações das fichas reconstruídas/embutidas viram ligação
+    // canto ↔ leitura já na abertura (nota azul no versículo).
+    unawaited(carregarCitacoesDasFichas().then((_) {}, onError: (_) {}));
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final contexto = _navegador.currentContext;
       if (contexto == null) return;

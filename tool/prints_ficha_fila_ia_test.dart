@@ -96,9 +96,9 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump(const Duration(milliseconds: 50));
-      if (find.text('Na fila da IA').evaluate().isNotEmpty) break;
+      if (find.text('Aguardando reconstrução').evaluate().isNotEmpty) break;
     }
-    expect(find.text('Na fila da IA'), findsOneWidget);
+    expect(find.text('Aguardando reconstrução'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 80));
     }

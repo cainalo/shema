@@ -24,11 +24,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'camera_ficha.dart';
+import 'cantos_biblia.dart';
 import 'cantos_caminho.dart';
+import 'citacao_ficha.dart';
 import 'ficha_digital.dart';
 import 'ficha_fusao.dart';
 import 'fichas_embutidas.dart';
 import 'ficha_ia.dart';
+import 'ponte_fichas.dart';
 import 'theme.dart';
 
 export 'ficha_digital.dart';
@@ -170,17 +173,31 @@ Future<FichaGuardada?> carregarFicha(
       digital: digital,
     );
   }
-  if (local != null &&
-      local.digital != null &&
-      local.texto.trim().isNotEmpty) {
+  if (local != null && local.digital != null && local.texto.trim().isNotEmpty) {
+    final referencia = local.digital!.referencia;
+    if (referencia != null) {
+      final nome = _nomeCantoDoSlug(slug);
+      registrarPassagensDaFicha(
+        nome,
+        analisarCitacaoFicha(nome, referencia).passagens,
+      );
+    }
     return local;
   }
   if ((await _embutidasApagadas(pasta)).contains(slug)) return local;
-  final embutida = await carregarFichaEmbutida(
-    slug,
-    leitor: leitorEmbutidas,
-  );
-  return mesclarComEmbutida(local, embutida);
+  final embutida = await carregarFichaEmbutida(slug, leitor: leitorEmbutidas);
+  final ficha = mesclarComEmbutida(local, embutida);
+  // A referência da Digital carregada já liga nos dois sentidos,
+  // mesmo se o registro da abertura ainda não rodou.
+  final referencia = ficha?.digital?.referencia;
+  if (referencia != null) {
+    final nome = _nomeCantoDoSlug(slug);
+    registrarPassagensDaFicha(
+      nome,
+      analisarCitacaoFicha(nome, referencia).passagens,
+    );
+  }
+  return ficha;
 }
 
 /// Guarda a foto tratada da ficha. Um escaneamento novo substitui
@@ -211,6 +228,26 @@ Future<FichaGuardada> guardarFicha(
         .writeAsString(digital.toJsonString(), flush: true);
   }
   await File('${pasta.path}/$slug.txt').writeAsString(texto, flush: true);
+  // Citação impressa na ficha vira ligação canto ↔ leitura na
+  // hora (Cainã, 2026-12-22), venha ela da ponte, da IA ou de
+  // correção manual. Escaneamento novo sem Digital limpa a
+  // ligação antiga da ficha; a da lista fixa continua.
+  if (digital != null) {
+    await _registrarCitacaoDaFicha(
+      pasta,
+      slug,
+      _nomeCantoDoSlug(slug),
+      digital.referencia,
+    );
+  } else if (imagemTratada != null) {
+    await _registrarCitacaoDaFicha(
+      pasta,
+      slug,
+      _nomeCantoDoSlug(slug),
+      null,
+      limpar: true,
+    );
+  }
   return FichaGuardada(
     imagem: imagem,
     imagemBytes: imagemTratada,
@@ -259,6 +296,130 @@ Future<void> apagarFicha(String nomeCanto, [Directory? base]) async {
   final apagadas = {...await _embutidasApagadas(pasta), slug};
   await File('${pasta.path}/.embutidas-apagadas.json')
       .writeAsString(jsonEncode(apagadas.toList()), flush: true);
+  await _registrarCitacaoDaFicha(
+    pasta,
+    slug,
+    _nomeCantoDoSlug(slug),
+    null,
+    limpar: true,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Citação da ficha → ligação canto ↔ leitura
+// ---------------------------------------------------------------------------
+
+/// Registro no aparelho das citações vindas das fichas
+/// (`.citacoes-fichas.json`: slug → {nome, referencia, revisao}).
+/// É ele que faz a nota azul aparecer no versículo e a
+/// referência na página do canto sem edição manual: reconstruir
+/// a ficha (ponte/IA) já liga, e citação ausente/ambígua fica
+/// registrada como pendência de revisão, sem inventar ligação.
+Future<Map<String, Map<String, Object?>>> _lerCitacoesFichas(
+  Directory pasta,
+) async {
+  try {
+    final arquivo = File('${pasta.path}/.citacoes-fichas.json');
+    if (!await arquivo.exists()) return {};
+    final json = jsonDecode(await arquivo.readAsString());
+    if (json is! Map) return {};
+    return {
+      for (final entrada in json.entries)
+        if (entrada.value is Map)
+          '${entrada.key}': (entrada.value as Map).cast<String, Object?>(),
+    };
+  } catch (_) {
+    return {};
+  }
+}
+
+Future<void> _registrarCitacaoDaFicha(
+  Directory pasta,
+  String slug,
+  String nomeCanto,
+  String? referencia, {
+  bool limpar = false,
+}) async {
+  final registro = await _lerCitacoesFichas(pasta);
+  if (limpar) {
+    registro.remove(slug);
+    registrarPassagensDaFicha(nomeCanto, const []);
+  } else {
+    final resultado = analisarCitacaoFicha(nomeCanto, referencia);
+    registro[slug] = {
+      'nome': nomeCanto,
+      'referencia': referencia,
+      'revisao': resultado.revisao,
+    };
+    registrarPassagensDaFicha(nomeCanto, resultado.passagens);
+  }
+  await File('${pasta.path}/.citacoes-fichas.json')
+      .writeAsString(jsonEncode(registro), flush: true);
+}
+
+/// Pendências de revisão de citação neste aparelho:
+/// nome do canto → motivo (ausente/ilegível/ambígua).
+Future<Map<String, String>> citacoesFichasEmRevisao([Directory? base]) async {
+  final registro = await _lerCitacoesFichas(await pastaFichas(base));
+  return {
+    for (final entrada in registro.values)
+      if (entrada['revisao'] is String)
+        '${entrada['nome']}': entrada['revisao'] as String,
+  };
+}
+
+/// Liga na abertura do app tudo que já está no aparelho e no
+/// código: registro salvo, fichas locais reconstruídas antes
+/// desta função (lê a referência da Digital guardada) e fichas
+/// embutidas (referência do manifesto, menos as apagadas aqui).
+/// A ficha do aparelho manda sobre a embutida, como no resto.
+Future<void> carregarCitacoesDasFichas([
+  Directory? base,
+  LeitorAssetFicha? leitorEmbutidas,
+]) async {
+  final pasta = await pastaFichas(base);
+  final registro = await _lerCitacoesFichas(pasta);
+  final comRegistroLocal = <String>{};
+  for (final entrada in registro.entries) {
+    final nome = '${entrada.value['nome'] ?? _nomeCantoDoSlug(entrada.key)}';
+    final resultado = analisarCitacaoFicha(
+      nome,
+      entrada.value['referencia'] as String?,
+    );
+    registrarPassagensDaFicha(nome, resultado.passagens);
+    comRegistroLocal.add(entrada.key);
+  }
+  // Fichas reconstruídas antes do registro existir.
+  await for (final item in pasta.list()) {
+    if (item is! File || !item.path.endsWith('.json')) continue;
+    final nomeArquivo = item.uri.pathSegments.last;
+    if (nomeArquivo.startsWith('.')) continue;
+    final slug = nomeArquivo.substring(0, nomeArquivo.length - 5);
+    if (comRegistroLocal.contains(slug)) continue;
+    try {
+      final digital = FichaDigital.fromJsonString(await item.readAsString());
+      if (digital == null) continue;
+      await _registrarCitacaoDaFicha(
+        pasta,
+        slug,
+        _nomeCantoDoSlug(slug),
+        digital.referencia,
+      );
+      comRegistroLocal.add(slug);
+    } catch (_) {
+      // Digital ilegível não derruba a abertura nem inventa ligação.
+    }
+  }
+  final apagadas = await _embutidasApagadas(pasta);
+  for (final info in await listarFichasEmbutidas(leitor: leitorEmbutidas)) {
+    if (apagadas.contains(info.slug) ||
+        comRegistroLocal.contains(info.slug) ||
+        info.referencia == null) {
+      continue;
+    }
+    final resultado = analisarCitacaoFicha(info.nome, info.referencia);
+    registrarPassagensDaFicha(info.nome, resultado.passagens);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -440,6 +601,105 @@ String _nomeCantoDoSlug(String slug) {
   return slug;
 }
 
+/// Fotos já subidas para a ponte (slug → assinatura), para não
+/// reenviar a mesma foto a cada abertura do app. Foto nova troca
+/// a assinatura e sobe de novo.
+Future<Map<String, String>> _lerEnviadasPonte(Directory pasta) async {
+  try {
+    final arquivo = File('${pasta.path}/.ponte-fichas.json');
+    if (!await arquivo.exists()) return {};
+    final json = jsonDecode(await arquivo.readAsString());
+    if (json is! Map) return {};
+    return {for (final e in json.entries) '${e.key}': '${e.value}'};
+  } catch (_) {
+    return {};
+  }
+}
+
+Future<void> _gravarEnviadasPonte(
+  Directory pasta,
+  Map<String, String> enviadas,
+) async {
+  await File('${pasta.path}/.ponte-fichas.json')
+      .writeAsString(jsonEncode(enviadas), flush: true);
+}
+
+/// Fichas já prontas no aparelho (Digital + Transcrita locais)
+/// sobem cópia para a ponte, para o Muse ler a citação marcada
+/// nelas, ligar canto ↔ leitura e embalar no código (Cainã,
+/// 2026-12-22: "A cabana dos pastores" já está reconstruída no
+/// aparelho e nunca subiria como pendente). Só leitura para o
+/// Muse: nenhum retorno sobrescreve a ficha daqui, e a mesma
+/// ficha não reenvia a cada abertura — `.ponte-sincronizadas.json`
+/// guarda slug → assinatura do conjunto (foto+Digital+Transcrita);
+/// só sobe de novo se algo mudar. Devolve quantas subiram agora.
+Future<int> sincronizarFichasProntasPonte({
+  Directory? base,
+  required PonteFichas ponte,
+}) async {
+  final pasta = await pastaFichas(base);
+  final arquivoRegistro = File('${pasta.path}/.ponte-sincronizadas.json');
+  var registro = <String, String>{};
+  try {
+    if (await arquivoRegistro.exists()) {
+      final json = jsonDecode(await arquivoRegistro.readAsString());
+      if (json is Map) {
+        registro = {for (final e in json.entries) '${e.key}': '${e.value}'};
+      }
+    }
+  } catch (_) {
+    registro = {};
+  }
+  var subiram = 0;
+  final slugs = <String>[];
+  await for (final entidade in pasta.list()) {
+    if (entidade is! File || !entidade.path.endsWith('.json')) continue;
+    final nome = entidade.uri.pathSegments.last;
+    if (nome.startsWith('.')) continue;
+    slugs.add(nome.substring(0, nome.length - 5));
+  }
+  slugs.sort();
+  for (final slug in slugs) {
+    final digital = FichaDigital.fromJsonString(
+      await File('${pasta.path}/$slug.json').readAsString(),
+    );
+    if (digital == null || digital.vazia) continue;
+    final arquivoTexto = File('${pasta.path}/$slug.txt');
+    final poema = await arquivoTexto.exists()
+        ? (await arquivoTexto.readAsString()).trim()
+        : '';
+    if (poema.isEmpty) continue;
+    final arquivoFoto = File('${pasta.path}/$slug.jpg');
+    final foto = await arquivoFoto.exists()
+        ? await arquivoFoto.readAsBytes()
+        : null;
+    final assinatura = _assinaturaFichaIa(
+      Uint8List.fromList([
+        ...?foto,
+        ...utf8.encode(digital.toJsonString()),
+        ...utf8.encode(poema),
+      ]),
+    );
+    if (registro[slug] == assinatura) continue;
+    try {
+      await ponte.enviarPronta(
+        slug: slug,
+        nome: _nomeCantoDoSlug(slug),
+        assinatura: assinatura,
+        imagemTratada: foto,
+        digital: digital,
+        poema: poema,
+      );
+    } on PonteIndisponivel {
+      break;
+    }
+    registro[slug] = assinatura;
+    subiram++;
+    await arquivoRegistro.writeAsString(jsonEncode(registro), flush: true);
+  }
+  return subiram;
+}
+
 /// Processa a fila uma ficha por vez. Sem saldo não há como
 /// consultar os créditos sem gastar: a própria tentativa na
 /// ficha mais antiga é a verificação. Se voltar
@@ -470,6 +730,7 @@ class FilaFichasIa {
   Future<ResumoFilaFichasIa> processar({
     Directory? base,
     ReconstrutorIa? reconstrutorIa,
+    PonteFichas? ponteFichas,
     DateTime? agora,
     Duration intervalo = const Duration(hours: 1),
     bool forcar = false,
@@ -481,6 +742,12 @@ class FilaFichasIa {
         _processar(
           base: base,
           reconstrutorIa: reconstrutorIa,
+          // Ponte é o caminho principal (Muse reconstrói, sem
+          // crédito de IA). Nos testes com reconstrutor injetado
+          // e sem ponte, o comportamento antigo fica intacto.
+          ponteFichas:
+              ponteFichas ??
+              (reconstrutorIa == null ? ClientePonteFichas() : null),
           agora: agora ?? DateTime.now(),
           intervalo: intervalo,
           forcar: forcar,
@@ -494,23 +761,37 @@ class FilaFichasIa {
   Future<ResumoFilaFichasIa> _processar({
     required Directory? base,
     required ReconstrutorIa? reconstrutorIa,
+    required PonteFichas? ponteFichas,
     required DateTime agora,
     required Duration intervalo,
     required bool forcar,
   }) async {
     final pasta = await pastaFichas(base);
     final estado = await _lerEstadoFilaIa(base);
+    // Ficha já pronta também sincroniza para o Muse ler a
+    // citação marcada e embalar — mesmo sem nenhuma pendente.
+    if (ponteFichas != null) {
+      try {
+        await sincronizarFichasProntasPonte(base: base, ponte: ponteFichas);
+      } catch (_) {
+        // Sincronização em segundo plano nunca trava a fila.
+      }
+    }
     var pendentes = await fichasPendentesIa(base);
     if (pendentes.isEmpty) return const ResumoFilaFichasIa();
 
+    // A espera por créditos só segura a reserva da IA: a ponte
+    // (Muse) não gasta crédito e continua andando.
     final ultima = estado.ultimaSemCreditos;
     final virouMes =
         ultima != null &&
         (ultima.year != agora.year || ultima.month != agora.month);
-    if (!forcar &&
+    final iaSegurada =
+        !forcar &&
         ultima != null &&
         !virouMes &&
-        agora.difference(ultima) < intervalo) {
+        agora.difference(ultima) < intervalo;
+    if (iaSegurada && ponteFichas == null) {
       return ResumoFilaFichasIa(
         restantes: pendentes.length,
         parouSemCreditos: true,
@@ -522,10 +803,51 @@ class FilaFichasIa {
     var parouSemCreditos = false;
     final nomes = <String>[];
 
+    final enviadasPonte = await _lerEnviadasPonte(pasta);
+
     for (final slug in List.of(pendentes)) {
       if (!await _pendenteNoDisco(pasta, slug)) continue;
       final bytes = await File('${pasta.path}/$slug.jpg').readAsBytes();
       final assinatura = _assinaturaFichaIa(bytes);
+
+      // Ponte primeiro: sobe a pendente para o Muse e busca o
+      // retorno. Foto já enviada e ainda sem retorno espera o
+      // Muse — não gasta crédito de IA por ela.
+      if (ponteFichas != null) {
+        try {
+          if (enviadasPonte[slug] != assinatura) {
+            await ponteFichas.enviarPendente(
+              slug: slug,
+              nome: _nomeCantoDoSlug(slug),
+              assinatura: assinatura,
+              imagemTratada: bytes,
+            );
+            enviadasPonte[slug] = assinatura;
+            await _gravarEnviadasPonte(pasta, enviadasPonte);
+          }
+          final retorno = await ponteFichas.buscarResultado(
+            slug: slug,
+            assinatura: assinatura,
+          );
+          if (retorno == null) continue;
+          if (!await _pendenteNoDisco(pasta, slug)) continue;
+          final atuais = await File('${pasta.path}/$slug.jpg').readAsBytes();
+          if (_assinaturaFichaIa(atuais) != assinatura) continue;
+          await guardarFicha(slug, bytes, retorno.poema, base, retorno.digital);
+          estado.bloqueadas.remove(slug);
+          concluidas++;
+          nomes.add(_nomeCantoDoSlug(slug));
+          continue;
+        } on PonteIndisponivel {
+          // Backend sem a rota, sem internet ou sem sessão:
+          // cai para a reserva da IA logo abaixo.
+        }
+      }
+
+      if (iaSegurada) {
+        parouSemCreditos = true;
+        continue;
+      }
       if (estado.bloqueadas[slug] == assinatura) continue;
       tentadas++;
       try {
@@ -4519,7 +4841,7 @@ class FichaCantoPainelState extends State<FichaCantoPainel> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Na fila da IA',
+                    'Aguardando reconstrução',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,

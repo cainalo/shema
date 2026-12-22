@@ -860,3 +860,103 @@ imagem. Prints 09–12 regenerados em
 ~/workspace/shema-apk/prints-arte-montagem/. Analyze limpo,
 roteiro_arte_test 10/10 + prints verdes. Sem bump, sem push, sem
 APK: aguardando aprovação junto das outras correções locais.
+
+## 2026-12-22 — Ponte das fichas (celular → Muse → celular)
+
+Cainã aceitou a ponte para o Muse próprio acessar as fichas
+escaneadas e reconstruir/transcrever, sem depender da IA.
+App: `lib/ponte_fichas.dart` (cliente) integrado à fila em
+`ficha_canto.dart` — ponte primeiro (sobe pendente, busca
+retorno, foto enviada espera o Muse sem gastar IA nem reenviar;
+`.ponte-fichas.json`), IA só como reserva se a ponte não
+responder; selo virou "Aguardando reconstrução". Backend
+`cainalo/shem-ia` commit 76d3128: `src/lib/ponte.server.ts`,
+rotas `/api/public/ponte/fichas` (sessão+RLS) e
+`/api/public/ponte/muse/fichas` (segredo+service role),
+migration `ponte_fichas`, routeTree atualizado. Muse:
+`tool/ponte_fichas.py` listar/baixar/entregar; segredo local em
+`~/.config/dabar-ponte/segredo` (fora do repo). Guia em
+PONTE-FICHAS.md. FALTA publicar no Lovable: sincronizar repo,
+aplicar migration, guardar PONTE_MUSE_SECRET +
+SUPABASE_SERVICE_ROLE_KEY e publicar — rota ainda responde 404
+e o app cai na reserva. Analyze limpo, ponte+fila 10/10.
+Sem bump/push/APK do app: aguardando aprovação junto do pacote.
+
+## 2026-12-22 — Citação da ficha vira ligação canto ↔ leitura
+
+Cainã: "A cabana dos pastores" tem citação na ficha (Cânticos
+alguma coisa) e não aparecia nem na página do canto nem na
+leitura; ao reconstruir a ficha, fazer essas conexões.
+Confirmado **Ct 1,2-8** (índice analítico do Ressuscitou:
+"Cântico 1,2 ss"; letra até a cabana dos pastores, v. 8) e
+ligado nos dois sentidos, junto de mais 13 conferidos na mesma
+fonte/letra (Sl 142, Rm 8,15, Gn 18,1-5, Sl 150, Sl 17, Sl 13,
+Nm 23,7-24, Sl 136, 2Cor 4,6-10, Sl 133, Ct 8,5-7, Sl 6,
+Sl 45): **112 → 126/242** cantos ligados; auditoria dos 116
+restantes em CITACOES-CANTOS.md (29 fórmulas litúrgicas sem
+passagem única, 87 aguardando a ficha confirmar, nada chutado).
+Fluxo: `lib/citacao_ficha.dart` interpreta/valida a
+`referencia` da Digital contra a Bíblia embutida (salmo
+"129 (130)" vale o hebraico; "ss"/ausente/ambígua = revisão,
+sem ligação inventada); guardar a ficha (ponte/IA/correção)
+registra em `.citacoes-fichas.json` e liga na hora;
+`carregarCitacoesDasFichas` na abertura religa registro,
+fichas antigas e embutidas (manifesto ganhou
+`referencia`/`citacao`/`citacaoRevisao`). Lado do Muse:
+`tool/citacao_ficha.py` espelha o parser; `ponte_fichas.py
+entregar` (--referencia/--sem-citacao-confirmado) e
+`embalar_ficha.py` validam e param para revisão sem citação
+confirmável. Testes citacao_ficha 5/5 + comentarios_cantos 8/8,
+prints em ~/workspace/shema-apk/prints-cabana-citacao/.
+Sem bump, sem push, sem APK: acumula no pacote local aguardando
+aprovação (junto da ponte). Backend Lovable não tocado.
+
+## 2026-12-22 — Ponte fora do Lovable: caixa postal no Netlify
+
+Cainã questionou a dependência do Lovable na ponte (17:40) e
+mandou tirar. O Muse não tem endereço público que o celular
+alcance, então a ponte precisa de uma caixa postal
+intermediária — mas ela não precisa ser o Lovable. Agora fica
+no Netlify que ele já tem (shem-ia.netlify.app, deploy
+automático de cainalo/shem-ia): armazenamento Netlify Blobs
+(store ponte-fichas, chave conta/slug/assinatura), app
+autenticado pela sessão do login único validada no Supabase,
+Muse assinando cada pedido com Ed25519 (chave privada só em
+~/.config/dabar-ponte/chave-privada.pem; servidor guarda só a
+pública — nenhum segredo para configurar, sem
+PONTE_MUSE_SECRET nem service role, migration do Supabase não
+usada). Backend publicado no GitHub commit 35a436b e no ar no
+Netlify sem gastar crédito: listar assinado responde, sem
+assinatura 401, rota do app sem sessão 401. Ciclo completo
+(subir→listar→baixar→entregar→buscar→apagar) provado em teste
+de integração dos handlers; falta a prova com a sessão real
+no aparelho dele. App: endpointPonte aponta para o Netlify
+(lib/ficha_ia.dart); reserva da IA do Lovable mantida até a
+ponte estar provada no aparelho. O que ainda depende do
+Lovable: a reserva de IA e a conta do login único
+(Supabase/Lovable Cloud, sem consumir crédito). Sem
+bump/push/APK do app: acumula no pacote local aguardando
+aprovação. Detalhes em PONTE-FICHAS.md.
+
+Correção do Cainã (2026-12-22 17:57/17:58) sobre a leva acima:
+a fonte primária da citação é a marcada na própria ficha
+reconstruída/transcrita dele — a de "A cabana dos pastores" já
+está pronta no aparelho, mas não acessível daqui (manifesto
+embutido vazio); as 14 ligações novas são provisórias, falta
+conferir na ficha, e a citação da ficha substitui a provisória
+quando sincronizar. E a ponte passou a sincronizar ficha já
+pronta: app sobe cópia `tipo=pronta`/estado `sincronizada`
+(escaneada+Digital+Transcrita+citação, uma vez por assinatura,
+`.ponte-sincronizadas.json`, na abertura/volta/15 min junto da
+fila), backend Netlify lista/baixa para o Muse ler a citação
+marcada, ligar e embalar; entregar só aceita `aguardando`,
+nada sobrescreve o aparelho. Falta para ele ver funcionando:
+enviar a próxima versão do app ao aparelho (a atual não tem o
+cliente da ponte nem a sincronização) e publicar o backend
+pelo GitHub/Netlify.
+
+Envio aprovado por Cainã (2026-12-22 18:23): pacote local da
+ponte (Netlify, sem Lovable), sincronização de fichas já
+prontas e ligações canto↔leitura por citação da ficha enviado
+como 2.28.0+54, com NOVIDADES.md e prints novos
+(ponte-fichas, canto-referencia, versiculo-canto).

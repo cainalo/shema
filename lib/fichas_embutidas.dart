@@ -39,6 +39,8 @@ class InfoFichaEmbutida {
     this.temEscaneada = false,
     this.temDigital = false,
     this.temTranscrita = false,
+    this.referencia,
+    this.citacaoRevisao = false,
   });
 
   final String slug;
@@ -46,6 +48,15 @@ class InfoFichaEmbutida {
   final bool temEscaneada;
   final bool temDigital;
   final bool temTranscrita;
+
+  /// Citação bíblica impressa na ficha, como veio no manifesto
+  /// (gravada por `tool/embalar_ficha.py` a partir da Digital).
+  /// Vira ligação canto ↔ leitura na abertura do app.
+  final String? referencia;
+
+  /// A ficha foi embalada sem citação confirmada (ausente ou
+  /// ambígua): pendência de revisão, nenhuma ligação inventada.
+  final bool citacaoRevisao;
 
   /// Pronta de verdade: reconstruída e transcrita. É o que
   /// tira a ficha da fila da IA.
@@ -58,6 +69,10 @@ class InfoFichaEmbutida {
         temEscaneada: json['temEscaneada'] as bool? ?? false,
         temDigital: json['temDigital'] as bool? ?? false,
         temTranscrita: json['temTranscrita'] as bool? ?? false,
+        referencia: (json['referencia'] as String?)?.trim().isEmpty ?? true
+            ? null
+            : json['referencia'] as String,
+        citacaoRevisao: json['citacaoRevisao'] as bool? ?? false,
       );
 }
 
@@ -103,8 +118,9 @@ Future<List<InfoFichaEmbutida>> listarFichasEmbutidas({
   }
 }
 
-Future<Set<String>> slugsFichasEmbutidas({LeitorAssetFicha? leitor}) async =>
-    {for (final info in await listarFichasEmbutidas(leitor: leitor)) info.slug};
+Future<Set<String>> slugsFichasEmbutidas({LeitorAssetFicha? leitor}) async => {
+  for (final info in await listarFichasEmbutidas(leitor: leitor)) info.slug,
+};
 
 /// Slugs embutidos já completos (Digital + Transcrita): esses
 /// não entram na fila da IA nem pedem reconstrução.

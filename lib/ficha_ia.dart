@@ -42,6 +42,14 @@ class ConfigIa {
   String get endpointAtualizacaoApk => '$_base/api/public/atualizacao/apk';
   String endpointAtualizacaoPrint(String nome) =>
       '$_base/api/public/atualizacao/print?nome=${Uri.encodeQueryComponent(nome)}';
+
+  /// Ponte das fichas (Cainã, 2026-12-22): a pendente sobe para
+  /// o Muse reconstruir/transcrever e o retorno volta por aqui,
+  /// sem depender de crédito de IA — e sem o Lovable: a caixa
+  /// postal da ponte fica no Netlify dele. Só a reserva da IA
+  /// (acima) ainda chama o Lovable. Ver `ponte_fichas.dart`.
+  String get endpointPonte =>
+      'https://shem-ia.netlify.app/api/public/ponte/fichas';
   static const atual = ConfigIa(
     url: String.fromEnvironment(
       'DABAR_IA_URL',

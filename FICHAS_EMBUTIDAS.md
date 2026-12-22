@@ -8,7 +8,11 @@ escanear, sem internet e sem depender de crédito de IA.
 ## Como funciona no app
 
 - Os arquivos moram em `assets/fichas_b64/`:
-  - `manifest.json` — índice (slug, nome exato e quais versões tem);
+  - `manifest.json` — índice (slug, nome exato, quais versões tem
+  e a citação bíblica impressa na ficha: `referencia` +
+  `citacao` validada, ou `citacaoRevisao` quando a ficha não
+  traz citação confirmável). Na abertura o app liga canto ↔
+  leitura a partir dela, nos dois sentidos;
   - `<slug>.jpg.b64` — foto escaneada/tratada em base64 (mesmo
     padrão de `assets/avatares_b64/` e `assets/novidades_b64/`,
     porque a integração do GitHub transporta texto);
@@ -41,8 +45,11 @@ escanear, sem internet e sem depender de crédito de IA.
        --transcrita ficha.txt
    ```
 
-   A ferramenta valida JPG, Digital com versos e Transcrita não
-   vazia, escreve os arquivos e atualiza o manifesto.
+   A ferramenta valida JPG, Digital com versos, Transcrita não
+   vazia e a citação da Digital contra a Bíblia embutida
+   (livro/capítulo/versículos), escreve os arquivos e atualiza
+   o manifesto. Sem citação confirmável só embala com
+   `--sem-citacao-confirmado`, marcando `citacaoRevisao`.
 3. Enviar os arquivos novos junto da próxima versão; o tour de
    novidades pode citar a ficha nova.
 

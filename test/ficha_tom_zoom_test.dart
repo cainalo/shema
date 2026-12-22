@@ -167,7 +167,7 @@ void main() {
 
     // Cai na Digital já transposta e marcada.
     expect(find.textContaining('Braçadeira'), findsOneWidget);
-    expect(find.textContaining('2ª casa'), findsOneWidget);
+    expect(find.textContaining('2º Traste'), findsOneWidget);
     expect(find.textContaining('+7 semitons'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

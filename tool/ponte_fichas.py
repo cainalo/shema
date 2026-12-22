@@ -29,6 +29,12 @@ sozinho. Citação ausente/ilegível/ambígua para a entrega para
 revisão — só segue com --sem-citacao-confirmado, registrado,
 sem inventar ligação.
 
+Elementos a mais (Cainã, 2026-12-22 20:41): capturar tudo
+que a ficha impressa traz — etapa, BIS lateral com traço e
+abrangência (nunca como verso), notas de rodapé e diagramas
+de acorde do pé da folha (ver tool/elementos_ficha.py). A
+entrega valida esses campos.
+
 Ficha já pronta no aparelho sincroniza como estado
 "sincronizada" (cópia escaneada/Digital/Transcrita + citação):
 listar mostra, baixar grava os três arquivos e confere a
@@ -51,6 +57,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from citacao_ficha import analisar_citacao, conferir_citacao_da_digital  # noqa: E402
+from elementos_ficha import validar_elementos_digital  # noqa: E402
 
 BASE = os.environ.get("PONTE_URL", "https://shem-ia.netlify.app").rstrip("/")
 PASTA = Path.home() / "workspace" / "dabar-ponte-fichas"
@@ -144,7 +151,7 @@ def baixar(args):
     )
     print(f"{destino} ({len(imagem)} bytes de foto) — "
           f"{meta.get('nome', '')} [{meta.get('estado', '')}]")
-    if dados.get("estado") == "sincronizada":
+    if dados.get("estado") in ("sincronizada", "pronta"):
         # Já reconstruída no aparelho: grava Digital/Transcrita e
         # confere a citação marcada nela (fonte primária) para
         # ligar canto ↔ leitura e embalar no código.
@@ -169,8 +176,33 @@ def baixar(args):
               f"--transcrita {destino / 'transcrita.txt'}")
 
 
+def normalizar_digital(digital):
+    """Mesmos tipos que o app grava (FichaDigital.toJsonString).
+
+    Defeito de 2026-12-22: as 9 primeiras entregas foram com
+    `pagina` como número (27) e o app, que esperava texto,
+    descartava a entrega pronta como se ainda estivesse
+    aguardando — selo preso, ficha nunca salva. Normaliza
+    aqui e valida antes de entregar, para não repetir.
+    """
+    for campo in ("titulo", "referencia", "pagina"):
+        valor = digital.get(campo)
+        if isinstance(valor, (int, float)):
+            digital[campo] = str(int(valor)) if float(valor).is_integer() \
+                else str(valor)
+        elif valor is not None and not isinstance(valor, str):
+            sys.exit(f"Digital com {campo} inválido: {valor!r}")
+    if not isinstance(digital.get("colunas"), list):
+        sys.exit("Digital sem colunas: não entrego.")
+    try:
+        validar_elementos_digital(digital)
+    except ValueError as erro:
+        sys.exit(f"Digital com elemento inválido, não entrego: {erro}")
+    return digital
+
+
 def entregar(args):
-    digital = json.loads(Path(args.digital).read_text())
+    digital = normalizar_digital(json.loads(Path(args.digital).read_text()))
     if args.referencia:
         digital["referencia"] = args.referencia
     passagens, revisao = conferir_citacao_da_digital(

@@ -24,9 +24,14 @@ const _digital = FichaDigital(
 );
 
 class _PonteFake implements PonteFichas {
-  _PonteFake({this.retorno, this.indisponivel = false});
+  _PonteFake({
+    this.retorno,
+    this.indisponivel = false,
+    this.retornoInvalido = false,
+  });
   final ResultadoIaFicha? retorno;
   final bool indisponivel;
+  final bool retornoInvalido;
   final envios = <String>[];
   final prontas = <String>[];
   var buscas = 0;
@@ -61,6 +66,9 @@ class _PonteFake implements PonteFichas {
     required String assinatura,
   }) async {
     if (indisponivel) throw const PonteIndisponivel('sem rota');
+    if (retornoInvalido) {
+      throw const RetornoPonteInvalido('entrega pronta ilegível');
+    }
     buscas++;
     return retorno;
   }
@@ -96,6 +104,40 @@ void main() {
     expect(resultadoPonteDeJson({'estado': 'aguardando'}), isNull);
   });
 
+  test('pagina como número não derruba a entrega pronta', () {
+    // Defeito de 2026-12-22 ("A ti levanto meus olhos"): as
+    // entregas foram com `pagina: 27` (número) e o cast para
+    // String fazia o app descartar a entrega pronta como se
+    // ainda estivesse aguardando — selo preso para sempre.
+    final digital = jsonDecode(_digital.toJsonString()) as Map;
+    digital['pagina'] = 27;
+    final resultado = resultadoPonteDeJson({
+      'estado': 'pronta',
+      'digital': digital,
+      'poema': 'Verso do Muse.',
+    });
+    expect(resultado, isNotNull);
+    expect(resultado!.digital.pagina, '27');
+  });
+
+  test('retorno pronto ilegível não cai para a IA nem bloqueia', () async {
+    await pendente();
+    var iaChamada = false;
+    final resumo = await FilaFichasIa.instancia.processar(
+      base: base,
+      ponteFichas: _PonteFake(retornoInvalido: true),
+      reconstrutorIa: (bytes, {aoStatus}) async {
+        iaChamada = true;
+        throw StateError('IA não devia ser chamada');
+      },
+    );
+    expect(resumo.concluidas, 0);
+    expect(resumo.restantes, 1);
+    expect(iaChamada, isFalse);
+    // E continua pendente para a próxima abertura tentar de novo.
+    expect(await fichasPendentesIa(base), ['canto-um']);
+  });
+
   test('fila sobe para a ponte e salva o retorno do Muse', () async {
     await pendente();
     final ponte = _PonteFake(
@@ -105,15 +147,27 @@ void main() {
       ),
     );
     var iaChamada = false;
+    final avisos = <String>[];
     final resumo = await FilaFichasIa.instancia.processar(
       base: base,
       ponteFichas: ponte,
+      avisarFichaPronta: (nome) async => avisos.add(nome),
       reconstrutorIa: (bytes, {aoStatus}) async {
         iaChamada = true;
         throw StateError('IA não devia ser chamada');
       },
     );
     expect(resumo.concluidas, 1);
+    // Notificação de ficha pronta: uma vez, com o nome do canto
+    // (no teste, canto fora do catálogo cai para o slug).
+    expect(avisos, ['canto-um']);
+    // Rodar a fila de novo não repete o aviso da mesma entrega.
+    await FilaFichasIa.instancia.processar(
+      base: base,
+      ponteFichas: ponte,
+      avisarFichaPronta: (nome) async => avisos.add(nome),
+    );
+    expect(avisos, ['canto-um']);
     expect(iaChamada, isFalse);
     expect(ponte.envios, hasLength(1));
     final ficha = await carregarFicha('Canto um', base);
@@ -193,11 +247,15 @@ void main() {
       base2,
       pronta,
     );
+    final avisos = <String>[];
     final resumo = await FilaFichasIa.instancia.processar(
       base: base2,
       ponteFichas: ponte2,
+      avisarFichaPronta: (nome) async => avisos.add(nome),
     );
     expect(resumo.concluidas, 0);
+    // Sincronização de ficha já pronta não notifica.
+    expect(avisos, isEmpty);
     expect(ponte2.prontas, hasLength(1));
     expect(ponte2.envios, isEmpty);
   });

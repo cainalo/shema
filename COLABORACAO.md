@@ -960,3 +960,267 @@ ponte (Netlify, sem Lovable), sincronização de fichas já
 prontas e ligações canto↔leitura por citação da ficha enviado
 como 2.28.0+54, com NOVIDADES.md e prints novos
 (ponte-fichas, canto-referencia, versiculo-canto).
+
+## 2026-12-22 noite — Ponte provada no aparelho: fichas sincronizadas, embaladas e reconstrução entregue
+
+Cainã abriu o Dabar 2.28.0 e a ponte funcionou: 6 fichas
+prontas sincronizaram (cabana, ceifa, cordeira, espada,
+marcha, impropérios) e 5 pendentes subiram como aguardando.
+Citações conferidas na ficha dele (fonte primária): cabana
+"Cântico dos Cânticos 1, 2-8" confirmada (saiu o provisório),
+ceifa "João 4, 31-38" e espada "Ezequiel 21, 14-22" ligações
+novas na lista fixa (126 → 128/242). Em revisão sem ligação
+inventada: cordeira "Mateus 1, 18ss; 2, 13s.18", marcha
+'Canto Espiritual negro "Go down, Moses"' (corrigido
+"Epiritual" da transcrição na cópia embalada) e impropérios
+"Da Liturgia da Adoração da Cruz de Sexta-feira Santa".
+As 6 embaladas em assets/fichas_b64/ (manifesto deixou de ser
+vazio). "A ti levanto meus olhos" reconstruída/transcrita
+pelo Muse olhando a imagem (Salmo 123 (122), pág. 27, S./A.,
+Mulheres/Homens, notas Re-/Sol-/Sib7/La7 com posição),
+entregue pela ponte (pronta, Sl 123) e embalada (7 fichas).
+Correção do parser de citação nos dois espelhos: salmo no
+padrão do livro é hebraico primeiro, LXX entre parênteses
+("123 (122)" = Sl 123, não 122). Sem bump/push/APK: acumula
+local para a próxima versão. Aguardando reconstrução na
+ponte: ninguém demos ocasião, com minha voz gritando imploro,
+levanto minha alma, se deve o louvor em Sião.
+
+Notificação de ficha pronta (pedido do Cainã, 2026-12-22
+19:36: "Isso pode chegar como notificação"): ao salvar
+Digital+Transcrita vindas da ponte, a fila chama
+`NotificacoesDabar.avisarFichaPronta` — notificação local
+"Ficha pronta" com o nome do canto, canal próprio
+`dabar_fichas`, tocando abre a página do canto (payload
+`canto:<nome>`, callback registrado no main). Uma vez só por
+entrega (depois de salva sai da fila; id estável por canto
+troca em vez de empilhar); sincronização de ficha já pronta
+não notifica; permissão nunca é pedida fora das Configurações
+(só confere a já concedida). Configurações → Notificações
+ganhou a linha "Ficha pronta" (ligada por padrão, sem
+letrinha miúda; print em
+~/workspace/shema-apk/prints-notificacoes/). Entra na próxima
+versão do app — a entrega atual pela ponte já aparece sem
+atualizar, mas o aviso precisa da versão nova. Testes
+ponte/notificações/citação/embutidas 20/20, analyze limpo.
+
+Ciclo seguinte da ponte (2026-12-22, noite): lista tinha 8
+aguardando (ninguém demos ocasião, com minha voz gritando
+imploro, levanto minha alma, se deve o louvor em Sião, À
+vítima pascal, A voz do meu amado, Abba, Pai, Abraão). Todas
+reconstruídas/transcritas pelo Muse olhando a imagem (págs.
+26, 28, 29, 30, 31, 32, 33, 34; braçadeiras 2ª/3ª/3ª/5ª/3ª
+onde impressas), entregues pela ponte (pronta) e embaladas
+(manifesto 7 → 15). Citações da ficha: 2ª Coríntios 6, 3ss
+(revisão, "ss"), Salmo 142 (141), Salmo 25 (24), Salmo 65
+(64), Sequência da Páscoa/Victimae paschali laudes (revisão,
+não bíblica), Cântico dos Cânticos 2, 8-17, Romanos 8, 15-17,
+Teofania de Mambré - Gênesis 18, 1-5. Lista fixa corrigida:
+Ct 2,8-14 → 8-17 e Rm 8,15 → 15-17; com minha voz, Abba e
+Abraão saíram do provisório. Ligados seguem 128/242. Sem
+bump/push/APK: acumula local com a notificação de ficha
+pronta e as fichas embutidas para a próxima versão.
+
+Rotina de orações com notificações (pedido do Cainã,
+2026-12-22 19:39: guia recomendado de orações ao longo do
+dia, Angelus ao meio-dia, página de notificações por tipos
+com botão de rotina): Configurações → Notificações
+reorganizada em Orações (botão "Rotina de orações"), Liturgia
+(07:00, ligada) e Fichas (Ficha pronta, ligada), Testar
+agora mantido. A rotina é linha do tempo do dia com o plano
+recomendado marcado: 06:00 Angelus da manhã (opcional,
+desligado), 06:30 Oferecimento do dia (desligado), 07:00
+Liturgia do dia (ligada), 12:00 Angelus (LIGADO por padrão,
+pedido dele), 15:00 Hora da Misericórdia (desligada), 18:00
+Terço (desligado) e Angelus da tarde (opcional, desligado),
+21:30 Exame da noite (desligado). Cada item liga/desliga,
+horário por toque, tocar no nome abre a oração inteira sem
+card atrás; a notificação, ao tocar, abre direto aquela
+oração (payload oracao:<id>/liturgia/terco, callbacks no
+main, inclusive app aberto pelo toque). No Tempo Pascal os
+horários do Angelus viram Regina Caeli (título, corpo,
+destino e nome na rotina), pelo tempo que o app já calcula.
+Canal próprio dabar_oracoes; agenda 30 dias e reagenda ao
+abrir/mudar, permissão só nas Configurações. Não é Liturgia
+das Horas (ele rejeitou a simplificada). Orações novas no
+catálogo (PT/latim, textos tradicionais): Angelus, Regina
+Caeli, Oferecimento do dia, Hora da Misericórdia e Exame da
+noite. Prints em ~/workspace/shema-apk/prints-rotina-oracoes/
+(harness tool/prints_rotina_oracoes_test.dart). Sem
+bump/push/APK: acumula local com o pacote pendente (ficha
+pronta + fichas embutidas) para aprovação dos prints.
+
+Defeito do selo preso (print do Cainã, 2026-12-22 19:42,
+"A ti levanto meus olhos" em "Aguardando reconstrução" após
+a entrega): causa raiz foi `pagina` como número (27) nas 9
+Digitais entregues pela ponte — o parser do app esperava
+texto, o cast derrubava a ficha e o retorno pronto era
+tratado como "aguardando" para sempre. Nada se perdeu: as 9
+entregas estavam intactas na ponte como pronta (o listar do
+Muse escondia as prontas, por isso pareciam sumidas).
+Correções: parser tolerante a número em titulo/referencia/
+pagina; retorno pronto ilegível vira RetornoPonteInvalido
+(fila não cai para a IA nem bloqueia, entrega fica na
+ponte); falha ao salvar também não perde a entrega (buscar
+não apaga); tool entregar/embalar normalizam os tipos;
+9 fichas embutidas corrigidas (pagina como texto). Backend
+shem-ia commit 3a28565: listar/baixar incluem pronta,
+reentrega corrige uma pronta e o servidor normaliza pagina.
+As 9 foram reentregues corrigidas e conferidas na ponte
+(pagina "27"), então o app 2.28.0 atual baixa e salva sem
+precisar de versão nova — abrir/voltar ao app. Testes novos
+em ponte_fichas_test (pagina número, retorno inválido sem
+IA). Sem bump/push/APK do app: acumula local com o pacote
+pendente.
+
+Martirológio (pedido do Cainã, 2026-12-22 19:47: expandir
+santos, página completa com história/imagem, martirológio
+completo): auditoria 117 fichas/115 dias, sem imagem própria,
+3-4 fatos curtos, sem oração/atributos. Leva: +44 santos
+(dezembro a fevereiro, próximos dias e dias vazios; janeiro
+inteiro coberto) = 161 santos, 157/366 dias, 3 móveis.
+Estrutura SantoInfo ganhou tipo/história/oracão/atributos/
+imagem+crédito; santosDoDia() lista vários por dia e a página
+troca entre eles por chips. Página do santo refeita: imagem
+em janela em arco na 1ª página (texto nunca sobre o rosto),
+selos grau/tipo, história paginada justificada, página de
+Oração e Para guardar (frase/padroeiro/atributos/incerteza).
+6 páginas completas em lib/santos_completos.dart (Francisco,
+Antônio, Agostinho, Tomás, Teresinha, João Bosco) com
+história em 4 parágrafos próprios + oração tradicional +
+atributos; 4 com pintura clássica real verificada em
+assets/santos_b64/ (Cigoli, Murillo, Champaigne, Crivelli;
+domínio público via Wikimedia, créditos em CREDITOS.md;
+nenhuma gerada nesta leva). Controle em MARTIROLOGIO.md
+(tool/martirologio_controle.py --escrever): faltam 209 dias,
+prioridade dias vazios na ordem do calendário, depois
+2º/3º santo do dia e completar páginas, na rotina diária
+das 07:00. Honestidade: martirológio completo tem milhares;
+não está completo, está no caminho medido. Sem bump/push/APK:
+acumula local para aprovação dos prints
+(~/workspace/shema-apk/prints-martirologio/).
+
+## Regra permanente — conferir pelo print (Cainã, 2026-12-22 19:59)
+
+"sempre que for fazer fichas novas tem que conferir também pelo
+print". Toda ficha nova reconstruída só é entregue pela ponte ou
+embalada no código **depois** de gerar print da Digital (e da
+Transcrita) renderizada e inspecionar visualmente contra a
+escaneada: rótulos (S./A./Mulheres:/Homens:) inteiros na
+horizontal, sem vazamento/corte no fim da folha, acordes na
+sílaba certa sem sobrepor, colunas como na ficha, título,
+referência, página e citação (pílula) certos. Achou defeito:
+corrigir renderizador e/ou dados, gerar o print de novo e só
+então entregar/embalar. Harness de conferência:
+`tool/prints_fichas_conferencia_test.dart` (escaneada × Digital
+das embutidas, PNG por canto).
+
+## Regra permanente — formato único da ficha (Cainã, 2026-12-22 20:07)
+
+"todas as fichas têm que ter o mesmo formato, o mesmo tamanho.
+Então se você precisar, por exemplo, uma ficha que tem só uma
+coluna adicionar duas colunas, faça isso. Mas todas têm que ter
+o mesmo formato, o mesmo tamanho, não é pra mudar isso."
+Aplicado local (sem bump/push/APK, acumula no pacote pendente):
+folha única proporção 1,02 para todas as Digitais
+(`proporcaoFolhaFichaDigital` em lib/ficha_digital.dart, usada
+também na tela expandida em lib/ficha_canto.dart); ficha de uma
+coluna redistribuída em duas dentro da mesma folha
+(`colunasExibicaoFichaDigital`, ordem de leitura preservada).
+As 5 de uma coluna (Cabana, Marcha, A ti levanto, Levanto minha
+alma, Abba Pai) viraram duas; as 10 de duas mantiveram as suas.
+Prints das 15 regerados e inspecionados um a um
+(~/workspace/shema-apk/prints-fichas-conferencia/, grade
+00-grade-15-fichas.jpg): mesmo tamanho em todas, sem corte.
+Teste novo test/ficha_formato_unico_test.dart.
+
+Textos sem card e rolagem corrida (Cainã, 2026-12-22 20:08,
+respondendo aos prints do santo): "os textos dos santos e
+também os textos da Bíblia não tenham o card de fundo, fique
+só o texto mesmo por cima do fundo do aplicativo. E faça com
+rolagem vertical em vez de fazer mais de uma página, texto
+corrido mesmo pra eu rolar a tela." Aplicado: página do santo
+(HistoriaSantoScreen) virou rolagem vertical única — imagem em
+arco, Quem foi, Oração e Para guardar em sequência, texto
+justificado direto sobre o fundo, sem ShemaCard e sem
+Anterior/Próxima; selos e chips de vários santos mantidos
+(trocar de santo volta a rolagem ao topo). Bíblia: leitura
+aberta (LeituraBibliaScreen, também usada pela Preparação)
+sem o card atrás dos versículos; escolha de versículos, nota
+(versículo citado) e comentário na folha do versículo também
+sem card/vidro atrás do texto. Marcações por cor, sublinhar,
+chama de comentário, nota azul de canto, seleção de faixa e
+rolagem sob a casca intactos. Liturgia Diária já era sem card
+nenhum, conferido. Prints antes/depois em
+~/workspace/shema-apk/prints-texto-sem-card/ (harness
+tool/prints_texto_sem_card_test.dart, PREFIXO=antes|depois).
+Sem bump/push/APK: acumula local com o pacote pendente.
+
+## Regra permanente — Digital é réplica fiel da escaneada (Cainã, 2026-12-22 20:14/20:17)
+
+"Tem alguns versos que estão quebrando a linha. O verso é pra
+ser mantido igual está na original... com a nota em cima de
+determinada palavra tem que ser mantido. Isso vale pra todos
+os cantos. Você está fazendo uma ficha com letras grandes, mas
+não é, é pra simplesmente seguir o mesmo padrão da ficha que eu
+escaneei." Detalhado às 20:17: a Digital deve ser quase
+exatamente como a escaneada — a diferença é só a qualidade
+muito melhor por ser digital e poder configurar tom e
+braçadeira (fichas decorativas com estilo/textura são futuro,
+por enquanto NÃO). Mesmos versos, mesmas estrofes, mesmas
+posições: réplica fiel, não redesign.
+
+Aplicado local (sem bump/push/APK): verso nunca quebra de
+linha (`softWrap: false`; `fonteVersoFichaDigital` limita a
+fonte pela largura do verso mais longo inteiro, pela altura
+da folha e pelo teto proporcional da ficha física,
+`fonteMaximaVersoFichaDigital` — ficha com pouco conteúdo
+fica com respiro, como a original); colunas como na ficha
+original (redistribuir uma coluna em duas espremia e quebrava
+o verso — duas colunas só se a coluna única não couber
+legível, blocos inteiros); recuo por bloco (S./A. perto do
+verso, Mulheres:/Homens: com a largura da palavra); título e
+referência numa linha só, diminuindo a fonte; número da
+página como no livro (par à esquerda, ímpar à direita);
+"Braçadeira Xº Traste" como impresso. Conferência das 15
+pelo print, uma por uma contra a escaneada
+(~/workspace/shema-apk/prints-fichas-conferencia/, grade
+00-grade-15-fichas.jpg): nenhum verso quebrado. Teste novo
+test/ficha_verso_sem_quebra_test.dart. Lacunas conhecidas da
+réplica (modelo ainda não tem campo): BIS lateral com traço
+(Cabana, A ti levanto, A voz do meu amado — o BIS entra como
+verso), nota de rodapé e diagrama de acorde (A Espada, À
+vítima pascal, Impropérios).
+
+## Perfil social do santo (2026-12-22 20:16, Cainã)
+
+Página do santo virou perfil de rede social do santo: foto/
+pintura com anel dourado (sem imagem boa, monograma — nunca
+fingir foto), @ fictício reverente, bio curta fiel, números
+(momentos/destaques/festa), selos de grau/tipo/padroeiro,
+destaques em círculos que abrem stories tocáveis de situações
+reais, feed de publicações (oração fixada, pintura com legenda,
+momentos datados, frase com fonte) e aba História em texto
+corrido. Textos sem card de fundo, direto sobre a caverna,
+rolagem vertical. Vários santos no dia: chips mantidos.
+Estrutura em lib/screens_santo_perfil.dart; conteúdo rico dos
+6 completos em lib/santos_completos.dart (arroba/bio/localAnos/
+destaques/posts); os demais 161 derivam da base (fatos/frase/
+padroeiro) sem inventar. Prints em
+~/workspace/shema-apk/prints-santo-perfil/. Sem bump/push/APK:
+acumula no pacote pendente aguardando aprovação.
+
+## BIS e elementos a mais + envio aprovado (2026-12-22 20:41/20:42)
+
+Cainã perguntou se dava para adicionar o BIS e outros
+elementos das fichas; implementado: modelo ganhou etapa,
+bis (traço lateral com abrangência, nunca como verso),
+notasRodape, diagramas de acorde desenhados e
+posicaoDiagramas; dados das 15 atualizados a partir das
+escaneadas (Cabana etapa+BIS, A ti levanto BIS A., A voz
+do meu amado dois BIS, A Espada nota+Sol# dim 7, À vítima
+pascal Re- 9/Fa maj 7, Impropérios La- 6); validação em
+tool/elementos_ficha.py na ponte e na embalagem; prints das
+15 regerados e inspecionados. Às 20:42 Cainã aprovou o
+pacote ("Aprovo! Continue fazendo para todos os santos"):
+enviar a nova versão com tudo acumulado.

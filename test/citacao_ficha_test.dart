@@ -47,11 +47,14 @@ void main() {
       final salmo = analisarCitacaoFicha('X', 'Sl 23').passagens.single;
       expect(salmo.referencia, 'Sl 23');
       expect(salmo.fim, 6);
-      // Padrão do livro: LXX (hebraico) — vale o hebraico.
-      expect(
-        analisarCitacaoFicha('X', 'Salmo 129 (130)').passagens.single.capitulo,
-        130,
-      );
+      // Padrão do livro: hebraico (LXX) — vale o primeiro número
+      // (ficha real de "A ti levanto meus olhos": Salmo 123 (122)).
+      final salmo123 = analisarCitacaoFicha(
+        'A ti levanto meus olhos',
+        'Salmo 123 (122)',
+      ).passagens.single;
+      expect(salmo123.capitulo, 123);
+      expect(salmo123.fim, 4);
       final ave = analisarCitacaoFicha('Ave Maria I', 'Lc 1,28 e 42');
       expect(ave.passagens.map((p) => p.referencia), ['Lc 1,28', 'Lc 1,42']);
       final duas = analisarCitacaoFicha('X', 'Is 61,1-3 / Lc 4,16-21');
@@ -92,7 +95,27 @@ void main() {
         contains('A cabana dos pastores'),
       );
       expect(versiculoTemCanto('SNG', 1, 2), isTrue);
-      expect(cantosComPassagem, 126);
+      expect(cantosComPassagem, 128);
+    });
+
+    test('fichas sincronizadas pela ponte ligadas nos dois sentidos', () {
+      // Citações confirmadas na ficha dele em 2026-12-22.
+      expect(
+        passagensDoCanto('A ceifa das nações').single.referencia,
+        'Jo 4,31-38',
+      );
+      expect(
+        cantosDaPassagem('JHN', 4, 35).map((p) => p.canto),
+        contains('A ceifa das nações'),
+      );
+      expect(passagensDoCanto('A Espada').single.referencia, 'Ez 21,14-22');
+      expect(
+        cantosDaPassagem('EZK', 21, 14).map((p) => p.canto),
+        contains('A Espada'),
+      );
+      // Não bíblicas/ambígua não viram ligação inventada.
+      expect(passagensDoCanto('A marcha é dura'), isEmpty);
+      expect(passagensDoCanto('A cordeira de Deus'), isEmpty);
     });
   });
 
@@ -138,6 +161,32 @@ void main() {
       await apagarFicha('Ressuscitou', base);
       expect(passagensDoCanto('Ressuscitou'), isEmpty);
       expect(await citacoesFichasEmRevisao(base), isEmpty);
+    });
+
+    test('registro antigo "Salmo 123 (122)" migra para Sl 123', () async {
+      // Versão antiga lia o número entre parênteses e mostrava
+      // Sl 122 na pílula; o registro guarda a referência da
+      // ficha e a abertura reanalisa com o parser corrigido.
+      final base = await Directory.systemTemp.createTemp('citacao_sl123');
+      addTearDown(() => base.delete(recursive: true));
+      final pasta = await pastaFichas(base);
+      await File('${pasta.path}/.citacoes-fichas.json').writeAsString(
+        jsonEncode({
+          'a-ti-levanto-meus-olhos': {
+            'nome': 'A ti levanto meus olhos',
+            'referencia': 'Salmo 123 (122)',
+            'revisao': null,
+          },
+        }),
+      );
+      passagensDasFichas.clear();
+      await carregarCitacoesDasFichas(base, (_) async => '{"fichas":[]}');
+      expect(
+        passagensDoCanto('A ti levanto meus olhos').single.referencia,
+        'Sl 123',
+      );
+      expect(versiculoTemCanto('PSA', 123, 1), isTrue);
+      expect(versiculoTemCanto('PSA', 122, 1), isFalse);
     });
 
     test('ficha antiga sem registro e embutida ligam na abertura', () async {

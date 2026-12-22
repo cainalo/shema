@@ -13,7 +13,9 @@ confirmação explícita de que a ficha não traz citação
 confirmável (`--sem-citacao-confirmado`).
 
 Numeração: a da Bíblia do app (hebraica nos Salmos). Ficha no
-padrão do livro "Salmo 129 (130)" usa o número entre parênteses.
+padrão do livro "Salmo 123 (122)" traz o hebraico primeiro e a
+LXX entre parênteses (conferido na ficha de "A ti levanto meus
+olhos", 2026-12-22) — vale o primeiro número.
 """
 import gzip
 import json
@@ -107,7 +109,8 @@ def analisar_citacao(referencia):
             return [], (
                 f'citação sem fim definido ("{m.group(5)}"): "{bruta}"'
             )
-        capitulo = int(m.group(2) or m.group(1))
+        # Salmo "123 (122)": hebraico primeiro, LXX entre parênteses.
+        capitulo = int(m.group(1))
         inicio = int(m.group(3)) if m.group(3) else None
         fim = int(m.group(4)) if m.group(4) else inicio
         if herdou_livro and inicio is None and capitulo_anterior:

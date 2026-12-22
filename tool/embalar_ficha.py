@@ -34,6 +34,7 @@ import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from citacao_ficha import conferir_citacao_da_digital  # noqa: E402
+from elementos_ficha import validar_elementos_digital  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "assets" / "fichas_b64"
@@ -62,6 +63,19 @@ def validar_digital(caminho: pathlib.Path) -> dict:
             linhas += len(bloco.get("linhas", []))
     if linhas == 0:
         raise SystemExit(f"Digital sem nenhum verso: {caminho}")
+    # Mesmos tipos que o app grava: `pagina` como número (27)
+    # já derrubou a leitura da Digital no app (2026-12-22).
+    for campo in ("titulo", "referencia", "pagina"):
+        valor = dados.get(campo)
+        if isinstance(valor, (int, float)):
+            dados[campo] = str(int(valor)) if float(valor).is_integer() \
+                else str(valor)
+        elif valor is not None and not isinstance(valor, str):
+            raise SystemExit(f"Digital com {campo} inválido: {caminho}")
+    try:
+        validar_elementos_digital(dados)
+    except ValueError as erro:
+        raise SystemExit(f"Digital com elemento inválido: {erro}")
     return dados
 
 
@@ -100,7 +114,7 @@ def main() -> int:
             sem_citacao_confirmado=args.sem_citacao_confirmado,
         )
         (PASTA / f"{slug}.json").write_text(
-            args.digital.read_text(encoding="utf-8").strip() + "\n",
+            json.dumps(digital, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     if args.transcrita:

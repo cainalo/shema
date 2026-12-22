@@ -176,3 +176,23 @@ Observações:
   de reserva no código.
 - **Marca Dabar e launcher icon:** vetor original em código
   (`lib/marca.dart`) e PNGs gerados do mesmo desenho.
+
+## Martirológio — imagens dos santos
+
+Pinturas clássicas em domínio público, via Wikimedia Commons,
+conferidas visualmente (santo certo, sem marca d'água), em
+`assets/santos_b64/`:
+
+- São Francisco de Assis — Ludovico Cigoli, São Francisco em
+  oração (séc. XVI-XVII).
+- Santo Antônio de Pádua — Bartolomé Esteban Murillo, A visão de
+  Santo Antônio de Pádua (séc. XVII).
+- Santo Agostinho — Philippe de Champaigne, Santo Agostinho
+  (séc. XVII).
+- São Tomás de Aquino — Carlo Crivelli, São Tomás de Aquino
+  (séc. XV).
+
+Histórias e fatos dos santos são redação própria a partir de
+fontes confiáveis (calendário CNBB, Vatican News, Martirológio
+Romano como referência de nome/data, sem copiar o texto).
+Controle de cobertura em `MARTIROLOGIO.md`.

@@ -490,7 +490,6 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
             seguroTopo: false,
             child: Stack(
               children: [
-                const ArteFundoKiko('cruz-gloriosa', opacidade: .55),
                 // Cabeçalho fixo no topo da página (Cainã,
                 // 2026-12-21): a lista rola abaixo dele, sem
                 // cards passando por trás.

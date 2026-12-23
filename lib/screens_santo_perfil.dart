@@ -71,52 +71,6 @@ class _ImagemSanto extends StatelessWidget {
   }
 }
 
-/// Obra do Kiko / símbolo do Caminho como fundo de seção
-/// (Cainã, 2026-12-23): arte em tela cheia com véu escuro por
-/// cima, para o texto continuar legível direto sobre o fundo,
-/// sem card atrás e sem roubar o toque do conteúdo.
-class ArteFundoKiko extends StatelessWidget {
-  const ArteFundoKiko(this.nome, {super.key, this.opacidade = .5});
-
-  /// Nome em assets/kiko_b64/ sem extensão.
-  final String nome;
-  final double opacidade;
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: IgnorePointer(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Opacity(
-              opacity: opacidade,
-              child: _ImagemSanto(
-                'assets/kiko_b64/$nome.webp.b64',
-                fit: BoxFit.cover,
-              ),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0x73000000),
-                    Color(0x59000000),
-                    Color(0x8C000000),
-                  ],
-                  stops: [0, 0.45, 1],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class HistoriaSantoScreen extends StatefulWidget {
   const HistoriaSantoScreen({
     super.key,

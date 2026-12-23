@@ -1276,3 +1276,26 @@ inteira com véu escuro para leitura, troca suave ao avançar/
 voltar de mistério, pré-carga das 5 do conjunto; fora dos
 mistérios volta a caverna. Prints em
 prints-terco-pinturas (um mistério de cada grupo + Ave Maria).
+
+## 2026-12-23 — Cainã não gostou das imagens do Kiko: desfazer tudo (2.31.3)
+
+Cainã testou a 2.31.2 e disse em 2026-12-23 12:19: "Não gostei
+das imagens do Kiko no app, desfaça todas". Regra futura: **não
+recolocar obras do Kiko nem símbolos do Caminho como imagem no
+Dabar sem ele pedir de novo** — nem nos mistérios do terço, nem
+como fundo de seção. Menções textuais legítimas ao Caminho
+(catequese, cantos, créditos) continuam.
+
+2.31.3+60 desfaz só isso, mantendo o resto da 2.31.2 (correção
+dos dois primeiros mistérios sem imagem: pré-decodificação na
+tela de escolha, gaplessPlayback/errorBuilder e véu clareado;
+rolagem vertical do avatar, Fundo real em 13 cores, Resplendor,
+correção do aviso de voz, BIS/fichas): os 15 mistérios com ícone
+do Kiko voltaram às pinturas clássicas da 2.31.1 (arquivos
+recuperados do APK da 2.31.1, conferidos um a um); saíram Virgem
+do Caminho (início do terço e oração aberta), Cruz Gloriosa
+(Preparação), Pantocrator (Liturgia) e rosto de Cristo (Orações),
+voltando ao fundo caverna; `assets/kiko_b64/` removido inteiro,
+classe `ArteFundoKiko` removida e CREDITOS.md de volta só às
+pinturas clássicas. Prints em
+~/workspace/shema-apk/prints-sem-kiko/.

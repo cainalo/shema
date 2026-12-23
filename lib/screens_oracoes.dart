@@ -142,7 +142,6 @@ class _OracoesScreenState extends State<OracoesScreen> {
         corCeu: ShemaColors.pastelVinho,
         child: Stack(
           children: [
-            const ArteFundoKiko('rosto-cristo', opacidade: .55),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 18,
@@ -1692,7 +1691,6 @@ class _OracaoScreenState extends State<OracaoScreen> {
         corCeu: ShemaColors.pastelVinho,
         child: Stack(
           children: [
-            const ArteFundoKiko('virgem-do-caminho', opacidade: .55),
             Padding(
               padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
               child: Column(
@@ -2177,7 +2175,6 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
         corCeu: ShemaColors.pastelVinho,
         child: Stack(
           children: [
-            const ArteFundoKiko('virgem-do-caminho', opacidade: .55),
             Padding(
               padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
               child: Column(

@@ -83,7 +83,7 @@ void main() {
       acessorio: 'terco',
       moldura: 'chamas',
       formato: 'escudo',
-      fundo: 'aurora',
+      resplendor: 'aurora',
     );
     ShemaSom.instancia.ligado = false;
     final chave = GlobalKey();
@@ -188,7 +188,7 @@ void main() {
                   const EstiloAvatar(
                     personagem: 'semeadora',
                     moldura: 'trigo',
-                    fundo: 'vinha',
+                    resplendor: 'vinha',
                   ),
                   'Semeadora · trigo',
                 ),
@@ -198,7 +198,7 @@ void main() {
                     acessorio: 'vela',
                     moldura: 'cruzes',
                     formato: 'circulo',
-                    fundo: 'noite',
+                    resplendor: 'noite',
                     cor: 10,
                   ),
                   'Vigia · círculo',
@@ -209,7 +209,7 @@ void main() {
                     acessorio: 'violao',
                     moldura: 'uvas',
                     formato: 'gota',
-                    fundo: 'mar',
+                    resplendor: 'mar',
                     cor: 8,
                   ),
                   'Gota · uvas',
@@ -220,7 +220,7 @@ void main() {
                     acessorio: 'livro',
                     moldura: 'chamas',
                     formato: 'quadrado',
-                    fundo: 'chama',
+                    resplendor: 'chama',
                     cor: 9,
                   ),
                   'Quadrado · chamas',
@@ -231,7 +231,7 @@ void main() {
                     acessorio: 'terco',
                     moldura: 'ouro',
                     formato: 'escudo',
-                    fundo: 'caverna',
+                    resplendor: 'caverna',
                     cor: 11,
                   ),
                   'Escudo · caverna',

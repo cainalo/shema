@@ -2279,6 +2279,15 @@ class _TercoScreenState extends State<TercoScreen> {
   @override
   void initState() {
     super.initState();
+    // Pré-carrega as pinturas dos 5 mistérios para o fundo
+    // trocar sem piscar a caverna ao chegar na dezena.
+    for (var d = 1; d <= 5; d++) {
+      unawaited(
+        _ImagemSanto._bytes(
+          'assets/misterios_b64/${widget.conjunto.id}-$d.webp.b64',
+        ),
+      );
+    }
     if (widget.store.perfil.vozAutomaticaTerco && !_terminou) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ouvir());
     }
@@ -3088,11 +3097,50 @@ class _TercoScreenState extends State<TercoScreen> {
     // sem iluminação no centro, e o pendente
     // desce pelo centro até a cruz, com os botões fora da volta,
     // embaixo, dos lados da cruz.
+    // Pintura clássica do mistério como fundo de tela cheia
+    // durante a dezena inteira (Cainã, 2026-12-22); fora dos
+    // mistérios volta a caverna. Véu escuro por cima para a
+    // oração e as contas continuarem legíveis.
+    final dezenaAtual = _terminou ? null : _atual.dezena;
     return Scaffold(
       body: FundoShema(
         cavernaRealista: true,
         child: Stack(
           children: [
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 700),
+                child: dezenaAtual == null
+                    ? const SizedBox.expand(key: ValueKey('sem-pintura'))
+                    : Stack(
+                        key: ValueKey(
+                          'pintura-${widget.conjunto.id}-$dezenaAtual',
+                        ),
+                        fit: StackFit.expand,
+                        children: [
+                          _ImagemSanto(
+                            'assets/misterios_b64/'
+                            '${widget.conjunto.id}-$dezenaAtual.webp.b64',
+                            fit: BoxFit.cover,
+                          ),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0x8C000000),
+                                  Color(0x73000000),
+                                  Color(0xA6000000),
+                                ],
+                                stops: [0, 0.45, 1],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
             Positioned.fill(
               child: CustomPaint(
                 painter: _TercoVoltaPainter(

@@ -196,3 +196,28 @@ Histórias e fatos dos santos são redação própria a partir de
 fontes confiáveis (calendário CNBB, Vatican News, Martirológio
 Romano como referência de nome/data, sem copiar o texto).
 Controle de cobertura em `MARTIROLOGIO.md`.
+
+## Terço — pinturas dos 20 mistérios
+
+Pinturas clássicas em domínio público, via Wikimedia Commons,
+conferidas visualmente (mistério certo, sem marca d'água), em
+`assets/misterios_b64/`:
+
+- Gozosos: Anunciação — Leonardo da Vinci, 1472; Visitação —
+  Pontormo, 1528–29; Nascimento — Sandro Botticelli, Natividade
+  Mística, 1500; Apresentação no Templo — Andrea Mantegna,
+  c. 1454; Encontro no Templo — Simone Martini, 1342.
+- Luminosos: Batismo — Piero della Francesca, depois de 1451;
+  Bodas de Caná — Paolo Veronese, 1562–63; Anúncio do Reino —
+  Carl Bloch, Sermão da Montanha, 1877; Transfiguração — Rafael,
+  1516–20; Instituição da Eucaristia — Leonardo da Vinci, A
+  Última Ceia, 1495–98.
+- Dolorosos: Agonia no Horto — Giovanni Bellini, c. 1458–1460;
+  Flagelação — Caravaggio, Cristo na coluna, c. 1607; Coroação
+  de Espinhos — Caravaggio, 1602–1604; Caminho do Calvário —
+  Rafael, Spasimo, c. 1516; Crucificação — Diego Velázquez,
+  c. 1632.
+- Gloriosos: Ressurreição — Piero della Francesca, 1463–1465;
+  Ascensão — Rembrandt van Rijn, 1636; Pentecostes — El Greco,
+  c. 1600; Assunção de Maria — Ticiano, Assunta dos Frari,
+  1516–1518; Coroação de Maria — Diego Velázquez, 1635–1636.

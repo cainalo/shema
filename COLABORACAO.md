@@ -1257,3 +1257,22 @@ zoom), corrigindo qualquer deslocamento. Se a posição não der
 para ler com certeza na escaneada, não inventar: marcar para
 revisão. O modelo guarda a posição como fração fina do verso
 (`AcordeDigital.posicao`), suficiente para a sílaba exata.
+
+## 2026-12-22 noite — 2.30.0 publicada e 2.31.0 pinturas do terço
+
+2.30.0+56 publicada (release shema-93): vozes da rotina
+gravadas (5 orações × Serena/Forte × pt/latim = 20 gravações),
+BIS chegando ao aparelho (precedência corrigida), sem etapa/
+número na Digital e posição exata das notas conferida acorde
+por acorde nas 15 (211 ajustes + âncora por prefixo medido no
+renderizador). Testes que quebravam por esperar número de
+página e seta única da liturgia foram corrigidos.
+
+Pedido do Cainã (2026-12-22 21:54): cada mistério do terço com
+pintura clássica de fundo em tela cheia. 2.31.0+57: 20
+pinturas de domínio público (Wikimedia Commons, créditos em
+CREDITOS.md) em assets/misterios_b64/, fundo durante a dezena
+inteira com véu escuro para leitura, troca suave ao avançar/
+voltar de mistério, pré-carga das 5 do conjunto; fora dos
+mistérios volta a caverna. Prints em
+prints-terco-pinturas (um mistério de cada grupo + Ave Maria).

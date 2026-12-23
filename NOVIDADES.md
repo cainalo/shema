@@ -1,4 +1,4 @@
-Shema-Version: 2.31.3+60
+Shema-Version: 2.31.4+61
 Shema-Novidades:
-- Pinturas clássicas de volta no terço | Os 20 mistérios voltaram às pinturas clássicas de fundo em tela cheia, como antes. A correção dos dois primeiros mistérios sem imagem continua: a pintura já vem decodificada da tela de escolha e o véu segue mais leve. | assets/novidades/terco-pinturas.webp
-- Telas de volta à caverna | Orações, tela inicial do terço, oração aberta, Preparação e Liturgia voltaram ao fundo de caverna de sempre, sem imagem de fundo. | assets/novidades/terco-pinturas.webp
+- São João Câncio completo | O santo de 23 de dezembro ganhou página completa, cada parte diferente: stories do dia a dia dele com cena, frase e música, feed de momentos, história inteira e oração. | assets/novidades/joao-cancio.webp
+- Perfis dos santos | Estêvão, João Evangelista, Santos Inocentes, Tomás Becket, Félix I e Silvestre I ganharam perfil completo, cada parte diferente e stories do dia a dia. E os comentários da Bíblia fecharam Hebreus: 1.514 comentários cobrindo 8.502 versículos. | assets/novidades/joao-cancio.webp

@@ -761,7 +761,8 @@ void main() {
       );
       await tester.pump();
       expect(find.text('CANTO DE TESTE'), findsOneWidget);
-      expect(find.text('23'), findsOneWidget);
+      // Número de página não entra na Digital (Cainã, 2026-12-22).
+      expect(find.text('23'), findsNothing);
       expect(find.text('Mi-'), findsWidgets);
       expect(tester.takeException(), isNull, reason: '$tamanho');
     }

@@ -143,8 +143,8 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: LiturgiaScreen(store: store)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final esquerda = tester.getRect(find.byIcon(Icons.chevron_left));
-      final direita = tester.getRect(find.byIcon(Icons.chevron_right));
+      final esquerda = tester.getRect(find.byIcon(Icons.chevron_left).last);
+      final direita = tester.getRect(find.byIcon(Icons.chevron_right).last);
       final hoje = tester.getRect(find.text('Hoje'));
       // Logo acima da barra inferior (que ocupa até ~80px da base),
       // esquerda/direita nas extremidades e Hoje centralizado.

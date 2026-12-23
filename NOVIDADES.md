@@ -1,5 +1,4 @@
-Shema-Version: 2.31.2+59
+Shema-Version: 2.31.3+60
 Shema-Novidades:
-- Ícones do Kiko no terço | Os mistérios correspondentes agora têm os ícones do Kiko de fundo: Anunciação, Nascimento, Batismo, Bodas de Caná, Entrada em Jerusalém, Transfiguração, Última Ceia, Flagelação, Coroação de espinhos, Caminho do Calvário, Crucificação, Ressurreição, Ascensão, Pentecostes e Assunção — 15 dos 20 mistérios. E correção: os dois primeiros mistérios apareciam sem imagem porque a pintura ainda estava decodificando; agora ela é decodificada já na tela de escolha e o véu ficou mais leve. | assets/novidades/terco-pinturas.webp
-- Obras do Kiko e símbolos do Caminho | A Virgem do Caminho virou fundo da tela do terço, a Cruz Gloriosa fundo da Preparação, o Pantocrator com o livro da Palavra fundo da Liturgia e o rosto de Cristo do Kiko fundo das Orações. | assets/novidades/terco-pinturas.webp
-- Meu avatar sem aperto e Fundo de verdade | A tela Meu avatar agora rola na vertical em todas as abas, sem espremer os personagens e com o Salvar alcançável no fim. A aba Fundo passou a trocar a cor real do fundo da imagem, com 13 cores para todos os personagens; o que antes se chamava Fundo virou Resplendor. | assets/novidades/terco-pinturas.webp
+- Pinturas clássicas de volta no terço | Os 20 mistérios voltaram às pinturas clássicas de fundo em tela cheia, como antes. A correção dos dois primeiros mistérios sem imagem continua: a pintura já vem decodificada da tela de escolha e o véu segue mais leve. | assets/novidades/terco-pinturas.webp
+- Telas de volta à caverna | Orações, tela inicial do terço, oração aberta, Preparação e Liturgia voltaram ao fundo de caverna de sempre, sem imagem de fundo. | assets/novidades/terco-pinturas.webp

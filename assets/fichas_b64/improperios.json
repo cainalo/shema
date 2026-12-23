@@ -1,409 +1,409 @@
 {
-  "versao": 1,
-  "titulo": "IMPROPÉRIOS",
-  "referencia": "Da Liturgia da Adoração da Cruz de Sexta-feira Santa",
-  "pagina": "113",
-  "confianca": null,
-  "semitonsTransposicao": 0,
-  "bracadeira": 0,
-  "colunas": [
-    [
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "Ó POVO MEU, Ó POVO MEU!",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "QUE MAL EU TE FIZ?",
-            "destaque": false,
-            "acordes": []
-          },
-          {
-            "texto": "QUE MAL EU TE FIZ?",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.2222222222222222
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "EM QUE TE CONTRISTEI?",
-            "destaque": false,
-            "acordes": []
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "RESPONDE-ME.",
-            "destaque": false,
-            "acordes": []
-          },
-          {
-            "texto": "EM QUE TE CONTRISTEI?",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Eu te fiz sair do Egito;",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "[La- 6]",
-                "posicao": 0.7083333333333334
-              }
-            ]
-          },
-          {
-            "texto": "eu te abri o mar em duas partes;",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "[La- 6]",
-                "posicao": 0.75
-              }
-            ]
-          },
-          {
-            "texto": "eu te libertei do Faraó,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          },
-          {
-            "texto": "e tu, e tu preparaste a Cruz para mim.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0.05263157894736842
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "Ó POVO MEU, ...",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Porque eu te conduzi quarenta anos pelo deserto;",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "[La- 6]",
-                "posicao": 0.8125
-              }
-            ]
-          },
-          {
-            "texto": "e te saciei com o maná;",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "[La- 6]",
-                "posicao": 0.7391304347826086
-              }
-            ]
-          },
-          {
-            "texto": "eu te introduzi na Terra Prometida,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          },
-          {
-            "texto": "e tu, e tu preparaste a Cruz para mim.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0.05263157894736842
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "Ó POVO MEU, ...",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Que mais deveria ter feito por ti",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          },
-          {
-            "texto": "e não fiz?",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "[La- 6]",
-                "posicao": 0.6
-              }
-            ]
-          },
-          {
-            "texto": "Eu te chamei: “Minha vinha amada”,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          },
-          {
-            "texto": "e tu, e tu, te tornaste amarga.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0.06451612903225806
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Hagios o Théos,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "SANCTUS DEUS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0.6153846153846154
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Hagios Ischyrós,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "SANCTUS FORTIS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0.5333333333333333
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Hagios Athánatos,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "ELÉISON HIMÁS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Sanctus et Inmortalis,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "MISERERE NOBIS!",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Si7",
-                "posicao": 0.6
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "Ó POVO MEU, ...",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi-",
-                "posicao": 0
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  ],
-  "diagramas": [
-    {
-      "nome": "La- 6",
-      "cordas": [
-        2,
-        1,
-        2,
-        2,
-        0,
-        null
+ "versao": 1,
+ "titulo": "IMPROPÉRIOS",
+ "referencia": "Da Liturgia da Adoração da Cruz de Sexta-feira Santa",
+ "pagina": "113",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 0,
+ "colunas": [
+  [
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "Ó POVO MEU, Ó POVO MEU!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
       ]
-    }
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "QUE MAL EU TE FIZ?",
+      "destaque": false,
+      "acordes": []
+     },
+     {
+      "texto": "QUE MAL EU TE FIZ?",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.2222222222222222
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "EM QUE TE CONTRISTEI?",
+      "destaque": false,
+      "acordes": []
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "RESPONDE-ME.",
+      "destaque": false,
+      "acordes": []
+     },
+     {
+      "texto": "EM QUE TE CONTRISTEI?",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Eu te fiz sair do Egito;",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "[La- 6]",
+        "posicao": 0.7916666666666666
+       }
+      ]
+     },
+     {
+      "texto": "eu te abri o mar em duas partes;",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "[La- 6]",
+        "posicao": 0.8125
+       }
+      ]
+     },
+     {
+      "texto": "eu te libertei do Faraó,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e tu, e tu preparaste a Cruz para mim.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.05263157894736842
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "Ó POVO MEU, ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Porque eu te conduzi quarenta anos pelo deserto;",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "[La- 6]",
+        "posicao": 0.875
+       }
+      ]
+     },
+     {
+      "texto": "e te saciei com o maná;",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "[La- 6]",
+        "posicao": 0.8260869565217391
+       }
+      ]
+     },
+     {
+      "texto": "eu te introduzi na Terra Prometida,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e tu, e tu preparaste a Cruz para mim.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.05263157894736842
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "Ó POVO MEU, ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Que mais deveria ter feito por ti",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e não fiz?",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "[La- 6]",
+        "posicao": 0.6
+       }
+      ]
+     },
+     {
+      "texto": "Eu te chamei: “Minha vinha amada”,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     },
+     {
+      "texto": "e tu, e tu, te tornaste amarga.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.06451612903225806
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Hagios o Théos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "SANCTUS DEUS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.6153846153846154
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Hagios Ischyrós,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "SANCTUS FORTIS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.6666666666666666
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Hagios Athánatos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "ELÉISON HIMÁS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.5714285714285714
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Sanctus et Inmortalis,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "MISERERE NOBIS!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Si7",
+        "posicao": 0.7333333333333333
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "Ó POVO MEU, ...",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi-",
+        "posicao": 0
+       }
+      ]
+     }
+    ]
+   }
   ]
+ ],
+ "diagramas": [
+  {
+   "nome": "La- 6",
+   "cordas": [
+    2,
+    1,
+    2,
+    2,
+    0,
+    null
+   ]
+  }
+ ]
 }

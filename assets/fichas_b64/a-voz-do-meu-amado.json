@@ -1,553 +1,553 @@
 {
-  "versao": 1,
-  "titulo": "A VOZ DO MEU AMADO",
-  "referencia": "Cântico dos Cânticos 2, 8-17",
-  "pagina": "32",
-  "confianca": null,
-  "semitonsTransposicao": 0,
-  "bracadeira": 3,
-  "colunas": [
-    [
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "A voz do meu amado!",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "La-",
-                "posicao": 0.75
-              }
-            ]
-          },
-          {
-            "texto": "Ei-lo aqui que vem,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.35
-              }
-            ]
-          },
-          {
-            "texto": "correndo pelos montes,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.6
-              }
-            ]
-          },
-          {
-            "texto": "brincando pelas colinas.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.15
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.5
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "Semelhante é o meu amado a uma gazela",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "La-",
-                "posicao": 0.9
-              }
-            ]
-          },
-          {
-            "texto": "ou a um jovem cervozinho,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.45
-              }
-            ]
-          },
-          {
-            "texto": "semelhante é o meu amado a uma gazela.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.85
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "Ei-lo que já para",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "La-",
-                "posicao": 0.55
-              }
-            ]
-          },
-          {
-            "texto": "atrás de nossa parede,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.5
-              }
-            ]
-          },
-          {
-            "texto": "espiando pela janela, espreitando pelas grades.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.85
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "Começa a falar o meu amado e me diz:",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "LEVANTA-TE, AMADA MINHA,",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          },
-          {
-            "texto": "LEVANTA-TE,",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "FORMOSA MINHA, E VEM!",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.6
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Vê: o inverno já passou,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.6
-              }
-            ]
-          },
-          {
-            "texto": "e as chuvas já se foram, já se foram.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.8
-              }
-            ]
-          },
-          {
-            "texto": "Apareceram as flores na terra,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "o tempo das canções já chegou,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "ouve-se o canto da rola.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.55
-              }
-            ]
-          },
-          {
-            "texto": "Despontam os brotos da figueira",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "e a vinha florida exala perfume.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "LEVANTA-TE, AMADA MINHA, ...",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Ó minha pomba, que habitas nas fendas da rocha,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.9
-              }
-            ]
-          },
-          {
-            "texto": "e nos esconderijos dos barrancos,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          },
-          {
-            "texto": "deixa-me ouvir tua voz, deixa-me ouvir tua voz.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.9
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "Caçai-nos as raposas, as raposas pequeninas",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.55
-              }
-            ]
-          },
-          {
-            "texto": "que devastam nossa vinha,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.65
-              }
-            ]
-          },
-          {
-            "texto": "porque a nossa vinha está em flor.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Sol",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.3
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.8
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "PORQUE A NOSSA VINHA ESTÁ EM FLOR.",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Sol",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.35
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.9
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Meu amado é para mim,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.65
-              }
-            ]
-          },
-          {
-            "texto": "e eu sou para o meu amado.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.65
-              }
-            ]
-          },
-          {
-            "texto": "Antes que sopre a brisa",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.65
-              }
-            ]
-          },
-          {
-            "texto": "e se alonguem as sombras da morte,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.85
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "RETORNA, RETORNA, RETORNA.",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Sol",
-                "posicao": 0.4
-              },
-              {
-                "texto": "La-",
-                "posicao": 0.7
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "LEVANTA-TE, AMADA MINHA, ...",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          }
-        ]
-      }
+ "versao": 1,
+ "titulo": "A VOZ DO MEU AMADO",
+ "referencia": "Cântico dos Cânticos 2, 8-17",
+ "pagina": "32",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 3,
+ "colunas": [
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "A voz do meu amado!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.8421052631578947
+       }
+      ]
+     },
+     {
+      "texto": "Ei-lo aqui que vem,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.5789473684210527
+       }
+      ]
+     },
+     {
+      "texto": "correndo pelos montes,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.6818181818181818
+       }
+      ]
+     },
+     {
+      "texto": "brincando pelas colinas.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.15
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.6666666666666666
+       }
+      ]
+     }
     ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "Semelhante é o meu amado a uma gazela",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.9459459459459459
+       }
+      ]
+     },
+     {
+      "texto": "ou a um jovem cervozinho,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.6
+       }
+      ]
+     },
+     {
+      "texto": "semelhante é o meu amado a uma gazela.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.8947368421052632
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "Ei-lo que já para",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.6470588235294118
+       }
+      ]
+     },
+     {
+      "texto": "atrás de nossa parede,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.6363636363636364
+       }
+      ]
+     },
+     {
+      "texto": "espiando pela janela, espreitando pelas grades.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.8936170212765957
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "Começa a falar o meu amado e me diz:",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "LEVANTA-TE, AMADA MINHA,",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7916666666666666
+       }
+      ]
+     },
+     {
+      "texto": "LEVANTA-TE,",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.0
+       }
+      ]
+     },
+     {
+      "texto": "FORMOSA MINHA, E VEM!",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.8571428571428571
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Vê: o inverno já passou,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.6666666666666666
+       }
+      ]
+     },
+     {
+      "texto": "e as chuvas já se foram, já se foram.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.8648648648648649
+       }
+      ]
+     },
+     {
+      "texto": "Apareceram as flores na terra,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.0
+       }
+      ]
+     },
+     {
+      "texto": "o tempo das canções já chegou,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.7666666666666667
+       }
+      ]
+     }
+    ]
+   }
   ],
-  "bis": [
-    {
-      "rotulo": "BIS",
-      "coluna": 0,
-      "blocoInicio": 4,
-      "linhaInicio": 0,
-      "blocoFim": 4,
-      "linhaFim": 2
-    },
-    {
-      "rotulo": "BIS",
-      "coluna": 1,
-      "blocoInicio": 6,
-      "linhaInicio": 0,
-      "blocoFim": 6,
-      "linhaFim": 0
-    }
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "ouve-se o canto da rola.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.625
+       }
+      ]
+     },
+     {
+      "texto": "Despontam os brotos da figueira",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.0
+       }
+      ]
+     },
+     {
+      "texto": "e a vinha florida exala perfume.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.78125
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "LEVANTA-TE, AMADA MINHA, ...",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7857142857142857
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Ó minha pomba, que habitas nas fendas da rocha,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.9361702127659575
+       }
+      ]
+     },
+     {
+      "texto": "e nos esconderijos dos barrancos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7575757575757576
+       }
+      ]
+     },
+     {
+      "texto": "deixa-me ouvir tua voz, deixa-me ouvir tua voz.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.9
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "Caçai-nos as raposas, as raposas pequeninas",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7674418604651163
+       }
+      ]
+     },
+     {
+      "texto": "que devastam nossa vinha,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.72
+       }
+      ]
+     },
+     {
+      "texto": "porque a nossa vinha está em flor.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.6470588235294118
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.8823529411764706
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "PORQUE A NOSSA VINHA ESTÁ EM FLOR.",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Sol",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.47058823529411764
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.9705882352941176
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Meu amado é para mim,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7142857142857143
+       }
+      ]
+     },
+     {
+      "texto": "e eu sou para o meu amado.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7692307692307693
+       }
+      ]
+     },
+     {
+      "texto": "Antes que sopre a brisa",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7391304347826086
+       }
+      ]
+     },
+     {
+      "texto": "e se alonguem as sombras da morte,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.9117647058823529
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "RETORNA, RETORNA, RETORNA.",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Sol",
+        "posicao": 0.4
+       },
+       {
+        "texto": "La-",
+        "posicao": 0.7
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "LEVANTA-TE, AMADA MINHA, ...",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7857142857142857
+       }
+      ]
+     }
+    ]
+   }
   ]
+ ],
+ "bis": [
+  {
+   "rotulo": "BIS",
+   "coluna": 0,
+   "blocoInicio": 4,
+   "linhaInicio": 0,
+   "blocoFim": 4,
+   "linhaFim": 2
+  },
+  {
+   "rotulo": "BIS",
+   "coluna": 1,
+   "blocoInicio": 6,
+   "linhaInicio": 0,
+   "blocoFim": 6,
+   "linhaFim": 0
+  }
+ ]
 }

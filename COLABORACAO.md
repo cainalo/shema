@@ -1224,3 +1224,36 @@ tool/elementos_ficha.py na ponte e na embalagem; prints das
 15 regerados e inspecionados. Às 20:42 Cainã aprovou o
 pacote ("Aprovo! Continue fazendo para todos os santos"):
 enviar a nova versão com tudo acumulado.
+
+## Vozes das orações da rotina (2026-12-22 21:21, Cainã)
+
+Reivindicada por Muse: gravar Angelus, Regina Caeli,
+Oferecimento do dia, Hora da Misericórdia e Exame da noite nas
+duas vozes profundas do perfil (Serena e Forte), português e
+latim, mesmo mecanismo das demais orações gravadas (Opus em
+assets/audio/oracoes/ + base64 em assets/audio/oracoes_b64/),
+um narrador só e música parando durante a leitura. Depois:
+testes/analyze, NOVIDADES/tour, bump, push à main, CI/release
+e APK conferido.
+
+Correções do Cainã na mesma noite (21:26/21:27): o BIS não
+chegou ao aparelho porque a ficha local antiga completa
+mandava sobre a embutida nova — precedência corrigida
+(embutida mais completa atualiza a local não editada; edição
+dele nunca sobrescrita; foto e tom/braçadeira ficam). E a
+Digital não mostra etapa nem número de página, mesmo
+impressos na escaneada; BIS/nota/diagramas continuam. Tudo na
+mesma versão das vozes da rotina.
+
+## Posição exata das notas (2026-12-22 21:31, Cainã)
+
+Regra essencial: cada acorde/nota da Digital fica sobre a
+mesma sílaba/palavra e na mesma posição relativa da escaneada
+original — "um pouquinho errada já pode estragar o canto".
+Posição aproximada não basta. Toda ficha nova
+reconstruída/entregue/embalada só sai depois de conferir pelo
+print, acorde por acorde contra a original (lado a lado ou
+zoom), corrigindo qualquer deslocamento. Se a posição não der
+para ler com certeza na escaneada, não inventar: marcar para
+revisão. O modelo guarda a posição como fração fina do verso
+(`AcordeDigital.posicao`), suficiente para a sílaba exata.

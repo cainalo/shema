@@ -1,363 +1,363 @@
 {
-  "versao": 1,
-  "titulo": "A TI, SENHOR, COM MINHA VOZ GRITANDO IMPLORO",
-  "referencia": "Salmo 142 (141)",
-  "pagina": "28",
-  "confianca": null,
-  "semitonsTransposicao": 0,
-  "bracadeira": 2,
-  "colunas": [
-    [
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "A TI, SENHOR, COM MINHA VOZ GRITANDO IMPLORO.",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Re-",
-                "posicao": 0.9
-              }
-            ]
-          },
-          {
-            "texto": "A TI, SENHOR, EM MEU CLAMOR SUPLICO.",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.75
-              }
-            ]
-          },
-          {
-            "texto": "A TI DERRAMO O MEU LAMENTO,",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Mi7",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "A TI MINHA ANGÚSTIA EXPONHO.",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.45
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Sinto que o meu espírito desfalece,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "mas tu conheces minha vereda.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi7",
-                "posicao": 0.55
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "Vê, Senhor, que no caminho,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Re-",
-                "posicao": 0.6
-              }
-            ]
-          },
-          {
-            "texto": "vê que me armaram uma armadilha.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.8
-              }
-            ]
-          },
-          {
-            "texto": "Vê que à minha direita não há ninguém,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.85
-              }
-            ]
-          },
-          {
-            "texto": "ninguém que me conheça.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.45
-              }
-            ]
-          },
-          {
-            "texto": "E foge de mim todo consolo,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "ninguém se interessa pela minha alma.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.85
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "A TI EU CLAMO SENHOR,",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Sol",
-                "posicao": 0.55
-              }
-            ]
-          },
-          {
-            "texto": "A TI EU DIGO: SÓ TU ÉS O MEU REFÚGIO,",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Mi7",
-                "posicao": 0.85
-              }
-            ]
-          },
-          {
-            "texto": "TU ÉS A MINHA HERANÇA NESTA TERRA,",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.08
-              }
-            ]
-          },
-          {
-            "texto": "MINHA ÚNICA FELICIDADE!",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "Mi",
-                "posicao": 0.4
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Escuta, Senhor, meu clamor,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          },
-          {
-            "texto": "que estou tão abatido.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.15
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.4
-              }
-            ]
-          },
-          {
-            "texto": "Livra-me desses inimigos,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "que são mais fortes do que eu!",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Sol",
-                "posicao": 0.15
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.7
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": null,
-        "linhas": [
-          {
-            "texto": "Tira a minha alma deste cárcere,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "e darei graças ao teu nome!",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Sol",
-                "posicao": 0.0
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.45
-              }
-            ]
-          },
-          {
-            "texto": "À minha volta os justos se alegrarão,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.0
-              }
-            ]
-          },
-          {
-            "texto": "e me felicitarão pelo bem que me fizeste.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0.3
-              },
-              {
-                "texto": "Mi",
-                "posicao": 0.85
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "A TI, SENHOR, COM MINHA VOZ ...",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "A TI EU CLAMO SENHOR ...",
-            "destaque": true,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.0
-              }
-            ]
-          }
-        ]
-      }
+ "versao": 1,
+ "titulo": "A TI, SENHOR, COM MINHA VOZ GRITANDO IMPLORO",
+ "referencia": "Salmo 142 (141)",
+ "pagina": "28",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 2,
+ "colunas": [
+  [
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "A TI, SENHOR, COM MINHA VOZ GRITANDO IMPLORO.",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Re-",
+        "posicao": 0.9333333333333333
+       }
+      ]
+     },
+     {
+      "texto": "A TI, SENHOR, EM MEU CLAMOR SUPLICO.",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.8055555555555556
+       }
+      ]
+     },
+     {
+      "texto": "A TI DERRAMO O MEU LAMENTO,",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Mi7",
+        "posicao": 0.07407407407407407
+       }
+      ]
+     },
+     {
+      "texto": "A TI MINHA ANGÚSTIA EXPONHO.",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.07142857142857142
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7142857142857143
+       }
+      ]
+     }
     ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Sinto que o meu espírito desfalece,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       }
+      ]
+     },
+     {
+      "texto": "mas tu conheces minha vereda.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi7",
+        "posicao": 0.7586206896551724
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "Vê, Senhor, que no caminho,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Re-",
+        "posicao": 0.7037037037037037
+       }
+      ]
+     },
+     {
+      "texto": "vê que me armaram uma armadilha.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.8
+       }
+      ]
+     },
+     {
+      "texto": "Vê que à minha direita não há ninguém,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.85
+       }
+      ]
+     },
+     {
+      "texto": "ninguém que me conheça.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.34782608695652173
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.6521739130434783
+       }
+      ]
+     },
+     {
+      "texto": "E foge de mim todo consolo,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.07407407407407407
+       }
+      ]
+     },
+     {
+      "texto": "ninguém se interessa pela minha alma.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.21621621621621623
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.85
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "A TI EU CLAMO SENHOR,",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Sol",
+        "posicao": 0.7142857142857143
+       }
+      ]
+     },
+     {
+      "texto": "A TI EU DIGO: SÓ TU ÉS O MEU REFÚGIO,",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Mi7",
+        "posicao": 0.85
+       }
+      ]
+     },
+     {
+      "texto": "TU ÉS A MINHA HERANÇA NESTA TERRA,",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.08
+       }
+      ]
+     },
+     {
+      "texto": "MINHA ÚNICA FELICIDADE!",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "Mi",
+        "posicao": 0.6521739130434783
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Escuta, Senhor, meu clamor,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.0
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.8148148148148148
+       }
+      ]
+     },
+     {
+      "texto": "que estou tão abatido.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.15
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.6363636363636364
+       }
+      ]
+     },
+     {
+      "texto": "Livra-me desses inimigos,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.0
+       }
+      ]
+     },
+     {
+      "texto": "que são mais fortes do que eu!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol",
+        "posicao": 0.15
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.9
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": null,
+    "linhas": [
+     {
+      "texto": "Tira a minha alma deste cárcere,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       }
+      ]
+     },
+     {
+      "texto": "e darei graças ao teu nome!",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Sol",
+        "posicao": 0.07407407407407407
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.7407407407407407
+       }
+      ]
+     },
+     {
+      "texto": "À minha volta os justos se alegrarão,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.21621621621621623
+       }
+      ]
+     },
+     {
+      "texto": "e me felicitarão pelo bem que me fizeste.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0.43902439024390244
+       },
+       {
+        "texto": "Mi",
+        "posicao": 0.85
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "A TI, SENHOR, COM MINHA VOZ ...",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "A TI EU CLAMO SENHOR ...",
+      "destaque": true,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.0
+       }
+      ]
+     }
+    ]
+   }
   ]
+ ]
 }

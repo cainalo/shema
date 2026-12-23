@@ -197,3 +197,35 @@ da ponte e pela embalagem — BIS como verso ou abrangência
 fora da ficha para a entrega. Conferir pelo print, como
 sempre: traço ao lado dos versos abrangidos, rodapé e
 diagramas no pé, sem quebrar verso nem mudar a folha.
+
+## Etapa e número de página fora da Digital (2026-12-22 21:27)
+
+Decisão do Cainã: a Digital NÃO mostra o cabeçalho de etapa
+(ex.: "PRÉ-CATECUMENATO") nem o número da página/ficha, mesmo
+impressos na escaneada. BIS, nota de rodapé e diagramas de
+acorde continuam como na original. Vale para reconstrução pela
+ponte, IA e embalagem: etapa/página podem ficar nos dados,
+mas o renderizador nunca os desenha na folha.
+
+## Embutida mais completa atualiza a local (2026-12-22 21:26)
+
+O BIS não chegou ao aparelho porque a ficha local antiga e
+completa mandava sobre a embutida nova. Regra atual: embutida
+mais completa (BIS/nota/diagrama/referência) atualiza a
+Digital/Transcrita local antiga com os mesmos versos; foto
+escaneada local e tom/braçadeira ficam; ficha corrigida por
+ele (`.editadas.json` ou versos diferentes) nunca é
+sobrescrita.
+
+## Posição exata das notas (2026-12-22 21:31, Cainã)
+
+Regra essencial: cada acorde/nota da Digital fica sobre a
+mesma sílaba/palavra e na mesma posição relativa da escaneada
+original — "um pouquinho errada já pode estragar o canto".
+Posição aproximada não basta. Toda ficha nova
+reconstruída/entregue/embalada só sai depois de conferir pelo
+print, acorde por acorde contra a original (lado a lado ou
+zoom), corrigindo qualquer deslocamento. Se a posição não der
+para ler com certeza na escaneada, não inventar: marcar para
+revisão. O modelo guarda a posição como fração fina do verso
+(`AcordeDigital.posicao`), suficiente para a sílaba exata.

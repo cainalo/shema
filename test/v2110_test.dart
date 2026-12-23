@@ -56,19 +56,11 @@ void main() {
           }
         }
       }
-      // Catálogo inteiro dentro das gravações, exceto as
-      // orações da Rotina (2026-12-22), ainda sem gravação do
-      // narrador: nelas o botão de ouvir não lê (um narrador
-      // só, nunca a voz do aparelho) até serem gravadas.
-      const pendentesRotina = {
-        'angelus',
-        'regina-caeli',
-        'oferecimento-do-dia',
-        'hora-da-misericordia',
-        'exame-da-noite',
-      };
+      // Catálogo inteiro dentro das gravações, incluindo as
+      // orações da Rotina gravadas em 2026-12-22 (Angelus,
+      // Regina Caeli, Oferecimento do dia, Hora da
+      // Misericórdia e Exame da noite).
       for (final oracao in oracoesConhecidas) {
-        if (pendentesRotina.contains(oracao.id)) continue;
         expect(oracoesComVozGravada, contains(oracao.id));
       }
     });

@@ -10,6 +10,16 @@ import 'package:shema/fichas_embutidas.dart';
 Future<String> leitorFalso(String caminho) async {
   final digital = FichaDigital(
     titulo: 'Canto Embutido',
+    bis: const [
+      BisDigital(
+        rotulo: 'BIS',
+        coluna: 0,
+        blocoInicio: 0,
+        linhaInicio: 0,
+        blocoFim: 0,
+        linhaFim: 0,
+      ),
+    ],
     colunas: [
       [
         BlocoDigital(
@@ -61,10 +71,9 @@ void main() {
     expect(embutida!.imagemBytes, [1, 2, 3]);
     expect(embutida.digital!.titulo, 'Canto Embutido');
     expect(embutida.texto, 'Verso embutido');
-    expect(
-      await slugsFichasEmbutidasCompletas(leitor: leitorFalso),
-      {'canto-embutido'},
-    );
+    expect(await slugsFichasEmbutidasCompletas(leitor: leitorFalso), {
+      'canto-embutido',
+    });
     expect(
       await carregarFichaEmbutida('nao-existe', leitor: leitorFalso),
       isNull,
@@ -74,11 +83,7 @@ void main() {
   test('quem baixa já recebe a ficha pronta, sem escanear', () async {
     final base = await Directory.systemTemp.createTemp('dabar-embutida');
     addTearDown(() => base.delete(recursive: true));
-    final ficha = await carregarFicha(
-      'Canto Embutido',
-      base,
-      leitorFalso,
-    );
+    final ficha = await carregarFicha('Canto Embutido', base, leitorFalso);
     expect(ficha, isNotNull);
     expect(ficha!.digital, isNotNull);
     expect(ficha.texto, 'Verso embutido');
@@ -96,27 +101,82 @@ void main() {
       '',
       base,
     );
-    final ficha = await carregarFicha(
-      'Canto Embutido',
-      base,
-      leitorFalso,
-    );
+    final ficha = await carregarFicha('Canto Embutido', base, leitorFalso);
     expect(ficha!.imagemBytes, [9, 9, 9]);
     expect(ficha.digital, isNotNull);
     expect(ficha.texto, 'Verso embutido');
+  });
+
+  test('local antiga sem BIS recebe a embutida nova com BIS', () async {
+    final base = await Directory.systemTemp.createTemp('dabar-embutida');
+    addTearDown(() => base.delete(recursive: true));
+    // Ficha completa antiga no aparelho, mesmos versos, sem BIS
+    // (o caso da Cabana na 2.29.0: BIS não chegou).
+    final antiga = FichaDigital(
+      titulo: 'Canto Embutido',
+      pagina: '27',
+      colunas: [
+        [
+          BlocoDigital(
+            indicacao: 'S.',
+            linhas: [
+              LinhaDigital(texto: 'Verso embutido'),
+              // BIS como verso, como na Digital antiga do
+              // aparelho dele (A ti levanto meus olhos).
+              LinhaDigital(texto: 'BIS A.'),
+            ],
+          ),
+        ],
+      ],
+    );
+    await guardarFicha(
+      'Canto Embutido',
+      Uint8List.fromList([9, 9, 9]),
+      'Verso embutido\nBIS A.',
+      base,
+      antiga,
+    );
+    final ficha = await carregarFicha('Canto Embutido', base, leitorFalso);
+    expect(ficha!.digital!.bis, hasLength(1));
+    expect(ficha.imagemBytes, [9, 9, 9]);
+  });
+
+  test('correção dele nunca é sobrescrita pela embutida', () async {
+    final base = await Directory.systemTemp.createTemp('dabar-embutida');
+    addTearDown(() => base.delete(recursive: true));
+    final antiga = FichaDigital(
+      titulo: 'Canto Embutido',
+      colunas: [
+        [
+          BlocoDigital(
+            indicacao: 'S.',
+            linhas: [LinhaDigital(texto: 'Verso corrigido por ele')],
+          ),
+        ],
+      ],
+    );
+    final guardada = await guardarFicha(
+      'Canto Embutido',
+      Uint8List.fromList([9, 9, 9]),
+      'Verso corrigido por ele',
+      base,
+      antiga,
+    );
+    await salvarCorrecaoFicha(
+      nomeCanto: 'Canto Embutido',
+      atual: guardada,
+      versosEditados: 'Verso corrigido por ele',
+      base: base,
+    );
+    final ficha = await carregarFicha('Canto Embutido', base, leitorFalso);
+    expect(ficha!.texto, contains('corrigido por ele'));
+    expect(ficha.digital!.bis, isEmpty);
   });
 
   test('apagar vale também para a embutida naquele aparelho', () async {
     final base = await Directory.systemTemp.createTemp('dabar-embutida');
     addTearDown(() => base.delete(recursive: true));
     await apagarFicha('Canto Embutido', base);
-    expect(
-      await carregarFicha(
-        'Canto Embutido',
-        base,
-        leitorFalso,
-      ),
-      isNull,
-    );
+    expect(await carregarFicha('Canto Embutido', base, leitorFalso), isNull);
   });
 }

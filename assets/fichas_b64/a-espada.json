@@ -1,489 +1,489 @@
 {
-  "versao": 1,
-  "titulo": "A ESPADA",
-  "referencia": "Ezequiel 21, 14-22",
-  "pagina": "24",
-  "confianca": null,
-  "semitonsTransposicao": 0,
-  "bracadeira": 0,
-  "colunas": [
-    [
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Espada, espada polida para matar.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.24242424242424243
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.45454545454545453
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8181818181818182
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.24242424242424243
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.45454545454545453
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8181818181818182
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Maria, Maria mãe de Deus.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.28
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.52
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "MARIA, MARIA MÃE DE DEUS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.28
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.52
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Grita, filho do homem.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.7272727272727273
-              }
-            ]
-          },
-          {
-            "texto": "Grita, filho do homem,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.7272727272727273
-              }
-            ]
-          },
-          {
-            "texto": "a espada é para meu povo,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.08
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          },
-          {
-            "texto": "espada para meu povo.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.7619047619047619
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.24242424242424243
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.45454545454545453
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8181818181818182
-              }
-            ]
-          },
-          {
-            "texto": "MARIA, MARIA MÃE DE DEUS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.28
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.52
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Vira a tua direita.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.5789473684210527
-              }
-            ]
-          },
-          {
-            "texto": "Vira para a tua esquerda,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.64
-              }
-            ]
-          },
-          {
-            "texto": "ali onde teus gumes ficarão saciados,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.7567567567567568
-              }
-            ]
-          },
-          {
-            "texto": "ali onde se saciará a minha alma.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8484848484848485
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.24242424242424243
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.45454545454545453
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8181818181818182
-              }
-            ]
-          },
-          {
-            "texto": "MARIA, MARIA MÃE DE DEUS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.28
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.52
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    [
-      {
-        "indicacao": "S.",
-        "linhas": [
-          {
-            "texto": "Polida para matar,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.6666666666666666
-              }
-            ]
-          },
-          {
-            "texto": "Polida para matar.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.6666666666666666
-              }
-            ]
-          },
-          {
-            "texto": "Grita, filho do homem.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.7272727272727273
-              }
-            ]
-          },
-          {
-            "texto": "Grita, filho do homem,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0.7272727272727273
-              }
-            ]
-          },
-          {
-            "texto": "a espada é para meu povo,",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Re-",
-                "posicao": 0.08
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          },
-          {
-            "texto": "espada para meu povo.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Fa",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.7619047619047619
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "indicacao": "A.",
-        "linhas": [
-          {
-            "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "La-",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.24242424242424243
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.45454545454545453
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8181818181818182
-              }
-            ]
-          },
-          {
-            "texto": "MARIA, MARIA MÃE DE DEUS.",
-            "destaque": false,
-            "acordes": [
-              {
-                "texto": "Do",
-                "posicao": 0
-              },
-              {
-                "texto": "Mi7*",
-                "posicao": 0.28
-              },
-              {
-                "texto": "Fa",
-                "posicao": 0.52
-              },
-              {
-                "texto": "Mi7",
-                "posicao": 0.8
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  ],
-  "notasRodape": [
-    "* Pode-se substituir por Sol# dim 7"
-  ],
-  "diagramas": [
-    {
-      "nome": "Sol# dim 7",
-      "cordas": [
-        1,
-        0,
-        1,
-        0,
-        -1,
-        -1
+ "versao": 1,
+ "titulo": "A ESPADA",
+ "referencia": "Ezequiel 21, 14-22",
+ "pagina": "24",
+ "confianca": null,
+ "semitonsTransposicao": 0,
+ "bracadeira": 0,
+ "colunas": [
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Espada, espada polida para matar.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.24242424242424243
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.45454545454545453
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8181818181818182
+       }
       ]
-    }
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.24242424242424243
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.45454545454545453
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8181818181818182
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Maria, Maria mãe de Deus.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.52
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "MARIA, MARIA MÃE DE DEUS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.52
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Grita, filho do homem.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.7272727272727273
+       }
+      ]
+     },
+     {
+      "texto": "Grita, filho do homem,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.7272727272727273
+       }
+      ]
+     },
+     {
+      "texto": "a espada é para meu povo,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.12
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     },
+     {
+      "texto": "espada para meu povo.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.7619047619047619
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.24242424242424243
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.45454545454545453
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8181818181818182
+       }
+      ]
+     },
+     {
+      "texto": "MARIA, MARIA MÃE DE DEUS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.52
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Vira a tua direita.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.5789473684210527
+       }
+      ]
+     },
+     {
+      "texto": "Vira para a tua esquerda,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.64
+       }
+      ]
+     },
+     {
+      "texto": "ali onde teus gumes ficarão saciados,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.7567567567567568
+       }
+      ]
+     },
+     {
+      "texto": "ali onde se saciará a minha alma.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8484848484848485
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.24242424242424243
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.45454545454545453
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8181818181818182
+       }
+      ]
+     },
+     {
+      "texto": "MARIA, MARIA MÃE DE DEUS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.52
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "indicacao": "S.",
+    "linhas": [
+     {
+      "texto": "Polida para matar,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.6666666666666666
+       }
+      ]
+     },
+     {
+      "texto": "Polida para matar.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.6666666666666666
+       }
+      ]
+     },
+     {
+      "texto": "Grita, filho do homem.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.7272727272727273
+       }
+      ]
+     },
+     {
+      "texto": "Grita, filho do homem,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0.7272727272727273
+       }
+      ]
+     },
+     {
+      "texto": "a espada é para meu povo,",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Re-",
+        "posicao": 0.12
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     },
+     {
+      "texto": "espada para meu povo.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Fa",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.7619047619047619
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "indicacao": "A.",
+    "linhas": [
+     {
+      "texto": "ESPADA, ESPADA POLIDA PARA MATAR.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "La-",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.24242424242424243
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.45454545454545453
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8181818181818182
+       }
+      ]
+     },
+     {
+      "texto": "MARIA, MARIA MÃE DE DEUS.",
+      "destaque": false,
+      "acordes": [
+       {
+        "texto": "Do",
+        "posicao": 0
+       },
+       {
+        "texto": "Mi7*",
+        "posicao": 0.28
+       },
+       {
+        "texto": "Fa",
+        "posicao": 0.52
+       },
+       {
+        "texto": "Mi7",
+        "posicao": 0.8
+       }
+      ]
+     }
+    ]
+   }
   ]
+ ],
+ "notasRodape": [
+  "* Pode-se substituir por Sol# dim 7"
+ ],
+ "diagramas": [
+  {
+   "nome": "Sol# dim 7",
+   "cordas": [
+    1,
+    0,
+    1,
+    0,
+    -1,
+    -1
+   ]
+  }
+ ]
 }

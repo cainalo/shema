@@ -1571,11 +1571,12 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
                     return medidor.size.height;
                   }
 
+                  // Etapa e número da página NÃO entram na
+                  // Digital (Cainã, 2026-12-22 21:27), mesmo
+                  // impressos na escaneada. A linha do topo só
+                  // existe para braçadeira/transposição.
                   final temLinhaTopo =
-                      ficha.bracadeira > 0 ||
-                      ficha.semitonsTransposicao != 0 ||
-                      ficha.pagina != null ||
-                      ficha.etapa != null;
+                      ficha.bracadeira > 0 || ficha.semitonsTransposicao != 0;
                   final temRodape =
                       ficha.notasRodape.isNotEmpty ||
                       ficha.diagramas.isNotEmpty;
@@ -1709,84 +1710,35 @@ class _FichaDigitalViewState extends State<FichaDigitalView> {
                     ),
                     child: Column(
                       children: [
-                        // Linha do topo como na ficha física:
-                        // braçadeira pequena à esquerda, página
-                        // à direita, título livre no meio — a
-                        // braçadeira sobreposta ao título (antes)
-                        // escondia o começo dele.
+                        // Linha do topo só para braçadeira e
+                        // transposição; etapa e número da
+                        // página ficam fora da Digital.
                         if (temLinhaTopo)
                           SizedBox(
                             height: 40 * escala,
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Número da página como no livro:
-                                // par à esquerda, ímpar à direita.
-                                if (ficha.pagina != null &&
-                                    (int.tryParse(ficha.pagina!) ?? 1).isEven)
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                      right: 16 * escala,
-                                    ),
-                                    child: Text(
-                                      ficha.pagina!,
-                                      textScaler: TextScaler.noScaling,
-                                      style: TextStyle(
-                                        fontFamily: 'Roboto',
-                                        fontSize: 27 * escala,
-                                        height: 1.1,
-                                        fontWeight: FontWeight.w600,
-                                        color: _tintaFicha,
-                                      ),
-                                    ),
-                                  ),
                                 Expanded(
-                                  child: ficha.etapa != null
-                                      ? Text(
-                                          ficha.etapa!,
-                                          textAlign: TextAlign.center,
-                                          textScaler: TextScaler.noScaling,
-                                          style: TextStyle(
-                                            fontFamily: 'Roboto',
-                                            fontSize: 29 * escala,
-                                            height: 1.1,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 0.4 * escala,
-                                            color: _tintaFicha,
-                                          ),
-                                        )
-                                      : Text(
-                                          [
-                                            if (ficha.bracadeira > 0)
-                                              'Braçadeira ${ficha.bracadeira}º Traste',
-                                            if (ficha.semitonsTransposicao != 0)
-                                              rotuloTransposicao(
-                                                ficha.semitonsTransposicao,
-                                              ),
-                                          ].join(' · '),
-                                          textScaler: TextScaler.noScaling,
-                                          style: TextStyle(
-                                            fontFamily: 'Roboto',
-                                            fontSize: 15 * escala,
-                                            height: 1.15,
-                                            fontWeight: FontWeight.w800,
-                                            color: _vermelhoFicha,
-                                          ),
+                                  child: Text(
+                                    [
+                                      if (ficha.bracadeira > 0)
+                                        'Braçadeira ${ficha.bracadeira}º Traste',
+                                      if (ficha.semitonsTransposicao != 0)
+                                        rotuloTransposicao(
+                                          ficha.semitonsTransposicao,
                                         ),
-                                ),
-                                if (ficha.pagina != null &&
-                                    (int.tryParse(ficha.pagina!) ?? 1).isOdd)
-                                  Text(
-                                    ficha.pagina!,
+                                    ].join(' · '),
                                     textScaler: TextScaler.noScaling,
                                     style: TextStyle(
                                       fontFamily: 'Roboto',
-                                      fontSize: 27 * escala,
-                                      height: 1.1,
-                                      fontWeight: FontWeight.w600,
-                                      color: _tintaFicha,
+                                      fontSize: 15 * escala,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w800,
+                                      color: _vermelhoFicha,
                                     ),
                                   ),
+                                ),
                               ],
                             ),
                           ),
@@ -2253,11 +2205,42 @@ class _VersoFicha extends StatelessWidget {
                     for (final a in acordes) larguraNota(a.texto, fonteNota),
                   ];
                 }
+                // Âncora pela sílaba exata (Cainã, 2026-12-22
+                // 21:31): posicao guarda o índice do caractere
+                // como fração do verso; a x sai medindo o
+                // prefixo do verso até esse caractere na fonte
+                // real. Multiplicar a fração pela largura em
+                // pixels deslocava a nota para a esquerda
+                // (fonte proporcional: fração de caracteres não
+                // é fração de largura).
+                double xDaSilaba(double posicao) {
+                  final indice = (posicao * linha.texto.length).round().clamp(
+                    0,
+                    linha.texto.length,
+                  );
+                  if (indice == 0) return 0;
+                  final prefixo = TextPainter(
+                    text: TextSpan(
+                      text: linha.texto.substring(0, indice),
+                      style: TextStyle(
+                        fontFamily: 'Roboto',
+                        letterSpacing: 0,
+                        fontSize: fonte,
+                        fontWeight: linha.destaque
+                            ? FontWeight.w800
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    textDirection: TextDirection.ltr,
+                    textScaler: TextScaler.noScaling,
+                  )..layout();
+                  return math.min(larguraVerso, prefixo.size.width);
+                }
+
                 final esquerdas = <double>[];
                 for (var i = 0; i < acordes.length; i++) {
                   final ancora =
-                      larguraIndicacao +
-                      acordes[i].posicao.clamp(0.0, 0.92) * larguraVerso;
+                      larguraIndicacao + xDaSilaba(acordes[i].posicao);
                   final minima = i == 0
                       ? larguraIndicacao
                       : esquerdas[i - 1] + larguras[i - 1] + respiro;

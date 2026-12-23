@@ -153,3 +153,24 @@ da ponte e pela embalagem — BIS como verso ou abrangência
 fora da ficha para a entrega. Conferir pelo print, como
 sempre: traço ao lado dos versos abrangidos, rodapé e
 diagramas no pé, sem quebrar verso nem mudar a folha.
+
+## Atualização da ficha local e folha sem etapa/número
+
+Embutida mais completa atualiza a Digital/Transcrita local
+antiga não editada (ver PONTE-FICHAS.md); correção dele nunca
+é sobrescrita. Na Digital, etapa e número de página não
+aparecem nunca (Cainã, 2026-12-22 21:27); BIS, nota de rodapé
+e diagramas continuam.
+
+## Posição exata das notas (2026-12-22 21:31, Cainã)
+
+Regra essencial: cada acorde/nota da Digital fica sobre a
+mesma sílaba/palavra e na mesma posição relativa da escaneada
+original — "um pouquinho errada já pode estragar o canto".
+Posição aproximada não basta. Toda ficha nova
+reconstruída/entregue/embalada só sai depois de conferir pelo
+print, acorde por acorde contra a original (lado a lado ou
+zoom), corrigindo qualquer deslocamento. Se a posição não der
+para ler com certeza na escaneada, não inventar: marcar para
+revisão. O modelo guarda a posição como fração fina do verso
+(`AcordeDigital.posicao`), suficiente para a sílaba exata.

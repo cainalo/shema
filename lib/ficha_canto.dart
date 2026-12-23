@@ -121,14 +121,75 @@ Future<Set<String>> _embutidasApagadas(Directory pasta) async {
   }
 }
 
-/// Junta a ficha do aparelho com a embutida no código. A do
-/// aparelho manda (escaneamento e correção dele vencem); a
-/// embutida só completa o que falta — quem baixa o app já
-/// recebe escaneada, Digital e Transcrita prontas.
+/// Slugs cuja ficha ele corrigiu/editou neste aparelho
+/// (Corrigir frase): edição dele nunca é sobrescrita pela
+/// embutida mais nova.
+Future<Set<String>> _fichasEditadas(Directory pasta) async {
+  try {
+    final arquivo = File('${pasta.path}/.editadas.json');
+    if (!await arquivo.exists()) return const {};
+    final json = jsonDecode(await arquivo.readAsString());
+    return {for (final slug in (json as List? ?? const [])) '$slug'};
+  } catch (_) {
+    return const {};
+  }
+}
+
+String _versosNormalizados(FichaDigital ficha) =>
+    transcricaoDaFichaDigital(ficha)
+        // A Digital antiga trazia o BIS como linha de verso
+        // (ex.: "BIS A." em A ti levanto meus olhos, print de
+        // 2026-12-22 21:28): isso não é correção dele, é a
+        // ficha velha — fora da comparação.
+        .replaceAll(
+          RegExp(
+            r'^\s*bis(\s*[as])?\.?\s*$',
+            multiLine: true,
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-zà-ÿ0-9 ]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+/// A embutida é mais nova que a local antiga? Elementos a
+/// mais (BIS, nota, diagrama, referência) ou qualquer
+/// diferença de conteúdo — posição exata de acorde corrigida
+/// na embutida também precisa chegar a quem já tinha a ficha
+/// (regra da posição exata, 2026-12-22 21:31). Etapa/página e
+/// tom/braçadeira dele não contam como diferença.
+bool _embutidaMaisCompleta(FichaDigital local, FichaDigital embutida) {
+  if (embutida.bis.length > local.bis.length ||
+      embutida.notasRodape.length > local.notasRodape.length ||
+      embutida.diagramas.length > local.diagramas.length ||
+      (local.referencia == null && embutida.referencia != null)) {
+    return true;
+  }
+  String assinatura(FichaDigital f) {
+    final mapa = (jsonDecode(f.toJsonString()) as Map).cast<String, Object?>()
+      ..remove('pagina')
+      ..remove('etapa')
+      ..remove('semitonsTransposicao')
+      ..remove('bracadeira')
+      ..remove('confianca');
+    return jsonEncode(mapa);
+  }
+
+  return assinatura(local) != assinatura(embutida);
+}
+
+/// Junta a ficha do aparelho com a embutida no código. A foto
+/// escaneada e a correção dele vencem; a embutida completa o
+/// que falta e, sendo mais completa (BIS, nota, diagrama),
+/// atualiza a Digital antiga não editada — quem baixa o app
+/// já recebe escaneada, Digital e Transcrita prontas.
 FichaGuardada? mesclarComEmbutida(
   FichaGuardada? local,
-  FichaEmbutida? embutida,
-) {
+  FichaEmbutida? embutida, {
+  bool editadaPeloUsuario = false,
+}) {
   if (embutida == null) return local;
   if (local == null) {
     return FichaGuardada(
@@ -138,21 +199,37 @@ FichaGuardada? mesclarComEmbutida(
     );
   }
   if (local.digital != null && local.texto.trim().isNotEmpty) {
-    // Completa só metadado que falta (página/referência da
-    // ficha física) sem tocar no conteúdo dele.
     final d = local.digital!;
     final e = embutida.digital;
+    // Causa do BIS que não chegou (2026-12-22 21:26): a ficha
+    // local antiga, completa, mandava sobre a embutida nova e
+    // os elementos novos (BIS, nota, diagrama) nunca chegavam
+    // a quem já tinha a ficha. Agora a embutida mais completa
+    // atualiza a Digital/Transcrita local — salvo edição dele
+    // (marcada em .editadas.json ou versos diferentes dos da
+    // embutida, sinal de correção antiga sem marca), que nunca
+    // é sobrescrita. Foto escaneada local e configuração de
+    // tom/braçadeira dele ficam.
     if (e != null &&
-        ((d.pagina == null && e.pagina != null) ||
-            (d.referencia == null && e.referencia != null))) {
+        !editadaPeloUsuario &&
+        _embutidaMaisCompleta(d, e) &&
+        _versosNormalizados(d) == _versosNormalizados(e)) {
+      return FichaGuardada(
+        imagem: local.imagem,
+        imagemBytes: local.imagemBytes ?? embutida.imagemBytes,
+        texto: embutida.texto.trim().isEmpty ? local.texto : embutida.texto,
+        digital: e.copyWith(
+          semitonsTransposicao: d.semitonsTransposicao,
+          bracadeira: d.bracadeira,
+        ),
+      );
+    }
+    if (e != null && d.referencia == null && e.referencia != null) {
       return FichaGuardada(
         imagem: local.imagem,
         imagemBytes: local.imagemBytes,
         texto: local.texto,
-        digital: d.copyWith(
-          pagina: d.pagina ?? e.pagina,
-          referencia: d.referencia ?? e.referencia,
-        ),
+        digital: d.copyWith(referencia: e.referencia),
       );
     }
     return local;
@@ -192,20 +269,13 @@ Future<FichaGuardada?> carregarFicha(
       digital: digital,
     );
   }
-  if (local != null && local.digital != null && local.texto.trim().isNotEmpty) {
-    final referencia = local.digital!.referencia;
-    if (referencia != null) {
-      final nome = _nomeCantoDoSlug(slug);
-      registrarPassagensDaFicha(
-        nome,
-        analisarCitacaoFicha(nome, referencia).passagens,
-      );
-    }
-    return local;
-  }
   if ((await _embutidasApagadas(pasta)).contains(slug)) return local;
   final embutida = await carregarFichaEmbutida(slug, leitor: leitorEmbutidas);
-  final ficha = mesclarComEmbutida(local, embutida);
+  final ficha = mesclarComEmbutida(
+    local,
+    embutida,
+    editadaPeloUsuario: (await _fichasEditadas(pasta)).contains(slug),
+  );
   // A referência da Digital carregada já liga nos dois sentidos,
   // mesmo se o registro da abertura ainda não rodou.
   final referencia = ficha?.digital?.referencia;
@@ -300,7 +370,14 @@ Future<FichaGuardada> salvarCorrecaoFicha({
   final bytes =
       atual.imagemBytes ??
       (atual.imagem == null ? null : await atual.imagem!.readAsBytes());
-  return guardarFicha(nomeCanto, bytes, texto, base, digital);
+  final guardada = await guardarFicha(nomeCanto, bytes, texto, base, digital);
+  // Marca a edição dele: a embutida mais nova nunca sobrescreve
+  // uma ficha que ele corrigiu neste aparelho.
+  final pasta = await pastaFichas(base);
+  final editadas = {...await _fichasEditadas(pasta), slugFicha(nomeCanto)};
+  await File('${pasta.path}/.editadas.json')
+      .writeAsString(jsonEncode(editadas.toList()), flush: true);
+  return guardada;
 }
 
 Future<void> apagarFicha(String nomeCanto, [Directory? base]) async {

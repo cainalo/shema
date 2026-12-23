@@ -22,50 +22,64 @@ void main() {
       expect(coresAvatar.length, 12);
       expect(moldurasAvatar.length, 11);
       expect(formatosAvatar.length, 5);
-      expect(fundosAvatar.length, 7);
+      expect(resplendoresAvatar.length, 7);
       for (final lista in [
         personagensAvatar,
         acessoriosAvatar,
         moldurasAvatar,
         formatosAvatar,
-        fundosAvatar,
+        resplendoresAvatar,
       ]) {
         final ids = lista.map((e) => e.$1).toList();
         expect(ids.toSet().length, ids.length, reason: '$ids');
       }
-      // Todo fundo com degradê tem cores; nenhum é o único sem.
-      for (final (id, _) in fundosAvatar) {
+      // Todo resplendor com degradê tem cores; nenhum é o único sem.
+      for (final (id, _) in resplendoresAvatar) {
         if (id == 'nenhum') {
-          expect(coresFundoAvatar.containsKey(id), isFalse);
+          expect(coresResplendorAvatar.containsKey(id), isFalse);
         } else {
-          expect(coresFundoAvatar[id]!.length, 2, reason: id);
+          expect(coresResplendorAvatar[id]!.length, 2, reason: id);
         }
       }
     });
 
-    test('formato e fundo viajam no código e voltam', () {
+    test('formato, resplendor e fundo da imagem viajam no código', () {
       const estilo = EstiloAvatar(
         personagem: 'semeadora',
         acessorio: 'violao',
         moldura: 'chamas',
         formato: 'escudo',
-        fundo: 'aurora',
+        resplendor: 'aurora',
+        fundoImagem: 'azul',
       );
       final volta = EstiloAvatar.decodificar(estilo.codificar());
       expect(volta.personagem, 'semeadora');
       expect(volta.acessorio, 'violao');
       expect(volta.moldura, 'chamas');
       expect(volta.formato, 'escudo');
-      expect(volta.fundo, 'aurora');
+      expect(volta.resplendor, 'aurora');
+      expect(volta.fundoImagem, 'azul');
+      // Código antigo, sem 'fi': resplendor preservado e fundo da
+      // imagem no dourado de origem.
+      final antigo = EstiloAvatar.decodificar(
+        'v1|p=guardiao|c=0|a=nenhum|e=feliz|m=cruzes|pe=1|ca=0|ro=0|f=circulo|fu=noite',
+      );
+      expect(antigo.resplendor, 'noite');
+      expect(antigo.fundoImagem, 'dourado');
+      // Toda cor de fundo da imagem tem degradê próprio.
+      expect(fundosImagemAvatar.length, greaterThanOrEqualTo(12));
+      for (final (id, _) in fundosImagemAvatar) {
+        expect(coresFundoImagemAvatar[id]!.length, 2, reason: id);
+      }
     });
 
     test('código antigo e valores estranhos caem no padrão', () {
       final antigo = EstiloAvatar.decodificar('v1|p=vigia|c=3|a=terco|m=ouro');
       expect(antigo.formato, 'arco');
-      expect(antigo.fundo, 'nenhum');
+      expect(antigo.resplendor, 'nenhum');
       final estranho = EstiloAvatar.decodificar('v1|f=hexagono|fu=arco-iris');
       expect(estranho.formato, 'arco');
-      expect(estranho.fundo, 'nenhum');
+      expect(estranho.resplendor, 'nenhum');
     });
 
     test('cada formato desenha dentro do quadrado', () {

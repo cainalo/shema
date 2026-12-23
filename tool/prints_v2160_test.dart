@@ -52,13 +52,13 @@ class _VozFalsa implements VozLeitura {
     VozDoAparelho(nome: 'it-it-x-itd-local', idioma: 'it-IT', qualidade: 300),
   ];
   @override
-  Future<bool> falar({
+  Future<ResultadoVoz> falar({
     required String texto,
     required IdiomaOracao idioma,
     required PerfilVoz perfil,
     String vozAparelho = '',
     String? oracaoId,
-  }) async => true;
+  }) async => ResultadoVoz.falando;
   @override
   Future<void> parar() async => paradas++;
 }

@@ -26,13 +26,13 @@ class _VozPrint implements VozLeitura {
   ];
 
   @override
-  Future<bool> falar({
+  Future<ResultadoVoz> falar({
     required String texto,
     required IdiomaOracao idioma,
     required PerfilVoz perfil,
     String vozAparelho = '',
     String? oracaoId,
-  }) async => true;
+  }) async => ResultadoVoz.falando;
 
   @override
   Future<void> parar() async {}

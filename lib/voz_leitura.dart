@@ -83,10 +83,18 @@ class VozDoAparelho {
   }
 }
 
+/// Como terminou um pedido de leitura. Cancelada (parou, avançou
+/// de passo, trocou de tela ou outra leitura começou) não é
+/// falha e nunca vira aviso: antes tudo isso voltava `false` e a
+/// tela mostrava "Voz não disponível neste aparelho" mesmo com a
+/// voz gravada funcionando — e o aviso ainda atravessava para a
+/// tela seguinte (relato com print em 2026-12-23).
+enum ResultadoVoz { falando, cancelada, semGravacao, falhou }
+
 /// Contrato da voz, trocável em teste e print.
 abstract interface class VozLeitura {
   Future<List<VozDoAparelho>> vozes();
-  Future<bool> falar({
+  Future<ResultadoVoz> falar({
     required String texto,
     required IdiomaOracao idioma,
     required PerfilVoz perfil,
@@ -186,7 +194,7 @@ class VozLeituraAparelho implements VozLeitura {
   Future<List<VozDoAparelho>> vozes() async => const [];
 
   @override
-  Future<bool> falar({
+  Future<ResultadoVoz> falar({
     required String texto,
     required IdiomaOracao idioma,
     required PerfilVoz perfil,
@@ -195,7 +203,7 @@ class VozLeituraAparelho implements VozLeitura {
   }) async {
     final geracao = ++_geracao;
     await _pararGravada();
-    if (geracao != _geracao) return false;
+    if (geracao != _geracao) return ResultadoVoz.cancelada;
     final gravada = caminhoVozGravada(
       perfil: perfil,
       idioma: idioma,
@@ -205,23 +213,23 @@ class VozLeituraAparelho implements VozLeitura {
     // do perfil. Texto dinâmico (intenções dele) não troca de voz.
     if (gravada == null) {
       await ShemaSom.instancia.retomarMusicaAposNarracao();
-      return false;
+      return ResultadoVoz.semGravacao;
     }
     // Música para sempre que o narrador está lendo a oração.
     await ShemaSom.instancia.pararMusicaParaNarracao();
-    if (geracao != _geracao) return false;
+    if (geracao != _geracao) return ResultadoVoz.cancelada;
     _ouvirFim();
     try {
       await _gravada.play(BytesSource(await _bytes(gravada)));
       if (geracao != _geracao) {
         await _gravada.stop();
-        return false;
+        return ResultadoVoz.cancelada;
       }
-      return true;
+      return ResultadoVoz.falando;
     } catch (e) {
       debugPrint('Dabar voz gravada: $e');
       await ShemaSom.instancia.retomarMusicaAposNarracao();
-      return false;
+      return ResultadoVoz.falhou;
     }
   }
 

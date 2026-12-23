@@ -197,27 +197,59 @@ fontes confiáveis (calendário CNBB, Vatican News, Martirológio
 Romano como referência de nome/data, sem copiar o texto).
 Controle de cobertura em `MARTIROLOGIO.md`.
 
-## Terço — pinturas dos 20 mistérios
+## Terço — fundos dos 20 mistérios
 
-Pinturas clássicas em domínio público, via Wikimedia Commons,
-conferidas visualmente (mistério certo, sem marca d'água), em
-`assets/misterios_b64/`:
+Ícones de Kiko Argüello enviados pelo próprio Cainã em
+2026-12-23, para uso pessoal no app dele, nos mistérios
+correspondentes (`assets/misterios_b64/`):
 
-- Gozosos: Anunciação — Leonardo da Vinci, 1472; Visitação —
-  Pontormo, 1528–29; Nascimento — Sandro Botticelli, Natividade
-  Mística, 1500; Apresentação no Templo — Andrea Mantegna,
-  c. 1454; Encontro no Templo — Simone Martini, 1342.
-- Luminosos: Batismo — Piero della Francesca, depois de 1451;
-  Bodas de Caná — Paolo Veronese, 1562–63; Anúncio do Reino —
-  Carl Bloch, Sermão da Montanha, 1877; Transfiguração — Rafael,
-  1516–20; Instituição da Eucaristia — Leonardo da Vinci, A
-  Última Ceia, 1495–98.
+- Gozosos: Anunciação e Nascimento de Jesus — ícones do Kiko.
+- Luminosos: Batismo de Jesus, Entrada em Jerusalém (anúncio
+  do Reino), Transfiguração e Última Ceia/Eucaristia — ícones
+  do Kiko.
+- Dolorosos: Crucificação — ícone do Kiko (assinado, 2009).
+- Gloriosos: Ressurreição (mulheres no túmulo vazio com o
+  anjo), Ascensão, Pentecostes e Dormição/Assunção de Maria —
+  ícones do Kiko.
+
+Alternativas do Kiko guardadas fora do app, para troca futura
+se o Cainã pedir: Cristo Pantocrator, aparição do
+Ressuscitado aos apóstolos e Descida aos infernos (Anastasis)
+para a Ressurreição; Descida da cruz/Pietà para o 5º
+Doloroso. Dois rostos de Cristo do Kiko também guardados, sem
+mistério definido.
+
+Nos outros mistérios, pinturas clássicas em domínio público,
+via Wikimedia Commons, conferidas visualmente (mistério
+certo, sem marca d'água):
+
+- Gozosos: Visitação — Pontormo, 1528–29; Apresentação no
+  Templo — Andrea Mantegna, c. 1454; Encontro no Templo —
+  Simone Martini, 1342.
+- Luminosos: Bodas de Caná — Paolo Veronese, 1562–63.
 - Dolorosos: Agonia no Horto — Giovanni Bellini, c. 1458–1460;
   Flagelação — Caravaggio, Cristo na coluna, c. 1607; Coroação
   de Espinhos — Caravaggio, 1602–1604; Caminho do Calvário —
-  Rafael, Spasimo, c. 1516; Crucificação — Diego Velázquez,
-  c. 1632.
-- Gloriosos: Ressurreição — Piero della Francesca, 1463–1465;
-  Ascensão — Rembrandt van Rijn, 1636; Pentecostes — El Greco,
-  c. 1600; Assunção de Maria — Ticiano, Assunta dos Frari,
-  1516–1518; Coroação de Maria — Diego Velázquez, 1635–1636.
+  Rafael, Spasimo, c. 1516.
+- Gloriosos: Coroação de Maria — Diego Velázquez, 1635–1636.
+
+## Obras do Kiko e símbolos do Caminho em outras partes do app
+
+A pedido do Cainã (2026-12-23), obras de Kiko Argüello e símbolos
+do Caminho Neocatecumenal entram também como fundo de seção, com
+véu escuro para leitura, para uso pessoal dele no app:
+
+- **Virgem do Caminho** (ícone de Kiko Argüello) — fundo da tela
+  inicial do terço e da oração aberta.
+  Fonte: https://newerarealty.net/icone-da-virgem-do-caminho-neocatecumenal-de-kiko-arguello-spessi/
+- **Cruz Gloriosa do Caminho** (cruz com os quatro evangelistas,
+  fundo preto) — fundo da Preparação.
+  Fonte: https://mungart.com/search/Neocatecumenal%20Symbols
+- **Cristo Pantocrator com o livro da Palavra** (Kiko Argüello) —
+  fundo da Liturgia Diária.
+  Fonte: https://neocatechumenaleiter.org/historia/
+- **Rosto de Cristo** (pintura de Kiko Argüello, enviada pelo
+  Cainã em 2026-12-23) — fundo da lista de Orações.
+- Guardados para uso futuro, ainda fora do app: rosto de Cristo a
+  carvão assinado/dedicado pelo Kiko em 31 dez 1993 e Bom Pastor
+  assinado, ambos enviados/encontrados em 2026-12-23.

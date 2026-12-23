@@ -1340,6 +1340,10 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
   int _aba = 0;
   final List<EstiloAvatar> _historico = [];
 
+  // 'Fundo' é o fundo real da imagem (a folha dourada atrás do
+  // personagem, agora em várias cores); o antigo 'fundo' — a
+  // faixa em degradê ao redor do retrato — virou 'Resplendor'
+  // (pedido do Cainã, 2026-12-23).
   static const _abas = [
     'Avatar',
     'Cor',
@@ -1347,6 +1351,7 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
     'Moldura',
     'Formato',
     'Fundo',
+    'Resplendor',
   ];
 
   void _mudar(EstiloAvatar novo) {
@@ -1371,35 +1376,42 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
         cabelo: rnd.nextInt(coresCabelo.length),
         roupa: rnd.nextInt(coresRoupa.length),
         formato: formatosAvatar[rnd.nextInt(formatosAvatar.length)].$1,
-        fundo: fundosAvatar[rnd.nextInt(fundosAvatar.length)].$1,
+        resplendor:
+            resplendoresAvatar[rnd.nextInt(resplendoresAvatar.length)].$1,
+        fundoImagem:
+            fundosImagemAvatar[rnd.nextInt(fundosImagemAvatar.length)].$1,
       ),
     );
   }
 
+  /// Grade de opções com célula de altura confortável e fixa:
+  /// quem rola é a página (pedido do Cainã, 2026-12-23 — os
+  /// avatares estavam espremidos para caber tudo sem rolagem).
+  /// Nada aqui encolhe para caber: o excedente vira rolagem.
   Widget _gradeOpcoes<T>(
     List<T> opcoes,
     bool Function(T) selecionado,
     void Function(T) aoTocar,
-    Widget Function(T) conteudo,
-  ) {
-    final baixa = MediaQuery.sizeOf(context).height < 520;
+    Widget Function(T) conteudo, {
+    required double alturaCelula,
+  }) {
     return LayoutBuilder(
       builder: (context, limites) {
-        final colunas = baixa ? 8 : 4;
-        final fileiras = (opcoes.length / colunas).ceil();
-        final espaco = baixa ? 6.0 : 10.0;
+        final colunas = limites.maxWidth >= 700
+            ? 8
+            : limites.maxWidth >= 520
+            ? 6
+            : 4;
+        const espaco = 10.0;
         final larguraCelula =
             (limites.maxWidth - espaco * (colunas - 1)) / colunas;
-        final alturaCelula = limites.hasBoundedHeight
-            ? (limites.maxHeight - espaco * (fileiras - 1)) / fileiras
-            : larguraCelula;
         return GridView.count(
           crossAxisCount: colunas,
-          childAspectRatio: alturaCelula <= 0
-              ? 1
-              : larguraCelula / alturaCelula,
+          childAspectRatio: larguraCelula / alturaCelula,
           mainAxisSpacing: espaco,
           crossAxisSpacing: espaco,
+          shrinkWrap: true,
+          primary: false,
           physics: const NeverScrollableScrollPhysics(),
           children: [
             for (final opcao in opcoes)
@@ -1411,20 +1423,36 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                         .38,
                       )!
                     : ShemaColors.superficie,
-                padding: EdgeInsets.all(baixa ? 3 : 6),
+                padding: const EdgeInsets.all(6),
                 onTap: () => aoTocar(opcao),
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: conteudo(opcao),
-                  ),
-                ),
+                child: Center(child: conteudo(opcao)),
               ),
           ],
         );
       },
     );
   }
+
+  /// Opção com retrato e nome embaixo, no tamanho de verdade.
+  Widget _opcaoComNome(EstiloAvatar estilo, String nome, double tamanho) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AvatarJogador(estilo: estilo, tamanho: tamanho),
+          const SizedBox(height: 4),
+          Text(
+            nome,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      );
 
   Widget _conteudoAba() {
     switch (_aba) {
@@ -1438,133 +1466,72 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
             children: [
               AvatarJogador(
                 estilo: _estilo.copyWith(personagem: p.$1, acessorio: 'nenhum'),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 30 : 46,
+                tamanho: 74,
                 animado: p.$1 == _estilo.personagem,
               ),
-              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
+              const SizedBox(height: 4),
               Text(
                 p.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12.5,
                   height: 1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
+          alturaCelula: 116,
         );
       case 1:
         return _gradeOpcoes(
           List.generate(coresAvatar.length, (i) => i),
           (i) => i == _estilo.cor,
           (i) => _mudar(_estilo.copyWith(cor: i)),
-          (i) => AvatarJogador(estilo: _estilo.copyWith(cor: i), tamanho: 52),
+          (i) => AvatarJogador(estilo: _estilo.copyWith(cor: i), tamanho: 78),
+          alturaCelula: 98,
         );
       case 2:
         return _gradeOpcoes(
           acessoriosAvatar,
           (a) => a.$1 == _estilo.acessorio,
           (a) => _mudar(_estilo.copyWith(acessorio: a.$1)),
-          (a) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AvatarJogador(
-                estilo: _estilo.copyWith(acessorio: a.$1),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
-              ),
-              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
-              Text(
-                a.$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+          (a) => _opcaoComNome(_estilo.copyWith(acessorio: a.$1), a.$2, 66),
+          alturaCelula: 108,
         );
       case 3:
         return _gradeOpcoes(
           moldurasAvatar,
           (m) => m.$1 == _estilo.moldura,
           (m) => _mudar(_estilo.copyWith(moldura: m.$1)),
-          (m) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AvatarJogador(
-                estilo: _estilo.copyWith(moldura: m.$1),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
-              ),
-              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
-              Text(
-                m.$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+          (m) => _opcaoComNome(_estilo.copyWith(moldura: m.$1), m.$2, 66),
+          alturaCelula: 108,
         );
       case 4:
         return _gradeOpcoes(
           formatosAvatar,
           (f) => f.$1 == _estilo.formato,
           (f) => _mudar(_estilo.copyWith(formato: f.$1)),
-          (f) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AvatarJogador(
-                estilo: _estilo.copyWith(formato: f.$1),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
-              ),
-              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
-              Text(
-                f.$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+          (f) => _opcaoComNome(_estilo.copyWith(formato: f.$1), f.$2, 66),
+          alturaCelula: 108,
         );
       case 5:
         return _gradeOpcoes(
-          fundosAvatar,
-          (f) => f.$1 == _estilo.fundo,
-          (f) => _mudar(_estilo.copyWith(fundo: f.$1)),
-          (f) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AvatarJogador(
-                estilo: _estilo.copyWith(fundo: f.$1),
-                tamanho: MediaQuery.sizeOf(context).height < 520 ? 16 : 40,
-              ),
-              SizedBox(height: MediaQuery.sizeOf(context).height < 520 ? 1 : 3),
-              Text(
-                f.$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).height < 520 ? 9 : 11,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+          fundosImagemAvatar,
+          (f) => f.$1 == _estilo.fundoImagem,
+          (f) => _mudar(_estilo.copyWith(fundoImagem: f.$1)),
+          (f) => _opcaoComNome(_estilo.copyWith(fundoImagem: f.$1), f.$2, 66),
+          alturaCelula: 108,
+        );
+      case 6:
+        return _gradeOpcoes(
+          resplendoresAvatar,
+          (f) => f.$1 == _estilo.resplendor,
+          (f) => _mudar(_estilo.copyWith(resplendor: f.$1)),
+          (f) => _opcaoComNome(_estilo.copyWith(resplendor: f.$1), f.$2, 66),
+          alturaCelula: 108,
         );
       default:
         return const SizedBox.shrink();
@@ -1599,114 +1566,138 @@ class _EditorPersonagemScreenState extends State<EditorPersonagemScreen> {
                   ),
                 ],
               ),
-              AvatarJogador(
-                estilo: _estilo,
-                tamanho: baixa ? 52 : 185,
-                animado: true,
-              ),
-              SizedBox(height: baixa ? 5 : 10),
-              Vidro(
-                cor: Color.lerp(
-                  ShemaColors.superficie,
-                  ShemaColors.dourado,
-                  .10,
-                )!,
-                raio: BorderRadius.circular(999),
-                elevacao: .7,
-                child: TextField(
-                  controller: _nome,
-                  textAlign: TextAlign.center,
-                  maxLength: 24,
-                  cursorColor: ShemaColors.douradoClaro,
-                  decoration: InputDecoration(
-                    isDense: baixa,
-                    contentPadding: baixa
-                        ? const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          )
-                        : const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
+              // Rolagem vertical de verdade (pedido do Cainã,
+              // 2026-12-23): avatar grande, nome, abas, grade em
+              // tamanho confortável e o Salvar no fim da rolagem,
+              // sem nada espremido nem cortado. O cabeçalho fica
+              // fixo, com voltar/desfazer/aleatorizar à mão.
+              Expanded(
+                child: SingleChildScrollView(
+                  key: const Key('rolagem-meu-avatar'),
+                  // Respiro no topo para as cruzes/faíscas que
+                  // passam da caixa do avatar não cortarem.
+                  padding: const EdgeInsets.only(top: 12, bottom: 4),
+                  child: Column(
+                    children: [
+                      AvatarJogador(
+                        estilo: _estilo,
+                        tamanho: baixa ? 118 : 185,
+                        animado: true,
+                      ),
+                      const SizedBox(height: 10),
+                      Vidro(
+                        cor: Color.lerp(
+                          ShemaColors.superficie,
+                          ShemaColors.dourado,
+                          .10,
+                        )!,
+                        raio: BorderRadius.circular(999),
+                        elevacao: .7,
+                        child: TextField(
+                          controller: _nome,
+                          textAlign: TextAlign.center,
+                          maxLength: 24,
+                          cursorColor: ShemaColors.douradoClaro,
+                          decoration: InputDecoration(
+                            isDense: baixa,
+                            contentPadding: baixa
+                                ? const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  )
+                                : const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                            hintText: 'Seu nome ou apelido',
+                            hintStyle: const TextStyle(
+                              color: ShemaColors.areia,
+                            ),
+                            counterText: '',
+                            filled: true,
+                            fillColor: Colors.transparent,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(999),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(999),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(999),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
-                    hintText: 'Seu nome ou apelido',
-                    hintStyle: const TextStyle(color: ShemaColors.areia),
-                    counterText: '',
-                    filled: true,
-                    fillColor: Colors.transparent,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(999),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(999),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(999),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TagsSimetricas(
+                        larguraMinima: 78,
+                        espaco: 8,
+                        espacoFileiras: 8,
+                        children: [
+                          for (var i = 0; i < _abas.length; i++)
+                            ChoiceChip(
+                              label: SizedBox(
+                                width: double.infinity,
+                                child: Text(
+                                  _abas[i],
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              selected: _aba == i,
+                              backgroundColor: ShemaColors.superficie
+                                  .withValues(alpha: .72),
+                              selectedColor: Color.lerp(
+                                ShemaColors.pastelDourado,
+                                ShemaColors.dourado,
+                                .42,
+                              ),
+                              side: BorderSide.none,
+                              elevation: 3,
+                              shadowColor: const Color(0x66000000),
+                              selectedShadowColor: ShemaColors.dourado
+                                  .withValues(alpha: .8),
+                              showCheckmark: false,
+                              shape: const StadiumBorder(),
+                              labelPadding: const EdgeInsets.symmetric(
+                                horizontal: 2,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 7,
+                              ),
+                              checkmarkColor: ShemaColors.douradoClaro,
+                              labelStyle: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                              ),
+                              onSelected: (_) => setState(() => _aba = i),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _conteudoAba(),
+                      const SizedBox(height: 12),
+                      BotaoPrincipal(
+                        texto: 'Salvar avatar',
+                        icone: Icons.check,
+                        cor: ShemaColors.oliva,
+                        onPressed: () {
+                          widget.store.perfil.estilo = _estilo;
+                          widget.store.perfil.nome = _nome.text.trim();
+                          widget.store.atualizar();
+                          ShemaSom.instancia.tocar('vitoria');
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              SizedBox(height: baixa ? 6 : 12),
-              TagsSimetricas(
-                larguraMinima: 78,
-                espaco: 8,
-                espacoFileiras: 8,
-                children: [
-                  for (var i = 0; i < _abas.length; i++)
-                    ChoiceChip(
-                      label: SizedBox(
-                        width: double.infinity,
-                        child: Text(_abas[i], textAlign: TextAlign.center),
-                      ),
-                      selected: _aba == i,
-                      backgroundColor: ShemaColors.superficie.withValues(
-                        alpha: .72,
-                      ),
-                      selectedColor: Color.lerp(
-                        ShemaColors.pastelDourado,
-                        ShemaColors.dourado,
-                        .42,
-                      ),
-                      side: BorderSide.none,
-                      elevation: 3,
-                      shadowColor: const Color(0x66000000),
-                      selectedShadowColor: ShemaColors.dourado.withValues(
-                        alpha: .8,
-                      ),
-                      showCheckmark: false,
-                      shape: const StadiumBorder(),
-                      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 7,
-                      ),
-                      checkmarkColor: ShemaColors.douradoClaro,
-                      labelStyle: const TextStyle(fontWeight: FontWeight.w900),
-                      onSelected: (_) => setState(() => _aba = i),
-                    ),
-                ],
-              ),
-              SizedBox(height: baixa ? 6 : 12),
-              Expanded(child: _conteudoAba()),
-              SizedBox(height: baixa ? 6 : 12),
-              BotaoPrincipal(
-                texto: 'Salvar avatar',
-                icone: Icons.check,
-                cor: ShemaColors.oliva,
-                onPressed: () {
-                  widget.store.perfil.estilo = _estilo;
-                  widget.store.perfil.nome = _nome.text.trim();
-                  widget.store.atualizar();
-                  ShemaSom.instancia.tocar('vitoria');
-                  Navigator.of(context).pop();
-                },
               ),
             ],
           ),

@@ -339,6 +339,7 @@ class _LiturgiaScreenState extends State<LiturgiaScreen> {
           seguroTopo: false,
           child: Stack(
             children: [
+              const ArteFundoKiko('pantocrator-livro', opacidade: .55),
               RolagemFlutuante(
                 // Setas e Hoje/data saíram do topo: ficam logo
                 // acima da barra inferior, esquerda na extremidade

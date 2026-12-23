@@ -28,7 +28,8 @@ class EstiloAvatar {
     this.cabelo = 0,
     this.roupa = 0,
     this.formato = 'arco',
-    this.fundo = 'nenhum',
+    this.resplendor = 'nenhum',
+    this.fundoImagem = 'dourado',
   });
 
   final String personagem;
@@ -43,8 +44,14 @@ class EstiloAvatar {
   /// Formato do retrato: arco, círculo, quadrado, escudo ou gota.
   final String formato;
 
-  /// Fundo em degradê atrás do retrato (faixa ao redor dele).
-  final String fundo;
+  /// Resplendor: faixa em degradê ao redor do retrato, entre a
+  /// moldura e a imagem (era o antigo 'fundo'; renomeado em
+  /// 2026-12-23, quando 'Fundo' passou a ser o fundo da imagem).
+  final String resplendor;
+
+  /// Fundo real da imagem: a cor da folha ornamentada atrás do
+  /// personagem (dourado de origem, agora em várias cores).
+  final String fundoImagem;
 
   EstiloAvatar copyWith({
     String? personagem,
@@ -56,7 +63,8 @@ class EstiloAvatar {
     int? cabelo,
     int? roupa,
     String? formato,
-    String? fundo,
+    String? resplendor,
+    String? fundoImagem,
   }) => EstiloAvatar(
     personagem: personagem ?? this.personagem,
     cor: cor ?? this.cor,
@@ -67,11 +75,15 @@ class EstiloAvatar {
     cabelo: cabelo ?? this.cabelo,
     roupa: roupa ?? this.roupa,
     formato: formato ?? this.formato,
-    fundo: fundo ?? this.fundo,
+    resplendor: resplendor ?? this.resplendor,
+    fundoImagem: fundoImagem ?? this.fundoImagem,
   );
 
+  // 'fu' continua sendo o resplendor (códigos antigos da sala e
+  // do perfil seguem valendo); 'fi' é o fundo da imagem, e quem
+  // não tem 'fi' fica no dourado de origem.
   String codificar() =>
-      'v1|p=$personagem|c=$cor|a=$acessorio|e=$expressao|m=$moldura|pe=$pele|ca=$cabelo|ro=$roupa|f=$formato|fu=$fundo';
+      'v1|p=$personagem|c=$cor|a=$acessorio|e=$expressao|m=$moldura|pe=$pele|ca=$cabelo|ro=$roupa|f=$formato|fu=$resplendor|fi=$fundoImagem';
 
   static EstiloAvatar decodificar(String? texto) {
     if (texto == null || texto.isEmpty) return const EstiloAvatar();
@@ -96,9 +108,12 @@ class EstiloAvatar {
       formato: formatosAvatar.any((f) => f.$1 == mapa['f'])
           ? mapa['f']!
           : 'arco',
-      fundo: fundosAvatar.any((f) => f.$1 == mapa['fu'])
+      resplendor: resplendoresAvatar.any((f) => f.$1 == mapa['fu'])
           ? mapa['fu']!
           : 'nenhum',
+      fundoImagem: fundosImagemAvatar.any((f) => f.$1 == mapa['fi'])
+          ? mapa['fi']!
+          : 'dourado',
     );
   }
 }
@@ -207,8 +222,9 @@ const formatosAvatar = <(String, String)>[
   ('gota', 'Gota'),
 ];
 
-/// Fundo em degradê ao redor do retrato, no mesmo formato dele.
-const fundosAvatar = <(String, String)>[
+/// Resplendor em degradê ao redor do retrato, no mesmo formato
+/// dele (o antigo 'fundo', renomeado em 2026-12-23).
+const resplendoresAvatar = <(String, String)>[
   ('nenhum', 'Nenhum'),
   ('aurora', 'Aurora'),
   ('noite', 'Noite'),
@@ -218,13 +234,54 @@ const fundosAvatar = <(String, String)>[
   ('chama', 'Chama'),
 ];
 
-const coresFundoAvatar = <String, List<Color>>{
+const coresResplendorAvatar = <String, List<Color>>{
   'aurora': [Color(0xFFF2C14E), Color(0xFFC65D3B)],
   'noite': [Color(0xFF2B3A67), Color(0xFF6E2434)],
   'caverna': [Color(0xFF4A4A4F), Color(0xFF17171A)],
   'vinha': [Color(0xFF7A8B3D), Color(0xFFD9A441)],
   'mar': [Color(0xFF2E6DA4), Color(0xFF7FB6C9)],
   'chama': [Color(0xFF8E2A32), Color(0xFFE07A2F)],
+};
+
+/// Fundo real da imagem do avatar: a folha ornamentada atrás do
+/// personagem. As imagens embutidas foram tratadas uma vez
+/// (tool/processar_fundo_avatares.py): o personagem fica opaco e
+/// a folha vira sombreamento transparente sobre a cor escolhida,
+/// então a textura e a auréola acompanham qualquer cor, sem halo
+/// dourado e sem gerar uma imagem por cor.
+const fundosImagemAvatar = <(String, String)>[
+  ('dourado', 'Dourado'),
+  ('azul', 'Azul'),
+  ('celeste', 'Celeste'),
+  ('turquesa', 'Turquesa'),
+  ('verde', 'Verde'),
+  ('vinho', 'Vinho'),
+  ('terracota', 'Terracota'),
+  ('rosa', 'Rosa'),
+  ('roxo', 'Roxo'),
+  ('marrom', 'Marrom'),
+  ('pedra', 'Pedra'),
+  ('noite', 'Noite'),
+  ('marfim', 'Marfim'),
+];
+
+/// Degradê de cada fundo da imagem (topo claro, base profunda),
+/// pintado atrás do retrato; o sombreamento da folha escurece
+/// por cima, como na folha de ouro original.
+const coresFundoImagemAvatar = <String, List<Color>>{
+  'dourado': [Color(0xFFEAB54E), Color(0xFFC9902F)],
+  'azul': [Color(0xFF4A74C4), Color(0xFF2C4A8A)],
+  'celeste': [Color(0xFF7FB6D9), Color(0xFF4A86B8)],
+  'turquesa': [Color(0xFF2FA8A0), Color(0xFF1C7268)],
+  'verde': [Color(0xFF5E9A4E), Color(0xFF38663A)],
+  'vinho': [Color(0xFF9A3448), Color(0xFF64202F)],
+  'terracota': [Color(0xFFC45A3C), Color(0xFF8F3B26)],
+  'rosa': [Color(0xFFD98AA6), Color(0xFFB05A78)],
+  'roxo': [Color(0xFF7A5AA8), Color(0xFF4E3670)],
+  'marrom': [Color(0xFF9A6B42), Color(0xFF654226)],
+  'pedra': [Color(0xFF8A8D94), Color(0xFF55585F)],
+  'noite': [Color(0xFF3A4054), Color(0xFF1E222E)],
+  'marfim': [Color(0xFFF0E2C4), Color(0xFFD8C49A)],
 };
 
 const tonsPele = <Color>[
@@ -268,7 +325,7 @@ Future<Uint8List> _bytesAvatar(String caminho) =>
 
 /// Caminho do formato do retrato dentro de [rect]: arco (o
 /// clássico do Dabar), círculo, quadrado arredondado, escudo
-/// ou gota. Moldura, fundo e sombra acompanham o mesmo caminho.
+/// ou gota. Moldura, resplendor e sombra acompanham o caminho.
 Path caminhoFormatoAvatar(String formato, Rect rect) {
   final w = rect.width, h = rect.height;
   final caminho = switch (formato) {
@@ -321,12 +378,12 @@ class _RecorteFormato extends CustomClipper<Path> {
   bool shouldReclip(_RecorteFormato old) => old.formato != formato;
 }
 
-/// Brilho da cor escolhida, sombra e fundo em degradê (quando
-/// houver), tudo no formato do retrato.
-class _FundoAvatarPainter extends CustomPainter {
-  _FundoAvatarPainter(this.formato, this.fundo, this.cor);
+/// Brilho da cor escolhida, sombra e resplendor em degradê
+/// (quando houver), tudo no formato do retrato.
+class _ResplendorAvatarPainter extends CustomPainter {
+  _ResplendorAvatarPainter(this.formato, this.resplendor, this.cor);
   final String formato;
-  final String fundo;
+  final String resplendor;
   final Color cor;
 
   @override
@@ -344,7 +401,7 @@ class _FundoAvatarPainter extends CustomPainter {
         ..color = const Color(0x66000000)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
-    final cores = coresFundoAvatar[fundo];
+    final cores = coresResplendorAvatar[resplendor];
     if (cores != null) {
       canvas.drawPath(
         caminho,
@@ -359,8 +416,8 @@ class _FundoAvatarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FundoAvatarPainter old) =>
-      old.formato != formato || old.fundo != fundo || old.cor != cor;
+  bool shouldRepaint(_ResplendorAvatarPainter old) =>
+      old.formato != formato || old.resplendor != resplendor || old.cor != cor;
 }
 
 class AvatarJogador extends StatelessWidget {
@@ -378,9 +435,9 @@ class AvatarJogador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cor = coresAvatar[estilo.cor.clamp(0, coresAvatar.length - 1)];
-    // Com fundo, o retrato encolhe um pouco e o degradê aparece
-    // como faixa ao redor, no mesmo formato.
-    final margem = estilo.fundo == 'nenhum' ? 0.0 : tamanho * 0.055;
+    // Com resplendor, o retrato encolhe um pouco e o degradê
+    // aparece como faixa ao redor, no mesmo formato.
+    final margem = estilo.resplendor == 'nenhum' ? 0.0 : tamanho * 0.055;
     final retrato = SizedBox(
       width: tamanho,
       height: tamanho,
@@ -389,7 +446,11 @@ class AvatarJogador extends StatelessWidget {
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: _FundoAvatarPainter(estilo.formato, estilo.fundo, cor),
+              painter: _ResplendorAvatarPainter(
+                estilo.formato,
+                estilo.resplendor,
+                cor,
+              ),
             ),
           ),
           Positioned.fromRect(
@@ -411,7 +472,20 @@ class AvatarJogador extends StatelessWidget {
                   return Stack(
                     fit: StackFit.expand,
                     children: [
-                      const ColoredBox(color: Color(0xFF2A2118)),
+                      // Fundo real da imagem: o degradê escolhido
+                      // aparece através do sombreamento da folha
+                      // ornamentada embutida na imagem tratada.
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors:
+                                coresFundoImagemAvatar[estilo.fundoImagem] ??
+                                coresFundoImagemAvatar['dourado']!,
+                          ),
+                        ),
+                      ),
                       if (snap.hasData)
                         Image.memory(
                           snap.data!,

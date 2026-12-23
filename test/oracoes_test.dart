@@ -26,7 +26,7 @@ class _VozFalsa implements VozLeitura {
   ];
 
   @override
-  Future<bool> falar({
+  Future<ResultadoVoz> falar({
     required String texto,
     required IdiomaOracao idioma,
     required PerfilVoz perfil,
@@ -39,7 +39,7 @@ class _VozFalsa implements VozLeitura {
       perfil: perfil.id,
       oracaoId: oracaoId,
     ));
-    return true;
+    return ResultadoVoz.falando;
   }
 
   @override

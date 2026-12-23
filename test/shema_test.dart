@@ -499,6 +499,10 @@ void main() {
       await tester.pump();
       expect(find.text('Meu avatar'), findsWidgets);
       expect(find.text('Salvar avatar'), findsOneWidget);
+      // A tela rola na vertical e o Salvar fica no fim da
+      // rolagem (2026-12-23): rola até ele aparecer inteiro.
+      await tester.ensureVisible(find.text('Salvar avatar'));
+      await tester.pump();
       await tester.tap(find.text('Salvar avatar'));
       await tester.pump();
       expect(tester.takeException(), isNull);

@@ -140,60 +140,65 @@ class _OracoesScreenState extends State<OracoesScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            18,
-            8,
-            18,
-            deitado ? 66 : folgaBarraInferior,
-          ),
-          child: Column(
-            children: [
-              const Cabecalho(titulo: 'Orações', voltar: false),
-              Expanded(
-                child: deitado
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: _HeroiTerco(
-                              estilo: widget.estiloCards,
-                              store: widget.store,
-                              conjunto: conjunto,
-                              voz: _voz,
-                              deitado: true,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 6,
-                            child: Column(
-                              children: [
-                                Expanded(child: grade()),
-                                paginacao(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        children: [
-                          _HeroiTerco(
-                            estilo: widget.estiloCards,
-                            store: widget.store,
-                            conjunto: conjunto,
-                            voz: _voz,
-                            deitado: false,
-                          ),
-                          const SizedBox(height: 12),
-                          Expanded(child: grade()),
-                          paginacao(),
-                        ],
-                      ),
+        child: Stack(
+          children: [
+            const ArteFundoKiko('rosto-cristo', opacidade: .55),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                18,
+                8,
+                18,
+                deitado ? 66 : folgaBarraInferior,
               ),
-            ],
-          ),
+              child: Column(
+                children: [
+                  const Cabecalho(titulo: 'Orações', voltar: false),
+                  Expanded(
+                    child: deitado
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 4,
+                                child: _HeroiTerco(
+                                  estilo: widget.estiloCards,
+                                  store: widget.store,
+                                  conjunto: conjunto,
+                                  voz: _voz,
+                                  deitado: true,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                flex: 6,
+                                child: Column(
+                                  children: [
+                                    Expanded(child: grade()),
+                                    paginacao(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              _HeroiTerco(
+                                estilo: widget.estiloCards,
+                                store: widget.store,
+                                conjunto: conjunto,
+                                voz: _voz,
+                                deitado: false,
+                              ),
+                              const SizedBox(height: 12),
+                              Expanded(child: grade()),
+                              paginacao(),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1518,7 +1523,7 @@ class _SegmentoIdioma extends StatelessWidget {
   }
 }
 
-Future<bool> _falarTexto(
+Future<ResultadoVoz> _falarTexto(
   BuildContext context, {
   required ShemaStore store,
   required VozLeitura voz,
@@ -1528,22 +1533,31 @@ Future<bool> _falarTexto(
 }) async {
   if (!store.perfil.somLigado) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('O som está desligado.')));
-    return false;
+      ..clearSnackBars()
+      ..showSnackBar(const SnackBar(content: Text('O som está desligado.')));
+    return ResultadoVoz.falhou;
   }
-  final ok = await voz.falar(
+  final resultado = await voz.falar(
     texto: texto,
     idioma: idioma,
     perfil: perfilVozPorId(store.perfil.vozPerfil),
     vozAparelho: store.perfil.vozAparelho,
     oracaoId: oracaoId,
   );
-  if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Voz não disponível neste aparelho.')),
-    );
+  // A voz é gravada e embutida: nada aqui depende do aparelho.
+  // Cancelada não avisa nada; sem gravação e falha de verdade
+  // avisam o que realmente aconteceu, sem empilhar avisos.
+  final aviso = switch (resultado) {
+    ResultadoVoz.semGravacao => 'Esta oração ainda não tem voz gravada.',
+    ResultadoVoz.falhou => 'Não consegui tocar a voz gravada.',
+    _ => null,
+  };
+  if (aviso != null && context.mounted) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(aviso)));
   }
-  return ok;
+  return resultado;
 }
 
 class OracaoScreen extends StatefulWidget {
@@ -1582,7 +1596,7 @@ class _OracaoScreenState extends State<OracaoScreen> {
       if (mounted) setState(() => _falando = false);
       return;
     }
-    final ok = await _falarTexto(
+    final resultado = await _falarTexto(
       context,
       store: widget.store,
       voz: _voz,
@@ -1590,7 +1604,9 @@ class _OracaoScreenState extends State<OracaoScreen> {
       idioma: idioma,
       oracaoId: widget.oracao.id,
     );
-    if (mounted) setState(() => _falando = ok);
+    if (mounted && resultado != ResultadoVoz.cancelada) {
+      setState(() => _falando = resultado == ResultadoVoz.falando);
+    }
   }
 
   Widget _texto(IdiomaOracao idioma, Color cor) {
@@ -1674,81 +1690,89 @@ class _OracaoScreenState extends State<OracaoScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
-          child: Column(
-            children: [
-              Cabecalho(
-                titulo: widget.oracao.titulo,
-                acao: AvatarJogador(
-                  estilo: widget.store.perfil.estilo.copyWith(
-                    personagem: perfilVozPorId(widget.store.perfil.vozPerfil)
-                        .personagem,
+        child: Stack(
+          children: [
+            const ArteFundoKiko('virgem-do-caminho', opacidade: .55),
+            Padding(
+              padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
+              child: Column(
+                children: [
+                  Cabecalho(
+                    titulo: widget.oracao.titulo,
+                    acao: AvatarJogador(
+                      estilo: widget.store.perfil.estilo.copyWith(
+                        personagem: perfilVozPorId(
+                          widget.store.perfil.vozPerfil,
+                        ).personagem,
+                      ),
+                      tamanho: 38,
+                    ),
                   ),
-                  tamanho: 38,
-                ),
-              ),
-              if (!deitado) ...[
-                _SegmentoIdioma(
-                  idioma: _idioma,
-                  aoMudar: (idioma) async {
-                    await _voz.parar();
-                    if (mounted) {
-                      setState(() {
-                        _idioma = idioma;
-                        _falando = false;
-                      });
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-              ],
-              Expanded(
-                child: deitado
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: _texto(IdiomaOracao.portugues, cor)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _texto(IdiomaOracao.latim, cor)),
-                        ],
-                      )
-                    : _texto(_idioma, cor),
-              ),
-              const SizedBox(height: 12),
-              if (deitado)
-                Row(
-                  children: [
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: _falando ? 'Parar' : 'Ouvir em português',
-                        icone: _falando ? Icons.stop : Icons.volume_up,
-                        cor: ShemaColors.azul,
-                        altura: 50,
-                        onPressed: () => _ouvir(IdiomaOracao.portugues),
-                      ),
+                  if (!deitado) ...[
+                    _SegmentoIdioma(
+                      idioma: _idioma,
+                      aoMudar: (idioma) async {
+                        await _voz.parar();
+                        if (mounted) {
+                          setState(() {
+                            _idioma = idioma;
+                            _falando = false;
+                          });
+                        }
+                      },
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: BotaoPrincipal(
-                        texto: _falando ? 'Parar' : 'Ouvir em latim',
-                        icone: _falando ? Icons.stop : Icons.volume_up,
-                        cor: ShemaColors.vinho,
-                        altura: 50,
-                        onPressed: () => _ouvir(IdiomaOracao.latim),
-                      ),
-                    ),
+                    const SizedBox(height: 12),
                   ],
-                )
-              else
-                BotaoPrincipal(
-                  texto: _falando ? 'Parar' : 'Ouvir',
-                  icone: _falando ? Icons.stop : Icons.volume_up,
-                  cor: ShemaColors.vinho,
-                  onPressed: () => _ouvir(_idioma),
-                ),
-            ],
-          ),
+                  Expanded(
+                    child: deitado
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: _texto(IdiomaOracao.portugues, cor),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(child: _texto(IdiomaOracao.latim, cor)),
+                            ],
+                          )
+                        : _texto(_idioma, cor),
+                  ),
+                  const SizedBox(height: 12),
+                  if (deitado)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: BotaoPrincipal(
+                            texto: _falando ? 'Parar' : 'Ouvir em português',
+                            icone: _falando ? Icons.stop : Icons.volume_up,
+                            cor: ShemaColors.azul,
+                            altura: 50,
+                            onPressed: () => _ouvir(IdiomaOracao.portugues),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: BotaoPrincipal(
+                            texto: _falando ? 'Parar' : 'Ouvir em latim',
+                            icone: _falando ? Icons.stop : Icons.volume_up,
+                            cor: ShemaColors.vinho,
+                            altura: 50,
+                            onPressed: () => _ouvir(IdiomaOracao.latim),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    BotaoPrincipal(
+                      texto: _falando ? 'Parar' : 'Ouvir',
+                      icone: _falando ? Icons.stop : Icons.volume_up,
+                      cor: ShemaColors.vinho,
+                      onPressed: () => _ouvir(_idioma),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1791,7 +1815,7 @@ class _VozesScreenState extends State<VozesScreen> {
     final texto = _idioma == IdiomaOracao.latim
         ? oracaoAveMaria.latim
         : oracaoAveMaria.portugues;
-    final ok = await _falarTexto(
+    final resultado = await _falarTexto(
       context,
       store: widget.store,
       voz: _voz,
@@ -1799,7 +1823,9 @@ class _VozesScreenState extends State<VozesScreen> {
       idioma: _idioma,
       oracaoId: oracaoAveMaria.id,
     );
-    if (mounted) setState(() => _falando = ok);
+    if (mounted && resultado != ResultadoVoz.cancelada) {
+      setState(() => _falando = resultado == ResultadoVoz.falando);
+    }
   }
 
   Widget _perfis(bool deitado) {
@@ -1994,6 +2020,21 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
         ? IdiomaOracao.latim
         : IdiomaOracao.portugues;
     _vozAutomatica = perfil.vozAutomaticaTerco;
+    // Decodifica já as pinturas do conjunto do dia, ainda na
+    // tela de escolha: ao chegar no 1º mistério a pintura tem
+    // de estar pronta, não decodificando (Cainã viu os dois
+    // primeiros mistérios sem imagem em 2026-12-23).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (var d = 1; d <= 5; d++) {
+        unawaited(
+          _ImagemSanto.precarregar(
+            context,
+            'assets/misterios_b64/${_conjunto.id}-$d.webp.b64',
+          ),
+        );
+      }
+    });
   }
 
   void _comecar({required bool continuar}) {
@@ -2030,7 +2071,17 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
             alpha: conjunto == _conjunto ? .42 : .14,
             elevacao: .45,
             padding: const EdgeInsets.all(10),
-            onTap: () => setState(() => _conjunto = conjunto),
+            onTap: () {
+              setState(() => _conjunto = conjunto);
+              for (var d = 1; d <= 5; d++) {
+                unawaited(
+                  _ImagemSanto.precarregar(
+                    context,
+                    'assets/misterios_b64/${conjunto.id}-$d.webp.b64',
+                  ),
+                );
+              }
+            },
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -2124,96 +2175,102 @@ class _TercoInicioScreenState extends State<TercoInicioScreen> {
     return Scaffold(
       body: FundoShema(
         corCeu: ShemaColors.pastelVinho,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
-          child: Column(
-            children: [
-              // Sem card atrás dela: só a Aparecida no topo,
-              // voltar flutuando à esquerda.
-              SizedBox(
-                height: deitado ? 48 : 64,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back, size: 24),
-                        color: ShemaColors.douradoClaro,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
+        child: Stack(
+          children: [
+            const ArteFundoKiko('virgem-do-caminho', opacidade: .55),
+            Padding(
+              padding: EdgeInsets.fromLTRB(18, 8, 18, deitado ? 10 : 20),
+              child: Column(
+                children: [
+                  // Sem card atrás dela: só a Aparecida no topo,
+                  // voltar flutuando à esquerda.
+                  SizedBox(
+                    height: deitado ? 48 : 64,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
+                            icon: const Icon(Icons.arrow_back, size: 24),
+                            color: ShemaColors.douradoClaro,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
+                        IconeNossaSenhoraAparecida(altura: deitado ? 42 : 52),
+                      ],
                     ),
-                    IconeNossaSenhoraAparecida(altura: deitado ? 42 : 52),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: deitado
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                AvatarJogador(
-                                  estilo: widget.store.perfil.estilo.copyWith(
-                                    personagem: 'peregrina',
-                                    cor: 2,
-                                    roupa: 1,
-                                    acessorio: 'terco',
-                                    moldura: 'contas',
-                                  ),
-                                  tamanho: 104,
-                                  animado: true,
+                  ),
+                  Expanded(
+                    child: deitado
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 4,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AvatarJogador(
+                                      estilo: widget.store.perfil.estilo
+                                          .copyWith(
+                                            personagem: 'peregrina',
+                                            cor: 2,
+                                            roupa: 1,
+                                            acessorio: 'terco',
+                                            moldura: 'contas',
+                                          ),
+                                      tamanho: 104,
+                                      animado: true,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      _conjunto.titulo,
+                                      style: estiloTitulo(24),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  _conjunto.titulo,
-                                  style: estiloTitulo(24),
-                                  textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                flex: 6,
+                                child: Column(
+                                  children: [
+                                    Expanded(child: _conjuntos(true)),
+                                    const SizedBox(height: 10),
+                                    controles,
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              AvatarJogador(
+                                estilo: widget.store.perfil.estilo.copyWith(
+                                  personagem: 'peregrina',
+                                  cor: 2,
+                                  roupa: 1,
+                                  acessorio: 'terco',
+                                  moldura: 'contas',
+                                ),
+                                tamanho: 118,
+                                animado: true,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(_conjunto.titulo, style: estiloTitulo(27)),
+                              const SizedBox(height: 12),
+                              Expanded(child: _conjuntos(false)),
+                              const SizedBox(height: 12),
+                              controles,
+                            ],
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            flex: 6,
-                            child: Column(
-                              children: [
-                                Expanded(child: _conjuntos(true)),
-                                const SizedBox(height: 10),
-                                controles,
-                              ],
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        children: [
-                          AvatarJogador(
-                            estilo: widget.store.perfil.estilo.copyWith(
-                              personagem: 'peregrina',
-                              cor: 2,
-                              roupa: 1,
-                              acessorio: 'terco',
-                              moldura: 'contas',
-                            ),
-                            tamanho: 118,
-                            animado: true,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(_conjunto.titulo, style: estiloTitulo(27)),
-                          const SizedBox(height: 12),
-                          Expanded(child: _conjuntos(false)),
-                          const SizedBox(height: 12),
-                          controles,
-                        ],
-                      ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -2279,15 +2336,23 @@ class _TercoScreenState extends State<TercoScreen> {
   @override
   void initState() {
     super.initState();
-    // Pré-carrega as pinturas dos 5 mistérios para o fundo
-    // trocar sem piscar a caverna ao chegar na dezena.
-    for (var d = 1; d <= 5; d++) {
-      unawaited(
-        _ImagemSanto._bytes(
-          'assets/misterios_b64/${widget.conjunto.id}-$d.webp.b64',
-        ),
-      );
-    }
+    // Pré-carrega E decodifica as pinturas dos 5 mistérios
+    // para o fundo trocar sem piscar a caverna ao chegar na
+    // dezena. Só ler os bytes não bastava: a decodificação do
+    // webp ficava para a primeira exibição e os dois primeiros
+    // mistérios apareciam sem pintura no aparelho do Cainã
+    // (2026-12-23).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (var d = 1; d <= 5; d++) {
+        unawaited(
+          _ImagemSanto.precarregar(
+            context,
+            'assets/misterios_b64/${widget.conjunto.id}-$d.webp.b64',
+          ),
+        );
+      }
+    });
     if (widget.store.perfil.vozAutomaticaTerco && !_terminou) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ouvir());
     }
@@ -2314,7 +2379,7 @@ class _TercoScreenState extends State<TercoScreen> {
       if (mounted) setState(() => _falando = false);
       return;
     }
-    final ok = await _falarTexto(
+    final resultado = await _falarTexto(
       context,
       store: widget.store,
       voz: _voz,
@@ -2329,7 +2394,9 @@ class _TercoScreenState extends State<TercoScreen> {
       // para enquanto o narrador lê.
       oracaoId: _atual.oracaoId,
     );
-    if (mounted) setState(() => _falando = ok);
+    if (mounted && resultado != ResultadoVoz.cancelada) {
+      setState(() => _falando = resultado == ResultadoVoz.falando);
+    }
   }
 
   void _avancar() {
@@ -2592,7 +2659,7 @@ class _TercoScreenState extends State<TercoScreen> {
                                           .map((v) => v.texto)
                                           .join(' ');
                                 if (!contextoModal.mounted) return;
-                                final ok = await _falarTexto(
+                                final resultado = await _falarTexto(
                                   contextoModal,
                                   store: widget.store,
                                   voz: _voz,
@@ -2603,7 +2670,12 @@ class _TercoScreenState extends State<TercoScreen> {
                                   oracaoId:
                                       'leitura-misterio-${widget.conjunto.id}-$dezena',
                                 );
-                                setModal(() => falandoModal = ok);
+                                if (resultado != ResultadoVoz.cancelada) {
+                                  setModal(
+                                    () => falandoModal =
+                                        resultado == ResultadoVoz.falando,
+                                  );
+                                }
                               },
                             ),
                           ),
@@ -3128,10 +3200,14 @@ class _TercoScreenState extends State<TercoScreen> {
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
+                                // Véu leve: o anterior (55–65% de
+                                // preto) apagava as pinturas mais
+                                // escuras a ponto de parecer que
+                                // não havia imagem (2026-12-23).
                                 colors: [
-                                  Color(0x8C000000),
-                                  Color(0x73000000),
-                                  Color(0xA6000000),
+                                  Color(0x66000000),
+                                  Color(0x4D000000),
+                                  Color(0x80000000),
                                 ],
                                 stops: [0, 0.45, 1],
                               ),

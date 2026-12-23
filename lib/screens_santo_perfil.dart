@@ -34,6 +34,21 @@ class _ImagemSanto extends StatelessWidget {
         return base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
       });
 
+  /// Pré-carrega E decodifica a imagem. Só ler os bytes não
+  /// basta: na primeira exibição o Image.memory ainda precisa
+  /// decodificar o webp, e foi isso que fez o Cainã ver os
+  /// dois primeiros mistérios do terço sem pintura no aparelho
+  /// (2026-12-23) — a pintura só aparecia depois, já decodificada.
+  static Future<void> precarregar(BuildContext context, String caminho) async {
+    try {
+      final bytes = await _bytes(caminho);
+      if (!context.mounted) return;
+      await precacheImage(MemoryImage(bytes), context);
+    } catch (_) {
+      // Sem pintura o fundo fica na caverna; nunca quebra a tela.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Uint8List>(
@@ -48,8 +63,56 @@ class _ImagemSanto extends StatelessWidget {
           height: height,
           fit: fit,
           alignment: alignment,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => SizedBox(width: width, height: height),
         );
       },
+    );
+  }
+}
+
+/// Obra do Kiko / símbolo do Caminho como fundo de seção
+/// (Cainã, 2026-12-23): arte em tela cheia com véu escuro por
+/// cima, para o texto continuar legível direto sobre o fundo,
+/// sem card atrás e sem roubar o toque do conteúdo.
+class ArteFundoKiko extends StatelessWidget {
+  const ArteFundoKiko(this.nome, {super.key, this.opacidade = .5});
+
+  /// Nome em assets/kiko_b64/ sem extensão.
+  final String nome;
+  final double opacidade;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Opacity(
+              opacity: opacidade,
+              child: _ImagemSanto(
+                'assets/kiko_b64/$nome.webp.b64',
+                fit: BoxFit.cover,
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x73000000),
+                    Color(0x59000000),
+                    Color(0x8C000000),
+                  ],
+                  stops: [0, 0.45, 1],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -160,6 +160,10 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
     'Missões' => Icons.public,
     'Sonho' => Icons.nightlight_round,
     'Eucaristia' => Icons.church,
+    'Bom dia' => Icons.wb_sunny,
+    'Aula' => Icons.school,
+    'Rua' => Icons.handshake,
+    'Noite' => Icons.nightlight_round,
     _ => Icons.auto_stories,
   };
 
@@ -292,22 +296,29 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
         ? completo!.localAnos
         : (info?.grau ?? '');
 
-    // Destaques: situações reais primeiro; História/Oração/Frase/
-    // Padroeiro só quando há conteúdo de verdade.
+    // Destaques são o dia a dia do santo (Cainã, 2026-12-23):
+    // cada parte do perfil é uma parte diferente, sem repetir.
+    // História fica na aba, oração e frase no feed, padroeiro no
+    // selo — nada disso vira destaque de novo. Só santo ainda sem
+    // cenas próprias cai no resumo da base.
+    final temCenas = completo?.destaques.isNotEmpty ?? false;
     final destaques = <SantoDestaque>[
-      if (historia.isNotEmpty)
-        SantoDestaque('História', [
-          for (final p in historia) SantoTelaStory(nome, p),
-        ]),
-      ...?completo?.destaques,
-      if (oracao.isNotEmpty)
-        SantoDestaque('Oração', [SantoTelaStory('Oração', oracao)]),
-      if (info != null && info.frase.isNotEmpty)
-        SantoDestaque('Frase', [SantoTelaStory('Para guardar', info.frase)]),
-      if (info != null && info.padroeiro.isNotEmpty)
-        SantoDestaque('Padroeiro', [
-          SantoTelaStory('Padroeiro', info.padroeiro),
-        ]),
+      if (temCenas)
+        ...completo!.destaques
+      else ...[
+        if (historia.isNotEmpty)
+          SantoDestaque('História', [
+            for (final p in historia) SantoTelaStory(nome, p),
+          ]),
+        if (oracao.isNotEmpty)
+          SantoDestaque('Oração', [SantoTelaStory('Oração', oracao)]),
+        if (info != null && info.frase.isNotEmpty)
+          SantoDestaque('Frase', [SantoTelaStory('Para guardar', info.frase)]),
+        if (info != null && info.padroeiro.isNotEmpty)
+          SantoDestaque('Padroeiro', [
+            SantoTelaStory('Padroeiro', info.padroeiro),
+          ]),
+      ],
     ];
 
     // Feed: oração fixada, momentos datados e a pintura com legenda.
@@ -327,7 +338,11 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
       if ((completo?.posts.isEmpty ?? true) && info != null)
         for (final f in info.fatos.skip(1))
           (SantoPost(titulo: 'Momento', texto: f), false),
-      if (info != null && info.frase.isNotEmpty)
+      // Frase da base só entra se o feed próprio não a trouxer:
+      // nada repetido entre as partes do perfil.
+      if ((completo?.posts.isEmpty ?? true) &&
+          info != null &&
+          info.frase.isNotEmpty)
         (SantoPost(titulo: 'Para guardar', texto: info.frase), false),
     ];
 
@@ -735,8 +750,10 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
   }
 }
 
-/// Stories do destaque: telas curtas de situações reais, toque
-/// avança, toque na esquerda volta. Texto direto sobre a caverna.
+/// Stories do destaque: story de verdade (Cainã, 2026-12-23) —
+/// cena do dia a dia do santo em tela cheia, frase curta sobre
+/// a imagem (nunca sobre o rosto), música tocando, barrinhas de
+/// progresso avançando sozinhas, toque avança, esquerda volta.
 class _StoriesSantoScreen extends StatefulWidget {
   const _StoriesSantoScreen({
     required this.decoracao,
@@ -754,149 +771,236 @@ class _StoriesSantoScreen extends StatefulWidget {
   State<_StoriesSantoScreen> createState() => _StoriesSantoScreenState();
 }
 
-class _StoriesSantoScreenState extends State<_StoriesSantoScreen> {
+class _StoriesSantoScreenState extends State<_StoriesSantoScreen>
+    with SingleTickerProviderStateMixin {
   int _tela = 0;
+  late final AnimationController _progresso;
+
+  @override
+  void initState() {
+    super.initState();
+    _progresso =
+        AnimationController(vsync: this, duration: const Duration(seconds: 7))
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed) _avancar();
+          });
+    _progresso.forward();
+    // Música do story: a trilha que o app já tem.
+    ShemaSom.instancia.trilhaHome();
+    final telas = widget.destaque.telas;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final tela in telas) {
+        if (tela.imagem.isNotEmpty && mounted) {
+          _ImagemSanto.precarregar(context, tela.imagem);
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _progresso.dispose();
+    ShemaSom.instancia.pararTrilha();
+    super.dispose();
+  }
+
+  void _avancar() {
+    if (_tela < widget.destaque.telas.length - 1) {
+      setState(() => _tela++);
+      _progresso.forward(from: 0);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _voltar() {
+    if (_tela > 0) {
+      setState(() => _tela--);
+      _progresso.forward(from: 0);
+    } else {
+      _progresso.forward(from: 0);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final d = widget.decoracao;
     final telas = widget.destaque.telas;
     final tela = telas[_tela];
+    final comCena = tela.imagem.isNotEmpty;
     return TemaLiturgicoScope(
       paleta: d.paleta,
       child: Scaffold(
-        body: IlustracaoTelaInteira(
-          caminho: d.imagem,
-          simbolo: false,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (detalhes) {
-              final largura = MediaQuery.sizeOf(context).width;
-              if (detalhes.globalPosition.dx < largura * .3) {
-                if (_tela > 0) setState(() => _tela--);
-              } else if (_tela < telas.length - 1) {
-                setState(() => _tela++);
-              } else {
-                Navigator.of(context).pop();
-              }
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      for (var i = 0; i < telas.length; i++)
-                        Expanded(
-                          child: Container(
-                            height: 3.5,
-                            margin: EdgeInsets.only(
-                              right: i == telas.length - 1 ? 0 : 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: i <= _tela
-                                  ? ShemaColors.douradoClaro
-                                  : const Color(0x55FFFFFF),
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      ClipOval(
-                        child: widget.imagem.isNotEmpty
-                            ? _ImagemSanto(
-                                widget.imagem,
-                                width: 42,
-                                height: 42,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                              )
-                            : Container(
-                                width: 42,
-                                height: 42,
-                                color: d.paleta.acento.withValues(alpha: .4),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.person,
-                                  color: ShemaColors.douradoClaro,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (comCena)
+              _ImagemSanto(
+                tela.imagem,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              )
+            else
+              IlustracaoTelaInteira(
+                caminho: d.imagem,
+                simbolo: false,
+                child: const SizedBox.expand(),
+              ),
+            // Véu só nas pontas: topo para as barrinhas e rodapé
+            // para a frase; o rosto fica livre no meio.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x99000000),
+                    Colors.transparent,
+                    Colors.transparent,
+                    Color(0xCC000000),
+                  ],
+                  stops: [0, .22, .55, 1],
+                ),
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (detalhes) {
+                final largura = MediaQuery.sizeOf(context).width;
+                if (detalhes.globalPosition.dx < largura * .3) {
+                  _voltar();
+                } else {
+                  _avancar();
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 34),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _progresso,
+                      builder: (context, _) => Row(
+                        children: [
+                          for (var i = 0; i < telas.length; i++)
+                            Expanded(
+                              child: Container(
+                                height: 3.5,
+                                margin: EdgeInsets.only(
+                                  right: i == telas.length - 1 ? 0 : 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0x55FFFFFF),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: FractionallySizedBox(
+                                  alignment: Alignment.centerLeft,
+                                  widthFactor: i < _tela
+                                      ? 1
+                                      : i == _tela
+                                      ? _progresso.value
+                                      : 0,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: ShemaColors.douradoClaro,
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                  ),
                                 ),
                               ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '${widget.arroba} · ${widget.destaque.titulo}',
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w800,
-                            color: ShemaColors.marfim,
-                            shadows: [
-                              Shadow(color: Color(0xCC000000), blurRadius: 6),
-                            ],
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, size: 28),
-                        color: ShemaColors.marfim,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  if (tela.quando.isNotEmpty)
-                    Text(
-                      tela.quando.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
-                        color: ShemaColors.douradoClaro,
-                        shadows: [
-                          Shadow(color: Color(0xCC000000), blurRadius: 6),
+                            ),
                         ],
                       ),
                     ),
-                  const SizedBox(height: 10),
-                  Text(
-                    tela.titulo,
-                    textAlign: TextAlign.center,
-                    style: estiloTitulo(34, cor: ShemaColors.marfim),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    tela.texto,
-                    textAlign: TextAlign.justify,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      height: 1.5,
-                      fontWeight: FontWeight.w600,
-                      color: ShemaColors.marfim,
-                      shadows: [
-                        Shadow(color: Color(0xCC000000), blurRadius: 8),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        ClipOval(
+                          child: widget.imagem.isNotEmpty
+                              ? _ImagemSanto(
+                                  widget.imagem,
+                                  width: 42,
+                                  height: 42,
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.topCenter,
+                                )
+                              : Container(
+                                  width: 42,
+                                  height: 42,
+                                  color: d.paleta.acento.withValues(alpha: .4),
+                                  alignment: Alignment.center,
+                                  child: const Icon(
+                                    Icons.person,
+                                    color: ShemaColors.douradoClaro,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '${widget.arroba} · ${widget.destaque.titulo}',
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              color: ShemaColors.marfim,
+                              shadows: [
+                                Shadow(color: Color(0xCC000000), blurRadius: 6),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.music_note,
+                          size: 22,
+                          color: ShemaColors.douradoClaro,
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close, size: 28),
+                          color: ShemaColors.marfim,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
                       ],
                     ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${_tela + 1} de ${telas.length}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: ShemaColors.areia,
+                    const Spacer(),
+                    if (tela.quando.isNotEmpty)
+                      Text(
+                        tela.quando.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2,
+                          color: ShemaColors.douradoClaro,
+                          shadows: [
+                            Shadow(color: Color(0xCC000000), blurRadius: 6),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    Text(
+                      tela.titulo,
+                      textAlign: TextAlign.center,
+                      style: estiloTitulo(32, cor: ShemaColors.marfim),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    Text(
+                      tela.texto,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        height: 1.45,
+                        fontWeight: FontWeight.w700,
+                        color: ShemaColors.marfim,
+                        shadows: [
+                          Shadow(color: Color(0xCC000000), blurRadius: 8),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

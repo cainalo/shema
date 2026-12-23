@@ -1,0 +1,80 @@
+  'Santo Estêvão, primeiro mártir': SantoCompleto(
+    arroba: '@estevao.protomartir',
+    bio: 'Um dos Sete de Jerusalém, primeiro mártir de Cristo. Servir às mesas e anunciar Jesus: caridade e anúncio juntos.',
+    localAnos: 'Jerusalém · século I · martírio c. 34–36',
+    // Stories = dia a dia dele, cada cena uma parte diferente;
+    // nada aqui se repete no feed nem na História.
+    destaques: [
+      SantoDestaque('Mesas', [
+        SantoTelaStory(
+          'Servindo às mesas',
+          'Hoje o serviço é simples: que nenhuma viúva fique esquecida na distribuição.',
+          quando: 'Jerusalém · distribuição diária',
+          imagem: 'assets/santos_b64/estevao-story-mesas.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Anúncio', [
+        SantoTelaStory(
+          'Pregando',
+          'Não consigo separar o pão que reparto da Palavra que anuncio.',
+          quando: 'Entre os helenistas',
+          imagem: 'assets/santos_b64/estevao-story-pregando.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Conselho', [
+        SantoTelaStory(
+          'Diante do Sinédrio',
+          'Perguntaram se era verdade. Vou contar a história inteira, de Abraão até aqui.',
+          quando: 'Jerusalém · At 7',
+          imagem: 'assets/santos_b64/estevao-story-sinedrio.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Céu aberto', [
+        SantoTelaStory(
+          'Vejo o céu aberto',
+          '«Eis que vejo os céus abertos e o Filho do Homem, de pé, à direita de Deus».',
+          quando: 'At 7,56',
+          imagem: 'assets/santos_b64/estevao-story-ceu-aberto.webp.b64',
+        ),
+      ]),
+    ],
+    // Feed = oração fixada, frase com fonte e momentos marcantes
+    // datados; as cenas do dia a dia ficam só nos stories.
+    posts: [
+      SantoPost(
+        quando: 'Fixada · At 7,59',
+        titulo: 'Oração fixada',
+        texto: '«Senhor Jesus, recebe o meu espírito». A oração que fica fixada neste perfil: entregar a vida a Jesus, como ele entregou a sua por nós.',
+      ),
+      SantoPost(
+        quando: 'At 7,60',
+        titulo: 'Perdão até o fim',
+        texto: 'De joelhos, a última palavra foi perdão: «Senhor, não lhes imputes este pecado».',
+      ),
+      SantoPost(
+        quando: 'Jerusalém · At 6,5-6',
+        titulo: 'O primeiro dos Sete',
+        texto: 'Escolhido pela comunidade, o nome de Estêvão — «homem cheio de fé e do Espírito Santo» — abre a lista dos Sete. Os apóstolos rezaram e lhes impuseram as mãos.',
+      ),
+      SantoPost(
+        quando: 'Depois do martírio · At 7,58; 8,1-2',
+        titulo: 'Saulo e a dispersão',
+        texto: 'As testemunhas deixaram os mantos aos pés de um jovem chamado Saulo, que aprovava aquela morte. Veio uma grande perseguição: os discípulos se dispersaram, homens piedosos sepultaram Estêvão com grande pranto — e o Evangelho saiu de Jerusalém.',
+      ),
+      SantoPost(
+        quando: '26 de dezembro',
+        titulo: 'Dia seguinte ao Natal',
+        texto: 'A Igreja celebra Estêvão logo depois do Natal: ontem o Senhor nasceu na terra, para que Estêvão nascesse no céu. É padroeiro dos diáconos — e não é o rei Santo Estêvão da Hungria, de mil anos depois.',
+      ),
+    ],
+    atributos: 'Dalmática de diácono, palma do martírio, pedras, livro',
+    imagem: 'assets/santos_b64/estevao.jpg.b64',
+    imagemCredito: 'Carlo Crivelli, Santo Estêvão (1476), National Gallery, Londres, domínio público via Wikimedia Commons. Cenas dos stories geradas das características pesquisadas dele.',
+    historia: [
+      'Quase tudo o que sabemos de Estêvão vem de uma só fonte: os capítulos 6 a 8 dos Atos dos Apóstolos. Nem o lugar de nascimento é dito; o nome grego, Stéphanos, «coroa», sugere um judeu helenista, de língua e cultura gregas, talvez vindo da diáspora. Ele aparece quando a comunidade de Jerusalém, já crescida, se queixa: na distribuição diária, as viúvas dos helenistas estavam sendo esquecidas. Os Doze, reservando-se à oração e ao serviço da Palavra, mandam escolher sete homens de boa reputação, cheios do Espírito e de sabedoria — a tradição da Igreja vê nesse grupo a semente do ministério dos diáconos, embora os Atos não usem esse nome.',
+      'Estêvão não ficou só nas mesas. «Cheio de graça e de fortaleza, fazia grandes prodígios e sinais entre o povo» e anunciava Jesus entre os judeus de língua grega. Membros da sinagoga dos Libertos — gente de Cirene, Alexandria, Cilícia e Ásia — puseram-se a discutir com ele e «não podiam resistir à sabedoria e ao Espírito com que falava». Então subornaram testemunhas que o acusaram de blasfêmia contra Moisés e contra Deus, de falar contra o Templo e a Lei. Arrastado diante do Sinédrio, todos os que estavam sentados viram o seu rosto «como o rosto de um anjo».',
+      'A resposta de Estêvão ocupa quase todo o capítulo 7 e é o discurso mais longo dos Atos: ele relê a história de Israel, de Abraão a José, de Moisés aos profetas e ao Templo, mostrando como o povo resistiu, vez após vez, aos enviados de Deus — até entregar e matar o Justo anunciado pelos profetas. O Conselho enfureceu-se; Estêvão, cheio do Espírito Santo, viu a glória de Deus, foi arrastado para fora da cidade e apedrejado, rezando como Jesus na cruz: entregou o espírito ao Senhor e pediu perdão para os que o matavam. Foi o primeiro discípulo a derramar o sangue por Cristo, por isso chamado protomártir, o primeiro mártir. A Bíblia não dá a data; situa-se o martírio por volta dos anos 34 a 36.',
+      'A morte de Estêvão não calou a Igreja: a perseguição que se seguiu dispersou os discípulos pela Judeia e pela Samaria, e o anúncio chegou a novos povos — Filipe, um dos Sete, evangelizou a Samaria. A tradição coloca o lugar do martírio um pouco fora da Porta de Damasco, ao norte de Jerusalém, onde depois houve uma basílica em sua honra; as notícias sobre as suas relíquias remontam ao ano 400, e a tradição do século V conta a descoberta do túmulo em 415. A festa, em 26 de dezembro, dentro da Oitava do Natal, é das mais antigas do calendário, e o seu nome está no Cânon Romano. Santo Estêvão ensina que o compromisso social da caridade nunca se separa do anúncio corajoso da fé.',
+    ],
+    oracao: 'Concedei-nos, Senhor, imitar o que celebramos, para aprendermos a amar até os inimigos, pois celebramos o nascimento para o céu daquele que soube rezar pelos seus perseguidores. Por nosso Senhor Jesus Cristo, vosso Filho, que convosco vive e reina na unidade do Espírito Santo. Amém. Santo Estêvão, rogai por nós! (Oração coleta da festa de Santo Estêvão, 26 de dezembro)',
+  ),

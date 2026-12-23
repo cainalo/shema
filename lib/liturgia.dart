@@ -515,7 +515,7 @@ const _fixas = <String, _CelebracaoFixa>{
   '12-10': _CelebracaoFixa('Nossa Senhora de Loreto', 'Memória facultativa'),
   '12-11': _CelebracaoFixa('São Dâmaso I', 'Memória facultativa'),
   '12-21': _CelebracaoFixa('São Pedro Canísio', 'Memória facultativa'),
-  '12-23': _CelebracaoFixa('São João de Kęty', 'Memória facultativa'),
+  '12-23': _CelebracaoFixa('São João Câncio', 'Memória facultativa'),
   '12-29': _CelebracaoFixa(
     'São Tomás Becket',
     'Memória facultativa',

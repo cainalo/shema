@@ -63,7 +63,8 @@ class ShemaSom {
   }
 
   Future<void> trilhaHome() async {
-    if (!ligado || _narrando || !appAtivo) return;
+    // Em teste (aoTocarTeste ligado) nenhum player real nasce.
+    if (!ligado || _narrando || !appAtivo || aoTocarTeste != null) return;
     try {
       await _preparar();
       if (_trilha.state == PlayerState.playing) return;

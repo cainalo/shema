@@ -1299,3 +1299,77 @@ voltando ao fundo caverna; `assets/kiko_b64/` removido inteiro,
 classe `ArteFundoKiko` removida e CREDITOS.md de volta só às
 pinturas clássicas. Prints em
 ~/workspace/shema-apk/prints-sem-kiko/.
+
+## Perfil do santo sem repetição + stories de verdade (2026-12-23 17:10, Cainã)
+
+Correção dele vendo os prints de São João Câncio: destaques,
+publicações e stories NÃO podem ser o mesmo conteúdo repetido
+em formatos diferentes. Cada parte é uma parte diferente da
+vida do santo: bio diz quem ele é; destaques/stories são o
+dia a dia dele como se ele postasse (selfie/cena dele, frase
+curta do momento, imagem em tela cheia e música tocando,
+barrinhas avançando sozinhas, toque avança/volta); feed são
+momentos marcantes datados, oração fixada e frase com fonte;
+História é a vida inteira em texto corrido. Fato que aparece
+numa parte, nas outras só é mencionado de passagem, nunca
+recontado igual. História/Oração/Frase/Padroeiro não viram
+destaque quando o santo já tem cenas próprias. Cenas dos
+stories são geradas das características pesquisadas (nunca
+fingir pintura antiga nem obra do Kiko); a pintura clássica
+real continua como foto do perfil/feed. Texto nunca sobre o
+rosto. São João Câncio refeito nesse padrão (Bom dia/Aula/
+Rua/Noite) na 2.31.4; aplicar a todos os próximos santos e
+refazer os antigos nas levas diárias.
+
+## Nome de santo sempre traduzido (2026-12-23 18:34–18:35, Cainã)
+
+Ele observou vendo os prints: na página estava “João Cancio”,
+mas na Liturgia estava João de Kęty. E corrigiu a direção:
+“Por tradição a Igreja sempre traduz os nomes dos Santos. Só
+recentemente estão mudando isso, mas quero sempre traduzido”.
+Regra permanente: nome de santo sempre traduzido, na forma
+tradicional portuguesa, mesmo quando o calendário atual usa a
+forma estrangeira ou de origem; a forma atual só como menção
+secundária, uma vez, na bio ou na História. Vale para página
+do santo, Liturgia, lista/busca e notificações. Aplicado em
+23/12 na 2.31.4: São João Câncio como nome principal em tudo
+(inclusive a Liturgia do app, que mostrava João de Kęty);
+“na liturgia atual, João de Kęty” aparece uma vez só, na
+História dele.
+
+## Ordem dos santos (2026-12-23 18:37, Cainã)
+
+“Já continue fazendo o perfil dos santos que já estão no app,
+e depois vá incluindo o restante dos santos”. Ordem: primeiro
+perfil social completo dos santos que já estão no app e ainda
+não têm (154 em 23/12, depois dos 13 completos), no padrão
+novo e nome sempre traduzido, na ordem dos próximos dias do
+calendário; só depois incluir o restante (dias vazios e
+2º/3º santo do dia), já com perfil completo, rumo ao
+martirológio completo. Não esperar aprovação de cada santo
+para continuar trabalhando; prints e aprovação são para
+publicar mudança visual em versão — acumular o pronto para a
+próxima versão, sem publicar por cima sem ele aprovar. A
+rotina diária das 07:00 segue a mesma ordem.
+
+## Dia com dois santos: perfil para cada um (2026-12-23 18:38, Cainã)
+
+“Dias com dois santos cada um deve ter seu próprio perfil”.
+Em dia com dois ou mais santos, cada um tem perfil social
+completo e separado — bio, stories do dia a dia dele, feed e
+História próprios, sem misturar nem repetir o conteúdo do
+outro; a troca continua pelos chips, cada um abrindo o perfil
+dele. Vale para os santos já no app e os incluídos depois.
+Conferido em 23/12: só 20/01 já tem duas entradas separadas
+(Sebastião e Fabiano); as entradas combinadas num nome só —
+Filipe e Tiago, Pedro e Paulo, Joaquim e Ana, Marta/Maria/
+Lázaro, Miguel/Gabriel/Rafael, Simão e Judas, Timóteo e Tito,
+Cirilo e Metódio, Perpétua e Felicidade, Basílio e Gregório,
+Francisco e Jacinta Marto, Roque González/Afonso Rodríguez/
+João del Castillo, André de Soveral/Ambrósio Ferro/Mateus
+Moreira — se separam em uma entrada por santo nomeado quando
+chegar a vez do dia na ordem dos perfis. Grupos de
+companheiros mártires sem nome próprio (Inácio de Azevedo e
+companheiros, Carlos Lwanga e companheiros, André Dung-Lac
+e companheiros, Paulo Miki e companheiros) mantêm perfil
+coletivo do grupo, com o nomeado em destaque.

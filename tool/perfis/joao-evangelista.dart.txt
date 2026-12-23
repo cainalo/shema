@@ -1,0 +1,121 @@
+// Perfil completo de São João, evangelista (27/12) — preparado em
+// 2026-12-23 para acumular para a próxima versão do Dabar. NÃO
+// publicado. Integração: colar esta entrada dentro do mapa
+// `santosCompletos` em lib/santos_completos.dart (chave exata
+// 'São João, evangelista'). Assets já em assets/santos_b64/
+// (pasta já declarada no pubspec.yaml): joao-evangelista.jpg.b64
+// + 4 joao-evangelista-story-*.webp.b64 (720×1280, ~65–70 KB em
+// base64 cada).
+//
+// Padrão (Cainã, 2026-12-23): cada parte uma parte DIFERENTE, sem
+// repetição — bio diz quem ele é; destaques/stories são o dia a
+// dia dele como se ele postasse (pescador no lago, reclinado na
+// Última Ceia, junto à cruz acolhendo Maria, idoso escrevendo);
+// feed são momentos marcantes datados + frase com fonte (a oração
+// fixada vai no campo `oracao`, como no modelo São João Câncio);
+// História é a vida inteira em texto corrido. Fato de uma parte,
+// nas outras só de passagem. Sem obra do Kiko. Nas cenas geradas
+// não há texto, para a frase do story nunca cair sobre um rosto.
+//
+// Honestidade: o que a Escritura nomeia (filho de Zebedeu, irmão
+// de Tiago, um dos Doze) vai como fato; a identificação com «o
+// discípulo que Jesus amava», a autoria do quarto Evangelho, das
+// três cartas e do Apocalipse, a longa vida em Éfeso e o exílio
+// em Patmos vão marcados como tradição, como Bento XVI recorda
+// nas audiências de 5 de julho e 23 de agosto de 2006 (a
+// identificação e a autoria são debatidas pelos estudiosos desde
+// a Antiguidade). A data da morte é incerta (c. 100 / c. 104,
+// tempo de Trajano, segundo a tradição).
+//
+// Fontes: Escritura — Mt 4,21-22; Mc 1,19-20; 3,17; 10,35-37;
+// Lc 9,54; Jo 13,23-25; 19,25-27; 20,2-8; 21,7; At 3–4; 8,14-17;
+// Gl 2,9; 1Jo 4,16; Ap 1,9. Bento XVI, audiências gerais de
+// 5/7/2006 («João, filho de Zebedeu») e 23/8/2006, vatican.va.
+// Vatican News, santo do dia de 27 de dezembro (S. João, apóstolo
+// e evangelista): Éfeso com Maria, Patmos sob Domiciano, morte
+// c. 104, cartas provavelmente de Éfeso. Coleta da festa no
+// Missal Romano (transcrição da liturgia de 27/12). Pintura:
+// Domenichino (Domenico Zampieri), São João Evangelista
+// (1621–1629), National Gallery, Londres (empréstimo de coleção
+// privada), domínio público via Wikimedia Commons
+// (Zampieri St John Evangelist.jpg), sem marca d'água, conferida
+// visualmente — inclui os dois putti clássicos da obra original.
+// Cenas dos stories geradas das características pesquisadas dele.
+
+  'São João, evangelista': SantoCompleto(
+    arroba: '@joao.evangelista',
+    bio: 'Apóstolo e evangelista, filho de Zebedeu e irmão de Tiago. A tradição me reconhece no discípulo que Jesus amava: perto do Mestre, de Maria e da Palavra.',
+    localAnos: 'Galileia · Ásia Menor · século I',
+    // Stories = dia a dia dele, cada cena uma parte diferente;
+    // nada aqui se repete no feed nem é recontado na História.
+    destaques: [
+      SantoDestaque('Lago', [
+        SantoTelaStory(
+          'Redes na mão',
+          'Consertando as redes com meu pai e meu irmão. Dia comum de pescador — por enquanto.',
+          quando: 'Lago de Tiberíades · Galileia',
+          imagem: 'assets/santos_b64/joao-evangelista-story-pescador.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Ceia', [
+        SantoTelaStory(
+          'Perto do peito dele',
+          'Reclinado junto ao Mestre, ouvi o coração dele antes de entender as palavras.',
+          quando: 'Última Ceia · Jerusalém (tradição)',
+          imagem: 'assets/santos_b64/joao-evangelista-story-ceia.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Cruz', [
+        SantoTelaStory(
+          'Não saí daqui',
+          'Fiquei junto à cruz, com Maria. Ele me confiou a mãe dele — e eu a recebi em casa.',
+          quando: 'Gólgota · Jerusalém (tradição)',
+          imagem: 'assets/santos_b64/joao-evangelista-story-cruz.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Escrita', [
+        SantoTelaStory(
+          'Velho, escrevendo',
+          'A mão já treme, mas a Palavra não. Escrevo para que creiam e tenham vida.',
+          quando: 'Éfeso / Patmos · velhice (tradição)',
+          imagem: 'assets/santos_b64/joao-evangelista-story-escrita.webp.b64',
+        ),
+      ]),
+    ],
+    // Feed = momentos marcantes datados e frase com fonte; as
+    // cenas do dia a dia ficam só nos stories, e a oração fixada
+    // vai no campo `oracao`, abaixo.
+    posts: [
+      SantoPost(
+        quando: '1Jo 4,16',
+        titulo: 'Deus é amor',
+        texto: '«Nós conhecemos e cremos no amor que Deus tem por nós. Deus é amor: quem permanece no amor permanece em Deus, e Deus permanece nele».',
+      ),
+      SantoPost(
+        quando: 'Manhã da Páscoa · Jo 20,2-8',
+        titulo: 'Corri ao túmulo',
+        texto: 'Ao ouvir de Maria Madalena que o túmulo estava vazio, o discípulo amado correu com Pedro, chegou primeiro, viu as faixas no chão — e creu.',
+      ),
+      SantoPost(
+        quando: 'Jerusalém · Gl 2,9',
+        titulo: 'Coluna da Igreja',
+        texto: 'Paulo o nomeia entre as «colunas» da Igreja de Jerusalém, ao lado de Tiago e de Cefas: a mão direita da comunhão, para que uns fossem aos gentios e outros aos circuncisos.',
+      ),
+      SantoPost(
+        quando: 'Fim do século I · Ap 1,9',
+        titulo: 'Patmos',
+        texto: '«Eu, João, vosso irmão e companheiro na tribulação, estava na ilha chamada Patmos, por causa da Palavra de Deus e do testemunho de Jesus». A tradição situa o exílio na perseguição de Domiciano.',
+      ),
+    ],
+    atributos:
+        'Águia, livro do Evangelho, pena de escrever, cálice com serpente (tradição da taça envenenada)',
+    imagem: 'assets/santos_b64/joao-evangelista.jpg.b64',
+    imagemCredito: 'Domenichino (Domenico Zampieri), São João Evangelista (1621–1629), National Gallery, Londres, domínio público via Wikimedia Commons. Cenas dos stories geradas das características pesquisadas dele.',
+    historia: [
+      'João, filho de Zebedeu e irmão de Tiago, era pescador na Galileia quando Jesus o chamou, e o seu nome aparece em todas as listas dos Doze. Com Pedro e Tiago, formava o círculo mais próximo do Mestre, presente em momentos reservados como a Transfiguração e a agonia no Getsêmani. Mas o jovem João estava longe de ser o contemplativo sereno das pinturas: Jesus chamou a ele e ao irmão «filhos do trovão», os dois pediram os primeiros lugares no Reino e quiseram fazer cair fogo do céu sobre uma aldeia samaritana que não os acolheu. A amizade com Cristo foi, para ele, uma longa escola de mansidão.',
+      'O quarto Evangelho fala muitas vezes de um discípulo sem nome, «o discípulo que Jesus amava» — reclinado junto ao Mestre na Ceia, de pé junto à cruz, correndo ao túmulo vazio. Desde Santo Ireneu, no século II, a tradição da Igreja identifica esse discípulo com João, embora Bento XVI recorde que os estudiosos debatem essa identificação até hoje. Depois da Páscoa, os Atos dos Apóstolos mostram João ao lado de Pedro em Jerusalém: curando, pregando, sendo preso e descendo à Samaria para impor as mãos sobre os novos crentes.',
+      'A tradição atribui a João o quarto Evangelho, três cartas e o Apocalipse — atribuição antiga, mas discutida desde o século III, sobretudo quanto ao Apocalipse, cujo autor se chama simplesmente João. Seja como for, esses escritos marcaram para sempre a fé da Igreja: o Evangelho que começa no alto, «No princípio era o Verbo», e desce até «o Verbo se fez carne»; as cartas que repetem, como um refrão de velho mestre, que Deus é amor e que quem ama nasceu de Deus. Por esse voo tão alto sobre o mistério de Cristo, o símbolo de João evangelista é a águia, e o Oriente o chama simplesmente «o Teólogo».',
+      'Uma tradição antiga, recolhida por Ireneu e Eusébio, situa a última etapa da sua vida em Éfeso, na Ásia Menor, guiando as Igrejas da região, com o exílio em Patmos pelo caminho. Teria morrido ali em idade muito avançada, no tempo do imperador Trajano — por volta do ano 100, ou 104, segundo as fontes —, sendo, segundo a tradição, o único dos Doze a não morrer mártir. No século VI, Justiniano levantou em Éfeso uma grande basílica sobre o lugar do seu túmulo. A Igreja celebra a sua festa em 27 de dezembro, dentro da Oitava do Natal: o discípulo que reclinou a cabeça sobre o peito do Senhor, a dois dias do nascimento do Verbo feito carne.',
+    ],
+    oracao: 'Ó Deus, que nos revelastes pelo apóstolo São João os mistérios do vosso Verbo, concedei-nos a graça de compreender e amar as maravilhas que por sua pregação nos fez conhecer. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos. Amém. (Coleta da festa de São João, apóstolo e evangelista, Missal Romano)',
+  ),

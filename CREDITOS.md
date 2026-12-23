@@ -191,6 +191,18 @@ conferidas visualmente (santo certo, sem marca d'água), em
   (séc. XVII).
 - São Tomás de Aquino — Carlo Crivelli, São Tomás de Aquino
   (séc. XV).
+- São João Câncio — Tadeusz Kuntze, O milagre de São João
+  Câncio (c. 1767), Museu Nacional de Cracóvia. As cenas dos
+  stories dele (bom dia, aula, rua, noite) são imagens geradas
+  das características pesquisadas, não pintura antiga.
+- Santo Estêvão — Carlo Crivelli, Santo Estêvão (1476),
+  National Gallery, Londres.
+- São João Evangelista — Domenichino, São João Evangelista
+  (1621–1629), National Gallery, Londres.
+- Cenas dos stories dos santos (João Câncio, Estêvão, João
+  Evangelista, Santos Inocentes, Tomás Becket, Félix I e
+  Silvestre I) são imagens geradas das características
+  pesquisadas de cada um, não pintura antiga.
 
 Histórias e fatos dos santos são redação própria a partir de
 fontes confiáveis (calendário CNBB, Vatican News, Martirológio

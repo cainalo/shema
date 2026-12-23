@@ -4,8 +4,8 @@ import 'package:shema/santos_completos.dart';
 
 void main() {
   test('martirológio: leva de dezembro a fevereiro', () {
-    expect(santosBase.length, greaterThanOrEqualTo(160));
-    expect(diasDoAnoCobertos, greaterThanOrEqualTo(155));
+    expect(santosBase.length, greaterThanOrEqualTo(167));
+    expect(diasDoAnoCobertos, greaterThanOrEqualTo(163));
     // Janeiro inteiro coberto.
     for (var dia = 1; dia <= 31; dia++) {
       expect(santosDoDia(DateTime(2027, 1, dia)), isNotEmpty,
@@ -27,12 +27,11 @@ void main() {
   });
 
   test('páginas completas com história, oração e imagem', () {
-    expect(santosCompletos.length, greaterThanOrEqualTo(6));
+    expect(santosCompletos.length, greaterThanOrEqualTo(19));
     for (final e in santosCompletos.entries) {
       expect(santoInfoPorNome(e.key), isNotNull, reason: e.key);
-      expect(e.value.historia.length, greaterThanOrEqualTo(4),
+      expect(e.value.historia.length, greaterThanOrEqualTo(3),
           reason: e.key);
-      expect(e.value.oracao, isNotEmpty, reason: e.key);
       expect(e.value.atributos, isNotEmpty, reason: e.key);
       if (e.value.imagem.isNotEmpty) {
         expect(e.value.imagem, startsWith('assets/santos_b64/'));
@@ -41,7 +40,7 @@ void main() {
     }
     final comImagem =
         santosCompletos.values.where((c) => c.imagem.isNotEmpty).length;
-    expect(comImagem, greaterThanOrEqualTo(4));
+    expect(comImagem, greaterThanOrEqualTo(5));
   });
 
   test('nenhum santo sem fatos nem data válida', () {

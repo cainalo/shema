@@ -1,0 +1,84 @@
+  // São Tomás Becket (29/12) — entrada pronta para colar em
+  // santosCompletos (lib/santos_completos.dart), acumulada para a
+  // próxima versão. Cada parte uma parte diferente (Cainã,
+  // 2026-12-23): bio quem ele é; stories o dia a dia em quatro
+  // cenas; feed momentos datados e frase com fonte; História a
+  // vida inteira corrida. Oração = coleta da memória (Missal
+  // Romano), traduzida do latim conferido. Nascimento c. 1119:
+  // as fontes variam entre 1118 e 1120. Sem pintura principal
+  // nesta leva — só as cenas dos stories, geradas das
+  // características pesquisadas dele, sem texto e sem violência.
+  'São Tomás Becket': SantoCompleto(
+    arroba: '@tomas.becket',
+    bio: 'Londrino de família normanda. Fui chanceler do rei e arcebispo de Cantuária: troquei o favor da corte pela liberdade da Igreja.',
+    localAnos: 'Londres · Cantuária, Inglaterra · c. 1119–1170',
+    // Stories = dia a dia dele, cada cena uma fase diferente;
+    // nada aqui se repete no feed nem na História.
+    destaques: [
+      SantoDestaque('Corte', [
+        SantoTelaStory(
+          'Selando o dia',
+          'Cartas, selos e decisões: meu trabalho é fazer o reino andar, ao lado do rei.',
+          quando: '1155–1162 · corte de Henrique II',
+          imagem: 'assets/santos_b64/becket-story-chanceler.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Cantuária', [
+        SantoTelaStory(
+          'Antes de tudo, os pobres',
+          'Começo o dia lavando os pés de quem não tem nada. Depois vêm os assuntos da diocese.',
+          quando: 'Manhã · Cantuária',
+          imagem: 'assets/santos_b64/becket-story-arcebispo.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Exílio', [
+        SantoTelaStory(
+          'Longe de casa',
+          'No claustro de Pontigny, entre monges de hábito branco, espero e escrevo. Cantuária ficou do outro lado do mar.',
+          quando: '1164–1166 · Pontigny, França',
+          imagem: 'assets/santos_b64/becket-story-exilio.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Retorno', [
+        SantoTelaStory(
+          'De volta a Cantuária',
+          'Seis anos depois, entro de novo na minha catedral. O povo me recebe com velas acesas.',
+          quando: 'Dezembro de 1170 · Cantuária',
+          imagem: 'assets/santos_b64/becket-story-retorno.webp.b64',
+        ),
+      ]),
+    ],
+    // Feed = frase com fonte e momentos marcantes datados; as
+    // cenas do dia a dia ficam só nos stories.
+    posts: [
+      SantoPost(
+        quando: '29 de dezembro de 1170 · Edward Grim',
+        titulo: 'Pronto para abraçar a morte',
+        texto: '«Pelo nome de Jesus e pela proteção da Igreja, estou pronto para abraçar a morte». Últimas palavras relatadas por Edward Grim, testemunha que estava ao lado dele na catedral.',
+      ),
+      SantoPost(
+        quando: '3 de junho de 1162 · Cantuária',
+        titulo: 'O chanceler vira arcebispo',
+        texto: 'Ordenado padre na véspera, Tomás foi sagrado arcebispo de Cantuária. Henrique II esperava um aliado à frente da Igreja inglesa; Tomás renunciou à chancelaria e passou a governar como pastor, não como ministro do rei.',
+      ),
+      SantoPost(
+        quando: 'Janeiro de 1164 · Clarendon',
+        titulo: 'O selo que faltou',
+        texto: 'Henrique II mandou escrever os «costumes» que submetiam a Igreja ao poder real — entre eles, julgar clérigos nos tribunais do rei e limitar as apelações a Roma. Pressionado, Tomás chegou a assentir, mas arrependeu-se e recusou selar as Constituições de Clarendon. A amizade com o rei não sobreviveu.',
+      ),
+      SantoPost(
+        quando: '1173–1174 · Cantuária',
+        titulo: 'Santo, e o rei de joelhos',
+        texto: 'O papa Alexandre III canonizou Tomás em 21 de fevereiro de 1173, pouco mais de dois anos depois da morte. Em julho de 1174, Henrique II entrou descalço em Cantuária e fez penitência pública diante do túmulo. A peregrinação a Cantuária tornou-se uma das maiores da Europa medieval.',
+      ),
+    ],
+    atributos: 'Mitra e báculo de arcebispo, pálio, cruz arquiepiscopal',
+    imagemCredito: 'Cenas dos stories geradas das características pesquisadas dele.',
+    historia: [
+      'Tomás nasceu em Londres, por volta de 1119, no bairro mercantil de Cheapside, filho de Gilberto e Matilde, comerciantes vindos da Normandia. Formou-se com os cônegos de Merton e estudou no continente, inclusive direito, até entrar para a casa de Teobaldo, arcebispo de Cantuária, que percebeu o talento do jovem clérigo e o fez arquidiácono em 1154.',
+      'No ano seguinte, Teobaldo o recomendou ao novo rei, Henrique II, que o nomeou chanceler do reino. Tomás tornou-se o homem de maior confiança do rei e seu amigo próximo, vivendo com o esplendor da corte. Quando Teobaldo morreu, Henrique o fez arcebispo de Cantuária, certo de que teria a Igreja inglesa sob controle. Aconteceu o contrário: sagrado bispo em 1162, Tomás mudou de vida — jejum, vigílias, cilício sob as vestes e esmolas constantes — e começou a defender os direitos da Igreja contra o antigo amigo.',
+      'O conflito explodiu em 1164: acusado pelo rei num conselho em Northampton, Tomás fugiu de noite para a França e passou seis anos de exílio, primeiro entre os cistercienses de Pontigny e depois em Sens, protegido por Luís VII e apoiado pelo papa Alexandre III, que recusou sua renúncia. Uma reconciliação frágil com Henrique permitiu a volta em dezembro de 1170, mas a disputa recomeçou de imediato, por causa das excomunhões que ele trazia contra os bispos que haviam coroado o filho do rei. Na tarde de 29 de dezembro, durante as Vésperas, quatro cavaleiros do rei o assassinaram dentro da própria catedral; ele proibiu que fechassem as portas da igreja e não fugiu.',
+      'A Europa inteira se comoveu: canonizado pouco depois da morte, Tomás virou um dos santos mais venerados da Idade Média. Em 1220 suas relíquias foram levadas para um santuário esplêndido em Cantuária, destino da peregrinação que Chaucer eternizou nos «Contos da Cantuária». O santuário foi destruído em 1538, por ordem de Henrique VIII, que mandou apagar até o nome do santo dos livros — mas a memória dele resistiu, e a Igreja o celebra em 29 de dezembro, na oitava do Natal, como o pastor que preferiu perder o favor do rei, o exílio e a vida a entregar a liberdade da Igreja.',
+    ],
+    oracao: 'Ó Deus, que destes ao mártir São Tomás Becket a coragem de entregar a vida pela justiça, concedei-nos, por sua intercessão, renunciar à nossa vida por Cristo neste mundo, para encontrá-la no céu. Por nosso Senhor Jesus Cristo, vosso Filho, que convosco vive e reina na unidade do Espírito Santo, Deus, por todos os séculos dos séculos. Amém. (Coleta da memória de São Tomás Becket, Missal Romano)',
+  ),

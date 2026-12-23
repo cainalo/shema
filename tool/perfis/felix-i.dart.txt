@@ -1,0 +1,110 @@
+// Perfil completo de São Félix I (30/12) — preparado em 2026-12-23
+// para acumular para a próxima versão do Dabar. NÃO publicado.
+// Integração: colar esta entrada dentro do mapa `santosCompletos`
+// em lib/santos_completos.dart (chave exata 'São Félix I', igual à
+// base em lib/santos_base.dart) e incluir os 4 assets
+// assets/santos_b64/felix-story-*.webp.b64 no pubspec, se ainda
+// não estiverem cobertos pela pasta.
+//
+// Padrão (Cainã, 2026-12-23): cada parte uma parte DIFERENTE, sem
+// repetição — bio quem ele é; stories o dia a dia dele; feed
+// momentos datados + oração fixada + frase com fonte; História
+// corrida em 3 parágrafos. Honestidade histórica: sabe-se pouco;
+// a carta sobre a unidade de Cristo chegou interpolada e o
+// martírio é tradição tardia, marcada como tradição. Nenhuma
+// frase é posta na boca dele como citação histórica: a frase do
+// feed é do Liber Pontificalis, com fonte e ressalva, e as
+// orações são devocionais compostas para o perfil, rotuladas
+// como tais (nenhuma oração tradicional a ele chegou até nós).
+// Sem obra do Kiko; nas cenas geradas o rosto fica na metade
+// superior e o terço inferior é escuro, para o texto do story
+// nunca cair sobre o rosto.
+//
+// Fontes: Catholic Encyclopedia, «Pope St. Felix I» (J. P. Kirsch,
+// via New Advent); Eusébio de Cesareia, História Eclesiástica
+// VII, 27–30 (caso de Paulo de Samósata e decisão de Aureliano);
+// Depositio episcoporum (calendário romano de 354: sepultamento
+// em 30 de dezembro na catacumba de São Calisto, entre os bispos
+// e não entre os mártires); Liber Pontificalis (origem romana,
+// decreto das missas sobre os túmulos dos mártires e martírio —
+// atribuições tardias, tratadas com ressalva no texto).
+
+  'São Félix I': SantoCompleto(
+    arroba: '@felix.de.roma',
+    bio: 'Bispo de Roma, 26º sucessor de Pedro. Guardar a fé em Cristo, verdadeiro Deus e verdadeiro homem, e a comunhão entre as Igrejas.',
+    localAnos: 'Roma · papa de 269 a 274',
+    // Stories = dia a dia dele, cada cena uma parte diferente;
+    // nada aqui se repete no feed nem na História.
+    destaques: [
+      SantoDestaque('Amanhecer', [
+        SantoTelaStory(
+          'Bom dia, Roma',
+          'Antes de a cidade acordar, entrego a Deus esta Igreja e o dia que começa.',
+          quando: 'Amanhecer · Roma',
+          imagem: 'assets/santos_b64/felix-story-amanhecer.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Catacumbas', [
+        SantoTelaStory(
+          'Junto aos mártires',
+          'Celebramos sobre a memória de quem deu a vida por Cristo. Eles continuam conosco.',
+          quando: 'Catacumbas de Roma',
+          imagem: 'assets/santos_b64/felix-story-catacumbas.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Carta', [
+        SantoTelaStory(
+          'Escrevendo para longe',
+          'Uma carta também pastoreia: que as Igrejas do Oriente saibam que estamos em comunhão.',
+          quando: 'Noite · Roma',
+          imagem: 'assets/santos_b64/felix-story-carta.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Visita', [
+        SantoTelaStory(
+          'Perto de quem sofre',
+          'Hoje o lugar do bispo é aqui: segurar a mão de quem sofre pela fé.',
+          quando: 'Visita pastoral · Roma',
+          imagem: 'assets/santos_b64/felix-story-visita.webp.b64',
+        ),
+      ]),
+    ],
+    // Feed = oração fixada, momentos marcantes datados e frase
+    // com fonte; as cenas do dia a dia ficam só nos stories.
+    posts: [
+      SantoPost(
+        quando: 'Fixada · Oração',
+        titulo: 'Reza comigo',
+        texto: 'Senhor Jesus, verdadeiro Deus e verdadeiro homem, guarda a tua Igreja na unidade da fé. Dá aos pastores coragem serena, aos que sofrem por ti consolo, e a todos nós um coração em comunhão. Amém. (Oração devocional composta para este perfil; nenhuma oração de São Félix I chegou até nós.)',
+      ),
+      SantoPost(
+        quando: '269 · Roma',
+        titulo: 'Uma carta chega a Roma',
+        texto: 'O sínodo de Antioquia depôs o bispo Paulo de Samósata pelo seu ensino sobre Cristo e escreveu a Roma contando a decisão. A carta era para o papa Dionísio, que acabara de morrer: quem a recebeu, já como novo bispo de Roma, foi Félix.',
+      ),
+      SantoPost(
+        quando: '272 · Antioquia',
+        titulo: 'Comunhão com Roma',
+        texto: 'Paulo, deposto, recusava-se a deixar a casa da Igreja de Antioquia. Chamado a decidir, o imperador Aureliano — ainda pagão — mandou entregar a casa a quem estivesse em comunhão com os bispos da Itália e de Roma. Sem querer, fez da comunhão com o bispo de Roma o critério público da verdadeira Igreja naquela cidade.',
+      ),
+      SantoPost(
+        quando: 'Liber Pontificalis · século VI',
+        titulo: 'Sobre a memória dos mártires',
+        texto: '«Constituit supra memorias martyrum missas celebrare» — «determinou que se celebrassem missas sobre a memória dos mártires». É assim que o Liber Pontificalis, séculos depois, atribui a Félix esse costume. Os historiadores veem aí mais o registro de uma prática já viva em Roma do que um decreto comprovado dele — mas a frase guarda bem o espírito do seu tempo.',
+      ),
+      SantoPost(
+        quando: '30 de dezembro de 274 · Via Ápia',
+        titulo: 'Entre os papas das catacumbas',
+        texto: 'Félix morreu no fim de 274 e foi sepultado na catacumba de São Calisto, na Via Ápia, entre os bispos de Roma dos primeiros séculos. É esse dia, 30 de dezembro, que a Igreja guarda como a sua memória.',
+      ),
+    ],
+    atributos:
+        'Túnica simples de bispo romano, rolo de carta, lamparina, túmulo de mártir',
+    imagemCredito: 'Sem retrato antigo conhecido. Cenas dos stories geradas das características pesquisadas dele: bispo romano do século III, túnica simples, sem insígnias de épocas posteriores.',
+    historia: [
+      'De São Félix I sabe-se pouco, e é bom dizer isso de saída. Não conhecemos a data do seu nascimento; a tradição posterior o apresenta como romano de nascimento. Ele se tornou bispo de Roma no começo de janeiro de 269, logo depois da morte do papa Dionísio, como 26º sucessor de Pedro, e governou a Igreja até o fim de 274, nos anos do imperador Aureliano — um tempo de relativa paz para os cristãos, entre as grandes perseguições de antes e as que ainda viriam.',
+      'O grande caso do seu pontificado veio de longe: em Antioquia, o bispo Paulo de Samósata ensinava sobre Cristo de um modo que diminuía a sua divindade, e um sínodo de bispos do Oriente o depôs. Félix respondeu por carta, confessando a unidade de Cristo, verdadeiro Deus e verdadeiro homem; essa carta, dirigida a Máximo de Alexandria, foi lida mais de um século e meio depois no Concílio de Éfeso, em 431 — embora o texto que chegou até nós tenha sido retocado por discípulos de Apolinário, de modo que nem tudo nele pode ser atribuído a Félix com certeza. O desfecho do caso, em 272, fez da comunhão com Roma o critério reconhecido até pelo imperador pagão para saber quem era o verdadeiro bispo de Antioquia.',
+      'Félix morreu em 30 de dezembro de 274 e foi sepultado na cripta dos Papas da catacumba de São Calisto, na Via Ápia. A tradição posterior passou a venerá-lo como mártir, e durante séculos a sua festa foi celebrada em 30 de maio como «papa e mártir»; mas os calendários romanos mais antigos, do século IV, o colocam entre os bispos, e não entre os mártires, e os historiadores explicam o título por uma confusão com outro Félix, mártir sepultado na Via Aurélia. Desde a reforma litúrgica de 1969, a Igreja o comemora em 30 de dezembro, dia do seu sepultamento, sem o título de mártir: um pastor que guardou a fé e a comunhão das Igrejas em tempos difíceis, sem que saibamos muito mais dele — e isso basta.',
+    ],
+    oracao: 'São Félix I, pastor da Igreja de Roma, que confessastes Cristo como uma só pessoa, verdadeiro Deus e verdadeiro homem, e velastes pela comunhão entre as Igrejas: rogai por nós, para que guardemos a fé recebida dos Apóstolos, amemos a unidade da Igreja e sirvamos sem buscar reconhecimento. Amém. (Oração devocional composta para este perfil; nenhuma oração tradicional a São Félix I chegou até nós.)',
+  ),

@@ -896,11 +896,19 @@ const santosBase = <SantoInfo>[
   // (dezembro a fevereiro), fatos próprios a partir de fontes
   // confiáveis (calendário CNBB, Vatican News, Martirológio Romano
   // como referência de data/nome — texto não copiado).
-  SantoInfo('São João Câncio', '12-23', 'Memória facultativa', [
-    'Padre e professor polonês (1390-1473), da Universidade de Cracóvia.',
-    'Conhecido pela caridade com os pobres e pela vida austera.',
-    'Padroeiro da Polônia e dos estudantes.',
-  ], tipo: 'Confessor', padroeiro: 'Polônia; estudantes.'),
+  SantoInfo(
+    'São João Câncio',
+    '12-23',
+    'Memória facultativa',
+    [
+      'Padre e professor polonês (1390-1473), da Universidade de Cracóvia.',
+      'Conhecido pela caridade com os pobres e pela vida austera.',
+      'Padroeiro da Polônia e dos estudantes.',
+    ],
+    tipo: 'Confessor',
+    padroeiro: 'Polônia e Lituânia; professores, estudantes e seminaristas.',
+    frase: '«Combatei todas as opiniões falsas, mas vossas armas sejam a paciência, a doçura e o amor» (frase atribuída a São João Câncio).',
+  ),
   SantoInfo('Natal do Senhor', '12-25', 'Solenidade', [
     'Nascimento de Jesus em Belém, anunciado aos pastores (Lc 2,1-20).',
     'O Verbo se fez carne e habitou entre nós (Jo 1,14).',
@@ -911,11 +919,18 @@ const santosBase = <SantoInfo>[
     'Celebrada no domingo dentro da oitava do Natal.',
     'Modelo das famílias cristãs.',
   ]),
-  SantoInfo('São Félix I', '12-30', 'Martirológio', [
-    'Papa de 269 a 274, no tempo das perseguições romanas.',
-    'Defendeu a unidade de Cristo contra heresias da época.',
-    'A tradição o venera como mártir.',
-  ], tipo: 'Papa e mártir', incerteza: 'Detalhes do martírio são tradição.'),
+  SantoInfo(
+    'São Félix I',
+    '12-30',
+    'Martirológio',
+    [
+      'Papa de 269 a 274, no tempo das perseguições romanas.',
+      'Defendeu a unidade de Cristo contra heresias da época.',
+      'Sepultado nas catacumbas de São Calisto, em Roma.',
+    ],
+    tipo: 'Papa',
+    incerteza: 'Martírio é tradição tardia; calendários antigos o listam entre os bispos.',
+  ),
   SantoInfo('São Basílio Magno e São Gregório Nazianzeno', '1-2', 'Memória', [
     'Bispos e doutores do século IV, amigos desde os estudos em Atenas.',
     'Basílio organizou a vida monástica e a caridade em Cesareia; Gregório, grande pregador da Trindade.',
@@ -941,11 +956,18 @@ const santosBase = <SantoInfo>[
     'No Brasil é celebrada no domingo entre 2 e 8 de janeiro.',
     'Os dons — ouro, incenso e mirra — reconhecem Cristo rei, Deus e homem sofredor.',
   ], frase: '«Vimos a sua estrela no Oriente e viemos adorá-lo» (Mt 2,2).'),
-  SantoInfo('São Raimundo de Penafort', '1-7', 'Memória facultativa', [
-    'Dominicano catalão (c. 1175-1275), grande canonista.',
-    'Organizou as Decretais a pedido do papa Gregório IX.',
-    'Ajudou a fundar a ordem dos mercedários para resgatar cativos.',
-  ], tipo: 'Confessor', padroeiro: 'Canonistas.'),
+  SantoInfo(
+    'São Raimundo de Penafort',
+    '1-7',
+    'Memória facultativa',
+    [
+      'Dominicano catalão (c. 1175-1275), grande canonista.',
+      'Organizou as Decretais a pedido do papa Gregório IX.',
+      'Ajudou a fundar a ordem dos mercedários para resgatar cativos.',
+    ],
+    tipo: 'Confessor',
+    padroeiro: 'Canonistas.',
+  ),
   SantoInfo('São Severino', '1-8', 'Martirológio', [
     'Monge e apóstolo da Nórica, região do Danúbio, no século V.',
     'Protegeu cidades e pobres na queda do Império Romano do Ocidente.',
@@ -961,11 +983,18 @@ const santosBase = <SantoInfo>[
     'Um dos grandes defensores da divindade do Espírito Santo.',
     'Escreveu sobre a vida espiritual como subida contínua para Deus.',
   ], tipo: 'Bispo e doutor'),
-  SantoInfo('São Higino', '1-11', 'Martirológio', [
-    'Papa por volta de 136 a 140, grego de nascimento.',
-    'Combateu os primeiros mestres gnósticos em Roma.',
-    'A tradição o conta entre os mártires.',
-  ], tipo: 'Papa', incerteza: 'Pouco se sabe com segurança de seu pontificado.'),
+  SantoInfo(
+    'São Higino',
+    '1-11',
+    'Martirológio',
+    [
+      'Papa por volta de 136 a 140, grego de nascimento.',
+      'Combateu os primeiros mestres gnósticos em Roma.',
+      'A tradição o conta entre os mártires.',
+    ],
+    tipo: 'Papa',
+    incerteza: 'Pouco se sabe com segurança de seu pontificado.',
+  ),
   SantoInfo('São Bento Biscop', '1-12', 'Martirológio', [
     'Nobre inglês (c. 628-690) que se fez monge e peregrinou a Roma.',
     'Fundou os mosteiros de Wearmouth e Jarrow, centros de cultura.',
@@ -981,11 +1010,18 @@ const santosBase = <SantoInfo>[
     'Sobreviveu às torturas e viveu pobre, cultivando um pequeno campo.',
     'Seu túmulo virou centro de peregrinação antigo.',
   ], tipo: 'Confessor'),
-  SantoInfo('São Paulo, eremita', '1-15', 'Martirológio', [
-    'Egípcio que fugiu da perseguição de Décio para o deserto, no século III.',
-    'A tradição o apresenta como o primeiro eremita cristão.',
-    'Santo Antão o visitou já muito idoso, segundo a vida escrita por São Jerônimo.',
-  ], tipo: 'Eremita', incerteza: 'A vida narrada por Jerônimo mistura história e edificação.'),
+  SantoInfo(
+    'São Paulo, eremita',
+    '1-15',
+    'Martirológio',
+    [
+      'Egípcio que fugiu da perseguição de Décio para o deserto, no século III.',
+      'A tradição o apresenta como o primeiro eremita cristão.',
+      'Santo Antão o visitou já muito idoso, segundo a vida escrita por São Jerônimo.',
+    ],
+    tipo: 'Eremita',
+    incerteza: 'A vida narrada por Jerônimo mistura história e edificação.',
+  ),
   SantoInfo('São Marcelo I', '1-16', 'Martirológio', [
     'Papa de 308 a 309, depois da grande perseguição de Diocleciano.',
     'Reorganizou a Igreja de Roma e a reconciliação dos que tinham caído.',
@@ -1006,41 +1042,83 @@ const santosBase = <SantoInfo>[
     'Organizou a Igreja de Roma em distritos de caridade.',
     'Morreu mártir na perseguição de Décio.',
   ], tipo: 'Papa e mártir'),
-  SantoInfo('São Vicente', '1-22', 'Memória facultativa', [
-    'Diácono de Saragoça, martirizado em Valência em 304.',
-    'Suportou torturas sem renegar a fé, segundo as atas antigas.',
-    'Um dos mártires mais venerados da Hispânia.',
-  ], tipo: 'Diácono e mártir', padroeiro: 'Lisboa (tradição).'),
+  SantoInfo(
+    'São Vicente',
+    '1-22',
+    'Memória facultativa',
+    [
+      'Diácono de Saragoça, martirizado em Valência em 304.',
+      'Suportou torturas sem renegar a fé, segundo as atas antigas.',
+      'Um dos mártires mais venerados da Hispânia.',
+    ],
+    tipo: 'Diácono e mártir',
+    padroeiro: 'Lisboa (tradição).',
+  ),
   SantoInfo('Santo Ildefonso', '1-23', 'Martirológio', [
     'Arcebispo de Toledo (c. 607-667), discípulo de Santo Isidoro.',
     'Grande defensor da virgindade perpétua de Maria.',
     'A tradição conta que Maria lhe entregou uma casula em visão.',
   ], tipo: 'Bispo'),
-  SantoInfo('Santa Ângela Mérici', '1-27', 'Memória facultativa', [
-    'Italiana (1474-1540), fundadora das Ursulinas, primeira ordem feminina de ensino.',
-    'Dedicou-se à educação cristã das meninas pobres de Bréscia.',
-    'Sua companhia nasceu em 1535, sem clausura no início.',
-  ], tipo: 'Virgem e fundadora', padroeiro: 'Educadoras.'),
-  SantoInfo('São Valério', '1-29', 'Martirológio', [
-    'Segundo bispo de Tréveris, na Alemanha, no século III.',
-    'Discípulo, segundo a tradição, de São Pedro.',
-    'Evangelizou a região do Mosela.',
-  ], tipo: 'Bispo', incerteza: 'Datas e detalhes são tradição tardia.'),
-  SantoInfo('Santa Martina', '1-30', 'Martirológio', [
-    'Jovem romana martirizada no século III, segundo a tradição.',
-    'Recusou sacrificar aos ídolos diante do imperador.',
-    'Padroeira de Roma.',
-  ], tipo: 'Virgem e mártir', incerteza: 'Atas tardias; culto antigo em Roma.'),
-  SantoInfo('Santa Brígida da Irlanda', '2-1', 'Martirológio', [
-    'Abadessa irlandesa (c. 451-525), fundadora do mosteiro de Kildare.',
-    'Com São Patrício e São Columba, é padroeira da Irlanda.',
-    'Famosa pela caridade com os pobres e os viajantes.',
-  ], tipo: 'Abadessa', padroeiro: 'Irlanda.'),
-  SantoInfo('São Brás', '2-3', 'Memória facultativa', [
-    'Bispo de Sebaste, na Armênia, mártir no século IV.',
-    'A tradição conta que curou uma criança engasgada com uma espinha.',
-    'No seu dia abençoam-se as gargantas com duas velas cruzadas.',
-  ], tipo: 'Bispo e mártir', padroeiro: 'Doenças da garganta.'),
+  SantoInfo(
+    'Santa Ângela Mérici',
+    '1-27',
+    'Memória facultativa',
+    [
+      'Italiana (1474-1540), fundadora das Ursulinas, primeira ordem feminina de ensino.',
+      'Dedicou-se à educação cristã das meninas pobres de Bréscia.',
+      'Sua companhia nasceu em 1535, sem clausura no início.',
+    ],
+    tipo: 'Virgem e fundadora',
+    padroeiro: 'Educadoras.',
+  ),
+  SantoInfo(
+    'São Valério',
+    '1-29',
+    'Martirológio',
+    [
+      'Segundo bispo de Tréveris, na Alemanha, no século III.',
+      'Discípulo, segundo a tradição, de São Pedro.',
+      'Evangelizou a região do Mosela.',
+    ],
+    tipo: 'Bispo',
+    incerteza: 'Datas e detalhes são tradição tardia.',
+  ),
+  SantoInfo(
+    'Santa Martina',
+    '1-30',
+    'Martirológio',
+    [
+      'Jovem romana martirizada no século III, segundo a tradição.',
+      'Recusou sacrificar aos ídolos diante do imperador.',
+      'Padroeira de Roma.',
+    ],
+    tipo: 'Virgem e mártir',
+    incerteza: 'Atas tardias; culto antigo em Roma.',
+  ),
+  SantoInfo(
+    'Santa Brígida da Irlanda',
+    '2-1',
+    'Martirológio',
+    [
+      'Abadessa irlandesa (c. 451-525), fundadora do mosteiro de Kildare.',
+      'Com São Patrício e São Columba, é padroeira da Irlanda.',
+      'Famosa pela caridade com os pobres e os viajantes.',
+    ],
+    tipo: 'Abadessa',
+    padroeiro: 'Irlanda.',
+  ),
+  SantoInfo(
+    'São Brás',
+    '2-3',
+    'Memória facultativa',
+    [
+      'Bispo de Sebaste, na Armênia, mártir no século IV.',
+      'A tradição conta que curou uma criança engasgada com uma espinha.',
+      'No seu dia abençoam-se as gargantas com duas velas cruzadas.',
+    ],
+    tipo: 'Bispo e mártir',
+    padroeiro: 'Doenças da garganta.',
+  ),
   SantoInfo('São João de Brito', '2-4', 'Martirológio', [
     'Jesuíta português (1647-1693), missionário na Índia.',
     'Adotou costumes locais para anunciar o Evangelho aos pobres.',
@@ -1051,21 +1129,35 @@ const santosBase = <SantoInfo>[
     'Paulo Miki, jesuíta japonês, pregou da cruz aos que assistiam.',
     'Entre eles havia franciscanos, jesuítas e leigos, inclusive crianças.',
   ], tipo: 'Mártires'),
-  SantoInfo('São Ricardo', '2-7', 'Martirológio', [
-    'Rei inglês do século VIII, pai de santos missionários.',
-    'Morreu em peregrinação a Roma, em Lucca, na Itália.',
-    'Pai de São Vilibaldo, Santa Valburga e São Vunibaldo.',
-  ], tipo: 'Confessor', incerteza: 'Detalhes vêm de vidas posteriores dos filhos.'),
+  SantoInfo(
+    'São Ricardo',
+    '2-7',
+    'Martirológio',
+    [
+      'Rei inglês do século VIII, pai de santos missionários.',
+      'Morreu em peregrinação a Roma, em Lucca, na Itália.',
+      'Pai de São Vilibaldo, Santa Valburga e São Vunibaldo.',
+    ],
+    tipo: 'Confessor',
+    incerteza: 'Detalhes vêm de vidas posteriores dos filhos.',
+  ),
   SantoInfo('São Miguel Febres Cordero', '2-9', 'Martirológio', [
     'Irmão lassalista equatoriano (1854-1910), educador e escritor.',
     'Nasceu com os pés deformados e dedicou-se aos livros e aos alunos.',
     'Primeiro santo nascido no Equador.',
   ], tipo: 'Confessor'),
-  SantoInfo('Santa Eulália', '2-12', 'Martirológio', [
-    'Jovem mártir de Barcelona, na perseguição de Diocleciano (c. 303).',
-    'A tradição a apresenta confessando Cristo diante do juiz.',
-    'Padroeira de Barcelona.',
-  ], tipo: 'Virgem e mártir', incerteza: 'Atas tardias e semelhança com Eulália de Mérida.'),
+  SantoInfo(
+    'Santa Eulália',
+    '2-12',
+    'Martirológio',
+    [
+      'Jovem mártir de Barcelona, na perseguição de Diocleciano (c. 303).',
+      'A tradição a apresenta confessando Cristo diante do juiz.',
+      'Padroeira de Barcelona.',
+    ],
+    tipo: 'Virgem e mártir',
+    incerteza: 'Atas tardias e semelhança com Eulália de Mérida.',
+  ),
   SantoInfo('Santa Catarina de Ricci', '2-13', 'Martirológio', [
     'Dominicana florentina (1522-1590), mística e priora.',
     'Correspondia-se com santos e príncipes, aconselhando reformas.',
@@ -1076,11 +1168,17 @@ const santosBase = <SantoInfo>[
     'Ajudou a difundir a devoção ao Sagrado Coração de Jesus.',
     'Preso na Inglaterra por ser padre católico.',
   ], tipo: 'Confessor'),
-  SantoInfo('Sete Santos Fundadores dos Servitas', '2-17', 'Memória facultativa', [
-    'Sete mercadores de Florença que, em 1233, retiraram-se para servir Maria.',
-    'Fundaram a Ordem dos Servos de Maria (servitas).',
-    'Canonizados juntos em 1888.',
-  ], tipo: 'Confessores'),
+  SantoInfo(
+    'Sete Santos Fundadores dos Servitas',
+    '2-17',
+    'Memória facultativa',
+    [
+      'Sete mercadores de Florença que, em 1233, retiraram-se para servir Maria.',
+      'Fundaram a Ordem dos Servos de Maria (servitas).',
+      'Canonizados juntos em 1888.',
+    ],
+    tipo: 'Confessores',
+  ),
   SantoInfo('São Conrado de Piacenza', '2-19', 'Martirológio', [
     'Nobre italiano (1290-1351) que, após um incêndio causado por ele, fez-se eremita.',
     'Viveu em grutas da Sicília, em oração e penitência.',
@@ -1106,18 +1204,120 @@ const santosBase = <SantoInfo>[
     'Levou ao Concílio de Niceia (325) o jovem diácono Atanásio.',
     'Preparou a sucessão de Atanásio como bispo.',
   ], tipo: 'Bispo'),
-  SantoInfo('São Gabriel de Nossa Senhora das Dores', '2-27', 'Martirológio', [
-    'Jovem passionista italiano (1838-1862), de nome Francisco Possenti.',
-    'Deixou a vida mundana após uma procissão e entrou no noviciado.',
-    'Morreu de tuberculose aos 23 anos, modelo dos jovens.',
-  ], tipo: 'Confessor', padroeiro: 'Jovens; seminaristas.'),
+  SantoInfo(
+    'São Gabriel de Nossa Senhora das Dores',
+    '2-27',
+    'Martirológio',
+    [
+      'Jovem passionista italiano (1838-1862), de nome Francisco Possenti.',
+      'Deixou a vida mundana após uma procissão e entrou no noviciado.',
+      'Morreu de tuberculose aos 23 anos, modelo dos jovens.',
+    ],
+    tipo: 'Confessor',
+    padroeiro: 'Jovens; seminaristas.',
+  ),
   SantoInfo('São Romão', '2-28', 'Martirológio', [
     'Eremita do Jura, na França (c. 390-460), fundador de mosteiros.',
     'Com o irmão Lupicino, evangelizou a região das montanhas.',
     'Acolheu leprosos e pobres em sua solidão.',
   ], tipo: 'Abade'),
-];
+  // Leva martirológio 2026-12-23: 6 dias vazios.
+  SantoInfo(
+    'Santa Paula Isabel Cerioli',
+    '12-24',
+    'Martirológio',
+    [
+      'Nasceu Costanza Cerioli em Soncino, na Itália, em 28 de janeiro de 1816, em família nobre e rica.',
+      'Viúva e tendo perdido os filhos ainda pequenos, abriu sua casa de Comonte, perto de Bérgamo, a meninas pobres e órfãs do campo.',
+      'Em 8 de dezembro de 1857 fundou, com seis companheiras, o Instituto das Irmãs da Sagrada Família, tomando o nome de Paula Isabel.',
+      'Em 4 de novembro de 1863 fundou também os Irmãos da Sagrada Família, para o socorro material e a educação moral e religiosa dos camponeses.',
+      'Morreu em Comonte em 24 de dezembro de 1865, véspera do Natal; foi canonizada por São João Paulo II em 16 de maio de 2004.',
+    ],
+    tipo: 'Fundadora',
+    fonte: 'https://nossossantoscatolicos.com.br/santos/santa-paula-isabel-cerioli/',
+  ),
 
+  SantoInfo(
+    'São José Allamano',
+    '2-16',
+    'Martirológio',
+    [
+      'Nasceu em Castelnuovo, no norte da Itália, em 21 de janeiro de 1851, e foi sacerdote diocesano de Turim.',
+      'Em outubro de 1880, aos 29 anos, tornou-se reitor do Santuário da Consolata, em Turim.',
+      'Em 29 de janeiro de 1901 fundou o Instituto Missões Consolata; os primeiros missionários chegaram ao Quênia em 1902.',
+      'Em 29 de janeiro de 1910 fundou as Irmãs Missionárias da Consolata, sem nunca ter sido missionário fora de sua terra.',
+      'Morreu em Turim em 16 de fevereiro de 1926; foi canonizado pelo Papa Francisco em 20 de outubro de 2024.',
+    ],
+    tipo: 'Sacerdote e fundador',
+    padroeiro: 'Missionários e Irmãs Missionárias da Consolata',
+    frase: 'Primeiro santos, depois missionários.',
+    fonte: 'https://osaopaulo.org.br/sao-paulo/padre-allamano-fundador-dos-missionarios-e-missionarias-da-consolata-e-canonizado/',
+  ),
+
+  SantoInfo(
+    'Santa Gertrudes Comensoli',
+    '2-18',
+    'Martirológio',
+    [
+      'Nasceu Caterina Comensoli em Bienno, perto de Bréscia, na Itália, em 18 de janeiro de 1847, em família pobre e profundamente religiosa.',
+      'Em 1880, em Roma, falou com o Papa Leão XIII do projeto de um instituto dedicado à adoração do Santíssimo Sacramento.',
+      'Em 15 de dezembro de 1882, com duas companheiras e o apoio do bispo de Bérgamo e do padre Francisco Spinelli, começou as Irmãs Sacramentinas de Bérgamo, com a primeira hora de adoração.',
+      'Em 15 de dezembro de 1884 tomou o nome de Irmã Gertrudes do Santíssimo Sacramento; o instituto recebeu reconhecimento canônico em 8 de setembro de 1891.',
+      'Morreu em Bérgamo em 18 de fevereiro de 1903; foi canonizada por Bento XVI em 26 de abril de 2009.',
+    ],
+    tipo: 'Virgem e fundadora',
+    fonte: 'https://www.vatican.va/news_services/liturgy/saints/2009/ns_lit_doc_20090426_comensoli_en.html',
+  ),
+
+  SantoInfo(
+    'Santo Etelberto de Kent',
+    '2-24',
+    'Martirológio',
+    [
+      'Rei de Kent, na Inglaterra, casou-se com Berta, princesa cristã filha de Cariberto, rei dos francos, e permitiu que ela praticasse sua fé na antiga igreja de São Martinho, em Cantuária.',
+      'Em 597 acolheu Santo Agostinho de Cantuária e os missionários enviados pelo Papa São Gregório Magno, permitindo que pregassem livremente na capital.',
+      'Convertido ao cristianismo, foi batizado e apoiou a missão, sem obrigar seus súditos pagãos a receber o batismo.',
+      'Favoreceu a fundação da catedral e do mosteiro de São Pedro e São Paulo em Cantuária e da catedral de Rochester.',
+      'Morreu em 24 de fevereiro de 616, após um reinado descrito por São Beda como de 56 anos, e foi sepultado em Cantuária.',
+    ],
+    tipo: 'Rei',
+    incerteza: 'A data exata do batismo não é registrada por Beda nem por Gregório; a tradição posterior a situa em 597, e é certo que em 601 ele já era cristão.',
+    fonte: 'https://www.newadvent.org/cathen/05553b.htm',
+  ),
+
+  SantoInfo(
+    'Santo Osvaldo de Worcester',
+    '2-29',
+    'Martirológio',
+    [
+      'Monge beneditino inglês do século X, formado na abadia de Fleury, na França, sobrinho de Santo Odo, arcebispo de Cantuária.',
+      'São Dunstan o consagrou bispo de Worcester por volta de 961-962; em 972 tornou-se também arcebispo de York, conservando a sé de Worcester com sanção do Papa.',
+      'Com São Dunstan e Santo Etelvoldo, liderou a renovação da vida beneditina na Inglaterra, introduzindo a Regra de São Bento em muitos mosteiros, como Ramsey, Westbury, Pershore e Winchcombe.',
+      'Na Quaresma, lavava todos os dias os pés de doze pobres e os servia à mesa.',
+      'Morreu em Worcester em 29 de fevereiro de 992, ao fim desse serviço aos pobres; nos anos não bissextos, sua memória é lida em 28 de fevereiro.',
+    ],
+    tipo: 'Bispo e monge',
+    fonte:
+        'https://www.catholic.com/encyclopedia/oswald-saint-archbishop-of-york',
+  ),
+
+  SantoInfo(
+    'São Davi de Gales',
+    '3-1',
+    'Martirológio',
+    [
+      'Monge e bispo galês do século VI, conhecido em galês como Dewi Sant, padroeiro do País de Gales.',
+      'Fundou um mosteiro austero em Mynyw, em latim Menevia, na ponta ocidental de Pembrokeshire, onde hoje fica a cidade de St Davids e sua catedral.',
+      'O Martirológio Romano o inscreve em 1º de março como bispo de Menevia, que governou seu mosteiro seguindo o exemplo dos Padres do Oriente, e dele partiram monges para evangelizar o País de Gales e regiões vizinhas.',
+      'Seu santuário em St Davids tornou-se grande lugar de peregrinação na Idade Média.',
+      'A tradição situa sua morte em 1º de março, por volta de 589; o dia é também o dia nacional do País de Gales.',
+    ],
+    tipo: 'Bispo e abade',
+    padroeiro: 'País de Gales',
+    incerteza: 'As fontes sobre sua vida são tardias, séculos depois de sua morte; datas de nascimento e morte são aproximadas, e muitos episódios pertencem à tradição.',
+    fonte: 'https://www.britannica.com/biography/Saint-David',
+  ),
+];
 
 /// Procura pelo nome do calendário; sem ficha, devolve null e a tela
 /// diz só o que se sabe.

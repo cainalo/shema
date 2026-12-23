@@ -1,0 +1,114 @@
+// Santos Inocentes (28/12) — perfil social completo, acumulado
+// para a próxima versão do Dabar. NÃO publicado; colar a entrada
+// abaixo dentro do mapa de lib/santos_completos.dart.
+//
+// Padrão (Cainã, 2026-12-23): cada parte uma parte DIFERENTE,
+// sem repetição. Bio diz quem são; destaques/stories são cenas
+// do dia a dia em Belém contadas com reverência (vida das
+// famílias, estrela, fuga para o Egito, memória da Igreja),
+// frase curta, imagem em tela cheia, SEM violência gráfica nem
+// imagem de crianças mortas, texto nunca sobre rosto (rostos
+// pequenos, na parte baixa das cenas; céu/parte alta livres).
+// Feed: momentos datados + oração + frase com fonte (Mt 2,
+// Jr 31). História: texto corrido, 4 parágrafos. Nome sempre
+// traduzido. Sem obra do Kiko.
+//
+// Fontes e incertezas (nada inventado):
+// - O relato está só em Mateus (Mt 2,13-18); nenhum outro
+//   Evangelho o conta e Flávio Josefo não o menciona.
+// - Mateus não dá nomes nem número de vítimas: número
+//   desconhecido. Cifras de tradições posteriores não têm base
+//   no Evangelho e NÃO são afirmadas aqui (nem estimativas).
+// - Idade e lugar são os de Mt 2,16: meninos de dois anos para
+//   baixo, em Belém e arredores, conforme o tempo indagado dos
+//   magos. Data exata do fato: desconhecida.
+// - Festa em 28/12, na oitava do Natal; já aparece em livro
+//   litúrgico romano do fim do século V (Sacramentário
+//   Leonino). No Oriente bizantino, 29/12.
+// - Oração: coleta da festa de 28/12 (texto da liturgia atual,
+//   conferido via CNBB). Frase do feed: Jr 31,15 citado em
+//   Mt 2,17-18. Carta de 28/12/2016: Papa Francisco aos bispos
+//   no dia dos Santos Inocentes (Vatican News).
+// - Imagem principal (campo imagem) fica vazia de propósito:
+//   falta pintura clássica reverente, sem violência, verificada
+//   (domínio público, sem marca d'água) — não inventar nem
+//   reutilizar cena de story. As 4 cenas dos stories foram
+//   geradas (media.image_gen), verticais, sem texto, conferidas
+//   visualmente, e estão em assets/santos_b64/ como webp leve
+//   720x1280 (~65 KB) em base64.
+
+  'Santos Inocentes': SantoCompleto(
+    arroba: '@inocentes.debelem',
+    bio: 'Meninos de Belém mortos por ordem de Herodes, que procurava o Menino Jesus. Sem nomes nem número conhecido: mártires antes de poder falar.',
+    localAnos: 'Belém e arredores · nos dias do nascimento de Jesus',
+    // Stories = cenas do dia a dia em Belém, cada uma uma parte
+    // diferente; nada aqui se repete no feed nem na História.
+    destaques: [
+      SantoDestaque('Famílias', [
+        SantoTelaStory(
+          'Manhã em Belém',
+          'Casas de pedra, cestos e jarros — e no colo das mães, a vida pequena que Deus confiou a Belém.',
+          quando: 'Belém · vida das famílias',
+          imagem: 'assets/santos_b64/inocentes-story-familias.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Estrela', [
+        SantoTelaStory(
+          'Uma estrela sobre Belém',
+          'Na noite do nascimento, o céu apontava para uma criança. Belém dormia sem saber o que o rei tramava.',
+          quando: 'Noite · sobre os telhados',
+          imagem: 'assets/santos_b64/inocentes-story-estrela.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Fuga', [
+        SantoTelaStory(
+          'O caminho do Egito',
+          'Um anjo avisou José em sonho, e a Sagrada Família partiu de noite. Quem ficou em Belém não teve aviso.',
+          quando: 'Mt 2,13-14 · de noite',
+          imagem: 'assets/santos_b64/inocentes-story-fuga.webp.b64',
+        ),
+      ]),
+      SantoDestaque('Memória', [
+        SantoTelaStory(
+          'A Igreja guarda',
+          'Velas, lírios e palmas: séculos depois, a Igreja ainda acende luz por quem não pôde falar.',
+          quando: '28 de dezembro · memória da Igreja',
+          imagem: 'assets/santos_b64/inocentes-story-memoria.webp.b64',
+        ),
+      ]),
+    ],
+    // Feed = momentos datados, frase com fonte e oração; as
+    // cenas do dia a dia ficam só nos stories.
+    posts: [
+      SantoPost(
+        quando: 'Mt 2,16 · Belém e arredores',
+        titulo: 'A ordem de Herodes',
+        texto: 'Vendo-se enganado pelos magos, Herodes mandou matar os meninos de dois anos para baixo de Belém e de todo o território vizinho, conforme o tempo que havia indagado deles. Mateus não registra nomes nem número: quantos foram, ninguém sabe.',
+      ),
+      SantoPost(
+        quando: 'Jr 31,15 · citado em Mt 2,17-18',
+        titulo: 'Raquel chora',
+        texto: '«Ouviu-se uma voz em Ramá, choro e grande lamento: é Raquel que chora os seus filhos e não quer ser consolada, porque já não existem».',
+      ),
+      SantoPost(
+        quando: 'Fim do século V · 28 de dezembro',
+        titulo: 'Na oitava do Natal',
+        texto: 'A festa já aparece num livro litúrgico romano do fim do século V, colocada logo depois do Natal, entre Santo Estêvão e São João Evangelista: a alegria do nascimento não esconde a dor de Belém.',
+      ),
+      SantoPost(
+        quando: '28/12/2016 · Papa Francisco',
+        titulo: 'Defendei as crianças',
+        texto: 'No dia dos Santos Inocentes, o Papa Francisco escreveu aos bispos pedindo que ouvissem o grito e as lágrimas das mães e defendessem as crianças dos novos Herodes do nosso tempo. Santos Inocentes, rogai pelas crianças de hoje.',
+      ),
+    ],
+    atributos: 'Palma do martírio, vestes brancas, lírios',
+    imagem: '',
+    imagemCredito: 'Cenas dos stories geradas das características pesquisadas, sem violência e sem obra do Kiko. Imagem principal ainda por verificar: pintura clássica reverente em domínio público.',
+    historia: [
+      'A história dos Santos Inocentes cabe em poucos versículos e é contada por um só evangelista. Mateus narra que os magos, vindos do Oriente, procuraram o rei dos judeus recém-nascido, e que Herodes, temendo perder o trono, tentou usá-los para encontrar a criança. Enganado por eles, que voltaram por outro caminho, o rei mandou matar em Belém e nos arredores todos os meninos de dois anos para baixo, conforme o tempo que havia indagado dos magos (Mt 2,16). Nenhum outro Evangelho conta o episódio, e o historiador Flávio Josefo, que descreveu muitas crueldades de Herodes, não o menciona. Mateus também não dá nomes nem número de vítimas: quantas crianças foram, ninguém sabe, e as cifras enormes de tradições posteriores não têm base no Evangelho.',
+      'O que Mateus guarda, em vez de números, é um choro. Ele lê a dor daquelas mães à luz do profeta Jeremias: Raquel, mãe do povo, chora os seus filhos e não quer ser consolada, porque já não existem (Jr 31,15; Mt 2,17-18). O Evangelho não apressa esse luto nem o explica: coloca-o dentro do Natal, a poucos dias do nascimento, como se a alegria da manjedoura e a dor de Belém tivessem de ser olhadas juntas. Enquanto Jesus era levado para longe do perigo, as famílias de Belém ficavam com o vazio — e é esse vazio, sem enfeite, que a Igreja se recusa a esquecer.',
+      'Desde os primeiros séculos, a Igreja venera essas crianças como mártires. Elas não pregaram, não escolheram, não sabiam falar: morreram por causa de Cristo e, de certo modo, no lugar dele, antes mesmo de o conhecerem. A coleta da festa resume esse mistério numa frase que atravessou os séculos: eles confessaram a glória de Deus não por palavras, mas pela própria morte. Por isso a festa ficou em 28 de dezembro, dentro da oitava do Natal, logo depois de Santo Estêvão, o primeiro mártir, e de São João Evangelista — como se a Igreja pusesse, lado a lado, o mártir que falou, o apóstolo que escreveu e as crianças que só puderam calar.',
+      'A memória dos Inocentes não é só olhar para trás. Ela interroga cada época sobre o que faz com as crianças que não têm voz nem defesa, e transforma o luto de Belém em súplica: que nenhuma criança seja tratada como descartável diante do medo e da ambição dos poderosos. Ao mesmo tempo, a fé lê aquela noite à luz da ressurreição: os pequenos que a terra perdeu não estão perdidos para Deus, e o choro de Raquel não é a última palavra. Celebrá-los é, ao mesmo tempo, chorar com as mães de Belém e confiar que o Cordeiro que eles, sem saber, anunciaram já os acolheu.',
+    ],
+    oracao: 'Ó Deus, hoje os Santos Inocentes proclamam vossa glória não por palavras, mas pela própria morte; dai-nos também testemunhar com a nossa vida o que os nossos lábios professam. Por nosso Senhor Jesus Cristo, vosso Filho, na unidade do Espírito Santo. Amém. Santos Inocentes, rogai por nós! (Coleta da festa, 28 de dezembro)',
+  ),

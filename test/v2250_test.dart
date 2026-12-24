@@ -20,9 +20,9 @@ void main() {
 
     test('catálogos cresceram sem id repetido', () {
       expect(coresAvatar.length, 12);
-      expect(moldurasAvatar.length, 11);
-      expect(formatosAvatar.length, 5);
-      expect(resplendoresAvatar.length, 7);
+      expect(moldurasAvatar.length, 13);
+      expect(formatosAvatar.length, 7);
+      expect(resplendoresAvatar.length, 9);
       for (final lista in [
         personagensAvatar,
         acessoriosAvatar,

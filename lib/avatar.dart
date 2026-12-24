@@ -138,6 +138,8 @@ const personagensAvatar = <(String, String)>[
   ('missionaria', 'Missionária'),
   ('semeadora', 'Semeadora'),
   ('vigia', 'Vigia'),
+  ('carpinteiro', 'Carpinteiro'),
+  ('tecela', 'Tecelã'),
 ];
 
 /// Personagens vetoriais antigos viram o avatar vivo mais próximo,
@@ -211,6 +213,8 @@ const moldurasAvatar = <(String, String)>[
   ('cruzes', 'Cruzes'),
   ('uvas', 'Uvas'),
   ('trigo', 'Trigo'),
+  ('peixes', 'Peixes'),
+  ('lirios', 'Lírios'),
 ];
 
 /// Formato do retrato (o recorte acompanha a moldura e o fundo).
@@ -220,6 +224,8 @@ const formatosAvatar = <(String, String)>[
   ('quadrado', 'Quadrado'),
   ('escudo', 'Escudo'),
   ('gota', 'Gota'),
+  ('ogiva', 'Ogiva'),
+  ('losango', 'Losango'),
 ];
 
 /// Resplendor em degradê ao redor do retrato, no mesmo formato
@@ -232,6 +238,8 @@ const resplendoresAvatar = <(String, String)>[
   ('vinha', 'Vinha'),
   ('mar', 'Mar'),
   ('chama', 'Chama'),
+  ('deserto', 'Deserto'),
+  ('jardim', 'Jardim'),
 ];
 
 const coresResplendorAvatar = <String, List<Color>>{
@@ -241,6 +249,8 @@ const coresResplendorAvatar = <String, List<Color>>{
   'vinha': [Color(0xFF7A8B3D), Color(0xFFD9A441)],
   'mar': [Color(0xFF2E6DA4), Color(0xFF7FB6C9)],
   'chama': [Color(0xFF8E2A32), Color(0xFFE07A2F)],
+  'deserto': [Color(0xFFE3C08A), Color(0xFFB07A45)],
+  'jardim': [Color(0xFF7FA65A), Color(0xFF3E6B4F)],
 };
 
 /// Fundo real da imagem do avatar: a folha ornamentada atrás do
@@ -313,6 +323,8 @@ const coresRoupa = <Color>[
   ShemaColors.terracota,
   Color(0xFFF2EDE4),
   Color(0xFF4E7FA6),
+  Color(0xFF5B3A8E),
+  Color(0xFF2A9D8F),
 ];
 
 final _cacheAvatar = <String, Future<Uint8List>>{};
@@ -352,6 +364,27 @@ Path caminhoFormatoAvatar(String formato, Rect rect) {
         ..cubicTo(w * 0.96, h * 0.88, w * 0.76, h * 0.99, w * 0.5, h * 0.99)
         ..cubicTo(w * 0.24, h * 0.99, w * 0.04, h * 0.88, w * 0.04, h * 0.67)
         ..cubicTo(w * 0.04, h * 0.47, w * 0.28, h * 0.27, w * 0.5, h * 0.01)
+        ..close(),
+    'ogiva' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.005)
+        ..cubicTo(w * 0.86, h * 0.16, w * 0.97, h * 0.38, w * 0.97, h * 0.62)
+        ..lineTo(w * 0.97, h * 0.9)
+        ..quadraticBezierTo(w * 0.97, h * 0.995, w * 0.86, h * 0.995)
+        ..lineTo(w * 0.14, h * 0.995)
+        ..quadraticBezierTo(w * 0.03, h * 0.995, w * 0.03, h * 0.9)
+        ..lineTo(w * 0.03, h * 0.62)
+        ..cubicTo(w * 0.03, h * 0.38, w * 0.14, h * 0.16, w * 0.5, h * 0.005)
+        ..close(),
+    'losango' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.01)
+        ..quadraticBezierTo(w * 0.56, h * 0.03, w * 0.95, h * 0.44)
+        ..quadraticBezierTo(w * 0.99, h * 0.5, w * 0.95, h * 0.56)
+        ..quadraticBezierTo(w * 0.56, h * 0.97, w * 0.5, h * 0.99)
+        ..quadraticBezierTo(w * 0.44, h * 0.97, w * 0.05, h * 0.56)
+        ..quadraticBezierTo(w * 0.01, h * 0.5, w * 0.05, h * 0.44)
+        ..quadraticBezierTo(w * 0.44, h * 0.03, w * 0.5, h * 0.01)
         ..close(),
     _ =>
       Path()..addRRect(
@@ -645,6 +678,8 @@ class _MolduraPainter extends CustomPainter {
       case 'cruzes':
       case 'uvas':
       case 'trigo':
+      case 'peixes':
+      case 'lirios':
         final cheio = Paint()..color = cor;
         final pontos = _pontosFormato(formato, size, 16);
         for (final p in pontos) {
@@ -711,6 +746,48 @@ class _MolduraPainter extends CustomPainter {
               ]) {
                 canvas.drawCircle(d * w, w * 0.021, cheio);
               }
+            case 'peixes':
+              // Ichthys: dois arcos se cruzando, rabo à esquerda.
+              final peixe = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeCap = StrokeCap.round;
+              final s = w * 0.05;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(-s, 0)
+                  ..quadraticBezierTo(0, -s * 0.95, s, 0)
+                  ..quadraticBezierTo(0, s * 0.95, -s, 0),
+                peixe,
+              );
+              canvas.drawLine(
+                Offset(-s, 0),
+                Offset(-s * 1.45, -s * 0.55),
+                peixe,
+              );
+              canvas.drawLine(
+                Offset(-s, 0),
+                Offset(-s * 1.45, s * 0.55),
+                peixe,
+              );
+              canvas.drawCircle(Offset(s * 0.55, -s * 0.12), w * 0.012, cheio);
+            case 'lirios':
+              // Três pétalas: a central ereta, as laterais abertas.
+              for (final giro in const [-0.7, 0.0, 0.7]) {
+                canvas.save();
+                canvas.rotate(giro);
+                canvas.drawOval(
+                  Rect.fromCenter(
+                    center: Offset(0, -w * 0.032),
+                    width: w * 0.03,
+                    height: w * 0.075,
+                  ),
+                  cheio,
+                );
+                canvas.restore();
+              }
+              canvas.drawCircle(Offset(0, w * 0.012), w * 0.016, cheio);
             case 'trigo':
               final haste = Paint()
                 ..color = cor

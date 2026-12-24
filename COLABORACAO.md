@@ -1373,3 +1373,13 @@ companheiros mártires sem nome próprio (Inácio de Azevedo e
 companheiros, Carlos Lwanga e companheiros, André Dung-Lac
 e companheiros, Paulo Miki e companheiros) mantêm perfil
 coletivo do grupo, com o nomeado em destaque.
+
+## Avatares 2.32.0 (2026-12-24 05:00, rotina diária)
+
+Expansão preparada em 23/12 integrada depois da 2.31.4 publicada:
+personagens Carpinteiro e Tecelã (18 → 20, cada um com terço, vela,
+livro e violão; Fundo real nas 13 cores), molduras Peixes e Lírios,
+formatos Ogiva e Losango, resplendores Deserto e Jardim, cores de
+roupa roxo e turquesa. Sem imagens do Kiko (removidas na 2.31.3, não
+recolocar). Notificação de atualização continua fora, aguardando
+prints e o "pode publicar" do Cainã.

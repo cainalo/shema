@@ -403,7 +403,7 @@ void main() {
       expect(find.text('Paz, Cainã!'), findsNothing);
       // Barra inferior fina só com ícones exclusivos (rótulo só no
       // Semantics/tooltip, sem texto visível).
-      expect(find.byType(IconePrincipalDesenho), findsNWidgets(5));
+      expect(find.byType(IconePrincipalDesenho), findsNWidgets(6)); // + Studio (2026-12-24)
       expect(find.text('Preparação'), findsNothing);
       expect(find.text('Cantos'), findsNothing);
       // Topo só com perfil, logo e configurações (Cainã):

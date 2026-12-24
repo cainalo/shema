@@ -58,8 +58,13 @@ Observações:
 
 - **Fontes:** só fontes livres embutidas com licença conferida (OFL ou
   equivalente), registradas aqui com nome e licença quando entrarem.
-  Nenhuma fonte ainda foi escolhida nesta etapa de documentação —
-  **conferir** e registrar antes do primeiro build com fonte embutida.
+  Embutidas em base64 em `assets/fontes_b64/` (subset latino, para caber no APK) e carregadas em tempo de execução:
+  - **Noto Serif** (ShemaSerif) — SIL Open Font License 1.1 (OFL).
+  - Fontes do Studio de cartões, todas **SIL Open Font License 1.1
+    (OFL)**, via Google Fonts, conferidas em 2026-12-24:
+    Playfair Display, Great Vibes, Dancing Script,
+    Mountains of Christmas, Cinzel, Cormorant Garamond, Quicksand,
+    Oswald e Montserrat.
 - **Arte:** símbolo, capas, avatares, acessórios, molduras e fundos são
   **vetor original** da equipe do app. A linguagem visual é inspirada
   no traço, nas cores e no dourado associados às obras do Kiko

@@ -38,6 +38,7 @@ import 'room.dart';
 import 'santos_base.dart';
 import 'santos_completos.dart';
 import 'roteiro_arte.dart';
+import 'studio_cartoes.dart';
 import 'sound.dart';
 import 'store.dart';
 import 'tags_simetricas.dart';
@@ -713,6 +714,7 @@ class _HomeScreenState extends State<HomeScreen> {
     CantosScreen(store: widget.store),
     OracoesScreen(store: widget.store, agora: widget.agora),
     BibliaScreen(store: widget.store),
+    const StudioScreen(),
   ];
 
   /// Quantas páginas vizinhas ficam pré-construídas (em larguras de
@@ -760,6 +762,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ('Cantos', IconePrincipal.cantos, ShemaColors.vinho),
     ('Orações', IconePrincipal.oracoes, ShemaColors.dourado),
     ('Bíblia', IconePrincipal.biblia, ShemaColors.terracota),
+    ('Studio', IconePrincipal.studio, ShemaColors.dourado),
   ];
 
   @override

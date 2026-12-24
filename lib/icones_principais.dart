@@ -7,7 +7,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-enum IconePrincipal { liturgia, preparacao, cantos, oracoes, biblia }
+enum IconePrincipal { liturgia, preparacao, cantos, oracoes, biblia, studio }
 
 class IconePrincipalDesenho extends StatelessWidget {
   const IconePrincipalDesenho({
@@ -210,6 +210,37 @@ class _IconePrincipalPainter extends CustomPainter {
           ..lineTo(s * 0.76, s * 0.98)
           ..lineTo(s * 0.76, s * 0.86);
         canvas.drawPath(fita, cheio);
+
+      case IconePrincipal.studio:
+        // Cartão comemorativo com a estrela no meio.
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(s * 0.16, s * 0.10, s * 0.68, s * 0.80),
+            Radius.circular(s * 0.10),
+          ),
+          traco,
+        );
+        final estrela = Path();
+        for (var i = 0; i < 8; i++) {
+          final ang = -math.pi / 2 + i * math.pi / 4;
+          final r = i.isEven ? s * 0.20 : s * 0.085;
+          final ponto = Offset(
+            s * 0.50 + math.cos(ang) * r,
+            s * 0.44 + math.sin(ang) * r,
+          );
+          if (i == 0) {
+            estrela.moveTo(ponto.dx, ponto.dy);
+          } else {
+            estrela.lineTo(ponto.dx, ponto.dy);
+          }
+        }
+        estrela.close();
+        canvas.drawPath(estrela, cheio);
+        canvas.drawLine(
+          Offset(s * 0.34, s * 0.76),
+          Offset(s * 0.66, s * 0.76),
+          traco,
+        );
     }
   }
 

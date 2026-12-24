@@ -1,0 +1,3076 @@
+/// Studio de cartões comemorativos do Dabar.
+///
+/// Começa pelo Natal (pedido do Cainã, 2026-12-24: mandar Feliz
+/// Natal para a família). A estrutura de temas/modelos já nasce
+/// preparada para outros temas depois (Páscoa, aniversário,
+/// batismo...), mas só entra tema com conteúdo de verdade.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'package:path_provider/path_provider.dart';
+
+import 'roteiro_arte.dart' show partilharImagemArte, salvarImagemArte;
+import 'sound.dart';
+import 'theme.dart';
+
+/// Um modelo de cartão: arte vetorial própria desenhada em código,
+/// cor de texto padrão e posição do bloco de texto.
+enum ModeloCartao {
+  presepio('Presépio', Color(0xFFFFF3DC), .545),
+  estrela('Estrela de Belém', Color(0xFFFFF3DC), .13),
+  dourado('Dourado', Color(0xFF4A2F14), .30),
+  verde('Pinheiro', Color(0xFFFFF3DC), .34),
+  caverna('Caverna', Color(0xFFFFF3DC), .52),
+  festa('Festa', Color(0xFFFFF3DC), .38);
+
+  const ModeloCartao(this.nome, this.corTextoPadrao, this.topoTexto);
+  final String nome;
+  final Color corTextoPadrao;
+
+  /// Onde o bloco de texto começa, em fração da altura do cartão.
+  final double topoTexto;
+}
+
+/// Ornamento vetorial que entra sobre o cartão.
+enum OrnamentoCartao {
+  nenhum('Nenhum'),
+  estrela('Estrela'),
+  sino('Sino'),
+  vela('Vela'),
+  azevinho('Azevinho'),
+  anjo('Anjo'),
+  luzinhas('Luzinhas'),
+  guirlanda('Guirlanda'),
+  presente('Presente'),
+  floco('Flocos');
+
+  const OrnamentoCartao(this.nome);
+  final String nome;
+}
+
+/// Moldura desenhada por cima da arte.
+enum MolduraCartao {
+  nenhuma('Sem moldura'),
+  dourada('Dourada'),
+  ornamentada('Ornamentada'),
+  azevinho('Azevinho'),
+  arco('Arco'),
+  festiva('Luzinhas'),
+  neve('Neve'),
+  simples('Simples');
+
+  const MolduraCartao(this.nome);
+  final String nome;
+}
+
+/// Fundo do cartão: imagem gerada detalhada ou arte vetorial.
+enum FundoCartao {
+  imgPresepio('Presépio', 'assets/studio_b64/fundo-presepio.webp.b64', .515),
+  imgBelem('Belém à noite', 'assets/studio_b64/fundo-belem.webp.b64', .545),
+  imgPinheiro('Pinheiro', 'assets/studio_b64/fundo-pinheiro.webp.b64', .545),
+  imgVela('Vela e azevinho', 'assets/studio_b64/fundo-vela.webp.b64', .08),
+  imgVitral('Vitral', 'assets/studio_b64/fundo-vitral.webp.b64', .655),
+  imgJanela('Janela e neve', 'assets/studio_b64/fundo-janela.webp.b64', .06),
+  vetPresepio('Presépio vetorial', null, .545, ModeloCartao.presepio),
+  vetEstrela('Estrela vetorial', null, .13, ModeloCartao.estrela),
+  vetDourado('Dourado vetorial', null, .30, ModeloCartao.dourado),
+  vetVerde('Pinheiro vetorial', null, .34, ModeloCartao.verde),
+  vetCaverna('Caverna vetorial', null, .52, ModeloCartao.caverna),
+  vetFesta('Festa vetorial', null, .38, ModeloCartao.festa);
+
+  const FundoCartao(this.nome, this.asset, this.topoTexto, [this.modelo]);
+  final String nome;
+  final String? asset;
+  final double topoTexto;
+  final ModeloCartao? modelo;
+  Color get corTextoPadrao => modelo?.corTextoPadrao ?? const Color(0xFFFFF3DC);
+}
+
+/// Textura desenhada por cima do fundo, sob o texto.
+enum TexturaCartao {
+  nenhuma('Nenhuma'),
+  neve('Neve caindo'),
+  brilho('Brilho dourado'),
+  estrelas('Estrelas'),
+  pergaminho('Pergaminho'),
+  vinheta('Vinheta'),
+  luz('Luz suave');
+
+  const TexturaCartao(this.nome);
+  final String nome;
+}
+
+/// Onde o elemento por cima fica.
+enum PosicaoElemento {
+  cantos('Cantos'),
+  topo('Topo'),
+  base('Base');
+
+  const PosicaoElemento(this.nome);
+  final String nome;
+}
+
+/// Fonte do cartão: identidade própria, com ajuste de tamanho para
+/// cada desenho (caligráfica pede maior, solene pede menor).
+/// Todas livres (OFL), embutidas em base64 em
+/// assets/fontes_b64/ e carregadas em tempo de execução
+/// (a rota de publicação só aceita texto) — ver CREDITOS.md.
+class FonteCartao {
+  const FonteCartao(
+    this.nome,
+    this.familia, {
+    this.escalaTitulo = 1,
+    this.escalaMensagem = 1,
+    this.espacamentoTitulo = 0,
+  });
+  final String nome;
+  final String? familia;
+  final double escalaTitulo;
+  final double escalaMensagem;
+  final double espacamentoTitulo;
+}
+
+const fontesCartao = <FonteCartao>[
+  FonteCartao('Clássica', 'ShemaSerif'),
+  FonteCartao('Elegante', 'PlayfairDisplay', escalaTitulo: 1.02),
+  FonteCartao(
+    'Caligráfica',
+    'GreatVibes',
+    escalaTitulo: 1.38,
+    escalaMensagem: 1.42,
+  ),
+  FonteCartao(
+    'Manuscrita',
+    'DancingScript',
+    escalaTitulo: 1.22,
+    escalaMensagem: 1.24,
+  ),
+  FonteCartao(
+    'Natalina',
+    'MountainsOfChristmas',
+    escalaTitulo: 1.18,
+    escalaMensagem: 1.22,
+  ),
+  FonteCartao(
+    'Solene',
+    'Cinzel',
+    escalaTitulo: .9,
+    escalaMensagem: .96,
+    espacamentoTitulo: 1.6,
+  ),
+  FonteCartao(
+    'Delicada',
+    'CormorantGaramond',
+    escalaTitulo: 1.14,
+    escalaMensagem: 1.16,
+  ),
+  FonteCartao('Redonda', 'Quicksand', escalaTitulo: .96, escalaMensagem: .98),
+  FonteCartao(
+    'Editorial',
+    'Oswald',
+    escalaTitulo: 1.04,
+    escalaMensagem: 1.02,
+    espacamentoTitulo: .6,
+  ),
+  FonteCartao('Moderna', 'Montserrat', escalaTitulo: .92, escalaMensagem: .94),
+  FonteCartao('Simples', null),
+];
+
+/// Arquivos (base64) de cada família nova do Studio.
+const _arquivosFontesStudio = <String, List<String>>{
+  'PlayfairDisplay': [
+    'PlayfairDisplay-Regular.ttf',
+    'PlayfairDisplay-Bold.ttf',
+  ],
+  'GreatVibes': ['GreatVibes-Regular.ttf'],
+  'DancingScript': ['DancingScript-Bold.ttf'],
+  'MountainsOfChristmas': ['MountainsOfChristmas-Bold.ttf'],
+  'Cinzel': ['Cinzel-Bold.ttf'],
+  'CormorantGaramond': [
+    'CormorantGaramond-SemiBold.ttf',
+    'CormorantGaramond-SemiBoldItalic.ttf',
+  ],
+  'Quicksand': ['Quicksand-Medium.ttf', 'Quicksand-Bold.ttf'],
+  'Oswald': ['Oswald-Medium.ttf', 'Oswald-SemiBold.ttf'],
+  'Montserrat': ['Montserrat-Regular.ttf', 'Montserrat-SemiBold.ttf'],
+};
+
+Future<void>? _fontesStudioCarregando;
+
+/// Carrega as fontes do Studio uma única vez. Chamado ao abrir a
+/// página do Studio e o editor; quem chama redesenha ao terminar.
+Future<void> carregarFontesStudio() =>
+    _fontesStudioCarregando ??= () async {
+      for (final familia in _arquivosFontesStudio.entries) {
+        try {
+          final loader = FontLoader(familia.key);
+          for (final arquivo in familia.value) {
+            final b64 = await rootBundle.loadString(
+              'assets/fontes_b64/$arquivo.b64',
+            );
+            final bytes = base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
+            loader.addFont(Future.value(ByteData.sublistView(bytes)));
+          }
+          await loader.load();
+        } catch (_) {
+          // Sem a fonte, o cartão cai na fonte do sistema.
+        }
+      }
+    }();
+
+FonteCartao fonteCartaoPorNome(String nome) => fontesCartao.firstWhere(
+  (f) => f.nome == nome,
+  orElse: () => fontesCartao.first,
+);
+
+/// Estilo pronto: combinação completa aplicável num toque.
+class EstiloPronto {
+  const EstiloPronto({
+    required this.nome,
+    required this.fundo,
+    required this.textura,
+    required this.moldura,
+    required this.ornamento,
+    this.posicao = PosicaoElemento.cantos,
+    this.corTexto = const Color(0xFFFFF3DC),
+    this.fonteTitulo = 'Clássica',
+    this.fonteMensagem = 'Clássica',
+    this.faixa = true,
+  });
+  final String nome;
+  final FundoCartao fundo;
+  final TexturaCartao textura;
+  final MolduraCartao moldura;
+  final OrnamentoCartao ornamento;
+  final PosicaoElemento posicao;
+  final Color corTexto;
+  final String fonteTitulo;
+  final String fonteMensagem;
+  final bool faixa;
+}
+
+const estilosProntosNatal = <EstiloPronto>[
+  EstiloPronto(
+    nome: 'Noite Santa',
+    fundo: FundoCartao.imgPresepio,
+    textura: TexturaCartao.brilho,
+    moldura: MolduraCartao.ornamentada,
+    ornamento: OrnamentoCartao.estrela,
+    fonteTitulo: 'Caligráfica',
+    fonteMensagem: 'Delicada',
+  ),
+  EstiloPronto(
+    nome: 'Belém',
+    fundo: FundoCartao.imgBelem,
+    textura: TexturaCartao.estrelas,
+    moldura: MolduraCartao.dourada,
+    ornamento: OrnamentoCartao.anjo,
+    fonteTitulo: 'Solene',
+    fonteMensagem: 'Elegante',
+  ),
+  EstiloPronto(
+    nome: 'Pinheiro da Família',
+    fundo: FundoCartao.imgPinheiro,
+    textura: TexturaCartao.neve,
+    moldura: MolduraCartao.azevinho,
+    ornamento: OrnamentoCartao.luzinhas,
+    posicao: PosicaoElemento.topo,
+    fonteTitulo: 'Natalina',
+    fonteMensagem: 'Redonda',
+  ),
+  EstiloPronto(
+    nome: 'Luz da Vela',
+    fundo: FundoCartao.imgVela,
+    textura: TexturaCartao.luz,
+    moldura: MolduraCartao.arco,
+    ornamento: OrnamentoCartao.vela,
+    posicao: PosicaoElemento.base,
+    fonteTitulo: 'Manuscrita',
+    fonteMensagem: 'Delicada',
+  ),
+  EstiloPronto(
+    nome: 'Vitral da Igreja',
+    fundo: FundoCartao.imgVitral,
+    textura: TexturaCartao.brilho,
+    moldura: MolduraCartao.ornamentada,
+    ornamento: OrnamentoCartao.sino,
+    fonteTitulo: 'Solene',
+    fonteMensagem: 'Clássica',
+  ),
+  EstiloPronto(
+    nome: 'Neve na Janela',
+    fundo: FundoCartao.imgJanela,
+    textura: TexturaCartao.neve,
+    moldura: MolduraCartao.neve,
+    ornamento: OrnamentoCartao.floco,
+    fonteTitulo: 'Manuscrita',
+    fonteMensagem: 'Redonda',
+  ),
+  EstiloPronto(
+    nome: 'Dourado Clássico',
+    fundo: FundoCartao.vetDourado,
+    textura: TexturaCartao.pergaminho,
+    moldura: MolduraCartao.ornamentada,
+    ornamento: OrnamentoCartao.azevinho,
+    corTexto: Color(0xFF4A2F14),
+    faixa: false,
+    fonteTitulo: 'Elegante',
+    fonteMensagem: 'Delicada',
+  ),
+  EstiloPronto(
+    nome: 'Festa em Família',
+    fundo: FundoCartao.vetFesta,
+    textura: TexturaCartao.neve,
+    moldura: MolduraCartao.festiva,
+    ornamento: OrnamentoCartao.presente,
+    posicao: PosicaoElemento.base,
+    fonteTitulo: 'Natalina',
+    fonteMensagem: 'Moderna',
+  ),
+  EstiloPronto(
+    nome: 'Caverna de Belém',
+    fundo: FundoCartao.vetCaverna,
+    textura: TexturaCartao.vinheta,
+    moldura: MolduraCartao.arco,
+    ornamento: OrnamentoCartao.vela,
+    posicao: PosicaoElemento.base,
+    fonteTitulo: 'Clássica',
+    fonteMensagem: 'Clássica',
+  ),
+];
+
+/// Mensagens prontas de Natal para escolher e depois editar.
+const mensagensNatal = <String>[
+  'Que o Menino Jesus, nascido em Belém, encha a nossa família de paz, alegria e amor. Um Natal santo para todos vocês!',
+  'Hoje nasceu para nós o Salvador! Que a luz de Cristo ilumine a nossa casa e o nosso coração neste Natal e sempre.',
+  'Glória a Deus nas alturas e paz na terra! Desejamos um Natal cheio da presença de Jesus para toda a família.',
+  'Que Maria, que guardava tudo no coração, guarde também a nossa família neste Natal. Muita paz e alegria!',
+];
+
+/// Tema comemorativo do Studio. Hoje só o Natal tem conteúdo.
+class TemaCartao {
+  const TemaCartao({
+    required this.nome,
+    required this.tituloPadrao,
+    required this.mensagemPadrao,
+    required this.modelos,
+  });
+  final String nome;
+  final String tituloPadrao;
+  final String mensagemPadrao;
+  final List<ModeloCartao> modelos;
+}
+
+const temasStudio = <TemaCartao>[
+  TemaCartao(
+    nome: 'Natal',
+    tituloPadrao: 'Feliz Natal!',
+    mensagemPadrao:
+        'Que o Menino Jesus, nascido em Belém, encha a nossa '
+        'família de paz, alegria e amor. Um Natal santo para '
+        'todos vocês!',
+    modelos: ModeloCartao.values,
+  ),
+];
+
+const _coresTexto = <Color>[
+  Color(0xFFFFF3DC),
+  Color(0xFFF6D47C),
+  Color(0xFFFFFFFF),
+  Color(0xFF4A2F14),
+  Color(0xFF7A1F24),
+];
+
+/// Página do Studio: galeria de temas.
+class StudioScreen extends StatefulWidget {
+  const StudioScreen({super.key});
+
+  @override
+  State<StudioScreen> createState() => _StudioScreenState();
+}
+
+class _StudioScreenState extends State<StudioScreen> {
+  @override
+  void initState() {
+    super.initState();
+    carregarFontesStudio().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 150),
+      children: [
+        const Text(
+          'Studio',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'ShemaSerif',
+            fontSize: 34,
+            fontWeight: FontWeight.w700,
+            color: ShemaColors.marfim,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Cartões para mandar para quem você ama',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 15, color: ShemaColors.areia),
+        ),
+        const SizedBox(height: 26),
+        for (final tema in temasStudio)
+          _CardTema(
+            tema: tema,
+            aoTocar: () {
+              ShemaSom.instancia.tocar('abrir_area');
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EditorCartaoScreen(tema: tema),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _CardTema extends StatelessWidget {
+  const _CardTema({required this.tema, required this.aoTocar});
+  final TemaCartao tema;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: aoTocar,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: ShemaColors.dourado.withValues(alpha: .55),
+            width: 1.4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .45),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: CartaoNatalArte(
+                modelo: ModeloCartao.presepio,
+                fundo: FundoCartao.imgPresepio,
+                textura: TexturaCartao.brilho,
+                titulo: tema.tituloPadrao,
+                mensagem: '',
+                assinatura: '',
+                fonteTitulo: fontesCartao[2],
+                fonteMensagem: fontesCartao[6],
+                corTexto: const Color(0xFFFFF3DC),
+                ornamento: OrnamentoCartao.estrela,
+                moldura: MolduraCartao.ornamentada,
+                faixaTexto: true,
+                compacto: true,
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: .72),
+                    ],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Cartões de ${tema.nome}',
+                        style: const TextStyle(
+                          fontFamily: 'ShemaSerif',
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: ShemaColors.marfim,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: ShemaColors.douradoClaro,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Editor do cartão: prévia ao vivo, modelos, textos e partilha.
+class EditorCartaoScreen extends StatefulWidget {
+  const EditorCartaoScreen({super.key, required this.tema});
+  final TemaCartao tema;
+
+  @override
+  State<EditorCartaoScreen> createState() => _EditorCartaoScreenState();
+}
+
+class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
+  @override
+  void initState() {
+    super.initState();
+    carregarFontesStudio().then((_) {
+      if (mounted) setState(() {});
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final fundo in FundoCartao.values) {
+        if (fundo.asset != null) {
+          _ImagemFundoCartao.precarregar(context, fundo.asset!);
+        }
+      }
+    });
+  }
+
+  final _chaveCartao = GlobalKey();
+  FundoCartao _fundo = FundoCartao.imgPresepio;
+  TexturaCartao _textura = TexturaCartao.brilho;
+  double _intensidadeTextura = .7;
+  PosicaoElemento _posicaoElemento = PosicaoElemento.cantos;
+  double _escalaElemento = 1;
+  bool _faixaTexto = true;
+  String? _estiloNome = 'Noite Santa';
+  late final _titulo = TextEditingController(text: widget.tema.tituloPadrao);
+  late final _mensagem = TextEditingController(
+    text: widget.tema.mensagemPadrao,
+  );
+  final _assinatura = TextEditingController(text: 'Com carinho, nossa família');
+  FonteCartao _fonteTitulo = fontesCartao[2]; // Caligráfica (Noite Santa)
+  FonteCartao _fonteMensagem = fontesCartao[6]; // Delicada
+  Color? _corTexto;
+  OrnamentoCartao _ornamento = OrnamentoCartao.estrela;
+  MolduraCartao _moldura = MolduraCartao.ornamentada;
+  TextAlign _alinhamento = TextAlign.center;
+  double _escalaTexto = 1;
+  bool _ocupado = false;
+
+  Color get _cor => _corTexto ?? _fundo.corTextoPadrao;
+
+  @override
+  void dispose() {
+    _titulo.dispose();
+    _mensagem.dispose();
+    _assinatura.dispose();
+    super.dispose();
+  }
+
+  void _aplicarEstilo(EstiloPronto e) {
+    setState(() {
+      _estiloNome = e.nome;
+      _fundo = e.fundo;
+      _textura = e.textura;
+      _moldura = e.moldura;
+      _ornamento = e.ornamento;
+      _posicaoElemento = e.posicao;
+      _corTexto = e.corTexto;
+      _fonteTitulo = fonteCartaoPorNome(e.fonteTitulo);
+      _fonteMensagem = fonteCartaoPorNome(e.fonteMensagem);
+      _faixaTexto = e.faixa;
+    });
+  }
+
+  Future<Uint8List?> _pngCartao() async {
+    final fronteira =
+        _chaveCartao.currentContext?.findRenderObject()
+            as RenderRepaintBoundary?;
+    if (fronteira == null) return null;
+    final imagem = await fronteira.toImage(pixelRatio: 3.5);
+    final dados = await imagem.toByteData(format: ui.ImageByteFormat.png);
+    return dados?.buffer.asUint8List();
+  }
+
+  void _aviso(String texto) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  Future<void> _compartilhar() async {
+    if (_ocupado) return;
+    setState(() => _ocupado = true);
+    final png = await _pngCartao();
+    var ok = false;
+    if (png != null) {
+      final dir = await getApplicationDocumentsDirectory();
+      final arquivo = File(
+        '${dir.path}/cartao_natal_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await arquivo.writeAsBytes(png);
+      ok = await partilharImagemArte(arquivo.path, _titulo.text.trim());
+    }
+    if (mounted) setState(() => _ocupado = false);
+    if (!ok) _aviso('Não consegui abrir a partilha.');
+  }
+
+  Future<void> _salvar() async {
+    if (_ocupado) return;
+    setState(() => _ocupado = true);
+    final png = await _pngCartao();
+    final ok = png != null && await salvarImagemArte(png, 'cartao-natal.png');
+    if (mounted) setState(() => _ocupado = false);
+    _aviso(ok ? 'Cartão salvo na galeria.' : 'Não consegui salvar o cartão.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FundoShema(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
+            children: [
+              Row(
+                children: [
+                  _BotaoVidro(
+                    icone: Icons.arrow_back_rounded,
+                    rotulo: 'Voltar',
+                    aoTocar: () => Navigator.of(context).pop(),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Cartão de ${widget.tema.nome}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'ShemaSerif',
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: ShemaColors.marfim,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: RepaintBoundary(
+                    key: _chaveCartao,
+                    child: AspectRatio(
+                      aspectRatio: 4 / 5,
+                      child: CartaoNatalArte(
+                        modelo: _fundo.modelo ?? ModeloCartao.presepio,
+                        fundo: _fundo,
+                        textura: _textura,
+                        intensidadeTextura: _intensidadeTextura,
+                        posicaoElemento: _posicaoElemento,
+                        escalaElemento: _escalaElemento,
+                        faixaTexto: _faixaTexto,
+                        titulo: _titulo.text,
+                        mensagem: _mensagem.text,
+                        assinatura: _assinatura.text,
+                        fonteTitulo: _fonteTitulo,
+                        fonteMensagem: _fonteMensagem,
+                        corTexto: _cor,
+                        ornamento: _ornamento,
+                        moldura: _moldura,
+                        alinhamento: _alinhamento,
+                        escalaTexto: _escalaTexto,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              _RotuloStudio('Estilos prontos'),
+              SizedBox(
+                height: 118,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  itemCount: estilosProntosNatal.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) {
+                    final estilo = estilosProntosNatal[i];
+                    final escolhido = estilo.nome == _estiloNome;
+                    return GestureDetector(
+                      onTap: () => _aplicarEstilo(estilo),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 72,
+                            height: 90,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: escolhido
+                                    ? ShemaColors.dourado
+                                    : Colors.white.withValues(alpha: .18),
+                                width: escolhido ? 2.4 : 1,
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: CartaoNatalArte(
+                              modelo:
+                                  estilo.fundo.modelo ?? ModeloCartao.presepio,
+                              fundo: estilo.fundo,
+                              textura: estilo.textura,
+                              titulo: 'Feliz Natal!',
+                              mensagem: '',
+                              assinatura: '',
+                              fonteTitulo: fonteCartaoPorNome(
+                                estilo.fonteTitulo,
+                              ),
+                              fonteMensagem: fonteCartaoPorNome(
+                                estilo.fonteMensagem,
+                              ),
+                              corTexto: estilo.corTexto,
+                              ornamento: estilo.ornamento,
+                              moldura: estilo.moldura,
+                              posicaoElemento: estilo.posicao,
+                              faixaTexto: estilo.faixa,
+                              compacto: true,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          SizedBox(
+                            width: 84,
+                            child: Text(
+                              estilo.nome,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: escolhido
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
+                                color: escolhido
+                                    ? ShemaColors.douradoClaro
+                                    : ShemaColors.areia,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 18),
+              _RotuloStudio('Fundo'),
+              SizedBox(
+                height: 104,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  itemCount: FundoCartao.values.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) {
+                    final fundo = FundoCartao.values[i];
+                    final escolhido = fundo == _fundo;
+                    return GestureDetector(
+                      onTap: () => setState(() {
+                        _fundo = fundo;
+                        _estiloNome = null;
+                      }),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 66,
+                            height: 82,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: escolhido
+                                    ? ShemaColors.dourado
+                                    : Colors.white.withValues(alpha: .18),
+                                width: escolhido ? 2.4 : 1,
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: CartaoNatalArte(
+                              modelo: fundo.modelo ?? ModeloCartao.presepio,
+                              fundo: fundo,
+                              titulo: '',
+                              mensagem: '',
+                              assinatura: '',
+                              fonteTitulo: _fonteTitulo,
+                              fonteMensagem: _fonteMensagem,
+                              corTexto: fundo.corTextoPadrao,
+                              compacto: true,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          SizedBox(
+                            width: 78,
+                            child: Text(
+                              fundo.nome,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: escolhido
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
+                                color: escolhido
+                                    ? ShemaColors.douradoClaro
+                                    : ShemaColors.areia,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 18),
+              _CampoCartao(
+                controlador: _titulo,
+                rotulo: 'Título',
+                aoMudar: () => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              _CampoCartao(
+                controlador: _mensagem,
+                rotulo: 'Mensagem',
+                linhas: 4,
+                aoMudar: () => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              _CampoCartao(
+                controlador: _assinatura,
+                rotulo: 'Assinatura',
+                aoMudar: () => setState(() {}),
+              ),
+              const SizedBox(height: 18),
+              _RotuloStudio('Fonte do título'),
+              _SeletorFontes(
+                escolhida: _fonteTitulo,
+                aoEscolher: (f) => setState(() => _fonteTitulo = f),
+              ),
+              const SizedBox(height: 14),
+              _RotuloStudio('Fonte da mensagem'),
+              _SeletorFontes(
+                escolhida: _fonteMensagem,
+                aoEscolher: (f) => setState(() => _fonteMensagem = f),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final cor in _coresTexto)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _corTexto = cor),
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: cor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _cor == cor
+                                  ? ShemaColors.dourado
+                                  : Colors.white.withValues(alpha: .25),
+                              width: _cor == cor ? 2.6 : 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              _RotuloStudio('Textura por cima'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final t in TexturaCartao.values)
+                    ChoiceChip(
+                      label: Text(t.nome),
+                      selected: _textura == t,
+                      onSelected: (_) => setState(() {
+                        _textura = t;
+                        _estiloNome = null;
+                      }),
+                    ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.opacity_rounded,
+                    size: 18,
+                    color: ShemaColors.areia,
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: _intensidadeTextura,
+                      min: .15,
+                      max: 1,
+                      divisions: 17,
+                      activeColor: ShemaColors.dourado,
+                      onChanged: (v) => setState(() => _intensidadeTextura = v),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.opacity_rounded,
+                    size: 28,
+                    color: ShemaColors.areia,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _RotuloStudio('Mensagem pronta'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (var i = 0; i < mensagensNatal.length; i++)
+                    ChoiceChip(
+                      label: Text('Mensagem ${i + 1}'),
+                      selected: _mensagem.text == mensagensNatal[i],
+                      onSelected: (_) =>
+                          setState(() => _mensagem.text = mensagensNatal[i]),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              _RotuloStudio('Elementos por cima'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final o in OrnamentoCartao.values)
+                    ChoiceChip(
+                      label: Text(o.nome),
+                      selected: _ornamento == o,
+                      onSelected: (_) => setState(() {
+                        _ornamento = o;
+                        _estiloNome = null;
+                      }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final pos in PosicaoElemento.values)
+                    ChoiceChip(
+                      label: Text(pos.nome),
+                      selected: _posicaoElemento == pos,
+                      onSelected: (_) => setState(() => _posicaoElemento = pos),
+                    ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: ShemaColors.areia,
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: _escalaElemento,
+                      min: .6,
+                      max: 1.6,
+                      divisions: 20,
+                      activeColor: ShemaColors.dourado,
+                      onChanged: (v) => setState(() => _escalaElemento = v),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 30,
+                    color: ShemaColors.areia,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _RotuloStudio('Moldura'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final m in MolduraCartao.values)
+                    ChoiceChip(
+                      label: Text(m.nome),
+                      selected: _moldura == m,
+                      onSelected: (_) => setState(() {
+                        _moldura = m;
+                        _estiloNome = null;
+                      }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              _RotuloStudio('Texto'),
+              Center(
+                child: ChoiceChip(
+                  label: const Text('Faixa de leitura atrás do texto'),
+                  selected: _faixaTexto,
+                  onSelected: (v) => setState(() => _faixaTexto = v),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Centralizado'),
+                    selected: _alinhamento == TextAlign.center,
+                    onSelected: (_) =>
+                        setState(() => _alinhamento = TextAlign.center),
+                  ),
+                  const SizedBox(width: 10),
+                  ChoiceChip(
+                    label: const Text('À esquerda'),
+                    selected: _alinhamento == TextAlign.left,
+                    onSelected: (_) =>
+                        setState(() => _alinhamento = TextAlign.left),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.text_fields_rounded,
+                    size: 18,
+                    color: ShemaColors.areia,
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: _escalaTexto,
+                      min: .8,
+                      max: 1.25,
+                      divisions: 9,
+                      activeColor: ShemaColors.dourado,
+                      onChanged: (v) => setState(() => _escalaTexto = v),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.text_fields_rounded,
+                    size: 28,
+                    color: ShemaColors.areia,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _ocupado ? null : _compartilhar,
+                      icon: const Icon(Icons.share_rounded),
+                      label: const Text('Compartilhar'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        textStyle: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _ocupado ? null : _salvar,
+                      icon: const Icon(Icons.download_rounded),
+                      label: const Text('Salvar'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        foregroundColor: ShemaColors.douradoClaro,
+                        side: BorderSide(
+                          color: ShemaColors.dourado.withValues(alpha: .6),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RotuloStudio extends StatelessWidget {
+  const _RotuloStudio(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        texto,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: 'ShemaSerif',
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: ShemaColors.douradoClaro,
+        ),
+      ),
+    );
+  }
+}
+
+class _BotaoVidro extends StatelessWidget {
+  const _BotaoVidro({
+    required this.icone,
+    required this.rotulo,
+    required this.aoTocar,
+  });
+  final IconData icone;
+  final String rotulo;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: rotulo,
+      child: GestureDetector(
+        onTap: aoTocar,
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .08),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icone, color: ShemaColors.marfim),
+        ),
+      ),
+    );
+  }
+}
+
+/// Seletor de fontes: cada nome escrito na própria fonte.
+class _SeletorFontes extends StatelessWidget {
+  const _SeletorFontes({required this.escolhida, required this.aoEscolher});
+  final FonteCartao escolhida;
+  final ValueChanged<FonteCartao> aoEscolher;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 58,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        itemCount: fontesCartao.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, i) {
+          final fonte = fontesCartao[i];
+          final selecionada = fonte.nome == escolhida.nome;
+          return GestureDetector(
+            onTap: () => aoEscolher(fonte),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              decoration: BoxDecoration(
+                color: selecionada
+                    ? ShemaColors.dourado.withValues(alpha: .16)
+                    : Colors.white.withValues(alpha: .05),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: selecionada
+                      ? ShemaColors.dourado
+                      : Colors.white.withValues(alpha: .18),
+                  width: selecionada ? 2.2 : 1,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                fonte.nome,
+                style: TextStyle(
+                  fontFamily: fonte.familia,
+                  fontSize: 21 * fonte.escalaMensagem.clamp(.92, 1.3),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: fonte.espacamentoTitulo * .6,
+                  color: selecionada
+                      ? ShemaColors.douradoClaro
+                      : ShemaColors.marfim,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CampoCartao extends StatelessWidget {
+  const _CampoCartao({
+    required this.controlador,
+    required this.rotulo,
+    required this.aoMudar,
+    this.linhas = 1,
+  });
+  final TextEditingController controlador;
+  final String rotulo;
+  final VoidCallback aoMudar;
+  final int linhas;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controlador,
+      maxLines: linhas,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 16, color: ShemaColors.marfim),
+      decoration: InputDecoration(labelText: rotulo),
+      onChanged: (_) => aoMudar(),
+    );
+  }
+}
+
+/// A arte do cartão em si: fundo vetorial do modelo + textos.
+/// Escala tudo pela largura, para a prévia e o PNG saírem iguais.
+class CartaoNatalArte extends StatelessWidget {
+  const CartaoNatalArte({
+    super.key,
+    required this.modelo,
+    required this.titulo,
+    required this.mensagem,
+    required this.assinatura,
+    this.fonteTitulo = const FonteCartao('Clássica', 'ShemaSerif'),
+    this.fonteMensagem = const FonteCartao('Clássica', 'ShemaSerif'),
+    required this.corTexto,
+    this.compacto = false,
+    this.ornamento = OrnamentoCartao.nenhum,
+    this.moldura = MolduraCartao.nenhuma,
+    this.alinhamento = TextAlign.center,
+    this.escalaTexto = 1,
+    this.fundo,
+    this.textura = TexturaCartao.nenhuma,
+    this.intensidadeTextura = .7,
+    this.posicaoElemento = PosicaoElemento.cantos,
+    this.escalaElemento = 1,
+    this.faixaTexto = false,
+  });
+
+  final ModeloCartao modelo;
+  final String titulo;
+  final String mensagem;
+  final String assinatura;
+  final FonteCartao fonteTitulo;
+  final FonteCartao fonteMensagem;
+  final Color corTexto;
+
+  /// Miniatura/galeria: só arte e título, sem mensagem.
+  final bool compacto;
+  final OrnamentoCartao ornamento;
+  final MolduraCartao moldura;
+  final TextAlign alinhamento;
+  final double escalaTexto;
+  final FundoCartao? fundo;
+  final TexturaCartao textura;
+  final double intensidadeTextura;
+  final PosicaoElemento posicaoElemento;
+  final double escalaElemento;
+  final bool faixaTexto;
+
+  double get topoTexto => fundo?.topoTexto ?? modelo.topoTexto;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final l = limites.maxWidth;
+        final u = l / 400; // unidade: cartão pensado em 400 de largura
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (fundo?.asset != null)
+                _ImagemFundoCartao(fundo!.asset!)
+              else
+                CustomPaint(painter: _PintorCartao(modelo)),
+              if (textura != TexturaCartao.nenhuma)
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _PintorTextura(textura, intensidadeTextura),
+                  ),
+                ),
+              if (faixaTexto && titulo.trim().isNotEmpty)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: topoTexto < .3
+                      ? 0
+                      : limites.maxHeight * (topoTexto - .045),
+                  bottom: topoTexto < .3 ? limites.maxHeight * .55 : 0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: topoTexto < .3
+                            ? Alignment.bottomCenter
+                            : Alignment.topCenter,
+                        end: topoTexto < .3
+                            ? Alignment.topCenter
+                            : Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: .52),
+                          Colors.black.withValues(alpha: .68),
+                        ],
+                        stops: const [0, .28, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              if (titulo.trim().isNotEmpty)
+                Positioned(
+                  left: 34 * u,
+                  right: 34 * u,
+                  top:
+                      limites.maxHeight *
+                      (compacto && topoTexto > .42 ? .42 : topoTexto),
+                  child: Column(
+                    crossAxisAlignment: alinhamento == TextAlign.left
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        titulo.trim(),
+                        textAlign: alinhamento,
+                        style: TextStyle(
+                          fontFamily: fonteTitulo.familia,
+                          fontSize:
+                              (compacto ? 44 : 43) *
+                              u *
+                              escalaTexto *
+                              fonteTitulo.escalaTitulo,
+                          letterSpacing: fonteTitulo.espacamentoTitulo * u,
+                          fontWeight: FontWeight.w700,
+                          height: 1.12,
+                          color: corTexto,
+                          shadows: modelo == ModeloCartao.dourado
+                              ? null
+                              : [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: .45),
+                                    blurRadius: 12 * u,
+                                    offset: Offset(0, 2 * u),
+                                  ),
+                                ],
+                        ),
+                      ),
+                      if (!compacto && mensagem.trim().isNotEmpty) ...[
+                        SizedBox(height: 13 * u),
+                        Text(
+                          mensagem.trim(),
+                          textAlign: alinhamento,
+                          style: TextStyle(
+                            fontFamily: fonteMensagem.familia,
+                            fontSize:
+                                17.5 *
+                                u *
+                                escalaTexto *
+                                fonteMensagem.escalaMensagem,
+                            height: 1.42,
+                            color: corTexto.withValues(alpha: .94),
+                            shadows: modelo == ModeloCartao.dourado
+                                ? null
+                                : [
+                                    Shadow(
+                                      color: Colors.black.withValues(alpha: .5),
+                                      blurRadius: 10 * u,
+                                      offset: Offset(0, 1.5 * u),
+                                    ),
+                                  ],
+                          ),
+                        ),
+                      ],
+                      if (!compacto && assinatura.trim().isNotEmpty) ...[
+                        SizedBox(height: 14 * u),
+                        Text(
+                          assinatura.trim(),
+                          textAlign: alinhamento,
+                          style: TextStyle(
+                            fontFamily: fonteMensagem.familia,
+                            fontSize:
+                                18 *
+                                u *
+                                escalaTexto *
+                                fonteMensagem.escalaMensagem,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w700,
+                            color: corTexto,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              if (ornamento != OrnamentoCartao.nenhum)
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _PintorOrnamento(
+                      ornamento,
+                      posicaoElemento,
+                      escalaElemento,
+                    ),
+                  ),
+                ),
+              if (moldura != MolduraCartao.nenhuma)
+                Positioned.fill(
+                  child: CustomPaint(painter: _PintorMoldura(moldura)),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Fundo gerado embutido em base64 (assets/studio_b64/), mesmo
+/// padrão dos santos: decodifica com cache e pré-carrega.
+class _ImagemFundoCartao extends StatelessWidget {
+  const _ImagemFundoCartao(this.caminho);
+  final String caminho;
+  static final _cache = <String, Future<Uint8List>>{};
+  static Future<Uint8List> _bytes(String caminho) =>
+      _cache.putIfAbsent(caminho, () async {
+        final b64 = await rootBundle.loadString(caminho);
+        return base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
+      });
+
+  static Future<void> precarregar(BuildContext context, String caminho) async {
+    try {
+      final bytes = await _bytes(caminho);
+      if (!context.mounted) return;
+      await precacheImage(MemoryImage(bytes), context);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List>(
+      future: _bytes(caminho),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const ColoredBox(color: Color(0xFF101A3A));
+        }
+        return Image.memory(
+          snapshot.data!,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF101A3A)),
+        );
+      },
+    );
+  }
+}
+
+/// Texturas por cima do fundo: neve, brilho, estrelas, papel,
+/// vinheta e luz suave, com intensidade.
+class _PintorTextura extends CustomPainter {
+  const _PintorTextura(this.textura, this.intensidade);
+  final TexturaCartao textura;
+  final double intensidade;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final rnd = math.Random(42);
+    switch (textura) {
+      case TexturaCartao.nenhuma:
+        break;
+      case TexturaCartao.neve:
+        for (var i = 0; i < 190; i++) {
+          final r = s.width * (.0018 + rnd.nextDouble() * .006);
+          c.drawCircle(
+            Offset(rnd.nextDouble() * s.width, rnd.nextDouble() * s.height),
+            r,
+            Paint()
+              ..color = Colors.white.withValues(
+                alpha: (.25 + rnd.nextDouble() * .65) * intensidade,
+              ),
+          );
+        }
+      case TexturaCartao.brilho:
+        for (var i = 0; i < 130; i++) {
+          final centro = Offset(
+            rnd.nextDouble() * s.width,
+            rnd.nextDouble() * s.height,
+          );
+          final r = s.width * (.0025 + rnd.nextDouble() * .007);
+          c.drawCircle(
+            centro,
+            r * 2.4,
+            Paint()
+              ..shader = RadialGradient(
+                colors: [
+                  const Color(0xFFFFD98A).withValues(alpha: .34 * intensidade),
+                  const Color(0xFFFFD98A).withValues(alpha: 0),
+                ],
+              ).createShader(Rect.fromCircle(center: centro, radius: r * 2.4)),
+          );
+          c.drawCircle(
+            centro,
+            r * .45,
+            Paint()
+              ..color = const Color(0xFFFFE9A8)
+                  .withValues(alpha: .9 * intensidade),
+          );
+        }
+      case TexturaCartao.estrelas:
+        for (var i = 0; i < 170; i++) {
+          c.drawCircle(
+            Offset(
+              rnd.nextDouble() * s.width,
+              rnd.nextDouble() * s.height * .8,
+            ),
+            s.width * (.0014 + rnd.nextDouble() * .0032),
+            Paint()
+              ..color = Colors.white.withValues(
+                alpha: (.3 + rnd.nextDouble() * .7) * intensidade,
+              ),
+          );
+        }
+      case TexturaCartao.pergaminho:
+        for (var i = 0; i < 900; i++) {
+          c.drawCircle(
+            Offset(rnd.nextDouble() * s.width, rnd.nextDouble() * s.height),
+            s.width * .0016,
+            Paint()
+              ..color = const Color(0xFF8A6A3A)
+                  .withValues(alpha: .16 * intensidade),
+          );
+        }
+        c.drawRect(
+          Offset.zero & s,
+          Paint()
+            ..shader = RadialGradient(
+              radius: 1,
+              colors: [
+                Colors.transparent,
+                const Color(0xFF8A6A3A).withValues(alpha: .28 * intensidade),
+              ],
+            ).createShader(Offset.zero & s),
+        );
+      case TexturaCartao.vinheta:
+        c.drawRect(
+          Offset.zero & s,
+          Paint()
+            ..shader = RadialGradient(
+              radius: .95,
+              colors: [
+                Colors.transparent,
+                Colors.black.withValues(alpha: .55 * intensidade),
+              ],
+              stops: const [.5, 1],
+            ).createShader(Offset.zero & s),
+        );
+      case TexturaCartao.luz:
+        c.drawRect(
+          Offset.zero & s,
+          Paint()
+            ..shader = RadialGradient(
+              center: const Alignment(0, -.35),
+              radius: .9,
+              colors: [
+                const Color(0xFFFFD98A).withValues(alpha: .38 * intensidade),
+                Colors.transparent,
+              ],
+            ).createShader(Offset.zero & s),
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorTextura old) =>
+      old.textura != textura || old.intensidade != intensidade;
+}
+
+class _PintorCartao extends CustomPainter {
+  const _PintorCartao(this.modelo);
+  final ModeloCartao modelo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    switch (modelo) {
+      case ModeloCartao.presepio:
+        _presepio(canvas, size);
+      case ModeloCartao.estrela:
+        _estrela(canvas, size);
+      case ModeloCartao.dourado:
+        _dourado(canvas, size);
+      case ModeloCartao.verde:
+        _verde(canvas, size);
+      case ModeloCartao.caverna:
+        _caverna(canvas, size);
+      case ModeloCartao.festa:
+        _festa(canvas, size);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorCartao old) => old.modelo != modelo;
+
+  // ---------- peças comuns ----------
+
+  void _fundo(Canvas c, Size s, List<Color> cores) {
+    c.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: cores,
+        ).createShader(Offset.zero & s),
+    );
+    // Vinheta suave: luz no centro, bordas mais fundas.
+    c.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = RadialGradient(
+          radius: .95,
+          colors: [
+            Colors.white.withValues(alpha: .06),
+            Colors.transparent,
+            Colors.black.withValues(alpha: .22),
+          ],
+          stops: const [0, .55, 1],
+        ).createShader(Offset.zero & s),
+    );
+  }
+
+  void _estrelas(Canvas c, Size s, int n, double alfa) {
+    final rnd = math.Random(7);
+    final p = Paint()..color = Colors.white.withValues(alpha: alfa);
+    for (var i = 0; i < n; i++) {
+      final x = rnd.nextDouble() * s.width;
+      final y = rnd.nextDouble() * s.height * .62;
+      c.drawCircle(
+        Offset(x, y),
+        s.width * (.0016 + rnd.nextDouble() * .0034),
+        p,
+      );
+    }
+  }
+
+  void _neve(Canvas c, Size s, int n) {
+    final rnd = math.Random(25);
+    final p = Paint()..color = Colors.white.withValues(alpha: .75);
+    for (var i = 0; i < n; i++) {
+      c.drawCircle(
+        Offset(rnd.nextDouble() * s.width, rnd.nextDouble() * s.height),
+        s.width * (.002 + rnd.nextDouble() * .005),
+        p,
+      );
+    }
+  }
+
+  /// Estrela de Belém: núcleo brilhante, raios e cauda longa.
+  void _estrelaBelem(Canvas c, Offset centro, double r, {bool cauda = true}) {
+    final brilho = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          const Color(0xFFFFE9A8).withValues(alpha: .85),
+          const Color(0xFFFFE9A8).withValues(alpha: 0),
+        ],
+      ).createShader(Rect.fromCircle(center: centro, radius: r * 3.4));
+    c.drawCircle(centro, r * 3.4, brilho);
+    if (cauda) {
+      final caudaPath = Path()
+        ..moveTo(centro.dx, centro.dy)
+        ..lineTo(centro.dx - r * .22, centro.dy + r * 5.2)
+        ..lineTo(centro.dx + r * .22, centro.dy + r * 5.2)
+        ..close();
+      c.drawPath(
+        caudaPath,
+        Paint()
+          ..shader =
+              LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFFFFE9A8).withValues(alpha: .75),
+                  const Color(0xFFFFE9A8).withValues(alpha: 0),
+                ],
+              ).createShader(
+                Rect.fromLTWH(centro.dx - r, centro.dy, r * 2, r * 5.2),
+              ),
+      );
+    }
+    final raio = Paint()..color = const Color(0xFFFFF3C4);
+    for (final (dx, dy, comp) in [
+      (0.0, -1.0, 2.1),
+      (0.0, 1.0, 1.5),
+      (-1.0, 0.0, 1.5),
+      (1.0, 0.0, 1.5),
+      (-.7, -.7, 1.0),
+      (.7, -.7, 1.0),
+      (-.7, .7, .8),
+      (.7, .7, .8),
+    ]) {
+      final ponta = Offset(
+        centro.dx + dx * r * comp,
+        centro.dy + dy * r * comp,
+      );
+      final perp = Offset(-dy, dx) * r * .16;
+      c.drawPath(
+        Path()
+          ..moveTo(centro.dx + perp.dx, centro.dy + perp.dy)
+          ..lineTo(ponta.dx, ponta.dy)
+          ..lineTo(centro.dx - perp.dx, centro.dy - perp.dy)
+          ..close(),
+        raio,
+      );
+    }
+    c.drawCircle(centro, r * .42, Paint()..color = Colors.white);
+  }
+
+  void _colina(Canvas c, Size s, double altura, Color cor, double onda) {
+    final p = Path()..moveTo(0, s.height);
+    p.lineTo(0, s.height - altura);
+    p.quadraticBezierTo(
+      s.width * .3,
+      s.height - altura - onda,
+      s.width * .55,
+      s.height - altura + onda * .4,
+    );
+    p.quadraticBezierTo(
+      s.width * .8,
+      s.height - altura + onda,
+      s.width,
+      s.height - altura - onda * .3,
+    );
+    p.lineTo(s.width, s.height);
+    p.close();
+    c.drawPath(p, Paint()..color = cor);
+  }
+
+  // ---------- modelos ----------
+
+  void _presepio(Canvas c, Size s) {
+    _fundo(c, s, const [
+      Color(0xFF101A3A),
+      Color(0xFF27356B),
+      Color(0xFF4A3A63),
+    ]);
+    _estrelas(c, s, 90, .8);
+    _estrelaBelem(c, Offset(s.width * .5, s.height * .13), s.width * .045);
+    _colina(c, s, s.height * .30, const Color(0xFF1B2347), s.height * .03);
+    _colina(c, s, s.height * .20, const Color(0xFF121831), s.height * .025);
+
+    // Estábulo em silhueta com a luz da manjedoura.
+    final cx = s.width * .5;
+    final baseY = s.height * .52;
+    final largura = s.width * .52;
+    final altura = s.height * .20;
+    final madeira = Paint()..color = const Color(0xFF0A0D20);
+    // Telhado.
+    c.drawPath(
+      Path()
+        ..moveTo(cx - largura * .62, baseY - altura * .78)
+        ..lineTo(cx, baseY - altura * 1.18)
+        ..lineTo(cx + largura * .62, baseY - altura * .78)
+        ..lineTo(cx + largura * .5, baseY - altura * .66)
+        ..lineTo(cx, baseY - altura * 1.02)
+        ..lineTo(cx - largura * .5, baseY - altura * .66)
+        ..close(),
+      madeira,
+    );
+    // Postes.
+    for (final dx in [-.46, .46]) {
+      c.drawRect(
+        Rect.fromLTWH(
+          cx + largura * dx - s.width * .012,
+          baseY - altura * .72,
+          s.width * .024,
+          altura * .72,
+        ),
+        madeira,
+      );
+    }
+    // Resplendor da manjedoura.
+    final centroLuz = Offset(cx, baseY - altura * .18);
+    c.drawCircle(
+      centroLuz,
+      largura * .34,
+      Paint()
+        ..shader =
+            RadialGradient(
+              colors: [
+                const Color(0xFFFFD98A).withValues(alpha: .95),
+                const Color(0xFFFFB81F).withValues(alpha: .35),
+                const Color(0xFFFFB81F).withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: centroLuz, radius: largura * .34),
+            ),
+    );
+    // Manjedoura com o Menino.
+    final manjedoura = Path()
+      ..moveTo(cx - largura * .17, baseY - altura * .22)
+      ..lineTo(cx + largura * .17, baseY - altura * .22)
+      ..lineTo(cx + largura * .11, baseY - altura * .02)
+      ..lineTo(cx - largura * .11, baseY - altura * .02)
+      ..close();
+    c.drawPath(manjedoura, Paint()..color = const Color(0xFF3A2412));
+    for (final dx in [-.09, .09]) {
+      c.drawLine(
+        Offset(cx + largura * dx, baseY - altura * .02),
+        Offset(cx + largura * dx * 1.5, baseY + altura * .1),
+        Paint()
+          ..color = const Color(0xFF3A2412)
+          ..strokeWidth = s.width * .014
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    // Palha e Menino.
+    c.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, baseY - altura * .24),
+        width: largura * .34,
+        height: altura * .12,
+      ),
+      Paint()..color = const Color(0xFFF2C96B),
+    );
+    c.drawCircle(
+      Offset(cx, baseY - altura * .30),
+      largura * .045,
+      Paint()..color = const Color(0xFFFFE3C2),
+    );
+    // Maria e José ajoelhados, em silhueta.
+    for (final lado in [-1, 1]) {
+      final x = cx + lado * largura * .30;
+      final corpo = Path()
+        ..moveTo(x, baseY - altura * .52)
+        ..quadraticBezierTo(
+          x + lado * largura * .10,
+          baseY - altura * .30,
+          x + lado * largura * .13,
+          baseY,
+        )
+        ..lineTo(x - lado * largura * .07, baseY)
+        ..quadraticBezierTo(
+          x - lado * largura * .05,
+          baseY - altura * .34,
+          x,
+          baseY - altura * .52,
+        )
+        ..close();
+      c.drawPath(corpo, Paint()..color = const Color(0xFF0A0D20));
+      c.drawCircle(
+        Offset(x, baseY - altura * .56),
+        largura * .05,
+        Paint()..color = const Color(0xFF0A0D20),
+      );
+    }
+    _neve(c, s, 40);
+  }
+
+  void _estrela(Canvas c, Size s) {
+    _fundo(c, s, const [
+      Color(0xFF060B26),
+      Color(0xFF12245E),
+      Color(0xFF1D3A7A),
+    ]);
+    _estrelas(c, s, 140, .9);
+    _estrelaBelem(c, Offset(s.width * .5, s.height * .60), s.width * .075);
+    // Belém em silhueta no pé do cartão.
+    final base = s.height;
+    final casas = Paint()..color = const Color(0xFF05081A);
+    final rnd = math.Random(3);
+    var x = -s.width * .02;
+    while (x < s.width) {
+      final w = s.width * (.07 + rnd.nextDouble() * .08);
+      final h = s.height * (.05 + rnd.nextDouble() * .07);
+      c.drawRect(Rect.fromLTWH(x, base - h, w, h), casas);
+      if (rnd.nextBool()) {
+        c.drawCircle(Offset(x + w / 2, base - h), w * .42, casas);
+      }
+      // Janelinha acesa.
+      if (rnd.nextDouble() < .75) {
+        c.drawRect(
+          Rect.fromLTWH(
+            x + w * .3,
+            base - h * .62,
+            s.width * .012,
+            s.height * .014,
+          ),
+          Paint()..color = const Color(0xFFFFC95E),
+        );
+      }
+      x += w * .92;
+    }
+    // Palmeira.
+    final tronco = Paint()
+      ..color = const Color(0xFF05081A)
+      ..strokeWidth = s.width * .016
+      ..strokeCap = StrokeCap.round;
+    final topo = Offset(s.width * .84, s.height * .82);
+    c.drawPath(
+      Path()
+        ..moveTo(s.width * .88, s.height)
+        ..quadraticBezierTo(s.width * .85, s.height * .9, topo.dx, topo.dy),
+      tronco..style = PaintingStyle.stroke,
+    );
+    for (var i = 0; i < 6; i++) {
+      final ang = math.pi * (.15 + i * .16);
+      c.drawPath(
+        Path()
+          ..moveTo(topo.dx, topo.dy)
+          ..quadraticBezierTo(
+            topo.dx + math.cos(ang) * s.width * .09,
+            topo.dy - math.sin(ang) * s.height * .035,
+            topo.dx + math.cos(ang) * s.width * .15,
+            topo.dy - math.sin(ang) * s.height * .01 + s.height * .02,
+          ),
+        tronco,
+      );
+    }
+  }
+
+  void _dourado(Canvas c, Size s) {
+    _fundo(c, s, const [Color(0xFFFBF3DF), Color(0xFFF3E3BC)]);
+    final ouro = Paint()
+      ..color = const Color(0xFFB8862B)
+      ..style = PaintingStyle.stroke;
+    c.drawRect(
+      Rect.fromLTWH(
+        s.width * .045,
+        s.height * .036,
+        s.width * .91,
+        s.height * .928,
+      ),
+      ouro..strokeWidth = s.width * .006,
+    );
+    c.drawRect(
+      Rect.fromLTWH(
+        s.width * .07,
+        s.height * .056,
+        s.width * .86,
+        s.height * .888,
+      ),
+      ouro..strokeWidth = s.width * .0025,
+    );
+    // Cantos ornamentais.
+    for (final (x, y, sx, sy) in [
+      (.045, .036, 1.0, 1.0),
+      (.955, .036, -1.0, 1.0),
+      (.045, .964, 1.0, -1.0),
+      (.955, .964, -1.0, -1.0),
+    ]) {
+      final cx = s.width * x;
+      final cy = s.height * y;
+      c.drawCircle(
+        Offset(cx + sx * s.width * .035, cy + sy * s.height * .028),
+        s.width * .012,
+        Paint()..color = const Color(0xFFB8862B),
+      );
+    }
+    _estrelaBelem(
+      c,
+      Offset(s.width * .5, s.height * .17),
+      s.width * .04,
+      cauda: false,
+    );
+    // Raminho de azevinho no pé.
+    final folha = Paint()..color = const Color(0xFF2E5E3A);
+    for (final lado in [-1, 1]) {
+      for (var i = 0; i < 3; i++) {
+        final centro = Offset(
+          s.width * (.5 + lado * (.05 + i * .055)),
+          s.height * (.90 - i * .012),
+        );
+        c.save();
+        c.translate(centro.dx, centro.dy);
+        c.rotate(lado * .7);
+        c.drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: s.width * .085,
+            height: s.width * .032,
+          ),
+          folha,
+        );
+        c.restore();
+      }
+    }
+    for (final dx in [-.018, .018, 0.0]) {
+      c.drawCircle(
+        Offset(s.width * (.5 + dx), s.height * (dx == 0 ? .885 : .905)),
+        s.width * .016,
+        Paint()..color = const Color(0xFFA61E28),
+      );
+    }
+  }
+
+  void _verde(Canvas c, Size s) {
+    _fundo(c, s, const [
+      Color(0xFF0B2E1F),
+      Color(0xFF123F2A),
+      Color(0xFF0A2418),
+    ]);
+    _neve(c, s, 70);
+    // Galhos de pinheiro nos cantos superiores.
+    void galho(Offset origem, double angulo, double comp) {
+      final fim = Offset(
+        origem.dx + math.cos(angulo) * comp,
+        origem.dy + math.sin(angulo) * comp,
+      );
+      c.drawLine(
+        origem,
+        fim,
+        Paint()
+          ..color = const Color(0xFF1E5C3C)
+          ..strokeWidth = s.width * .012
+          ..strokeCap = StrokeCap.round,
+      );
+      final agulha = Paint()
+        ..color = const Color(0xFF2E7D4F)
+        ..strokeWidth = s.width * .006
+        ..strokeCap = StrokeCap.round;
+      for (var t = .12; t < 1; t += .09) {
+        final ponto = Offset.lerp(origem, fim, t)!;
+        final tam = comp * .16 * (1 - t * .55);
+        for (final lado in [-1, 1]) {
+          final a = angulo + lado * 1.05;
+          c.drawLine(
+            ponto,
+            Offset(ponto.dx + math.cos(a) * tam, ponto.dy + math.sin(a) * tam),
+            agulha,
+          );
+        }
+      }
+    }
+
+    for (var i = 0; i < 4; i++) {
+      galho(
+        Offset(-s.width * .02, s.height * i * .045),
+        .5 + i * .22,
+        s.width * .42,
+      );
+      galho(
+        Offset(s.width * 1.02, s.height * i * .045),
+        math.pi - .5 - i * .22,
+        s.width * .42,
+      );
+    }
+    // Bolinhas e frutinhas.
+    final rnd = math.Random(11);
+    for (var i = 0; i < 16; i++) {
+      final lado = i.isEven ? 0.0 : 1.0;
+      final x =
+          s.width *
+          (lado == 0 ? rnd.nextDouble() * .3 : .7 + rnd.nextDouble() * .3);
+      final y = s.height * rnd.nextDouble() * .24;
+      c.drawCircle(
+        Offset(x, y),
+        s.width * .014,
+        Paint()
+          ..color = i % 3 == 0
+              ? const Color(0xFFC1272D)
+              : const Color(0xFFF2C96B),
+      );
+    }
+    _estrelaBelem(
+      c,
+      Offset(s.width * .5, s.height * .20),
+      s.width * .038,
+      cauda: false,
+    );
+    _colina(
+      c,
+      s,
+      s.height * .07,
+      Colors.white.withValues(alpha: .92),
+      s.height * .015,
+    );
+  }
+
+  void _caverna(Canvas c, Size s) {
+    _fundo(c, s, const [
+      Color(0xFF17130F),
+      Color(0xFF241B12),
+      Color(0xFF120E0A),
+    ]);
+    // Boca da caverna: arco de pedra com a noite lá fora.
+    final arco = Path()
+      ..moveTo(s.width * .16, s.height * .46)
+      ..quadraticBezierTo(
+        s.width * .18,
+        s.height * .10,
+        s.width * .5,
+        s.height * .07,
+      )
+      ..quadraticBezierTo(
+        s.width * .82,
+        s.height * .10,
+        s.width * .84,
+        s.height * .46,
+      )
+      ..lineTo(s.width * .84, s.height * .46)
+      ..lineTo(s.width * .16, s.height * .46)
+      ..close();
+    c.save();
+    c.clipPath(arco);
+    _fundo(c, s, const [Color(0xFF0E1838), Color(0xFF2A3A72)]);
+    _estrelas(c, s, 70, .85);
+    _estrelaBelem(c, Offset(s.width * .5, s.height * .17), s.width * .04);
+    _colina(c, s, s.height * .56, const Color(0xFF131C42), s.height * .02);
+    c.restore();
+    c.drawPath(
+      arco,
+      Paint()
+        ..color = const Color(0xFF6B543A)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s.width * .008,
+    );
+    // Vela acesa no chão da caverna.
+    final cx = s.width * .5;
+    final baseY = s.height * .47;
+    c.drawCircle(
+      Offset(cx, baseY - s.height * .045),
+      s.width * .17,
+      Paint()
+        ..shader =
+            RadialGradient(
+              colors: [
+                const Color(0xFFFFC95E).withValues(alpha: .8),
+                const Color(0xFFFFC95E).withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(
+                center: Offset(cx, baseY - s.height * .045),
+                radius: s.width * .17,
+              ),
+            ),
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          cx - s.width * .026,
+          baseY - s.height * .035,
+          s.width * .052,
+          s.height * .045,
+        ),
+        Radius.circular(s.width * .01),
+      ),
+      Paint()..color = const Color(0xFFF6E7C8),
+    );
+    final chama = Path()
+      ..moveTo(cx, baseY - s.height * .085)
+      ..quadraticBezierTo(
+        cx + s.width * .02,
+        baseY - s.height * .055,
+        cx,
+        baseY - s.height * .038,
+      )
+      ..quadraticBezierTo(
+        cx - s.width * .02,
+        baseY - s.height * .055,
+        cx,
+        baseY - s.height * .085,
+      )
+      ..close();
+    c.drawPath(chama, Paint()..color = const Color(0xFFFFB81F));
+    c.drawCircle(
+      Offset(cx, baseY - s.height * .052),
+      s.width * .008,
+      Paint()..color = Colors.white,
+    );
+  }
+
+  void _festa(Canvas c, Size s) {
+    _fundo(c, s, const [
+      Color(0xFF5E1220),
+      Color(0xFF7A1A2B),
+      Color(0xFF4A0E1A),
+    ]);
+    _neve(c, s, 80);
+    // Cordão de luzinhas no topo.
+    for (var fio = 0; fio < 2; fio++) {
+      final y0 = s.height * (.02 + fio * .075);
+      final curva = Path()..moveTo(-s.width * .05, y0);
+      curva.quadraticBezierTo(
+        s.width * .5,
+        y0 + s.height * .13,
+        s.width * 1.05,
+        y0,
+      );
+      c.drawPath(
+        curva,
+        Paint()
+          ..color = Colors.black.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s.width * .005,
+      );
+      const cores = [
+        Color(0xFFFFC95E),
+        Color(0xFF57D977),
+        Color(0xFFFF5A36),
+        Color(0xFF38B6FF),
+        Color(0xFFFF4D7E),
+      ];
+      for (var i = 0; i < 11; i++) {
+        final t = .04 + i * .092;
+        // Ponto na quadrática.
+        final x =
+            (1 - t) * (1 - t) * (-s.width * .05) +
+            2 * (1 - t) * t * (s.width * .5) +
+            t * t * (s.width * 1.05);
+        final y =
+            (1 - t) * (1 - t) * y0 +
+            2 * (1 - t) * t * (y0 + s.height * .13) +
+            t * t * y0;
+        final cor = cores[(i + fio * 2) % cores.length];
+        c.drawCircle(
+          Offset(x, y + s.height * .016),
+          s.width * .026,
+          Paint()
+            ..shader =
+                RadialGradient(
+                  colors: [
+                    cor.withValues(alpha: .75),
+                    cor.withValues(alpha: 0),
+                  ],
+                ).createShader(
+                  Rect.fromCircle(
+                    center: Offset(x, y + s.height * .016),
+                    radius: s.width * .026,
+                  ),
+                ),
+        );
+        c.drawCircle(
+          Offset(x, y + s.height * .016),
+          s.width * .011,
+          Paint()..color = cor,
+        );
+      }
+    }
+    // Pinheirinhos na base.
+    void pinheiro(double cx, double altura) {
+      final verde = Paint()..color = const Color(0xFF123F2A);
+      for (var i = 0; i < 3; i++) {
+        final largura = altura * (.62 - i * .15);
+        final topo = s.height - altura + i * altura * .26;
+        c.drawPath(
+          Path()
+            ..moveTo(cx, topo)
+            ..lineTo(cx + largura / 2, topo + altura * .42)
+            ..lineTo(cx - largura / 2, topo + altura * .42)
+            ..close(),
+          verde,
+        );
+      }
+      c.drawRect(
+        Rect.fromLTWH(
+          cx - altura * .035,
+          s.height - altura * .06,
+          altura * .07,
+          altura * .06,
+        ),
+        Paint()..color = const Color(0xFF3A2412),
+      );
+    }
+
+    pinheiro(s.width * .14, s.height * .17);
+    pinheiro(s.width * .86, s.height * .20);
+    pinheiro(s.width * .68, s.height * .12);
+    _colina(
+      c,
+      s,
+      s.height * .045,
+      Colors.white.withValues(alpha: .95),
+      s.height * .012,
+    );
+  }
+}
+
+/// Ornamentos vetoriais desenhados sobre o cartão, nos cantos e
+/// no pé, sem cobrir o texto.
+class _PintorOrnamento extends CustomPainter {
+  const _PintorOrnamento(
+    this.ornamento, [
+    this.posicao = PosicaoElemento.cantos,
+    this.escala = 1,
+  ]);
+  final OrnamentoCartao ornamento;
+  final PosicaoElemento posicao;
+  final double escala;
+
+  @override
+  void paint(Canvas c, Size s) {
+    // Posição/tamanho: escala em torno do centro do cartão e
+    // desloca o conjunto para o topo ou para a base.
+    c.save();
+    c.translate(s.width / 2, s.height / 2);
+    c.scale(escala);
+    c.translate(-s.width / 2, -s.height / 2);
+    if (posicao == PosicaoElemento.topo) c.translate(0, -s.height * .035);
+    if (posicao == PosicaoElemento.base) c.translate(0, s.height * .035);
+    _desenhar(c, s);
+    c.restore();
+  }
+
+  void _desenhar(Canvas c, Size s) {
+    switch (ornamento) {
+      case OrnamentoCartao.nenhum:
+        break;
+      case OrnamentoCartao.estrela:
+        _estrela(c, Offset(s.width * .86, s.height * .09), s.width * .035);
+        _estrela(c, Offset(s.width * .13, s.height * .93), s.width * .026);
+      case OrnamentoCartao.sino:
+        _sino(c, Offset(s.width * .88, s.height * .09), s.width * .055);
+        _sino(c, Offset(s.width * .11, s.height * .075), s.width * .045);
+      case OrnamentoCartao.vela:
+        _vela(c, Offset(s.width * .88, s.height * .92), s.width * .09);
+        _vela(c, Offset(s.width * .11, s.height * .92), s.width * .07);
+      case OrnamentoCartao.azevinho:
+        _azevinho(c, Offset(s.width * .12, s.height * .08), s.width);
+        _azevinho(c, Offset(s.width * .88, s.height * .94), s.width);
+      case OrnamentoCartao.anjo:
+        _anjo(c, Offset(s.width * .87, s.height * .11), s.width * .07);
+      case OrnamentoCartao.luzinhas:
+        _luzinhas(c, s);
+      case OrnamentoCartao.guirlanda:
+        _guirlanda(c, Offset(s.width * .5, s.height * .115), s.width * .13);
+      case OrnamentoCartao.presente:
+        _presente(c, Offset(s.width * .13, s.height * .93), s.width * .075);
+        _presente(c, Offset(s.width * .87, s.height * .93), s.width * .06);
+      case OrnamentoCartao.floco:
+        for (final (x, y, r) in const [
+          (.12, .09, .045),
+          (.88, .12, .055),
+          (.16, .9, .04),
+          (.86, .92, .048),
+          (.5, .06, .035),
+        ]) {
+          _floco(c, Offset(s.width * x, s.height * y), s.width * r);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorOrnamento old) =>
+      old.ornamento != ornamento ||
+      old.posicao != posicao ||
+      old.escala != escala;
+
+  void _luzinhas(Canvas c, Size s) {
+    const cores = [
+      Color(0xFFFFC95E),
+      Color(0xFF57D977),
+      Color(0xFFFF5A36),
+      Color(0xFF38B6FF),
+      Color(0xFFFF4D7E),
+    ];
+    for (var fio = 0; fio < 2; fio++) {
+      final y0 = s.height * (.015 + fio * .07);
+      final curva = Path()
+        ..moveTo(-s.width * .05, y0)
+        ..quadraticBezierTo(
+          s.width * .5,
+          y0 + s.height * .12,
+          s.width * 1.05,
+          y0,
+        );
+      c.drawPath(
+        curva,
+        Paint()
+          ..color = Colors.black.withValues(alpha: .5)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s.width * .005,
+      );
+      for (var i = 0; i < 11; i++) {
+        final t = .04 + i * .092;
+        final x =
+            (1 - t) * (1 - t) * (-s.width * .05) +
+            2 * (1 - t) * t * (s.width * .5) +
+            t * t * (s.width * 1.05);
+        final y =
+            (1 - t) * (1 - t) * y0 +
+            2 * (1 - t) * t * (y0 + s.height * .12) +
+            t * t * y0;
+        final cor = cores[(i + fio * 2) % cores.length];
+        c.drawCircle(
+          Offset(x, y + s.height * .015),
+          s.width * .024,
+          Paint()
+            ..shader =
+                RadialGradient(
+                  colors: [cor.withValues(alpha: .7), cor.withValues(alpha: 0)],
+                ).createShader(
+                  Rect.fromCircle(
+                    center: Offset(x, y + s.height * .015),
+                    radius: s.width * .024,
+                  ),
+                ),
+        );
+        c.drawCircle(
+          Offset(x, y + s.height * .015),
+          s.width * .010,
+          Paint()..color = cor,
+        );
+      }
+    }
+  }
+
+  void _guirlanda(Canvas c, Offset centro, double r) {
+    for (var i = 0; i < 26; i++) {
+      final ang = i * math.pi * 2 / 26;
+      final ponto = Offset(
+        centro.dx + math.cos(ang) * r,
+        centro.dy + math.sin(ang) * r * .82,
+      );
+      c.save();
+      c.translate(ponto.dx, ponto.dy);
+      c.rotate(ang + .6);
+      c.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: r * .42, height: r * .16),
+        Paint()
+          ..color = i.isEven
+              ? const Color(0xFF2E7D4F)
+              : const Color(0xFF1E5C3C),
+      );
+      c.restore();
+      if (i % 4 == 0) {
+        c.drawCircle(ponto, r * .075, Paint()..color = const Color(0xFFC1272D));
+      }
+      if (i % 6 == 3) {
+        c.drawCircle(ponto, r * .06, Paint()..color = const Color(0xFFF2C96B));
+      }
+    }
+    for (final lado in [-1, 1]) {
+      c.drawOval(
+        Rect.fromCenter(
+          center: Offset(centro.dx + lado * r * .34, centro.dy + r * .92),
+          width: r * .62,
+          height: r * .3,
+        ),
+        Paint()..color = const Color(0xFFA61E28),
+      );
+    }
+    c.drawCircle(
+      Offset(centro.dx, centro.dy + r * .92),
+      r * .13,
+      Paint()..color = const Color(0xFF7A1F24),
+    );
+  }
+
+  void _presente(Canvas c, Offset base, double r) {
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(base.dx - r, base.dy - r * 1.1, r * 2, r * 1.1),
+        Radius.circular(r * .12),
+      ),
+      Paint()..color = const Color(0xFFA61E28),
+    );
+    c.drawRect(
+      Rect.fromLTWH(base.dx - r * 1.08, base.dy - r * 1.38, r * 2.16, r * .34),
+      Paint()..color = const Color(0xFF7A1F24),
+    );
+    c.drawRect(
+      Rect.fromLTWH(base.dx - r * .14, base.dy - r * 1.38, r * .28, r * 1.38),
+      Paint()..color = const Color(0xFFF2C96B),
+    );
+    for (final lado in [-1, 1]) {
+      c.drawOval(
+        Rect.fromCenter(
+          center: Offset(base.dx + lado * r * .34, base.dy - r * 1.52),
+          width: r * .66,
+          height: r * .34,
+        ),
+        Paint()..color = const Color(0xFFF2C96B),
+      );
+    }
+  }
+
+  void _floco(Canvas c, Offset centro, double r) {
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: .92)
+      ..strokeWidth = r * .14
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 6; i++) {
+      final ang = i * math.pi / 3;
+      final ponta = Offset(
+        centro.dx + math.cos(ang) * r,
+        centro.dy + math.sin(ang) * r,
+      );
+      c.drawLine(centro, ponta, p);
+      for (final t in [.55, .8]) {
+        final ponto = Offset.lerp(centro, ponta, t)!;
+        for (final lado in [-1, 1]) {
+          final a = ang + lado * .8;
+          c.drawLine(
+            ponto,
+            Offset(
+              ponto.dx + math.cos(a) * r * .34,
+              ponto.dy + math.sin(a) * r * .34,
+            ),
+            p,
+          );
+        }
+      }
+    }
+  }
+
+  void _estrela(Canvas c, Offset centro, double r) {
+    c.drawCircle(
+      centro,
+      r * 2.6,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFFE9A8).withValues(alpha: .8),
+            const Color(0xFFFFE9A8).withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: centro, radius: r * 2.6)),
+    );
+    final p = Path();
+    for (var i = 0; i < 8; i++) {
+      final ang = -math.pi / 2 + i * math.pi / 4;
+      final raio = i.isEven ? r : r * .42;
+      final ponto = Offset(
+        centro.dx + math.cos(ang) * raio,
+        centro.dy + math.sin(ang) * raio,
+      );
+      i == 0 ? p.moveTo(ponto.dx, ponto.dy) : p.lineTo(ponto.dx, ponto.dy);
+    }
+    p.close();
+    c.drawPath(p, Paint()..color = const Color(0xFFFFD98A));
+    c.drawCircle(centro, r * .22, Paint()..color = Colors.white);
+  }
+
+  void _sino(Canvas c, Offset centro, double r) {
+    final ouro = Paint()..color = const Color(0xFFF2C96B);
+    final corpo = Path()
+      ..moveTo(centro.dx, centro.dy - r)
+      ..quadraticBezierTo(
+        centro.dx + r * .85,
+        centro.dy - r * .55,
+        centro.dx + r * .8,
+        centro.dy + r * .45,
+      )
+      ..lineTo(centro.dx + r, centro.dy + r * .8)
+      ..lineTo(centro.dx - r, centro.dy + r * .8)
+      ..lineTo(centro.dx - r * .8, centro.dy + r * .45)
+      ..quadraticBezierTo(
+        centro.dx - r * .85,
+        centro.dy - r * .55,
+        centro.dx,
+        centro.dy - r,
+      )
+      ..close();
+    c.drawPath(corpo, ouro);
+    c.drawCircle(Offset(centro.dx, centro.dy - r * 1.08), r * .22, ouro);
+    c.drawCircle(
+      Offset(centro.dx, centro.dy + r * .95),
+      r * .3,
+      Paint()..color = const Color(0xFFB8862B),
+    );
+    // Laço vermelho.
+    for (final lado in [-1, 1]) {
+      c.drawOval(
+        Rect.fromCenter(
+          center: Offset(centro.dx + lado * r * .42, centro.dy - r * 1.12),
+          width: r * .8,
+          height: r * .42,
+        ),
+        Paint()..color = const Color(0xFFA61E28),
+      );
+    }
+  }
+
+  void _vela(Canvas c, Offset base, double altura) {
+    c.drawCircle(
+      Offset(base.dx, base.dy - altura * .82),
+      altura * .55,
+      Paint()
+        ..shader =
+            RadialGradient(
+              colors: [
+                const Color(0xFFFFC95E).withValues(alpha: .75),
+                const Color(0xFFFFC95E).withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(
+                center: Offset(base.dx, base.dy - altura * .82),
+                radius: altura * .55,
+              ),
+            ),
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          base.dx - altura * .17,
+          base.dy - altura * .62,
+          altura * .34,
+          altura * .62,
+        ),
+        Radius.circular(altura * .06),
+      ),
+      Paint()..color = const Color(0xFFF6E7C8),
+    );
+    final chama = Path()
+      ..moveTo(base.dx, base.dy - altura)
+      ..quadraticBezierTo(
+        base.dx + altura * .13,
+        base.dy - altura * .8,
+        base.dx,
+        base.dy - altura * .66,
+      )
+      ..quadraticBezierTo(
+        base.dx - altura * .13,
+        base.dy - altura * .8,
+        base.dx,
+        base.dy - altura,
+      )
+      ..close();
+    c.drawPath(chama, Paint()..color = const Color(0xFFFFB81F));
+    // Raminhos na base.
+    final folha = Paint()..color = const Color(0xFF2E7D4F);
+    for (final lado in [-1, 1]) {
+      c.save();
+      c.translate(base.dx + lado * altura * .3, base.dy - altura * .04);
+      c.rotate(lado * .6);
+      c.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: altura * .5,
+          height: altura * .16,
+        ),
+        folha,
+      );
+      c.restore();
+    }
+  }
+
+  void _azevinho(Canvas c, Offset centro, double largura) {
+    final folha = Paint()..color = const Color(0xFF2E5E3A);
+    for (var i = 0; i < 4; i++) {
+      final ang = i * math.pi / 2 + .4;
+      c.save();
+      c.translate(
+        centro.dx + math.cos(ang) * largura * .035,
+        centro.dy + math.sin(ang) * largura * .035,
+      );
+      c.rotate(ang);
+      c.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: largura * .11,
+          height: largura * .04,
+        ),
+        folha,
+      );
+      c.restore();
+    }
+    for (final d in const [
+      Offset(0, 0),
+      Offset(.022, .018),
+      Offset(-.02, .02),
+    ]) {
+      c.drawCircle(
+        Offset(centro.dx + d.dx * largura, centro.dy + d.dy * largura),
+        largura * .017,
+        Paint()..color = const Color(0xFFC1272D),
+      );
+    }
+  }
+
+  void _anjo(Canvas c, Offset centro, double r) {
+    final branco = Paint()..color = const Color(0xFFFFF6E0);
+    // Asas.
+    for (final lado in [-1, 1]) {
+      final asa = Path()
+        ..moveTo(centro.dx, centro.dy)
+        ..quadraticBezierTo(
+          centro.dx + lado * r * 1.25,
+          centro.dy - r * .95,
+          centro.dx + lado * r * 1.35,
+          centro.dy - r * .15,
+        )
+        ..quadraticBezierTo(
+          centro.dx + lado * r * .75,
+          centro.dy + r * .1,
+          centro.dx,
+          centro.dy + r * .25,
+        )
+        ..close();
+      c.drawPath(
+        asa,
+        Paint()..color = const Color(0xFFFFF6E0).withValues(alpha: .92),
+      );
+    }
+    // Túnica.
+    final tunica = Path()
+      ..moveTo(centro.dx, centro.dy - r * .25)
+      ..quadraticBezierTo(
+        centro.dx + r * .55,
+        centro.dy + r * .55,
+        centro.dx + r * .62,
+        centro.dy + r * 1.05,
+      )
+      ..lineTo(centro.dx - r * .62, centro.dy + r * 1.05)
+      ..quadraticBezierTo(
+        centro.dx - r * .55,
+        centro.dy + r * .55,
+        centro.dx,
+        centro.dy - r * .25,
+      )
+      ..close();
+    c.drawPath(tunica, branco);
+    // Cabeça e auréola.
+    c.drawCircle(
+      Offset(centro.dx, centro.dy - r * .55),
+      r * .34,
+      Paint()..color = const Color(0xFFFFE3C2),
+    );
+    c.drawOval(
+      Rect.fromCenter(
+        center: Offset(centro.dx, centro.dy - r * 1.02),
+        width: r * .85,
+        height: r * .3,
+      ),
+      Paint()
+        ..color = const Color(0xFFF2C96B)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * .09,
+    );
+  }
+}
+
+/// Molduras sobre a arte.
+class _PintorMoldura extends CustomPainter {
+  const _PintorMoldura(this.moldura);
+  final MolduraCartao moldura;
+
+  @override
+  void paint(Canvas c, Size s) {
+    switch (moldura) {
+      case MolduraCartao.nenhuma:
+        break;
+      case MolduraCartao.dourada:
+        final ouro = Paint()
+          ..color = const Color(0xFFF2C96B)
+          ..style = PaintingStyle.stroke;
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .035,
+            s.height * .028,
+            s.width * .93,
+            s.height * .944,
+          ),
+          ouro..strokeWidth = s.width * .007,
+        );
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .058,
+            s.height * .046,
+            s.width * .884,
+            s.height * .908,
+          ),
+          ouro..strokeWidth = s.width * .003,
+        );
+        for (final (x, y) in const [
+          (.035, .028),
+          (.965, .028),
+          (.035, .972),
+          (.965, .972),
+        ]) {
+          c.drawCircle(
+            Offset(s.width * x, s.height * y),
+            s.width * .013,
+            Paint()..color = const Color(0xFFF2C96B),
+          );
+        }
+      case MolduraCartao.ornamentada:
+        final ouro = Paint()
+          ..color = const Color(0xFFF2C96B)
+          ..style = PaintingStyle.stroke;
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .03,
+            s.height * .024,
+            s.width * .94,
+            s.height * .952,
+          ),
+          ouro..strokeWidth = s.width * .009,
+        );
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .052,
+            s.height * .042,
+            s.width * .896,
+            s.height * .916,
+          ),
+          ouro..strokeWidth = s.width * .003,
+        );
+        // Losangos e pontos ao longo da moldura.
+        void losango(Offset centro, double r) {
+          c.drawPath(
+            Path()
+              ..moveTo(centro.dx, centro.dy - r)
+              ..lineTo(centro.dx + r * .7, centro.dy)
+              ..lineTo(centro.dx, centro.dy + r)
+              ..lineTo(centro.dx - r * .7, centro.dy)
+              ..close(),
+            Paint()..color = const Color(0xFFF2C96B),
+          );
+        }
+        for (var i = 0; i <= 8; i++) {
+          final x = s.width * (.03 + i * .1175);
+          losango(Offset(x, s.height * .024), s.width * .016);
+          losango(Offset(x, s.height * .976), s.width * .016);
+        }
+        for (var i = 1; i < 10; i++) {
+          final y = s.height * (.024 + i * .0952);
+          losango(Offset(s.width * .03, y), s.width * .016);
+          losango(Offset(s.width * .97, y), s.width * .016);
+        }
+        for (final (x, y) in const [
+          (.03, .024),
+          (.97, .024),
+          (.03, .976),
+          (.97, .976),
+        ]) {
+          c.drawCircle(
+            Offset(s.width * x, s.height * y),
+            s.width * .026,
+            Paint()..color = const Color(0xFFB8862B),
+          );
+          c.drawCircle(
+            Offset(s.width * x, s.height * y),
+            s.width * .013,
+            Paint()..color = const Color(0xFFFFE9A8),
+          );
+        }
+      case MolduraCartao.azevinho:
+        final linha = Paint()
+          ..color = const Color(0xFFF2C96B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s.width * .005;
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .035,
+            s.height * .028,
+            s.width * .93,
+            s.height * .944,
+          ),
+          linha,
+        );
+        void ramo(Offset centro, double anguloBase) {
+          for (var i = 0; i < 5; i++) {
+            final ang = anguloBase + (i - 2) * .42;
+            final ponto = Offset(
+              centro.dx + math.cos(ang) * s.width * .045,
+              centro.dy + math.sin(ang) * s.width * .045,
+            );
+            c.save();
+            c.translate(ponto.dx, ponto.dy);
+            c.rotate(ang);
+            c.drawOval(
+              Rect.fromCenter(
+                center: Offset.zero,
+                width: s.width * .085,
+                height: s.width * .03,
+              ),
+              Paint()
+                ..color = i.isEven
+                    ? const Color(0xFF2E7D4F)
+                    : const Color(0xFF1E5C3C),
+            );
+            c.restore();
+          }
+          for (final d in const [
+            Offset(0, 0),
+            Offset(.02, .016),
+            Offset(-.018, .018),
+          ]) {
+            c.drawCircle(
+              Offset(centro.dx + d.dx * s.width, centro.dy + d.dy * s.width),
+              s.width * .015,
+              Paint()..color = const Color(0xFFC1272D),
+            );
+          }
+        }
+        ramo(Offset(s.width * .07, s.height * .055), .8);
+        ramo(Offset(s.width * .93, s.height * .055), math.pi - .8);
+        ramo(Offset(s.width * .07, s.height * .945), -.8);
+        ramo(Offset(s.width * .93, s.height * .945), math.pi + .8);
+      case MolduraCartao.arco:
+        final ouro = Paint()
+          ..color = const Color(0xFFF2C96B)
+          ..style = PaintingStyle.stroke;
+        final arco = Path()
+          ..moveTo(s.width * .05, s.height * .97)
+          ..lineTo(s.width * .05, s.height * .30)
+          ..quadraticBezierTo(
+            s.width * .07,
+            s.height * .05,
+            s.width * .5,
+            s.height * .035,
+          )
+          ..quadraticBezierTo(
+            s.width * .93,
+            s.height * .05,
+            s.width * .95,
+            s.height * .30,
+          )
+          ..lineTo(s.width * .95, s.height * .97)
+          ..close();
+        c.drawPath(arco, ouro..strokeWidth = s.width * .008);
+        final arco2 = Path()
+          ..moveTo(s.width * .075, s.height * .95)
+          ..lineTo(s.width * .075, s.height * .31)
+          ..quadraticBezierTo(
+            s.width * .095,
+            s.height * .075,
+            s.width * .5,
+            s.height * .06,
+          )
+          ..quadraticBezierTo(
+            s.width * .905,
+            s.height * .075,
+            s.width * .925,
+            s.height * .31,
+          )
+          ..lineTo(s.width * .925, s.height * .95)
+          ..close();
+        c.drawPath(arco2, ouro..strokeWidth = s.width * .003);
+        c.drawCircle(
+          Offset(s.width * .5, s.height * .035),
+          s.width * .02,
+          Paint()..color = const Color(0xFFF2C96B),
+        );
+      case MolduraCartao.festiva:
+        const cores = [
+          Color(0xFFFFC95E),
+          Color(0xFF57D977),
+          Color(0xFFFF5A36),
+          Color(0xFF38B6FF),
+          Color(0xFFFF4D7E),
+        ];
+        final fio = Paint()
+          ..color = Colors.black.withValues(alpha: .45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s.width * .004;
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .04,
+            s.height * .032,
+            s.width * .92,
+            s.height * .936,
+          ),
+          fio,
+        );
+        var indice = 0;
+        void luzinha(Offset ponto) {
+          final cor = cores[indice++ % cores.length];
+          c.drawCircle(
+            ponto,
+            s.width * .022,
+            Paint()
+              ..shader =
+                  RadialGradient(
+                    colors: [
+                      cor.withValues(alpha: .65),
+                      cor.withValues(alpha: 0),
+                    ],
+                  ).createShader(
+                    Rect.fromCircle(center: ponto, radius: s.width * .022),
+                  ),
+          );
+          c.drawCircle(ponto, s.width * .009, Paint()..color = cor);
+        }
+        for (var i = 0; i <= 12; i++) {
+          luzinha(Offset(s.width * (.04 + i * .0767), s.height * .032));
+          luzinha(Offset(s.width * (.04 + i * .0767), s.height * .968));
+        }
+        for (var i = 1; i < 15; i++) {
+          luzinha(Offset(s.width * .04, s.height * (.032 + i * .0624)));
+          luzinha(Offset(s.width * .96, s.height * (.032 + i * .0624)));
+        }
+      case MolduraCartao.simples:
+        c.drawRect(
+          Rect.fromLTWH(
+            s.width * .04,
+            s.height * .032,
+            s.width * .92,
+            s.height * .936,
+          ),
+          Paint()
+            ..color = Colors.white.withValues(alpha: .85)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = s.width * .005,
+        );
+      case MolduraCartao.neve:
+        final rnd = math.Random(31);
+        final p = Paint()..color = Colors.white.withValues(alpha: .9);
+        for (var i = 0; i < 130; i++) {
+          // Flocos concentrados nas bordas.
+          final lado = rnd.nextInt(4);
+          final t = rnd.nextDouble();
+          final d = rnd.nextDouble() * rnd.nextDouble() * .09;
+          final ponto = switch (lado) {
+            0 => Offset(s.width * t, s.height * d),
+            1 => Offset(s.width * t, s.height * (1 - d)),
+            2 => Offset(s.width * d, s.height * t),
+            _ => Offset(s.width * (1 - d), s.height * t),
+          };
+          c.drawCircle(ponto, s.width * (.004 + rnd.nextDouble() * .009), p);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorMoldura old) => old.moldura != moldura;
+}

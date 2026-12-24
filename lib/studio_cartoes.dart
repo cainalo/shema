@@ -207,24 +207,23 @@ Future<void>? _fontesStudioCarregando;
 
 /// Carrega as fontes do Studio uma única vez. Chamado ao abrir a
 /// página do Studio e o editor; quem chama redesenha ao terminar.
-Future<void> carregarFontesStudio() =>
-    _fontesStudioCarregando ??= () async {
-      for (final familia in _arquivosFontesStudio.entries) {
-        try {
-          final loader = FontLoader(familia.key);
-          for (final arquivo in familia.value) {
-            final b64 = await rootBundle.loadString(
-              'assets/fontes_b64/$arquivo.b64',
-            );
-            final bytes = base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
-            loader.addFont(Future.value(ByteData.sublistView(bytes)));
-          }
-          await loader.load();
-        } catch (_) {
-          // Sem a fonte, o cartão cai na fonte do sistema.
-        }
+Future<void> carregarFontesStudio() => _fontesStudioCarregando ??= () async {
+  for (final familia in _arquivosFontesStudio.entries) {
+    try {
+      final loader = FontLoader(familia.key);
+      for (final arquivo in familia.value) {
+        final b64 = await rootBundle.loadString(
+          'assets/fontes_b64/$arquivo.b64',
+        );
+        final bytes = base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
+        loader.addFont(Future.value(ByteData.sublistView(bytes)));
       }
-    }();
+      await loader.load();
+    } catch (_) {
+      // Sem a fonte, o cartão cai na fonte do sistema.
+    }
+  }
+}();
 
 FonteCartao fonteCartaoPorNome(String nome) => fontesCartao.firstWhere(
   (f) => f.nome == nome,
@@ -458,7 +457,7 @@ class _CardTema extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
-            color: ShemaColors.dourado.withValues(alpha: .55),
+            color: ShemaColors.dourado.withValues(alpha: .4),
             width: 1.4,
           ),
           boxShadow: [
@@ -580,11 +579,32 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   TextAlign _alinhamento = TextAlign.center;
   double _escalaTexto = 1;
   bool _ocupado = false;
+  int _ferramenta = 0;
+  final _paginasFerramentas = PageController();
+  Offset _deslocamentoTexto = Offset.zero;
+  double _alturaTexto = .36;
+  final _chaveBlocoTexto = GlobalKey();
+
+  void _medirTexto() {
+    final bloco =
+        _chaveBlocoTexto.currentContext?.findRenderObject() as RenderBox?;
+    final cartao =
+        _chaveCartao.currentContext?.findRenderObject() as RenderBox?;
+    if (bloco == null || cartao == null || !bloco.hasSize || !cartao.hasSize) {
+      return;
+    }
+    if (cartao.size.height <= 0) return;
+    final fracao = (bloco.size.height / cartao.size.height).clamp(.08, .9);
+    if ((fracao - _alturaTexto).abs() > .012 && mounted) {
+      setState(() => _alturaTexto = fracao);
+    }
+  }
 
   Color get _cor => _corTexto ?? _fundo.corTextoPadrao;
 
   @override
   void dispose() {
+    _paginasFerramentas.dispose();
     _titulo.dispose();
     _mensagem.dispose();
     _assinatura.dispose();
@@ -603,6 +623,7 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
       _fonteTitulo = fonteCartaoPorNome(e.fonteTitulo);
       _fonteMensagem = fonteCartaoPorNome(e.fonteMensagem);
       _faixaTexto = e.faixa;
+      _deslocamentoTexto = Offset.zero;
     });
   }
 
@@ -647,497 +668,761 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     _aviso(ok ? 'Cartão salvo na galeria.' : 'Não consegui salvar o cartão.');
   }
 
+  static const _ferramentas = <(String, IconData)>[
+    ('Estilos', Icons.auto_awesome_rounded),
+    ('Fundo', Icons.image_rounded),
+    ('Textura', Icons.grain_rounded),
+    ('Moldura', Icons.crop_square_rounded),
+    ('Elementos', Icons.star_rounded),
+    ('Texto', Icons.text_fields_rounded),
+    ('Fontes', Icons.font_download_rounded),
+  ];
+
+  void _irParaFerramenta(int i) {
+    setState(() => _ferramenta = i);
+    _paginasFerramentas.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Arrastar o bloco de texto direto no cartão. O deslocamento é
+  /// fração do cartão; a arte limita dentro da área segura da
+  /// moldura, então o texto nunca sai nem fica cortado.
+  void _arrastarTexto(DragUpdateDetails d, Size tamanhoCartao) {
+    if (tamanhoCartao.width <= 0 || tamanhoCartao.height <= 0) return;
+    setState(() {
+      _deslocamentoTexto = Offset(
+        (_deslocamentoTexto.dx + d.delta.dx / tamanhoCartao.width).clamp(
+          -.25,
+          .25,
+        ),
+        (_deslocamentoTexto.dy + d.delta.dy / tamanhoCartao.height).clamp(
+          -.6,
+          .6,
+        ),
+      );
+    });
+  }
+
+  Widget _cartaoFixo() {
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final largura = math.min(limites.maxWidth, limites.maxHeight * 4 / 5);
+        final tamanho = Size(largura, largura * 5 / 4);
+        return Center(
+          child: SizedBox(
+            width: tamanho.width,
+            height: tamanho.height,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    key: _chaveCartao,
+                    child: CartaoNatalArte(
+                      modelo: _fundo.modelo ?? ModeloCartao.presepio,
+                      fundo: _fundo,
+                      textura: _textura,
+                      intensidadeTextura: _intensidadeTextura,
+                      posicaoElemento: _posicaoElemento,
+                      escalaElemento: _escalaElemento,
+                      faixaTexto: _faixaTexto,
+                      titulo: _titulo.text,
+                      mensagem: _mensagem.text,
+                      assinatura: _assinatura.text,
+                      fonteTitulo: _fonteTitulo,
+                      fonteMensagem: _fonteMensagem,
+                      corTexto: _cor,
+                      ornamento: _ornamento,
+                      moldura: _moldura,
+                      alinhamento: _alinhamento,
+                      escalaTexto: _escalaTexto,
+                      deslocamentoTexto: _deslocamentoTexto,
+                      alturaTexto: _alturaTexto,
+                      chaveBlocoTexto: _chaveBlocoTexto,
+                    ),
+                  ),
+                ),
+                // Camada de arrastar por cima, fora da imagem final:
+                // pega o gesto e mostra a alça do bloco de texto.
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanUpdate: (d) => _arrastarTexto(d, tamanho),
+                    child: _AlcaTexto(
+                      topoFrac: topoTextoSeguroCartao(
+                        _fundo.topoTexto,
+                        _deslocamentoTexto.dy,
+                        _moldura,
+                        _alturaTexto,
+                      ),
+                      alturaFrac: _alturaTexto,
+                      deslocamentoX: _deslocamentoTexto.dx,
+                      margemFrac: margemSeguraCartao(_moldura),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _barraFerramentas() {
+    return SizedBox(
+      height: 62,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: _ferramentas.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (context, i) {
+          final (nome, icone) = _ferramentas[i];
+          final ativa = i == _ferramenta;
+          return GestureDetector(
+            onTap: () => _irParaFerramenta(i),
+            child: Container(
+              width: 50,
+              decoration: BoxDecoration(
+                color: ativa
+                    ? ShemaColors.dourado.withValues(alpha: .18)
+                    : Colors.white.withValues(alpha: .05),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: ativa
+                      ? ShemaColors.dourado
+                      : Colors.white.withValues(alpha: .16),
+                  width: ativa ? 2 : 1,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icone,
+                    size: 20,
+                    color: ativa ? ShemaColors.douradoClaro : ShemaColors.areia,
+                  ),
+                  const SizedBox(height: 3),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      nome,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: ativa ? FontWeight.w800 : FontWeight.w500,
+                        color: ativa
+                            ? ShemaColors.douradoClaro
+                            : ShemaColors.areia,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _paginaFerramenta(Widget conteudo) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      child: conteudo,
+    );
+  }
+
+  Widget _miniaturaCartao({
+    required bool escolhido,
+    required String nome,
+    required Widget arte,
+    required VoidCallback aoTocar,
+  }) {
+    return GestureDetector(
+      onTap: aoTocar,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 62,
+            height: 78,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: escolhido
+                    ? ShemaColors.dourado
+                    : Colors.white.withValues(alpha: .18),
+                width: escolhido ? 2.4 : 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: arte,
+          ),
+          const SizedBox(height: 4),
+          SizedBox(
+            width: 84,
+            child: Text(
+              nome,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: escolhido ? FontWeight.w800 : FontWeight.w500,
+                color: escolhido ? ShemaColors.douradoClaro : ShemaColors.areia,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paginaEstilos() {
+    return _paginaFerramenta(
+      Wrap(
+        spacing: 8,
+        runSpacing: 10,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final estilo in estilosProntosNatal)
+            _miniaturaCartao(
+              escolhido: estilo.nome == _estiloNome,
+              nome: estilo.nome,
+              aoTocar: () => _aplicarEstilo(estilo),
+              arte: CartaoNatalArte(
+                modelo: estilo.fundo.modelo ?? ModeloCartao.presepio,
+                fundo: estilo.fundo,
+                textura: estilo.textura,
+                titulo: 'Feliz Natal!',
+                mensagem: '',
+                assinatura: '',
+                fonteTitulo: fonteCartaoPorNome(estilo.fonteTitulo),
+                fonteMensagem: fonteCartaoPorNome(estilo.fonteMensagem),
+                corTexto: estilo.corTexto,
+                ornamento: estilo.ornamento,
+                moldura: estilo.moldura,
+                posicaoElemento: estilo.posicao,
+                faixaTexto: estilo.faixa,
+                compacto: true,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paginaFundo() {
+    return _paginaFerramenta(
+      Wrap(
+        spacing: 8,
+        runSpacing: 10,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final fundo in FundoCartao.values)
+            _miniaturaCartao(
+              escolhido: fundo == _fundo,
+              nome: fundo.nome,
+              aoTocar: () => setState(() {
+                _fundo = fundo;
+                _estiloNome = null;
+                _deslocamentoTexto = Offset.zero;
+              }),
+              arte: CartaoNatalArte(
+                modelo: fundo.modelo ?? ModeloCartao.presepio,
+                fundo: fundo,
+                titulo: '',
+                mensagem: '',
+                assinatura: '',
+                fonteTitulo: _fonteTitulo,
+                fonteMensagem: _fonteMensagem,
+                corTexto: fundo.corTextoPadrao,
+                compacto: true,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paginaTextura() {
+    return _paginaFerramenta(
+      Column(
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final t in TexturaCartao.values)
+                ChoiceChip(
+                  label: Text(t.nome),
+                  selected: _textura == t,
+                  onSelected: (_) => setState(() {
+                    _textura = t;
+                    _estiloNome = null;
+                  }),
+                ),
+            ],
+          ),
+          Row(
+            children: [
+              const Icon(
+                Icons.opacity_rounded,
+                size: 18,
+                color: ShemaColors.areia,
+              ),
+              Expanded(
+                child: Slider(
+                  value: _intensidadeTextura,
+                  min: .15,
+                  max: 1,
+                  divisions: 17,
+                  activeColor: ShemaColors.dourado,
+                  onChanged: (v) => setState(() => _intensidadeTextura = v),
+                ),
+              ),
+              const Icon(
+                Icons.opacity_rounded,
+                size: 28,
+                color: ShemaColors.areia,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paginaMoldura() {
+    return _paginaFerramenta(
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final m in MolduraCartao.values)
+            ChoiceChip(
+              label: Text(m.nome),
+              selected: _moldura == m,
+              onSelected: (_) => setState(() {
+                _moldura = m;
+                _estiloNome = null;
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paginaElementos() {
+    return _paginaFerramenta(
+      Column(
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final o in OrnamentoCartao.values)
+                ChoiceChip(
+                  label: Text(o.nome),
+                  selected: _ornamento == o,
+                  onSelected: (_) => setState(() {
+                    _ornamento = o;
+                    _estiloNome = null;
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final pos in PosicaoElemento.values)
+                ChoiceChip(
+                  label: Text(pos.nome),
+                  selected: _posicaoElemento == pos,
+                  onSelected: (_) => setState(() => _posicaoElemento = pos),
+                ),
+            ],
+          ),
+          Row(
+            children: [
+              const Icon(
+                Icons.star_rounded,
+                size: 18,
+                color: ShemaColors.areia,
+              ),
+              Expanded(
+                child: Slider(
+                  value: _escalaElemento,
+                  min: .6,
+                  max: 1.6,
+                  divisions: 20,
+                  activeColor: ShemaColors.dourado,
+                  onChanged: (v) => setState(() => _escalaElemento = v),
+                ),
+              ),
+              const Icon(
+                Icons.star_rounded,
+                size: 30,
+                color: ShemaColors.areia,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _controlesTexto() {
+    return Column(
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            ChoiceChip(
+              label: const Text('Faixa de leitura'),
+              selected: _faixaTexto,
+              onSelected: (v) => setState(() => _faixaTexto = v),
+            ),
+            ChoiceChip(
+              label: const Text('Centralizado'),
+              selected: _alinhamento == TextAlign.center,
+              onSelected: (_) =>
+                  setState(() => _alinhamento = TextAlign.center),
+            ),
+            ChoiceChip(
+              label: const Text('À esquerda'),
+              selected: _alinhamento == TextAlign.left,
+              onSelected: (_) => setState(() => _alinhamento = TextAlign.left),
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.restart_alt_rounded, size: 18),
+              label: const Text('Voltar texto ao lugar'),
+              onPressed: () => setState(() => _deslocamentoTexto = Offset.zero),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            const Icon(
+              Icons.text_fields_rounded,
+              size: 18,
+              color: ShemaColors.areia,
+            ),
+            Expanded(
+              child: Slider(
+                value: _escalaTexto,
+                min: .7,
+                max: 1.35,
+                divisions: 13,
+                activeColor: ShemaColors.dourado,
+                onChanged: (v) => setState(() => _escalaTexto = v),
+              ),
+            ),
+            const Icon(
+              Icons.text_fields_rounded,
+              size: 28,
+              color: ShemaColors.areia,
+            ),
+          ],
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final cor in _coresTexto)
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: GestureDetector(
+                  onTap: () => setState(() => _corTexto = cor),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: cor,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _cor == cor
+                            ? ShemaColors.dourado
+                            : Colors.white.withValues(alpha: .25),
+                        width: _cor == cor ? 2.6 : 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _paginaTexto() {
+    return _paginaFerramenta(
+      Column(
+        children: [
+          _CampoCartao(
+            controlador: _titulo,
+            rotulo: 'Título',
+            aoMudar: () => setState(() {}),
+          ),
+          const SizedBox(height: 10),
+          _CampoCartao(
+            controlador: _mensagem,
+            rotulo: 'Mensagem',
+            linhas: 3,
+            aoMudar: () => setState(() {}),
+          ),
+          const SizedBox(height: 10),
+          _CampoCartao(
+            controlador: _assinatura,
+            rotulo: 'Assinatura',
+            aoMudar: () => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (var i = 0; i < mensagensNatal.length; i++)
+                ChoiceChip(
+                  label: Text('Mensagem ${i + 1}'),
+                  selected: _mensagem.text == mensagensNatal[i],
+                  onSelected: (_) =>
+                      setState(() => _mensagem.text = mensagensNatal[i]),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _controlesTexto(),
+        ],
+      ),
+    );
+  }
+
+  Widget _paginaFontes() {
+    return _paginaFerramenta(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _RotuloStudio('Fonte do título'),
+          _SeletorFontes(
+            escolhida: _fonteTitulo,
+            aoEscolher: (f) => setState(() => _fonteTitulo = f),
+          ),
+          const SizedBox(height: 14),
+          _RotuloStudio('Fonte da mensagem'),
+          _SeletorFontes(
+            escolhida: _fonteMensagem,
+            aoEscolher: (f) => setState(() => _fonteMensagem = f),
+          ),
+          const SizedBox(height: 14),
+          _controlesTexto(),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Mede o bloco de texto depois de desenhar, para limitar o
+    // arrasto e a alça à área segura sem cortar nada.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _medirTexto());
+    final alturaTeclado = MediaQuery.viewInsetsOf(context).bottom;
     return Scaffold(
       body: FundoShema(
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
+          child: Column(
             children: [
-              Row(
-                children: [
-                  _BotaoVidro(
-                    icone: Icons.arrow_back_rounded,
-                    rotulo: 'Voltar',
-                    aoTocar: () => Navigator.of(context).pop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Cartão de ${widget.tema.nome}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'ShemaSerif',
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        color: ShemaColors.marfim,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                child: Row(
+                  children: [
+                    _BotaoVidro(
+                      icone: Icons.arrow_back_rounded,
+                      rotulo: 'Voltar',
+                      aoTocar: () => Navigator.of(context).pop(),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Cartão de ${widget.tema.nome}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'ShemaSerif',
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: ShemaColors.marfim,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: RepaintBoundary(
-                    key: _chaveCartao,
-                    child: AspectRatio(
-                      aspectRatio: 4 / 5,
-                      child: CartaoNatalArte(
-                        modelo: _fundo.modelo ?? ModeloCartao.presepio,
-                        fundo: _fundo,
-                        textura: _textura,
-                        intensidadeTextura: _intensidadeTextura,
-                        posicaoElemento: _posicaoElemento,
-                        escalaElemento: _escalaElemento,
-                        faixaTexto: _faixaTexto,
-                        titulo: _titulo.text,
-                        mensagem: _mensagem.text,
-                        assinatura: _assinatura.text,
-                        fonteTitulo: _fonteTitulo,
-                        fonteMensagem: _fonteMensagem,
-                        corTexto: _cor,
-                        ornamento: _ornamento,
-                        moldura: _moldura,
-                        alinhamento: _alinhamento,
-                        escalaTexto: _escalaTexto,
-                      ),
-                    ),
-                  ),
+                    const SizedBox(width: 48),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
-              _RotuloStudio('Estilos prontos'),
+              // O cartão fica fixo e sempre visível enquanto edita.
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+                  child: _cartaoFixo(),
+                ),
+              ),
+              _barraFerramentas(),
               SizedBox(
-                height: 118,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  itemCount: estilosProntosNatal.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) {
-                    final estilo = estilosProntosNatal[i];
-                    final escolhido = estilo.nome == _estiloNome;
-                    return GestureDetector(
-                      onTap: () => _aplicarEstilo(estilo),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 72,
-                            height: 90,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: escolhido
-                                    ? ShemaColors.dourado
-                                    : Colors.white.withValues(alpha: .18),
-                                width: escolhido ? 2.4 : 1,
-                              ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: CartaoNatalArte(
-                              modelo:
-                                  estilo.fundo.modelo ?? ModeloCartao.presepio,
-                              fundo: estilo.fundo,
-                              textura: estilo.textura,
-                              titulo: 'Feliz Natal!',
-                              mensagem: '',
-                              assinatura: '',
-                              fonteTitulo: fonteCartaoPorNome(
-                                estilo.fonteTitulo,
-                              ),
-                              fonteMensagem: fonteCartaoPorNome(
-                                estilo.fonteMensagem,
-                              ),
-                              corTexto: estilo.corTexto,
-                              ornamento: estilo.ornamento,
-                              moldura: estilo.moldura,
-                              posicaoElemento: estilo.posicao,
-                              faixaTexto: estilo.faixa,
-                              compacto: true,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          SizedBox(
-                            width: 84,
-                            child: Text(
-                              estilo.nome,
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: escolhido
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: escolhido
-                                    ? ShemaColors.douradoClaro
-                                    : ShemaColors.areia,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                height: alturaTeclado > 0 ? 190 : 232,
+                child: PageView(
+                  controller: _paginasFerramentas,
+                  onPageChanged: (i) => setState(() => _ferramenta = i),
+                  children: [
+                    _paginaEstilos(),
+                    _paginaFundo(),
+                    _paginaTextura(),
+                    _paginaMoldura(),
+                    _paginaElementos(),
+                    _paginaTexto(),
+                    _paginaFontes(),
+                  ],
                 ),
               ),
-              const SizedBox(height: 18),
-              _RotuloStudio('Fundo'),
-              SizedBox(
-                height: 104,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  itemCount: FundoCartao.values.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) {
-                    final fundo = FundoCartao.values[i];
-                    final escolhido = fundo == _fundo;
-                    return GestureDetector(
-                      onTap: () => setState(() {
-                        _fundo = fundo;
-                        _estiloNome = null;
-                      }),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 66,
-                            height: 82,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: escolhido
-                                    ? ShemaColors.dourado
-                                    : Colors.white.withValues(alpha: .18),
-                                width: escolhido ? 2.4 : 1,
-                              ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: CartaoNatalArte(
-                              modelo: fundo.modelo ?? ModeloCartao.presepio,
-                              fundo: fundo,
-                              titulo: '',
-                              mensagem: '',
-                              assinatura: '',
-                              fonteTitulo: _fonteTitulo,
-                              fonteMensagem: _fonteMensagem,
-                              corTexto: fundo.corTextoPadrao,
-                              compacto: true,
-                            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _ocupado ? null : _compartilhar,
+                        icon: const Icon(Icons.share_rounded),
+                        label: const Text('Compartilhar'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          textStyle: const TextStyle(
+                            fontFamily: 'Roboto',
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(height: 4),
-                          SizedBox(
-                            width: 78,
-                            child: Text(
-                              fundo.nome,
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: escolhido
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: escolhido
-                                    ? ShemaColors.douradoClaro
-                                    : ShemaColors.areia,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _ocupado ? null : _salvar,
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text('Salvar'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          foregroundColor: ShemaColors.douradoClaro,
+                          side: BorderSide(
+                            color: ShemaColors.dourado.withValues(alpha: .6),
+                          ),
+                          textStyle: const TextStyle(
+                            fontFamily: 'Roboto',
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 18),
-              _CampoCartao(
-                controlador: _titulo,
-                rotulo: 'Título',
-                aoMudar: () => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              _CampoCartao(
-                controlador: _mensagem,
-                rotulo: 'Mensagem',
-                linhas: 4,
-                aoMudar: () => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              _CampoCartao(
-                controlador: _assinatura,
-                rotulo: 'Assinatura',
-                aoMudar: () => setState(() {}),
-              ),
-              const SizedBox(height: 18),
-              _RotuloStudio('Fonte do título'),
-              _SeletorFontes(
-                escolhida: _fonteTitulo,
-                aoEscolher: (f) => setState(() => _fonteTitulo = f),
-              ),
-              const SizedBox(height: 14),
-              _RotuloStudio('Fonte da mensagem'),
-              _SeletorFontes(
-                escolhida: _fonteMensagem,
-                aoEscolher: (f) => setState(() => _fonteMensagem = f),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final cor in _coresTexto)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _corTexto = cor),
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: cor,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: _cor == cor
-                                  ? ShemaColors.dourado
-                                  : Colors.white.withValues(alpha: .25),
-                              width: _cor == cor ? 2.6 : 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              _RotuloStudio('Textura por cima'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final t in TexturaCartao.values)
-                    ChoiceChip(
-                      label: Text(t.nome),
-                      selected: _textura == t,
-                      onSelected: (_) => setState(() {
-                        _textura = t;
-                        _estiloNome = null;
-                      }),
-                    ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.opacity_rounded,
-                    size: 18,
-                    color: ShemaColors.areia,
-                  ),
-                  Expanded(
-                    child: Slider(
-                      value: _intensidadeTextura,
-                      min: .15,
-                      max: 1,
-                      divisions: 17,
-                      activeColor: ShemaColors.dourado,
-                      onChanged: (v) => setState(() => _intensidadeTextura = v),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.opacity_rounded,
-                    size: 28,
-                    color: ShemaColors.areia,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _RotuloStudio('Mensagem pronta'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (var i = 0; i < mensagensNatal.length; i++)
-                    ChoiceChip(
-                      label: Text('Mensagem ${i + 1}'),
-                      selected: _mensagem.text == mensagensNatal[i],
-                      onSelected: (_) =>
-                          setState(() => _mensagem.text = mensagensNatal[i]),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _RotuloStudio('Elementos por cima'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final o in OrnamentoCartao.values)
-                    ChoiceChip(
-                      label: Text(o.nome),
-                      selected: _ornamento == o,
-                      onSelected: (_) => setState(() {
-                        _ornamento = o;
-                        _estiloNome = null;
-                      }),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final pos in PosicaoElemento.values)
-                    ChoiceChip(
-                      label: Text(pos.nome),
-                      selected: _posicaoElemento == pos,
-                      onSelected: (_) => setState(() => _posicaoElemento = pos),
-                    ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: ShemaColors.areia,
-                  ),
-                  Expanded(
-                    child: Slider(
-                      value: _escalaElemento,
-                      min: .6,
-                      max: 1.6,
-                      divisions: 20,
-                      activeColor: ShemaColors.dourado,
-                      onChanged: (v) => setState(() => _escalaElemento = v),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.star_rounded,
-                    size: 30,
-                    color: ShemaColors.areia,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _RotuloStudio('Moldura'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final m in MolduraCartao.values)
-                    ChoiceChip(
-                      label: Text(m.nome),
-                      selected: _moldura == m,
-                      onSelected: (_) => setState(() {
-                        _moldura = m;
-                        _estiloNome = null;
-                      }),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _RotuloStudio('Texto'),
-              Center(
-                child: ChoiceChip(
-                  label: const Text('Faixa de leitura atrás do texto'),
-                  selected: _faixaTexto,
-                  onSelected: (v) => setState(() => _faixaTexto = v),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Centralizado'),
-                    selected: _alinhamento == TextAlign.center,
-                    onSelected: (_) =>
-                        setState(() => _alinhamento = TextAlign.center),
-                  ),
-                  const SizedBox(width: 10),
-                  ChoiceChip(
-                    label: const Text('À esquerda'),
-                    selected: _alinhamento == TextAlign.left,
-                    onSelected: (_) =>
-                        setState(() => _alinhamento = TextAlign.left),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.text_fields_rounded,
-                    size: 18,
-                    color: ShemaColors.areia,
-                  ),
-                  Expanded(
-                    child: Slider(
-                      value: _escalaTexto,
-                      min: .8,
-                      max: 1.25,
-                      divisions: 9,
-                      activeColor: ShemaColors.dourado,
-                      onChanged: (v) => setState(() => _escalaTexto = v),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.text_fields_rounded,
-                    size: 28,
-                    color: ShemaColors.areia,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _ocupado ? null : _compartilhar,
-                      icon: const Icon(Icons.share_rounded),
-                      label: const Text('Compartilhar'),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        textStyle: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _ocupado ? null : _salvar,
-                      icon: const Icon(Icons.download_rounded),
-                      label: const Text('Salvar'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        foregroundColor: ShemaColors.douradoClaro,
-                        side: BorderSide(
-                          color: ShemaColors.dourado.withValues(alpha: .6),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Margem segura do texto dentro do cartão, em fração da largura,
+/// conforme a moldura: o texto nunca fica sob a moldura.
+double margemSeguraCartao(MolduraCartao moldura) => switch (moldura) {
+  MolduraCartao.nenhuma => .06,
+  MolduraCartao.ornamentada || MolduraCartao.azevinho => .095,
+  MolduraCartao.arco => .10,
+  _ => .075,
+};
+
+/// Topo do bloco de texto já limitado à área segura: nem acima da
+/// moldura, nem com a base cortada embaixo.
+double topoTextoSeguroCartao(
+  double topoPadrao,
+  double deslocamentoY,
+  MolduraCartao moldura,
+  double alturaTexto,
+) {
+  final margem = margemSeguraCartao(moldura) * .8;
+  final maximo = math.max(margem, 1 - margem - alturaTexto);
+  return (topoPadrao + deslocamentoY).clamp(margem, maximo);
+}
+
+/// Alça do bloco de texto sobre o cartão (só no editor, fora da
+/// imagem final): mostra onde o texto está e que dá para arrastar.
+class _AlcaTexto extends StatelessWidget {
+  const _AlcaTexto({
+    required this.topoFrac,
+    required this.alturaFrac,
+    required this.deslocamentoX,
+    required this.margemFrac,
+  });
+  final double topoFrac;
+  final double alturaFrac;
+  final double deslocamentoX;
+  final double margemFrac;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final l = limites.maxWidth;
+        final a = limites.maxHeight;
+        final margem = math.max(34 * l / 400, margemFrac * l);
+        final esquerda = math.max(margem, margem + deslocamentoX * l);
+        final direita = math.max(margem, margem - deslocamentoX * l);
+        return Stack(
+          children: [
+            Positioned(
+              left: esquerda - 8,
+              right: direita - 8,
+              top: topoFrac * a - 8,
+              height: alturaFrac * a + 16,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: ShemaColors.dourado.withValues(alpha: .4),
+                    width: 1.4,
+                  ),
+                ),
+                alignment: Alignment.topRight,
+                child: Container(
+                  margin: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: .45),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.open_with_rounded,
+                    size: 15,
+                    color: ShemaColors.douradoClaro,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -1204,7 +1489,7 @@ class _SeletorFontes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 58,
+      height: 66,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -1216,7 +1501,7 @@ class _SeletorFontes extends StatelessWidget {
           return GestureDetector(
             onTap: () => aoEscolher(fonte),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
               decoration: BoxDecoration(
                 color: selecionada
                     ? ShemaColors.dourado.withValues(alpha: .16)
@@ -1298,6 +1583,9 @@ class CartaoNatalArte extends StatelessWidget {
     this.posicaoElemento = PosicaoElemento.cantos,
     this.escalaElemento = 1,
     this.faixaTexto = false,
+    this.deslocamentoTexto = Offset.zero,
+    this.alturaTexto = .36,
+    this.chaveBlocoTexto,
   });
 
   final ModeloCartao modelo;
@@ -1321,6 +1609,14 @@ class CartaoNatalArte extends StatelessWidget {
   final double escalaElemento;
   final bool faixaTexto;
 
+  /// Deslocamento do bloco de texto (fração do cartão), limitado
+  /// à área segura da moldura na hora de desenhar.
+  final Offset deslocamentoTexto;
+
+  /// Altura medida do bloco de texto (fração), para não cortar.
+  final double alturaTexto;
+  final GlobalKey? chaveBlocoTexto;
+
   double get topoTexto => fundo?.topoTexto ?? modelo.topoTexto;
 
   @override
@@ -1328,11 +1624,27 @@ class CartaoNatalArte extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, limites) {
         final l = limites.maxWidth;
+        final a = limites.maxHeight;
         final u = l / 400; // unidade: cartão pensado em 400 de largura
+        // Área segura do texto: dentro da moldura, sem corte.
+        final margem = math.max(34 * u, margemSeguraCartao(moldura) * l);
+        final esquerda = math.max(margem, margem + deslocamentoTexto.dx * l);
+        final direita = math.max(margem, margem - deslocamentoTexto.dx * l);
+        final topoBase = compacto && topoTexto > .42 ? .42 : topoTexto;
+        final topo = topoTextoSeguroCartao(
+          topoBase,
+          compacto ? 0 : deslocamentoTexto.dy,
+          moldura,
+          compacto ? .2 : alturaTexto,
+        );
+        final margemY = margemSeguraCartao(moldura) * .8 * a;
         return ClipRect(
           child: Stack(
             fit: StackFit.expand,
             children: [
+              // Ordem das camadas: fundo, textura, moldura,
+              // elementos, faixa de leitura e o TEXTO POR CIMA
+              // DE TUDO.
               if (fundo?.asset != null)
                 _ImagemFundoCartao(fundo!.asset!)
               else
@@ -1343,21 +1655,35 @@ class CartaoNatalArte extends StatelessWidget {
                     painter: _PintorTextura(textura, intensidadeTextura),
                   ),
                 ),
+              if (moldura != MolduraCartao.nenhuma)
+                Positioned.fill(
+                  child: CustomPaint(painter: _PintorMoldura(moldura)),
+                ),
+              if (ornamento != OrnamentoCartao.nenhum)
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _PintorOrnamento(
+                      ornamento,
+                      posicaoElemento,
+                      escalaElemento,
+                    ),
+                  ),
+                ),
               if (faixaTexto && titulo.trim().isNotEmpty)
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: topoTexto < .3
-                      ? 0
-                      : limites.maxHeight * (topoTexto - .045),
-                  bottom: topoTexto < .3 ? limites.maxHeight * .55 : 0,
+                  top: topo < .3 ? 0 : a * (topo - .05),
+                  bottom: topo < .3
+                      ? math.max(0, a * (1 - topo - alturaTexto - .06))
+                      : 0,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: topoTexto < .3
+                        begin: topo < .3
                             ? Alignment.bottomCenter
                             : Alignment.topCenter,
-                        end: topoTexto < .3
+                        end: topo < .3
                             ? Alignment.topCenter
                             : Alignment.bottomCenter,
                         colors: [
@@ -1372,101 +1698,107 @@ class CartaoNatalArte extends StatelessWidget {
                 ),
               if (titulo.trim().isNotEmpty)
                 Positioned(
-                  left: 34 * u,
-                  right: 34 * u,
-                  top:
-                      limites.maxHeight *
-                      (compacto && topoTexto > .42 ? .42 : topoTexto),
-                  child: Column(
-                    crossAxisAlignment: alinhamento == TextAlign.left
-                        ? CrossAxisAlignment.start
-                        : CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        titulo.trim(),
-                        textAlign: alinhamento,
-                        style: TextStyle(
-                          fontFamily: fonteTitulo.familia,
-                          fontSize:
-                              (compacto ? 44 : 43) *
-                              u *
-                              escalaTexto *
-                              fonteTitulo.escalaTitulo,
-                          letterSpacing: fonteTitulo.espacamentoTitulo * u,
-                          fontWeight: FontWeight.w700,
-                          height: 1.12,
-                          color: corTexto,
-                          shadows: modelo == ModeloCartao.dourado
-                              ? null
-                              : [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: .45),
-                                    blurRadius: 12 * u,
-                                    offset: Offset(0, 2 * u),
-                                  ),
-                                ],
+                  left: esquerda,
+                  right: direita,
+                  top: topo * a,
+                  bottom: margemY,
+                  child: Align(
+                    alignment: alinhamento == TextAlign.left
+                        ? Alignment.topLeft
+                        : Alignment.topCenter,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: alinhamento == TextAlign.left
+                          ? Alignment.topLeft
+                          : Alignment.topCenter,
+                      child: SizedBox(
+                        width: l - esquerda - direita,
+                        child: Column(
+                          key: chaveBlocoTexto,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: alinhamento == TextAlign.left
+                              ? CrossAxisAlignment.start
+                              : CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              titulo.trim(),
+                              textAlign: alinhamento,
+                              style: TextStyle(
+                                fontFamily: fonteTitulo.familia,
+                                fontSize:
+                                    (compacto ? 44 : 43) *
+                                    u *
+                                    escalaTexto *
+                                    fonteTitulo.escalaTitulo,
+                                letterSpacing:
+                                    fonteTitulo.espacamentoTitulo * u,
+                                fontWeight: FontWeight.w700,
+                                height: 1.12,
+                                color: corTexto,
+                                shadows: modelo == ModeloCartao.dourado
+                                    ? null
+                                    : [
+                                        Shadow(
+                                          color: Colors.black.withValues(
+                                            alpha: .45,
+                                          ),
+                                          blurRadius: 12 * u,
+                                          offset: Offset(0, 2 * u),
+                                        ),
+                                      ],
+                              ),
+                            ),
+                            if (!compacto && mensagem.trim().isNotEmpty) ...[
+                              SizedBox(height: 13 * u),
+                              Text(
+                                mensagem.trim(),
+                                textAlign: alinhamento,
+                                style: TextStyle(
+                                  fontFamily: fonteMensagem.familia,
+                                  fontSize:
+                                      17.5 *
+                                      u *
+                                      escalaTexto *
+                                      fonteMensagem.escalaMensagem,
+                                  height: 1.42,
+                                  color: corTexto.withValues(alpha: .94),
+                                  shadows: modelo == ModeloCartao.dourado
+                                      ? null
+                                      : [
+                                          Shadow(
+                                            color: Colors.black.withValues(
+                                              alpha: .5,
+                                            ),
+                                            blurRadius: 10 * u,
+                                            offset: Offset(0, 1.5 * u),
+                                          ),
+                                        ],
+                                ),
+                              ),
+                            ],
+                            if (!compacto && assinatura.trim().isNotEmpty) ...[
+                              SizedBox(height: 14 * u),
+                              Text(
+                                assinatura.trim(),
+                                textAlign: alinhamento,
+                                style: TextStyle(
+                                  fontFamily: fonteMensagem.familia,
+                                  fontSize:
+                                      18 *
+                                      u *
+                                      escalaTexto *
+                                      fonteMensagem.escalaMensagem,
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.w700,
+                                  color: corTexto,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      if (!compacto && mensagem.trim().isNotEmpty) ...[
-                        SizedBox(height: 13 * u),
-                        Text(
-                          mensagem.trim(),
-                          textAlign: alinhamento,
-                          style: TextStyle(
-                            fontFamily: fonteMensagem.familia,
-                            fontSize:
-                                17.5 *
-                                u *
-                                escalaTexto *
-                                fonteMensagem.escalaMensagem,
-                            height: 1.42,
-                            color: corTexto.withValues(alpha: .94),
-                            shadows: modelo == ModeloCartao.dourado
-                                ? null
-                                : [
-                                    Shadow(
-                                      color: Colors.black.withValues(alpha: .5),
-                                      blurRadius: 10 * u,
-                                      offset: Offset(0, 1.5 * u),
-                                    ),
-                                  ],
-                          ),
-                        ),
-                      ],
-                      if (!compacto && assinatura.trim().isNotEmpty) ...[
-                        SizedBox(height: 14 * u),
-                        Text(
-                          assinatura.trim(),
-                          textAlign: alinhamento,
-                          style: TextStyle(
-                            fontFamily: fonteMensagem.familia,
-                            fontSize:
-                                18 *
-                                u *
-                                escalaTexto *
-                                fonteMensagem.escalaMensagem,
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w700,
-                            color: corTexto,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              if (ornamento != OrnamentoCartao.nenhum)
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _PintorOrnamento(
-                      ornamento,
-                      posicaoElemento,
-                      escalaElemento,
                     ),
                   ),
-                ),
-              if (moldura != MolduraCartao.nenhuma)
-                Positioned.fill(
-                  child: CustomPaint(painter: _PintorMoldura(moldura)),
                 ),
             ],
           ),
@@ -1484,15 +1816,18 @@ class _ImagemFundoCartao extends StatelessWidget {
   static final _cache = <String, Future<Uint8List>>{};
   static Future<Uint8List> _bytes(String caminho) =>
       _cache.putIfAbsent(caminho, () async {
-        final b64 = await rootBundle.loadString(caminho);
-        return base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
+        try {
+          final b64 = await rootBundle.loadString(caminho);
+          return base64Decode(b64.replaceAll(RegExp(r'\s'), ''));
+        } catch (_) {
+          _cache.remove(caminho);
+          rethrow;
+        }
       });
 
   static Future<void> precarregar(BuildContext context, String caminho) async {
     try {
-      final bytes = await _bytes(caminho);
-      if (!context.mounted) return;
-      await precacheImage(MemoryImage(bytes), context);
+      await _bytes(caminho);
     } catch (_) {}
   }
 
@@ -1507,6 +1842,7 @@ class _ImagemFundoCartao extends StatelessWidget {
         return Image.memory(
           snapshot.data!,
           fit: BoxFit.cover,
+          cacheWidth: 900,
           gaplessPlayback: true,
           errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF101A3A)),
         );

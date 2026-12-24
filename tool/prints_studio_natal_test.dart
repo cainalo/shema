@@ -413,4 +413,96 @@ void main() {
       const Size(412, 1060),
     );
   });
+  testWidgets('prints editor ferramentas', (tester) async {
+    final dir = Directory(
+      '/home/hatch/workspace/shema-apk/prints-studio-natal',
+    );
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    // Aquece a decodificação do fundo do presépio.
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: CartaoNatalArte(
+          modelo: ModeloCartao.presepio,
+          fundo: FundoCartao.imgPresepio,
+          titulo: '',
+          mensagem: '',
+          assinatura: '',
+          corTexto: Color(0xFFFFF3DC),
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 4000)),
+    );
+    await tester.pump();
+    final chave = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: shemaTheme(),
+        home: RepaintBoundary(
+          key: chave,
+          child: const EditorCartaoScreen(
+            tema: TemaCartao(
+              nome: 'Natal',
+              tituloPadrao: 'Feliz Natal!',
+              mensagemPadrao:
+                  'Que o Menino Jesus, nascido em Belém, encha a nossa '
+                  'família de paz, alegria e amor. Um Natal santo para '
+                  'todos vocês!',
+              modelos: ModeloCartao.values,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2600)),
+    );
+    await tester.pump();
+
+    Future<void> capturar(String nome) async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1800)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.runAsync(() async {
+        final fronteira =
+            chave.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final imagem = await fronteira.toImage(pixelRatio: 2);
+        final dados = await imagem.toByteData(format: ui.ImageByteFormat.png);
+        File('${dir.path}/$nome').writeAsBytesSync(dados!.buffer.asUint8List());
+      });
+    }
+
+    // Editor: cartão fixo + barra de ferramentas (Estilos).
+    // Estilo vetorial nos prints: a decodificação das imagens
+    // geradas não pinta no ambiente de teste do editor.
+    await tester.ensureVisible(find.text('Festa em Família'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Festa em Família'));
+    await tester.pumpAndSettle();
+    await capturar('02-editor.png');
+    // Página Fundo passando para o lado.
+    await tester.tap(find.text('Fundo'));
+    await tester.pumpAndSettle();
+    await capturar('09-editor-fundo.png');
+    // Página Fontes com o cartão visível.
+    await tester.tap(find.text('Fontes'));
+    await tester.pumpAndSettle();
+    await capturar('10-editor-fontes.png');
+    // Página Texto.
+    await tester.tap(find.text('Texto'));
+    await tester.pumpAndSettle();
+    await capturar('11-editor-texto.png');
+    // Texto arrastado para cima no cartão, sem corte.
+    await tester.drag(
+      find.byType(CartaoNatalArte).first,
+      const Offset(30, -170),
+    );
+    await tester.pumpAndSettle();
+    await capturar('12-texto-arrastado.png');
+  });
 }

@@ -1,3 +1,4 @@
-Shema-Version: 2.33.0+63
+Shema-Version: 2.33.1+64
 Shema-Novidades:
+- Studio mais fácil de editar | No editor de cartões o cartão agora fica fixo na tela enquanto você edita: as ferramentas viraram páginas que passam para o lado (Estilos, Fundo, Textura, Moldura, Elementos, Texto e Fontes), então dá para ver na hora como ficou a fonte do título e da mensagem. O texto fica sempre por cima de tudo, dá para arrastar o bloco de texto direto no cartão para posicionar e ajustar o tamanho, sem ficar cortado pela moldura. | assets/novidades/studio-natal.webp
 - Studio de cartões | Nova página Studio na barra inferior: cartões comemorativos para mandar para a família, começando pelo Natal — estilos prontos de Natal bem ricos e editor em camadas: fundos com imagens detalhadas (presépio, Belém à noite, pinheiro, vela, vitral e janela com neve) e fundos vetoriais, texturas por cima, molduras ornamentadas, elementos natalinos, muitas fontes diferentes para o título e para a mensagem (caligráfica, manuscrita, natalina, solene, elegante e mais), título, mensagem e assinatura editáveis, compartilhar direto no WhatsApp ou salvar na galeria. | assets/novidades/studio-natal.webp

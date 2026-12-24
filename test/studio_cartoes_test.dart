@@ -4,7 +4,12 @@ import 'package:shema/studio_cartoes.dart';
 import 'package:shema/theme.dart';
 
 void main() {
-  testWidgets('studio abre o editor e troca de modelo', (tester) async {
+  testWidgets('studio abre o editor com cartão fixo e ferramentas', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: shemaTheme(),
@@ -14,20 +19,42 @@ void main() {
     expect(find.text('Cartões de Natal'), findsOneWidget);
     await tester.tap(find.text('Cartões de Natal'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Compartilhar'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // Cartão fixo e botões sempre visíveis, sem rolar a tela.
     expect(find.text('Compartilhar'), findsOneWidget);
     expect(find.text('Salvar'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Vitral da Igreja'),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.text('Feliz Natal!'), findsWidgets);
+    for (final ferramenta in [
+      'Estilos',
+      'Fundo',
+      'Textura',
+      'Moldura',
+      'Elementos',
+      'Texto',
+      'Fontes',
+    ]) {
+      expect(find.text(ferramenta), findsWidgets, reason: ferramenta);
+    }
+    // Troca de estilo na página de Estilos.
+    await tester.ensureVisible(find.text('Vitral da Igreja'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Vitral da Igreja'));
     await tester.pump();
+    expect(find.text('Feliz Natal!'), findsWidgets);
+    // Página de Fontes: cartão continua visível enquanto escolhe.
+    await tester.ensureVisible(find.text('Fontes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fontes').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Fonte do título'), findsOneWidget);
+    expect(find.text('Fonte da mensagem'), findsOneWidget);
+    expect(find.text('Feliz Natal!'), findsWidgets);
+    expect(find.text('Compartilhar'), findsOneWidget);
+    // Arrastar o bloco de texto no cartão não quebra nem some.
+    await tester.drag(
+      find.byType(CartaoNatalArte).first,
+      const Offset(0, -140),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Feliz Natal!'), findsWidgets);
   });
 

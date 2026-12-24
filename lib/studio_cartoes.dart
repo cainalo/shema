@@ -123,6 +123,52 @@ enum PosicaoElemento {
   final String nome;
 }
 
+/// Elemento solto no cartão (Cainã, 2026-12-24): objeto livre,
+/// sem posição predefinida — arrasta para qualquer lugar e muda
+/// de tamanho com pinça. Vários podem conviver no mesmo cartão,
+/// cada um independente, sempre abaixo do texto.
+class ElementoSoltoCartao {
+  ElementoSoltoCartao({
+    required this.id,
+    required this.ornamento,
+    required this.centro,
+    this.escala = .55,
+  });
+
+  final int id;
+  OrnamentoCartao ornamento;
+
+  /// Centro do elemento, em fração do cartão (x da largura,
+  /// y da altura).
+  Offset centro;
+
+  /// Tamanho do elemento (1 = caixa de 42% da largura).
+  double escala;
+
+  ElementoSoltoCartao copia(int novoId) => ElementoSoltoCartao(
+    id: novoId,
+    ornamento: ornamento,
+    centro: centro,
+    escala: escala,
+  );
+}
+
+/// Tamanho inicial de cada elemento ao entrar no cartão.
+double escalaInicialElemento(OrnamentoCartao o) => switch (o) {
+  OrnamentoCartao.luzinhas => 1,
+  OrnamentoCartao.guirlanda => .75,
+  OrnamentoCartao.vela => .6,
+  _ => .55,
+};
+
+/// O toque (em fração do cartão) caiu sobre este elemento?
+bool elementoSoltoContem(ElementoSoltoCartao e, Offset pontoFrac) {
+  final raio = math.max(.07, .21 * e.escala);
+  final dx = (pontoFrac.dx - e.centro.dx) / raio;
+  final dy = (pontoFrac.dy - e.centro.dy) / raio;
+  return dx * dx + dy * dy <= 1;
+}
+
 /// Fonte do cartão: identidade própria, com ajuste de tamanho para
 /// cada desenho (caligráfica pede maior, solene pede menor).
 /// Todas livres (OFL), embutidas em base64 em
@@ -259,6 +305,19 @@ class EstiloPronto {
   final String fonteTitulo;
   final String fonteMensagem;
   final bool faixa;
+
+  /// Elemento solto inicial do estilo: entra livre no cartão,
+  /// para arrastar e redimensionar à vontade.
+  ElementoSoltoCartao elementoInicial(int id) => ElementoSoltoCartao(
+    id: id,
+    ornamento: ornamento,
+    centro: switch (posicao) {
+      PosicaoElemento.cantos => const Offset(.84, .12),
+      PosicaoElemento.topo => const Offset(.5, .14),
+      PosicaoElemento.base => const Offset(.5, .88),
+    },
+    escala: escalaInicialElemento(ornamento),
+  );
 }
 
 const estilosProntosNatal = <EstiloPronto>[
@@ -443,8 +502,23 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   FundoCartao _fundo = FundoCartao.imgPresepio;
   TexturaCartao _textura = TexturaCartao.brilho;
   double _intensidadeTextura = .7;
-  PosicaoElemento _posicaoElemento = PosicaoElemento.cantos;
-  double _escalaElemento = 1;
+  // Elementos soltos no cartão: vários, cada um arrastável e
+  // redimensionável com pinça, sem posição predefinida.
+  final List<ElementoSoltoCartao> _elementos = [
+    ElementoSoltoCartao(
+      id: 0,
+      ornamento: OrnamentoCartao.estrela,
+      centro: const Offset(.84, .12),
+    ),
+  ];
+  int _proximoIdElemento = 1;
+  int? _elementoSelecionado;
+
+  /// Verdadeiro depois que ele adiciona/move/redimensiona um
+  /// elemento: a partir daí trocar de estilo não mexe nos
+  /// elementos dele. Antes disso, o estilo semeia o elemento
+  /// dele no lugar do estilo.
+  bool _elementosMexidos = false;
   bool _faixaTexto = true;
   String? _estiloNome = 'Noite Santa';
   late final _titulo = TextEditingController(text: widget.tema.tituloPadrao);
@@ -455,7 +529,6 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   FonteCartao _fonteTitulo = fontesCartao[2]; // Caligráfica (Noite Santa)
   FonteCartao _fonteMensagem = fontesCartao[6]; // Delicada
   Color? _corTexto;
-  OrnamentoCartao _ornamento = OrnamentoCartao.estrela;
   MolduraCartao _moldura = MolduraCartao.ornamentada;
   TextAlign _alinhamento = TextAlign.center;
   // Título e mensagem são blocos separados: cada um arrasta com
@@ -472,6 +545,8 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   final _chaveBlocoTitulo = GlobalKey();
   final _chaveBlocoMensagem = GlobalKey();
   bool _pincaNoTitulo = true;
+  bool _pincaNoElemento = false;
+  double _escalaInicialElementoPinca = .55;
   double _escalaInicialPinca = 1;
   // Sombra por baixo do texto (0 = sem sombra, 1 = bem escura).
   double _sombraTexto = .5;
@@ -563,12 +638,76 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
       _trocarFundoPreservandoTexto(e.fundo);
       _textura = e.textura;
       _moldura = e.moldura;
-      _ornamento = e.ornamento;
-      _posicaoElemento = e.posicao;
+      // Elementos que ele já mexeu ficam exatamente onde estão
+      // (posição, tamanho e desenho) ao trocar de estilo. Sem
+      // ele ter mexido, o estilo semeia o elemento dele.
+      if (!_elementosMexidos) {
+        _elementos
+          ..clear()
+          ..add(e.elementoInicial(_proximoIdElemento++));
+        _elementoSelecionado = null;
+      }
       _corTexto = e.corTexto;
       _fonteTitulo = fonteCartaoPorNome(e.fonteTitulo);
       _fonteMensagem = fonteCartaoPorNome(e.fonteMensagem);
       _faixaTexto = e.faixa;
+    });
+  }
+
+  ElementoSoltoCartao? get _elementoAtual {
+    for (final e in _elementos) {
+      if (e.id == _elementoSelecionado) return e;
+    }
+    return null;
+  }
+
+  /// Tocar num cartãozinho adiciona o elemento solto no cartão
+  /// (já selecionado, para arrastar/pinçar na hora). "Nenhum"
+  /// limpa todos.
+  void _adicionarElemento(OrnamentoCartao o) {
+    setState(() {
+      _estiloNome = null;
+      _elementosMexidos = true;
+      if (o == OrnamentoCartao.nenhum) {
+        _elementos.clear();
+        _elementoSelecionado = null;
+        return;
+      }
+      final desloc = (_elementos.length % 5) * .055;
+      final novo = ElementoSoltoCartao(
+        id: _proximoIdElemento++,
+        ornamento: o,
+        centro: Offset(.38 + desloc, .36 + desloc),
+        escala: escalaInicialElemento(o),
+      );
+      _elementos.add(novo);
+      _elementoSelecionado = novo.id;
+      _blocoSelecionado = null;
+    });
+  }
+
+  void _removerElementoSelecionado() {
+    setState(() {
+      _elementosMexidos = true;
+      _elementos.removeWhere((e) => e.id == _elementoSelecionado);
+      _elementoSelecionado = null;
+      _estiloNome = null;
+    });
+  }
+
+  void _duplicarElementoSelecionado() {
+    final atual = _elementoAtual;
+    if (atual == null) return;
+    setState(() {
+      _elementosMexidos = true;
+      final copia = atual.copia(_proximoIdElemento++)
+        ..centro = Offset(
+          (atual.centro.dx + .07).clamp(.04, .96),
+          (atual.centro.dy + .055).clamp(.03, .97),
+        );
+      _elementos.add(copia);
+      _elementoSelecionado = copia.id;
+      _estiloNome = null;
     });
   }
 
@@ -647,31 +786,60 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     return y >= topo - .03 && y <= topo + altura + .03;
   }
 
+  /// Elemento solto sob o toque (o de cima, último da lista),
+  /// ou null. O elemento é pequeno e o texto é uma faixa larga:
+  /// tocar no elemento seleciona ele mesmo sob a faixa do texto.
+  ElementoSoltoCartao? _elementoSobToque(Offset local, Size tamanho) {
+    if (tamanho.width <= 0 || tamanho.height <= 0) return null;
+    final frac = Offset(local.dx / tamanho.width, local.dy / tamanho.height);
+    for (final e in _elementos.reversed) {
+      if (elementoSoltoContem(e, frac)) return e;
+    }
+    return null;
+  }
+
   void _dedoDesceu(PointerDownEvent e, Size tamanho) {
     studioTocandoCartao.value = true;
     _dedos[e.pointer] = e.localPosition;
     setState(() {
       if (_dedos.length == 1) {
-        if (_dentroDoBloco(e.localPosition, tamanho, true)) {
+        final elemento = _elementoSobToque(e.localPosition, tamanho);
+        if (elemento != null) {
+          _elementoSelecionado = elemento.id;
+          _blocoSelecionado = null;
+          _arrastandoBloco = true;
+        } else if (_dentroDoBloco(e.localPosition, tamanho, true)) {
           _blocoSelecionado = true;
+          _elementoSelecionado = null;
           _arrastandoBloco = true;
         } else if (_dentroDoBloco(e.localPosition, tamanho, false)) {
           _blocoSelecionado = false;
+          _elementoSelecionado = null;
           _arrastandoBloco = true;
         } else {
           _blocoSelecionado = null;
+          _elementoSelecionado = null;
           _arrastandoBloco = false;
         }
       } else if (_dedos.length == 2) {
         final dedos = _dedos.values.toList();
         final meio = (dedos[0] + dedos[1]) / 2;
-        _blocoSelecionado ??=
-            _dentroDoBloco(meio, tamanho, false) &&
-                !_dentroDoBloco(meio, tamanho, true)
-            ? false
-            : true;
+        if (_elementoSelecionado == null && _blocoSelecionado == null) {
+          final elemento = _elementoSobToque(meio, tamanho);
+          if (elemento != null) {
+            _elementoSelecionado = elemento.id;
+          } else {
+            _blocoSelecionado =
+                _dentroDoBloco(meio, tamanho, false) &&
+                    !_dentroDoBloco(meio, tamanho, true)
+                ? false
+                : true;
+          }
+        }
         _arrastandoBloco = true;
-        _pincaNoTitulo = _blocoSelecionado!;
+        _pincaNoElemento = _elementoSelecionado != null;
+        _escalaInicialElementoPinca = _elementoAtual?.escala ?? .55;
+        _pincaNoTitulo = _blocoSelecionado ?? true;
         _escalaInicialPinca = _pincaNoTitulo ? _escalaTitulo : _escalaMensagem;
         _distanciaInicialPinca = (dedos[0] - dedos[1]).distance;
         _meioAnteriorPinca = meio;
@@ -680,6 +848,15 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   }
 
   void _moverBloco(Offset delta, Size tamanho) {
+    final elemento = _elementoAtual;
+    if (elemento != null) {
+      _elementosMexidos = true;
+      elemento.centro = Offset(
+        (elemento.centro.dx + delta.dx / tamanho.width).clamp(.04, .96),
+        (elemento.centro.dy + delta.dy / tamanho.height).clamp(.03, .97),
+      );
+      return;
+    }
     Offset mover(Offset atual) => Offset(
       (atual.dx + delta.dx / tamanho.width).clamp(-.25, .25),
       (atual.dy + delta.dy / tamanho.height).clamp(-.65, .65),
@@ -697,7 +874,10 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
       return;
     }
     _dedos[e.pointer] = e.localPosition;
-    if (!_arrastandoBloco || _blocoSelecionado == null) return;
+    if (!_arrastandoBloco ||
+        (_blocoSelecionado == null && _elementoSelecionado == null)) {
+      return;
+    }
     setState(() {
       if (_dedos.length == 1) {
         _moverBloco(e.localPosition - anterior, tamanho);
@@ -708,7 +888,11 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
         _meioAnteriorPinca = meio;
         if (_distanciaInicialPinca > 0) {
           final fator = (dedos[0] - dedos[1]).distance / _distanciaInicialPinca;
-          if (_pincaNoTitulo) {
+          if (_pincaNoElemento) {
+            _elementosMexidos = true;
+            _elementoAtual?.escala = (_escalaInicialElementoPinca * fator)
+                .clamp(.25, 2.2);
+          } else if (_pincaNoTitulo) {
             _escalaTitulo = (_escalaInicialPinca * fator).clamp(.55, 1.8);
           } else {
             _escalaMensagem = (_escalaInicialPinca * fator).clamp(.55, 1.7);
@@ -726,7 +910,8 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     } else if (_dedos.length == 1) {
       // Sobra um dedo: ele continua arrastando sem pulo, pois a
       // posição dele já está registrada.
-      _arrastandoBloco = _blocoSelecionado != null;
+      _arrastandoBloco =
+          _blocoSelecionado != null || _elementoSelecionado != null;
     }
   }
 
@@ -749,8 +934,7 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                       fundo: _fundo,
                       textura: _textura,
                       intensidadeTextura: _intensidadeTextura,
-                      posicaoElemento: _posicaoElemento,
-                      escalaElemento: _escalaElemento,
+                      elementos: _elementos,
                       faixaTexto: _faixaTexto,
                       titulo: _titulo.text,
                       mensagem: _mensagem.text,
@@ -758,7 +942,6 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                       fonteTitulo: _fonteTitulo,
                       fonteMensagem: _fonteMensagem,
                       corTexto: _cor,
-                      ornamento: _ornamento,
                       moldura: _moldura,
                       alinhamento: _alinhamento,
                       escalaTitulo: _escalaTitulo,
@@ -803,6 +986,8 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                             deslocamentoX: _deslocamentoMensagem.dx,
                             margemFrac: margemSeguraCartao(_moldura),
                           ),
+                        if (_elementoAtual != null)
+                          _AlcaElemento(elemento: _elementoAtual!),
                       ],
                     ),
                   ),
@@ -979,17 +1164,6 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     );
   }
 
-  /// Posição: só o elemento atual naquela posição, sem o
-  /// cartão montado.
-  Widget _miniPosicao(PosicaoElemento pos) {
-    final o = _ornamento == OrnamentoCartao.nenhum
-        ? OrnamentoCartao.estrela
-        : _ornamento;
-    return _cartaozinhoIsolado(
-      CustomPaint(painter: _PintorOrnamento(o, pos, 1.25)),
-    );
-  }
-
   /// Fonte: só o texto de amostra, no meio do cartãozinho,
   /// naquela fonte.
   Widget _miniFonte(FonteCartao fonte, String texto, {required bool titulo}) {
@@ -1161,6 +1335,7 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   }
 
   Widget _paginaElementos() {
+    final atual = _elementoAtual;
     return _paginaFerramenta(
       Column(
         children: [
@@ -1171,29 +1346,29 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
             children: [
               for (final o in OrnamentoCartao.values)
                 _miniaturaCartao(
-                  escolhido: _ornamento == o,
+                  escolhido: atual?.ornamento == o,
                   nome: o.nome,
-                  aoTocar: () => setState(() {
-                    _ornamento = o;
-                    _estiloNome = null;
-                  }),
+                  aoTocar: () => _adicionarElemento(o),
                   arte: _miniElemento(o),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
-            runSpacing: 10,
+            runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
-              for (final pos in PosicaoElemento.values)
-                _miniaturaCartao(
-                  escolhido: _posicaoElemento == pos,
-                  nome: pos.nome,
-                  aoTocar: () => setState(() => _posicaoElemento = pos),
-                  arte: _miniPosicao(pos),
-                ),
+              ActionChip(
+                avatar: const Icon(Icons.copy_rounded, size: 18),
+                label: const Text('Duplicar'),
+                onPressed: atual == null ? null : _duplicarElementoSelecionado,
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.delete_outline_rounded, size: 18),
+                label: const Text('Remover'),
+                onPressed: atual == null ? null : _removerElementoSelecionado,
+              ),
             ],
           ),
           Row(
@@ -1205,12 +1380,17 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
               ),
               Expanded(
                 child: Slider(
-                  value: _escalaElemento,
-                  min: .6,
-                  max: 1.6,
-                  divisions: 20,
+                  value: (atual?.escala ?? .55).clamp(.25, 2.2),
+                  min: .25,
+                  max: 2.2,
+                  divisions: 39,
                   activeColor: ShemaColors.dourado,
-                  onChanged: (v) => setState(() => _escalaElemento = v),
+                  onChanged: atual == null
+                      ? null
+                      : (v) => setState(() {
+                          _elementosMexidos = true;
+                          atual.escala = v;
+                        }),
                 ),
               ),
               const Icon(
@@ -1706,6 +1886,95 @@ class _AlcaTexto extends StatelessWidget {
   }
 }
 
+/// Marcação do elemento solto selecionado (só no editor, fora
+/// da imagem final): borda, nome e alça de arrastar.
+class _AlcaElemento extends StatelessWidget {
+  const _AlcaElemento({required this.elemento});
+  final ElementoSoltoCartao elemento;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final l = limites.maxWidth;
+        final a = limites.maxHeight;
+        final lado = math.max(44.0, .42 * elemento.escala * l);
+        final esquerda = math.min(
+          math.max(0.0, elemento.centro.dx * l - lado / 2),
+          math.max(0.0, l - lado),
+        );
+        final topo = math.min(
+          math.max(0.0, elemento.centro.dy * a - lado / 2),
+          math.max(0.0, a - lado),
+        );
+        return Stack(
+          children: [
+            Positioned(
+              key: const Key('alca-elemento'),
+              left: esquerda,
+              top: topo,
+              width: lado,
+              height: lado,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: ShemaColors.dourado.withValues(alpha: .55),
+                    width: 1.6,
+                  ),
+                ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 6,
+                      top: -11,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .5),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          elemento.ornamento.nome,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: ShemaColors.douradoClaro,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 4,
+                      top: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .45),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.open_with_rounded,
+                          size: 15,
+                          color: ShemaColors.douradoClaro,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _RotuloStudio extends StatelessWidget {
   const _RotuloStudio(this.texto);
   final String texto;
@@ -1807,6 +2076,7 @@ class CartaoNatalArte extends StatelessWidget {
     this.intensidadeTextura = .7,
     this.posicaoElemento = PosicaoElemento.cantos,
     this.escalaElemento = 1,
+    this.elementos = const [],
     this.faixaTexto = false,
     this.deslocamentoTitulo = Offset.zero,
     this.deslocamentoMensagem = Offset.zero,
@@ -1837,6 +2107,10 @@ class CartaoNatalArte extends StatelessWidget {
   final double intensidadeTextura;
   final PosicaoElemento posicaoElemento;
   final double escalaElemento;
+
+  /// Elementos soltos do cartão (vários, livres). Sem lista,
+  /// vale o ornamento único antigo (miniaturas de estilo).
+  final List<ElementoSoltoCartao> elementos;
   final bool faixaTexto;
 
   /// Deslocamentos dos blocos separados de título e mensagem
@@ -1956,13 +2230,27 @@ class CartaoNatalArte extends StatelessWidget {
                 Positioned.fill(
                   child: CustomPaint(painter: _PintorMoldura(moldura)),
                 ),
-              if (ornamento != OrnamentoCartao.nenhum)
+              // Elementos soltos: acima de fundo/textura/moldura,
+              // sempre abaixo da faixa e do texto.
+              for (final elemento in elementos)
+                Positioned.fill(
+                  child: CustomPaint(painter: _PintorElementoSolto(elemento)),
+                ),
+              if (elementos.isEmpty && ornamento != OrnamentoCartao.nenhum)
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _PintorOrnamento(
-                      ornamento,
-                      posicaoElemento,
-                      escalaElemento,
+                    painter: _PintorElementoSolto(
+                      ElementoSoltoCartao(
+                        id: -1,
+                        ornamento: ornamento,
+                        centro: switch (posicaoElemento) {
+                          PosicaoElemento.cantos => const Offset(.84, .12),
+                          PosicaoElemento.topo => const Offset(.5, .14),
+                          PosicaoElemento.base => const Offset(.5, .88),
+                        },
+                        escala:
+                            escalaInicialElemento(ornamento) * escalaElemento,
+                      ),
                     ),
                   ),
                 ),
@@ -2980,44 +3268,40 @@ class _PintorCartao extends CustomPainter {
   }
 }
 
-/// Ornamentos vetoriais desenhados sobre o cartão, nos cantos e
-/// no pé, sem cobrir o texto.
-class _PintorOrnamento extends CustomPainter {
-  const _PintorOrnamento(
-    this.ornamento, [
-    this.posicao = PosicaoElemento.cantos,
-    this.escala = 1,
-  ]) : isolado = false;
-
-  /// Prévia isolada do cartãozinho: um elemento só, grande,
-  /// no meio.
-  const _PintorOrnamento.isolado(this.ornamento)
-    : posicao = PosicaoElemento.cantos,
-      escala = 1,
-      isolado = true;
-
-  final OrnamentoCartao ornamento;
-  final PosicaoElemento posicao;
-  final double escala;
-  final bool isolado;
+/// Desenha um elemento solto no centro e tamanho dele: a caixa
+/// do elemento é 42% da largura do cartão na escala 1.
+class _PintorElementoSolto extends CustomPainter {
+  const _PintorElementoSolto(this.elemento);
+  final ElementoSoltoCartao elemento;
 
   @override
   void paint(Canvas c, Size s) {
-    if (isolado) {
-      _desenharIsolado(c, s);
-      return;
-    }
-    // Posição/tamanho: escala em torno do centro do cartão e
-    // desloca o conjunto para o topo ou para a base.
+    final caixa = s.width * .42;
     c.save();
-    c.translate(s.width / 2, s.height / 2);
-    c.scale(escala);
-    c.translate(-s.width / 2, -s.height / 2);
-    if (posicao == PosicaoElemento.topo) c.translate(0, -s.height * .035);
-    if (posicao == PosicaoElemento.base) c.translate(0, s.height * .035);
-    _desenhar(c, s);
+    c.translate(elemento.centro.dx * s.width, elemento.centro.dy * s.height);
+    c.scale(elemento.escala);
+    c.translate(-caixa / 2, -caixa * 1.25 / 2);
+    _PintorOrnamento.isolado(elemento.ornamento)
+        .paint(c, Size(caixa, caixa * 1.25));
     c.restore();
   }
+
+  @override
+  bool shouldRepaint(_PintorElementoSolto old) =>
+      old.elemento.ornamento != elemento.ornamento ||
+      old.elemento.centro != elemento.centro ||
+      old.elemento.escala != elemento.escala;
+}
+
+/// Desenho vetorial de cada elemento, um só, grande, no meio
+/// da caixa dele — o elemento solto posiciona e escala a caixa.
+class _PintorOrnamento extends CustomPainter {
+  const _PintorOrnamento.isolado(this.ornamento);
+
+  final OrnamentoCartao ornamento;
+
+  @override
+  void paint(Canvas c, Size s) => _desenharIsolado(c, s);
 
   void _desenharIsolado(Canvas c, Size s) {
     final centro = Offset(s.width / 2, s.height / 2);
@@ -3048,53 +3332,8 @@ class _PintorOrnamento extends CustomPainter {
     }
   }
 
-  void _desenhar(Canvas c, Size s) {
-    switch (ornamento) {
-      case OrnamentoCartao.nenhum:
-        break;
-      case OrnamentoCartao.estrela:
-        _estrela(c, Offset(s.width * .86, s.height * .09), s.width * .035);
-        _estrela(c, Offset(s.width * .13, s.height * .93), s.width * .026);
-      case OrnamentoCartao.sino:
-        _sino(c, Offset(s.width * .88, s.height * .09), s.width * .055);
-        _sino(c, Offset(s.width * .11, s.height * .075), s.width * .045);
-      case OrnamentoCartao.vela:
-        _vela(c, Offset(s.width * .88, s.height * .92), s.width * .09);
-        _vela(c, Offset(s.width * .11, s.height * .92), s.width * .07);
-      case OrnamentoCartao.azevinho:
-        _azevinho(c, Offset(s.width * .12, s.height * .08), s.width);
-        _azevinho(c, Offset(s.width * .88, s.height * .94), s.width);
-      case OrnamentoCartao.anjo:
-        _anjo(c, Offset(s.width * .87, s.height * .11), s.width * .07);
-      case OrnamentoCartao.luzinhas:
-        c.save();
-        c.translate(0, s.height * .30);
-        _luzinhas(c, s);
-        c.restore();
-      case OrnamentoCartao.guirlanda:
-        _guirlanda(c, Offset(s.width * .5, s.height * .115), s.width * .13);
-      case OrnamentoCartao.presente:
-        _presente(c, Offset(s.width * .13, s.height * .93), s.width * .075);
-        _presente(c, Offset(s.width * .87, s.height * .93), s.width * .06);
-      case OrnamentoCartao.floco:
-        for (final (x, y, r) in const [
-          (.12, .09, .045),
-          (.88, .12, .055),
-          (.16, .9, .04),
-          (.86, .92, .048),
-          (.5, .06, .035),
-        ]) {
-          _floco(c, Offset(s.width * x, s.height * y), s.width * r);
-        }
-    }
-  }
-
   @override
-  bool shouldRepaint(_PintorOrnamento old) =>
-      old.ornamento != ornamento ||
-      old.posicao != posicao ||
-      old.escala != escala ||
-      old.isolado != isolado;
+  bool shouldRepaint(_PintorOrnamento old) => old.ornamento != ornamento;
 
   void _luzinhas(Canvas c, Size s) {
     const cores = [

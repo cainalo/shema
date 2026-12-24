@@ -611,5 +611,34 @@ void main() {
     await tester.drag(find.byType(Slider).at(2), const Offset(220, 0));
     await tester.pumpAndSettle();
     await capturar('25-sombra-texto.png');
+    // Elementos soltos: adicionar sino e anjo, arrastar um,
+    // marcação só no selecionado; depois prévia limpa com
+    // vários elementos, texto por cima de todos.
+    await tester.tap(find.text('Elementos'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sino'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sino'));
+    await tester.pumpAndSettle();
+    final alca = tester.getRect(find.byKey(const Key('alca-elemento')));
+    await tester.dragFrom(alca.center, const Offset(-95, -55));
+    await tester.pumpAndSettle();
+    await capturar('29-elemento-selecionado.png');
+    await tester.ensureVisible(find.text('Anjo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anjo'));
+    await tester.pumpAndSettle();
+    final alcaAnjo = tester.getRect(find.byKey(const Key('alca-elemento')));
+    await tester.dragFrom(alcaAnjo.center, const Offset(95, 35));
+    await tester.pumpAndSettle();
+    final cartao3 = tester.getRect(find.byType(CartaoNatalArte).first);
+    await tester.tapAt(
+      Offset(
+        cartao3.left + cartao3.width * .04,
+        cartao3.top + cartao3.height * .04,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await capturar('30-elementos-soltos.png');
   });
 }

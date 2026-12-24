@@ -217,4 +217,105 @@ void main() {
     // Vale entre pontas fica fora do desenho (não é bolinha).
     expect(estrela.contains(const Offset(50, 88)), isFalse);
   });
+
+  testWidgets('elementos soltos: adicionar, arrastar, pinça, duplicar, remover', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: shemaTheme(),
+        home: const Scaffold(body: StudioScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Sem seleção, prévia limpa.
+    expect(find.byKey(const Key('alca-elemento')), findsNothing);
+    // Página Elementos: tocar no sino adiciona ele solto e
+    // selecionado, sem fileira de posição fixa.
+    await tester.ensureVisible(find.text('Elementos').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elementos').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Cantos'), findsNothing);
+    await tester.ensureVisible(find.text('Sino'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sino'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('alca-elemento')), findsOneWidget);
+    expect(find.text('Remover'), findsOneWidget);
+    expect(find.text('Duplicar'), findsOneWidget);
+    // Arrastar o elemento move a marcação junto.
+    final alcaAntes = tester.getRect(find.byKey(const Key('alca-elemento')));
+    await tester.dragFrom(alcaAntes.center, const Offset(-70, 60));
+    await tester.pumpAndSettle();
+    final alcaDepois = tester.getRect(find.byKey(const Key('alca-elemento')));
+    expect(alcaDepois.center.dx, lessThan(alcaAntes.center.dx - 40));
+    expect(alcaDepois.center.dy, greaterThan(alcaAntes.center.dy + 30));
+    // Pinça de dois dedos aumenta o elemento.
+    final centro = alcaDepois.center;
+    final dedo1 = await tester.startGesture(centro + const Offset(-20, 0));
+    final dedo2 = await tester.startGesture(centro + const Offset(20, 0));
+    await tester.pump();
+    await dedo1.moveBy(const Offset(-45, 0));
+    await dedo2.moveBy(const Offset(45, 0));
+    await tester.pump();
+    await dedo1.up();
+    await dedo2.up();
+    await tester.pumpAndSettle();
+    final alcaPinca = tester.getRect(find.byKey(const Key('alca-elemento')));
+    expect(alcaPinca.width, greaterThan(alcaDepois.width + 20));
+    // Trocar o fundo não move o elemento.
+    await tester.ensureVisible(find.text('Fundo').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fundo').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Janela e neve'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Janela e neve'));
+    await tester.pumpAndSettle();
+    final alcaFundo = tester.getRect(find.byKey(const Key('alca-elemento')));
+    expect((alcaFundo.center - alcaPinca.center).distance, lessThan(2));
+    // Duplicar cria outro elemento; remover tira o selecionado
+    // e o outro continua no cartão.
+    await tester.ensureVisible(find.text('Elementos').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elementos').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Duplicar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplicar'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('alca-elemento')), findsOneWidget);
+    await tester.tap(find.text('Remover'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('alca-elemento')), findsNothing);
+    // O sino original continua: tocar onde ele estava seleciona.
+    await tester.tapAt(alcaPinca.center);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('alca-elemento')), findsOneWidget);
+    // Tocar fora limpa a seleção.
+    final cartao = tester.getRect(find.byType(CartaoNatalArte).first);
+    await tester.tapAt(
+      Offset(cartao.left + cartao.width * .04, cartao.top + cartao.height * .04),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('alca-elemento')), findsNothing);
+  });
+
+  test('elemento solto: toque dentro e fora, estilo semeia livre', () {
+    final e = ElementoSoltoCartao(
+      id: 1,
+      ornamento: OrnamentoCartao.sino,
+      centro: const Offset(.5, .5),
+    );
+    expect(elementoSoltoContem(e, const Offset(.5, .5)), isTrue);
+    expect(elementoSoltoContem(e, const Offset(.95, .95)), isFalse);
+    final inicial = estilosProntosNatal.first.elementoInicial(7);
+    expect(inicial.ornamento, OrnamentoCartao.estrela);
+    expect(inicial.centro.dx, inInclusiveRange(0, 1));
+    expect(inicial.centro.dy, inInclusiveRange(0, 1));
+  });
 }

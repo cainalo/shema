@@ -412,6 +412,64 @@ void main() {
       '08-cartoes-fontes.png',
       const Size(412, 1060),
     );
+
+    // Vinheta forte no máximo da intensidade.
+    await foto(
+      const Scaffold(
+        body: CartaoNatalArte(
+          modelo: ModeloCartao.estrela,
+          fundo: FundoCartao.imgBelem,
+          textura: TexturaCartao.vinheta,
+          intensidadeTextura: 1,
+          titulo: 'Feliz Natal!',
+          mensagem: 'Glória a Deus nas alturas e paz na terra!',
+          assinatura: 'Com carinho, nossa família',
+          corTexto: Color(0xFFFFF3DC),
+          moldura: MolduraCartao.dourada,
+        ),
+      ),
+      '26-vinheta-forte.png',
+      const Size(540, 675),
+    );
+
+    // Textura de estrelas com pontas de verdade.
+    await foto(
+      const Scaffold(
+        body: CartaoNatalArte(
+          modelo: ModeloCartao.estrela,
+          fundo: FundoCartao.vetEstrela,
+          textura: TexturaCartao.estrelas,
+          intensidadeTextura: 1,
+          titulo: 'Feliz Natal!',
+          mensagem: 'Vimos a sua estrela no oriente.',
+          assinatura: 'Com carinho, nossa família',
+          corTexto: Color(0xFFFFF3DC),
+          moldura: MolduraCartao.dourada,
+        ),
+      ),
+      '27-textura-estrelas.png',
+      const Size(540, 675),
+    );
+
+    // Sombra do texto bem forte.
+    await foto(
+      Scaffold(
+        body: CartaoNatalArte(
+          modelo: ModeloCartao.verde,
+          fundo: FundoCartao.imgPinheiro,
+          sombraTexto: 1,
+          titulo: 'Feliz Natal!',
+          mensagem: 'Que a luz de Cristo ilumine a nossa casa.',
+          assinatura: 'Com carinho, nossa família',
+          fonteTitulo: fonteCartaoPorNome('Natalina'),
+          fonteMensagem: fonteCartaoPorNome('Redonda'),
+          corTexto: const Color(0xFFFFF3DC),
+          moldura: MolduraCartao.azevinho,
+        ),
+      ),
+      '28-sombra-texto.png',
+      const Size(540, 675),
+    );
   });
   testWidgets('prints editor ferramentas', (tester) async {
     final dir = Directory(
@@ -510,7 +568,7 @@ void main() {
     // Título arrastado para cima, separado da mensagem.
     final cartao = tester.getRect(find.byType(CartaoNatalArte).first);
     await tester.dragFrom(
-      Offset(cartao.center.dx, cartao.top + cartao.height * .42),
+      Offset(cartao.center.dx, cartao.top + cartao.height * .55),
       const Offset(0, -150),
     );
     await tester.pumpAndSettle();
@@ -518,14 +576,12 @@ void main() {
     // Pinça de dois dedos ampliando o título.
     final centroTitulo = Offset(
       cartao.center.dx,
-      cartao.top + cartao.height * .16,
+      cartao.top + cartao.height * .24,
     );
     final dedo1 = await tester.startGesture(
       centroTitulo + const Offset(-25, 0),
     );
-    final dedo2 = await tester.startGesture(
-      centroTitulo + const Offset(25, 0),
-    );
+    final dedo2 = await tester.startGesture(centroTitulo + const Offset(25, 0));
     await tester.pump();
     await dedo1.moveBy(const Offset(-55, 0));
     await dedo2.moveBy(const Offset(55, 0));
@@ -534,5 +590,26 @@ void main() {
     await dedo2.up();
     await tester.pumpAndSettle();
     await capturar('16-pinca-titulo.png');
+    // Tocar fora limpa a marcação: prévia igual ao cartão final.
+    final cartao2 = tester.getRect(find.byType(CartaoNatalArte).first);
+    await tester.tapAt(
+      Offset(cartao2.center.dx, cartao2.top + cartao2.height * .04),
+    );
+    await tester.pumpAndSettle();
+    await capturar('23-previa-limpa.png');
+    // Tocar no título mostra a marcação só nele.
+    await tester.tapAt(
+      Offset(cartao2.center.dx, cartao2.top + cartao2.height * .24),
+    );
+    await tester.pumpAndSettle();
+    await capturar('24-bloco-selecionado.png');
+    // Barrinha da sombra do texto na página Texto, no máximo.
+    await tester.tap(find.text('Texto').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sombra do texto'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Slider).at(2), const Offset(220, 0));
+    await tester.pumpAndSettle();
+    await capturar('25-sombra-texto.png');
   });
 }

@@ -20,6 +20,12 @@ import 'package:path_provider/path_provider.dart';
 import 'roteiro_arte.dart' show partilharImagemArte, salvarImagemArte;
 import 'theme.dart';
 
+/// Verdadeiro enquanto o dedo está mexendo no cartão do Studio
+/// (arrastar bloco/pinça). A casca principal ouve isto e trava a
+/// troca de página por arrasto nesse momento: mexer no cartão
+/// nunca vira arrasto para trocar de tela (Cainã, 2026-12-24).
+final studioTocandoCartao = ValueNotifier<bool>(false);
+
 /// Um modelo de cartão: arte vetorial própria desenhada em código,
 /// cor de texto padrão e posição do bloco de texto.
 enum ModeloCartao {
@@ -467,6 +473,19 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   final _chaveBlocoMensagem = GlobalKey();
   bool _pincaNoTitulo = true;
   double _escalaInicialPinca = 1;
+  // Sombra por baixo do texto (0 = sem sombra, 1 = bem escura).
+  double _sombraTexto = .5;
+  // Bloco selecionado: true = título, false = texto, null =
+  // nenhum. A marcação (borda/alça/selo) só aparece no bloco
+  // tocado; sem seleção a prévia fica limpa, igual ao cartão
+  // final (Cainã, 2026-12-24).
+  bool? _blocoSelecionado;
+  // Dedos no cartão, acompanhados direto (Listener, fora da
+  // arena de gestos): um dedo arrasta o bloco, dois fazem pinça.
+  final _dedos = <int, Offset>{};
+  bool _arrastandoBloco = false;
+  double _distanciaInicialPinca = 0;
+  Offset _meioAnteriorPinca = Offset.zero;
 
   void _medirTexto() {
     final cartao =
@@ -520,10 +539,28 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     super.dispose();
   }
 
+  /// Troca o fundo mantendo título e texto exatamente onde
+  /// estão (posição absoluta e tamanho): testar outra imagem
+  /// não pode reiniciar o texto para o lugar inicial. Só
+  /// "Voltar texto ao lugar" recoloca (Cainã, 2026-12-24).
+  void _trocarFundoPreservandoTexto(FundoCartao novo) {
+    final topoTitulo = _topoTitulo;
+    final topoMensagem = _topoMensagem;
+    _fundo = novo;
+    _deslocamentoTitulo = Offset(
+      _deslocamentoTitulo.dx,
+      topoTitulo - novo.topoTexto,
+    );
+    _deslocamentoMensagem = Offset(
+      _deslocamentoMensagem.dx,
+      topoMensagem - (novo.topoTexto + _alturaTitulo + .018),
+    );
+  }
+
   void _aplicarEstilo(EstiloPronto e) {
     setState(() {
       _estiloNome = e.nome;
-      _fundo = e.fundo;
+      _trocarFundoPreservandoTexto(e.fundo);
       _textura = e.textura;
       _moldura = e.moldura;
       _ornamento = e.ornamento;
@@ -532,7 +569,6 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
       _fonteTitulo = fonteCartaoPorNome(e.fonteTitulo);
       _fonteMensagem = fonteCartaoPorNome(e.fonteMensagem);
       _faixaTexto = e.faixa;
-      _voltarTextoAoLugar();
     });
   }
 
@@ -596,47 +632,102 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     );
   }
 
-  /// Um dedo arrasta o bloco tocado (título ou mensagem) e dois
-  /// dedos em pinça aumentam/diminuem aquele bloco. O
-  /// deslocamento é fração do cartão; a arte limita dentro da
-  /// área segura da moldura, então nada sai nem fica cortado.
-  void _inicioPinca(ScaleStartDetails d, Size tamanhoCartao) {
-    final y = tamanhoCartao.height <= 0
-        ? 0.0
-        : d.localFocalPoint.dy / tamanhoCartao.height;
-    bool dentro(double topo, double altura) =>
-        y >= topo - .03 && y <= topo + altura + .03;
-    if (dentro(_topoTitulo, _alturaTitulo)) {
-      _pincaNoTitulo = true;
-    } else if (dentro(_topoMensagem, _alturaMensagem)) {
-      _pincaNoTitulo = false;
-    } else {
-      final distTitulo = (y - (_topoTitulo + _alturaTitulo / 2)).abs();
-      final distMensagem = (y - (_topoMensagem + _alturaMensagem / 2)).abs();
-      _pincaNoTitulo = distTitulo <= distMensagem;
-    }
-    _escalaInicialPinca = _pincaNoTitulo ? _escalaTitulo : _escalaMensagem;
+  /// Tocar num bloco seleciona ele (a marcação aparece só
+  /// nele); tocar fora limpa a seleção e a prévia fica igual ao
+  /// cartão final. Um dedo arrasta o bloco selecionado e dois
+  /// dedos em pinça aumentam/diminuem ele. Os dedos são
+  /// acompanhados direto com Listener, fora da arena de gestos,
+  /// e a casca trava a troca de página enquanto o dedo está no
+  /// cartão: mexer no cartão nunca troca de tela.
+  bool _dentroDoBloco(Offset local, Size tamanho, bool titulo) {
+    if (tamanho.height <= 0) return false;
+    final y = local.dy / tamanho.height;
+    final topo = titulo ? _topoTitulo : _topoMensagem;
+    final altura = titulo ? _alturaTitulo : _alturaMensagem;
+    return y >= topo - .03 && y <= topo + altura + .03;
   }
 
-  void _atualizarPinca(ScaleUpdateDetails d, Size tamanhoCartao) {
-    if (tamanhoCartao.width <= 0 || tamanhoCartao.height <= 0) return;
+  void _dedoDesceu(PointerDownEvent e, Size tamanho) {
+    studioTocandoCartao.value = true;
+    _dedos[e.pointer] = e.localPosition;
     setState(() {
-      final delta = Offset(
-        d.focalPointDelta.dx / tamanhoCartao.width,
-        d.focalPointDelta.dy / tamanhoCartao.height,
-      );
-      Offset mover(Offset atual) => Offset(
-        (atual.dx + delta.dx).clamp(-.25, .25),
-        (atual.dy + delta.dy).clamp(-.65, .65),
-      );
-      if (_pincaNoTitulo) {
-        _deslocamentoTitulo = mover(_deslocamentoTitulo);
-        _escalaTitulo = (_escalaInicialPinca * d.scale).clamp(.55, 1.8);
-      } else {
-        _deslocamentoMensagem = mover(_deslocamentoMensagem);
-        _escalaMensagem = (_escalaInicialPinca * d.scale).clamp(.55, 1.7);
+      if (_dedos.length == 1) {
+        if (_dentroDoBloco(e.localPosition, tamanho, true)) {
+          _blocoSelecionado = true;
+          _arrastandoBloco = true;
+        } else if (_dentroDoBloco(e.localPosition, tamanho, false)) {
+          _blocoSelecionado = false;
+          _arrastandoBloco = true;
+        } else {
+          _blocoSelecionado = null;
+          _arrastandoBloco = false;
+        }
+      } else if (_dedos.length == 2) {
+        final dedos = _dedos.values.toList();
+        final meio = (dedos[0] + dedos[1]) / 2;
+        _blocoSelecionado ??=
+            _dentroDoBloco(meio, tamanho, false) &&
+                !_dentroDoBloco(meio, tamanho, true)
+            ? false
+            : true;
+        _arrastandoBloco = true;
+        _pincaNoTitulo = _blocoSelecionado!;
+        _escalaInicialPinca = _pincaNoTitulo ? _escalaTitulo : _escalaMensagem;
+        _distanciaInicialPinca = (dedos[0] - dedos[1]).distance;
+        _meioAnteriorPinca = meio;
       }
     });
+  }
+
+  void _moverBloco(Offset delta, Size tamanho) {
+    Offset mover(Offset atual) => Offset(
+      (atual.dx + delta.dx / tamanho.width).clamp(-.25, .25),
+      (atual.dy + delta.dy / tamanho.height).clamp(-.65, .65),
+    );
+    if (_blocoSelecionado == true) {
+      _deslocamentoTitulo = mover(_deslocamentoTitulo);
+    } else if (_blocoSelecionado == false) {
+      _deslocamentoMensagem = mover(_deslocamentoMensagem);
+    }
+  }
+
+  void _dedoMoveu(PointerMoveEvent e, Size tamanho) {
+    final anterior = _dedos[e.pointer];
+    if (anterior == null || tamanho.width <= 0 || tamanho.height <= 0) {
+      return;
+    }
+    _dedos[e.pointer] = e.localPosition;
+    if (!_arrastandoBloco || _blocoSelecionado == null) return;
+    setState(() {
+      if (_dedos.length == 1) {
+        _moverBloco(e.localPosition - anterior, tamanho);
+      } else if (_dedos.length >= 2) {
+        final dedos = _dedos.values.toList();
+        final meio = (dedos[0] + dedos[1]) / 2;
+        _moverBloco(meio - _meioAnteriorPinca, tamanho);
+        _meioAnteriorPinca = meio;
+        if (_distanciaInicialPinca > 0) {
+          final fator = (dedos[0] - dedos[1]).distance / _distanciaInicialPinca;
+          if (_pincaNoTitulo) {
+            _escalaTitulo = (_escalaInicialPinca * fator).clamp(.55, 1.8);
+          } else {
+            _escalaMensagem = (_escalaInicialPinca * fator).clamp(.55, 1.7);
+          }
+        }
+      }
+    });
+  }
+
+  void _dedoSubiu(PointerEvent e) {
+    _dedos.remove(e.pointer);
+    if (_dedos.isEmpty) {
+      _arrastandoBloco = false;
+      studioTocandoCartao.value = false;
+    } else if (_dedos.length == 1) {
+      // Sobra um dedo: ele continua arrastando sem pulo, pois a
+      // posição dele já está registrada.
+      _arrastandoBloco = _blocoSelecionado != null;
+    }
   }
 
   Widget _cartaoFixo() {
@@ -676,6 +767,7 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                       deslocamentoMensagem: _deslocamentoMensagem,
                       alturaTitulo: _alturaTitulo,
                       alturaMensagem: _alturaMensagem,
+                      sombraTexto: _sombraTexto,
                       chaveBlocoTitulo: _chaveBlocoTitulo,
                       chaveBlocoMensagem: _chaveBlocoMensagem,
                     ),
@@ -684,26 +776,33 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                 // Camada de arrastar por cima, fora da imagem final:
                 // pega o gesto e mostra a alça do bloco de texto.
                 Positioned.fill(
-                  child: GestureDetector(
+                  child: Listener(
                     behavior: HitTestBehavior.opaque,
-                    onScaleStart: (d) => _inicioPinca(d, tamanho),
-                    onScaleUpdate: (d) => _atualizarPinca(d, tamanho),
+                    onPointerDown: (e) => _dedoDesceu(e, tamanho),
+                    onPointerMove: (e) => _dedoMoveu(e, tamanho),
+                    onPointerUp: _dedoSubiu,
+                    onPointerCancel: _dedoSubiu,
                     child: Stack(
                       children: [
-                        _AlcaTexto(
-                          rotulo: 'Título',
-                          topoFrac: _topoTitulo,
-                          alturaFrac: _alturaTitulo,
-                          deslocamentoX: _deslocamentoTitulo.dx,
-                          margemFrac: margemSeguraCartao(_moldura),
-                        ),
-                        _AlcaTexto(
-                          rotulo: 'Texto',
-                          topoFrac: _topoMensagem,
-                          alturaFrac: _alturaMensagem,
-                          deslocamentoX: _deslocamentoMensagem.dx,
-                          margemFrac: margemSeguraCartao(_moldura),
-                        ),
+                        // Marcação só no bloco tocado; sem seleção
+                        // a prévia fica limpa, igual ao cartão
+                        // final.
+                        if (_blocoSelecionado == true)
+                          _AlcaTexto(
+                            rotulo: 'Título',
+                            topoFrac: _topoTitulo,
+                            alturaFrac: _alturaTitulo,
+                            deslocamentoX: _deslocamentoTitulo.dx,
+                            margemFrac: margemSeguraCartao(_moldura),
+                          ),
+                        if (_blocoSelecionado == false)
+                          _AlcaTexto(
+                            rotulo: 'Texto',
+                            topoFrac: _topoMensagem,
+                            alturaFrac: _alturaMensagem,
+                            deslocamentoX: _deslocamentoMensagem.dx,
+                            margemFrac: margemSeguraCartao(_moldura),
+                          ),
                       ],
                     ),
                   ),
@@ -846,6 +945,15 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
 
   /// Textura sozinha: cartãozinho preto com a textura por cima.
   Widget _miniTextura(TexturaCartao t) {
+    // A vinheta é escura: no cartãozinho ela entra sobre um
+    // fundo médio, senão some no escuro e não dá para ver a
+    // força dela.
+    if (t == TexturaCartao.vinheta) {
+      return ColoredBox(
+        color: const Color(0xFF46587E),
+        child: CustomPaint(painter: _PintorTextura(t, .95)),
+      );
+    }
     return _cartaozinhoIsolado(
       t == TexturaCartao.nenhuma
           ? const SizedBox.expand()
@@ -960,9 +1068,8 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
               escolhido: fundo == _fundo,
               nome: fundo.nome,
               aoTocar: () => setState(() {
-                _fundo = fundo;
+                _trocarFundoPreservandoTexto(fundo);
                 _estiloNome = null;
-                _voltarTextoAoLugar();
               }),
               arte: CartaoNatalArte(
                 modelo: fundo.modelo ?? ModeloCartao.presepio,
@@ -1199,6 +1306,37 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
           valor: _escalaMensagem,
           maximo: 1.7,
           aoMudar: (v) => setState(() => _escalaMensagem = v),
+        ),
+        Row(
+          children: [
+            const SizedBox(
+              width: 132,
+              child: Text(
+                'Sombra do texto',
+                style: TextStyle(fontSize: 13, color: ShemaColors.areia),
+              ),
+            ),
+            const Icon(
+              Icons.wb_sunny_rounded,
+              size: 18,
+              color: ShemaColors.areia,
+            ),
+            Expanded(
+              child: Slider(
+                value: _sombraTexto,
+                min: 0,
+                max: 1,
+                divisions: 20,
+                activeColor: ShemaColors.dourado,
+                onChanged: (v) => setState(() => _sombraTexto = v),
+              ),
+            ),
+            const Icon(
+              Icons.nightlight_round,
+              size: 24,
+              color: ShemaColors.areia,
+            ),
+          ],
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1674,6 +1812,7 @@ class CartaoNatalArte extends StatelessWidget {
     this.deslocamentoMensagem = Offset.zero,
     this.alturaTitulo = .12,
     this.alturaMensagem = .24,
+    this.sombraTexto = .5,
     this.chaveBlocoTitulo,
     this.chaveBlocoMensagem,
   });
@@ -1708,6 +1847,9 @@ class CartaoNatalArte extends StatelessWidget {
   /// Alturas medidas dos blocos (fração), para não cortar.
   final double alturaTitulo;
   final double alturaMensagem;
+
+  /// Sombra por baixo do texto: 0 = nenhuma, 1 = bem escura.
+  final double sombraTexto;
   final GlobalKey? chaveBlocoTitulo;
   final GlobalKey? chaveBlocoMensagem;
 
@@ -1739,13 +1881,15 @@ class CartaoNatalArte extends StatelessWidget {
         final temMensagem =
             !compacto &&
             (mensagem.trim().isNotEmpty || assinatura.trim().isNotEmpty);
-        final sombras = modelo == ModeloCartao.dourado
+        final sombras = sombraTexto <= .01
             ? null
             : [
                 Shadow(
-                  color: Colors.black.withValues(alpha: .48),
-                  blurRadius: 11 * u,
-                  offset: Offset(0, 2 * u),
+                  color: Colors.black.withValues(
+                    alpha: (.95 * sombraTexto).clamp(0, 1),
+                  ),
+                  blurRadius: (4 + 14 * sombraTexto) * u,
+                  offset: Offset(0, 3 * sombraTexto * u),
                 ),
               ];
 
@@ -1967,6 +2111,29 @@ class _ImagemFundoCartao extends StatelessWidget {
   }
 }
 
+/// Caminho de uma estrela de verdade, com cinco pontas
+/// (pontas externas e vales internos alternados).
+Path caminhoEstrelaCartao(Offset centro, double raio, {double giro = -1.5708}) {
+  final caminho = Path();
+  for (var i = 0; i < 10; i++) {
+    final r = i.isEven ? raio : raio * .45;
+    final angulo = giro + i * math.pi / 5;
+    final ponto = centro + Offset(math.cos(angulo) * r, math.sin(angulo) * r);
+    if (i == 0) {
+      caminho.moveTo(ponto.dx, ponto.dy);
+    } else {
+      caminho.lineTo(ponto.dx, ponto.dy);
+    }
+  }
+  return caminho..close();
+}
+
+/// Quão escura a vinheta fica na borda, conforme a intensidade
+/// escolhida: no máximo é uma vinheta forte e bem visível
+/// (antes parava em .55 e ficava fraca — Cainã, 2026-12-24).
+double alfaVinhetaCartao(double intensidade) =>
+    (.92 * intensidade).clamp(0, .92);
+
 /// Texturas por cima do fundo: neve, brilho, estrelas, papel,
 /// vinheta e luz suave, com intensidade.
 class _PintorTextura extends CustomPainter {
@@ -2019,17 +2186,41 @@ class _PintorTextura extends CustomPainter {
           );
         }
       case TexturaCartao.estrelas:
-        for (var i = 0; i < 170; i++) {
-          c.drawCircle(
-            Offset(
-              rnd.nextDouble() * s.width,
-              rnd.nextDouble() * s.height * .8,
+        // Estrelas de verdade, com pontas (não bolinhas),
+        // variando tamanho, giro e brilho; as maiores ganham
+        // um halo suave atrás.
+        for (var i = 0; i < 110; i++) {
+          final centro = Offset(
+            rnd.nextDouble() * s.width,
+            rnd.nextDouble() * s.height * .85,
+          );
+          final raio = s.width * (.006 + rnd.nextDouble() * .013);
+          final alfa = (.35 + rnd.nextDouble() * .65) * intensidade;
+          if (raio > s.width * .012) {
+            c.drawCircle(
+              centro,
+              raio * 1.9,
+              Paint()
+                ..shader =
+                    RadialGradient(
+                      colors: [
+                        const Color(0xFFFFE9A8).withValues(alpha: .30 * alfa),
+                        const Color(0xFFFFE9A8).withValues(alpha: 0),
+                      ],
+                    ).createShader(
+                      Rect.fromCircle(center: centro, radius: raio * 1.9),
+                    ),
+            );
+          }
+          c.drawPath(
+            caminhoEstrelaCartao(
+              centro,
+              raio,
+              giro: -1.5708 + (rnd.nextDouble() - .5) * .7,
             ),
-            s.width * (.0014 + rnd.nextDouble() * .0032),
             Paint()
-              ..color = Colors.white.withValues(
-                alpha: (.3 + rnd.nextDouble() * .7) * intensidade,
-              ),
+              ..color = (i % 4 == 0 ? const Color(0xFFFFE9A8) : Colors.white)
+                  .withValues(alpha: alfa.clamp(0, 1)),
           );
         }
       case TexturaCartao.pergaminho:
@@ -2054,16 +2245,19 @@ class _PintorTextura extends CustomPainter {
             ).createShader(Offset.zero & s),
         );
       case TexturaCartao.vinheta:
+        // Vinheta de verdade no máximo do slider: borda bem
+        // escura e o escuro avançando mais para o centro
+        // conforme a intensidade sobe.
         c.drawRect(
           Offset.zero & s,
           Paint()
             ..shader = RadialGradient(
-              radius: .95,
+              radius: .88,
               colors: [
                 Colors.transparent,
-                Colors.black.withValues(alpha: .55 * intensidade),
+                Colors.black.withValues(alpha: alfaVinhetaCartao(intensidade)),
               ],
-              stops: const [.5, 1],
+              stops: [.62 - .34 * intensidade.clamp(0, 1), 1],
             ).createShader(Offset.zero & s),
         );
       case TexturaCartao.luz:

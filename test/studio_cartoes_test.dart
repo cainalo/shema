@@ -50,19 +50,61 @@ void main() {
     expect(find.text('Fonte da mensagem'), findsOneWidget);
     expect(find.text('Feliz Natal!'), findsWidgets);
     expect(find.text('Compartilhar'), findsOneWidget);
-    // Título e texto são blocos separados, cada um com sua alça.
+    // Sem tocar em nada, nenhuma marcação: prévia limpa, igual
+    // ao cartão final.
+    expect(find.text('Título'), findsNothing);
+    // Tocar no título seleciona só ele e a marcação aparece.
+    final cartao0 = tester.getRect(find.byType(CartaoNatalArte).first);
+    await tester.tapAt(
+      Offset(cartao0.center.dx, cartao0.top + cartao0.height * .55),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Título'), findsOneWidget);
-    expect(find.text('Texto'), findsWidgets);
-    // Arrastar no cartão não quebra nem some.
-    await tester.drag(
-      find.byType(CartaoNatalArte).first,
+    // Arrastar o título para cima não quebra nem some.
+    await tester.dragFrom(
+      Offset(cartao0.center.dx, cartao0.top + cartao0.height * .55),
       const Offset(0, -140),
     );
     await tester.pumpAndSettle();
     expect(find.text('Feliz Natal!'), findsWidgets);
+    // Trocar o fundo NÃO reinicia o título: ele fica onde foi
+    // colocado.
+    final tituloAntes = tester.getRect(
+      find.descendant(
+        of: find.byType(CartaoNatalArte).first,
+        matching: find.text('Feliz Natal!'),
+      ),
+    );
+    await tester.ensureVisible(find.text('Fundo').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fundo').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Janela e neve'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Janela e neve'));
+    await tester.pumpAndSettle();
+    final tituloDepois = tester.getRect(
+      find.descendant(
+        of: find.byType(CartaoNatalArte).first,
+        matching: find.text('Feliz Natal!'),
+      ),
+    );
+    expect(
+      (tituloDepois.top - tituloAntes.top).abs(),
+      lessThan(6),
+      reason: 'trocar o fundo não pode reiniciar o texto',
+    );
+    // Tocar fora dos blocos limpa a seleção.
+    final cartao1 = tester.getRect(find.byType(CartaoNatalArte).first);
+    await tester.tapAt(
+      Offset(cartao1.center.dx, cartao1.top + cartao1.height * .04),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Título'), findsNothing);
     // Pinça de dois dedos sobre o título aumenta o bloco.
     final cartao = tester.getRect(find.byType(CartaoNatalArte).first);
-    final centro = Offset(cartao.center.dx, cartao.top + cartao.height * .55);
+    // Título foi arrastado para cima; pinça sobre ele.
+    final centro = Offset(cartao.center.dx, cartao.top + cartao.height * .24);
     final dedo1 = await tester.startGesture(centro + const Offset(-30, 0));
     final dedo2 = await tester.startGesture(centro + const Offset(30, 0));
     await tester.pump();
@@ -74,6 +116,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Feliz Natal!'), findsWidgets);
     expect(find.text('Título'), findsOneWidget);
+    // Página Texto tem a barrinha da sombra do texto.
+    await tester.ensureVisible(find.text('Texto').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Texto').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sombra do texto'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sombra do texto'), findsOneWidget);
     // Textura/Moldura/Elementos/Fontes: cartãozinhos só com o
     // elemento isolado — o único cartão montado é o fixo em cima.
     for (final pagina in ['Textura', 'Moldura', 'Elementos', 'Fontes']) {
@@ -125,5 +175,46 @@ void main() {
       expect(fontesCartao.map((f) => f.nome), contains(estilo.fonteTitulo));
       expect(fontesCartao.map((f) => f.nome), contains(estilo.fonteMensagem));
     }
+  });
+
+  testWidgets('mexer no cartão trava a troca de página', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: shemaTheme(),
+        home: const Scaffold(body: StudioScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(studioTocandoCartao.value, isFalse);
+    final cartao = tester.getRect(find.byType(CartaoNatalArte).first);
+    final dedo = await tester.startGesture(
+      Offset(cartao.center.dx, cartao.top + cartao.height * .55),
+    );
+    await tester.pump();
+    // Dedo no cartão: a casca trava o arrasto de trocar de tela.
+    expect(studioTocandoCartao.value, isTrue);
+    await dedo.moveBy(const Offset(-180, 0));
+    await tester.pump();
+    expect(studioTocandoCartao.value, isTrue);
+    await dedo.up();
+    await tester.pumpAndSettle();
+    expect(studioTocandoCartao.value, isFalse);
+  });
+
+  test('vinheta no máximo é forte e estrela tem pontas', () {
+    expect(alfaVinhetaCartao(1), greaterThan(.85));
+    expect(alfaVinhetaCartao(.5), greaterThan(.4));
+    expect(alfaVinhetaCartao(0), 0);
+    final estrela = caminhoEstrelaCartao(const Offset(50, 50), 40);
+    final caixa = estrela.getBounds();
+    // Cinco pontas: largura cheia e topo na ponta de cima.
+    expect(caixa.width, greaterThan(70));
+    expect(caixa.top, closeTo(10, 1));
+    expect(estrela.contains(const Offset(50, 14)), isTrue);
+    // Vale entre pontas fica fora do desenho (não é bolinha).
+    expect(estrela.contains(const Offset(50, 88)), isFalse);
   });
 }

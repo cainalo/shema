@@ -860,25 +860,36 @@ class _HomeScreenState extends State<HomeScreen> {
                     data: Theme.of(context)
                         .copyWith(scaffoldBackgroundColor: Colors.transparent),
                     child: FundoFixoScope(
-                      child: PageView(
-                        controller: _controlador,
-                        onPageChanged: (p) {
-                          // Arrastar para o lado também faz o som
-                          // da troca de página, não só a barra.
-                          if (!_pelaBarra) {
-                            ShemaSom.instancia.tocar('abrir_area');
-                          }
-                          _pagina.value = p;
-                          // Página nova nasce com o cabeçalho à vista.
-                          cabecalhoPaginaVisivel.value = true;
-                        },
-                        // Vizinhas pré-construídas: o gesto só desliza
-                        // camadas prontas, sem construir página no meio.
-                        allowImplicitScrolling: true,
-                        scrollCacheExtent: ScrollCacheExtent.viewport(
-                          _cachePaginas,
+                      // Enquanto o dedo mexe no cartão do Studio,
+                      // a troca de página por arrasto fica travada:
+                      // arrastar o texto nunca vira trocar de tela
+                      // (Cainã, 2026-12-24). A barra inferior
+                      // continua trocando normalmente.
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: studioTocandoCartao,
+                        builder: (context, tocandoCartao, _) => PageView(
+                          physics: tocandoCartao
+                              ? const NeverScrollableScrollPhysics()
+                              : null,
+                          controller: _controlador,
+                          onPageChanged: (p) {
+                            // Arrastar para o lado também faz o som
+                            // da troca de página, não só a barra.
+                            if (!_pelaBarra) {
+                              ShemaSom.instancia.tocar('abrir_area');
+                            }
+                            _pagina.value = p;
+                            // Página nova nasce com o cabeçalho à vista.
+                            cabecalhoPaginaVisivel.value = true;
+                          },
+                          // Vizinhas pré-construídas: o gesto só desliza
+                          // camadas prontas, sem construir página no meio.
+                          allowImplicitScrolling: true,
+                          scrollCacheExtent: ScrollCacheExtent.viewport(
+                            _cachePaginas,
+                          ),
+                          children: _paginas,
                         ),
-                        children: _paginas,
                       ),
                     ),
                   ),

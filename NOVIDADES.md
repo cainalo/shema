@@ -1,4 +1,4 @@
-Shema-Version: 2.31.4+61
+Shema-Version: 2.32.0+62
 Shema-Novidades:
-- São João Câncio completo | O santo de 23 de dezembro ganhou página completa, cada parte diferente: stories do dia a dia dele com cena, frase e música, feed de momentos, história inteira e oração. | assets/novidades/joao-cancio.webp
-- Perfis dos santos | Estêvão, João Evangelista, Santos Inocentes, Tomás Becket, Félix I e Silvestre I ganharam perfil completo, cada parte diferente e stories do dia a dia. E os comentários da Bíblia fecharam Hebreus: 1.514 comentários cobrindo 8.502 versículos. | assets/novidades/joao-cancio.webp
+- Dois personagens novos | O Carpinteiro, com viga e esquadro, e a Tecelã, com o tecido roxo bordado a ouro, entraram no Meu avatar — cada um com terço, vela, livro e violão, e o Fundo na cor que você escolher. | assets/novidades/avatares-novos.webp
+- Molduras e formatos novos | Molduras Peixes e Lírios, formatos Ogiva e Losango, resplendores Deserto e Jardim e duas cores de roupa novas (roxo e turquesa) para personalizar o avatar. | assets/novidades/avatares-novos.webp

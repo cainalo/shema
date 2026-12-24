@@ -18,7 +18,6 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 import 'roteiro_arte.dart' show partilharImagemArte, salvarImagemArte;
-import 'sound.dart';
 import 'theme.dart';
 
 /// Um modelo de cartão: arte vetorial própria desenhada em código,
@@ -388,155 +387,31 @@ const _coresTexto = <Color>[
   Color(0xFF7A1F24),
 ];
 
-/// Página do Studio: galeria de temas.
-class StudioScreen extends StatefulWidget {
+/// Página do Studio na barra inferior: abre direto no editor
+/// de cartões de Natal, sem página de entrada com um card só
+/// (pedido do Cainã, 2026-12-24). Temas futuros entram depois
+/// dentro do próprio Studio.
+class StudioScreen extends StatelessWidget {
   const StudioScreen({super.key});
 
   @override
-  State<StudioScreen> createState() => _StudioScreenState();
-}
-
-class _StudioScreenState extends State<StudioScreen> {
-  @override
-  void initState() {
-    super.initState();
-    carregarFontesStudio().then((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 150),
-      children: [
-        const Text(
-          'Studio',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'ShemaSerif',
-            fontSize: 34,
-            fontWeight: FontWeight.w700,
-            color: ShemaColors.marfim,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Cartões para mandar para quem você ama',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: ShemaColors.areia),
-        ),
-        const SizedBox(height: 26),
-        for (final tema in temasStudio)
-          _CardTema(
-            tema: tema,
-            aoTocar: () {
-              ShemaSom.instancia.tocar('abrir_area');
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => EditorCartaoScreen(tema: tema),
-                ),
-              );
-            },
-          ),
-      ],
-    );
-  }
-}
-
-class _CardTema extends StatelessWidget {
-  const _CardTema({required this.tema, required this.aoTocar});
-  final TemaCartao tema;
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: aoTocar,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: ShemaColors.dourado.withValues(alpha: .4),
-            width: 1.4,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .45),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 10,
-              child: CartaoNatalArte(
-                modelo: ModeloCartao.presepio,
-                fundo: FundoCartao.imgPresepio,
-                textura: TexturaCartao.brilho,
-                titulo: tema.tituloPadrao,
-                mensagem: '',
-                assinatura: '',
-                fonteTitulo: fontesCartao[2],
-                fonteMensagem: fontesCartao[6],
-                corTexto: const Color(0xFFFFF3DC),
-                ornamento: OrnamentoCartao.estrela,
-                moldura: MolduraCartao.ornamentada,
-                faixaTexto: true,
-                compacto: true,
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: .72),
-                    ],
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Cartões de ${tema.nome}',
-                        style: const TextStyle(
-                          fontFamily: 'ShemaSerif',
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: ShemaColors.marfim,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      color: ShemaColors.douradoClaro,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      EditorCartaoScreen(tema: temasStudio.first, embutido: true);
 }
 
 /// Editor do cartão: prévia ao vivo, modelos, textos e partilha.
 class EditorCartaoScreen extends StatefulWidget {
-  const EditorCartaoScreen({super.key, required this.tema});
+  const EditorCartaoScreen({
+    super.key,
+    required this.tema,
+    this.embutido = false,
+  });
   final TemaCartao tema;
+
+  /// Dentro da casca principal (aba Studio): sem Scaffold/fundo
+  /// próprios, sem botão de voltar e com folga para a barra
+  /// inferior flutuante.
+  final bool embutido;
 
   @override
   State<EditorCartaoScreen> createState() => _EditorCartaoScreenState();
@@ -577,27 +452,61 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
   OrnamentoCartao _ornamento = OrnamentoCartao.estrela;
   MolduraCartao _moldura = MolduraCartao.ornamentada;
   TextAlign _alinhamento = TextAlign.center;
-  double _escalaTexto = 1;
+  // Título e mensagem são blocos separados: cada um arrasta com
+  // um dedo e aumenta/diminui com pinça de dois dedos.
+  double _escalaTitulo = 1;
+  double _escalaMensagem = 1;
   bool _ocupado = false;
   int _ferramenta = 0;
   final _paginasFerramentas = PageController();
-  Offset _deslocamentoTexto = Offset.zero;
-  double _alturaTexto = .36;
-  final _chaveBlocoTexto = GlobalKey();
+  Offset _deslocamentoTitulo = Offset.zero;
+  Offset _deslocamentoMensagem = Offset.zero;
+  double _alturaTitulo = .12;
+  double _alturaMensagem = .24;
+  final _chaveBlocoTitulo = GlobalKey();
+  final _chaveBlocoMensagem = GlobalKey();
+  bool _pincaNoTitulo = true;
+  double _escalaInicialPinca = 1;
 
   void _medirTexto() {
-    final bloco =
-        _chaveBlocoTexto.currentContext?.findRenderObject() as RenderBox?;
     final cartao =
         _chaveCartao.currentContext?.findRenderObject() as RenderBox?;
-    if (bloco == null || cartao == null || !bloco.hasSize || !cartao.hasSize) {
-      return;
+    if (cartao == null || !cartao.hasSize || cartao.size.height <= 0) return;
+    double? fracao(GlobalKey chave) {
+      final bloco = chave.currentContext?.findRenderObject() as RenderBox?;
+      if (bloco == null || !bloco.hasSize) return null;
+      return (bloco.size.height / cartao.size.height).clamp(.05, .9);
     }
-    if (cartao.size.height <= 0) return;
-    final fracao = (bloco.size.height / cartao.size.height).clamp(.08, .9);
-    if ((fracao - _alturaTexto).abs() > .012 && mounted) {
-      setState(() => _alturaTexto = fracao);
+
+    final titulo = fracao(_chaveBlocoTitulo);
+    final mensagem = fracao(_chaveBlocoMensagem);
+    if (!mounted) return;
+    if ((titulo != null && (titulo - _alturaTitulo).abs() > .012) ||
+        (mensagem != null && (mensagem - _alturaMensagem).abs() > .012)) {
+      setState(() {
+        if (titulo != null) _alturaTitulo = titulo;
+        if (mensagem != null) _alturaMensagem = mensagem;
+      });
     }
+  }
+
+  double get _topoTitulo => topoTextoSeguroCartao(
+    _fundo.topoTexto,
+    _deslocamentoTitulo.dy,
+    _moldura,
+    _alturaTitulo,
+  );
+
+  double get _topoMensagem => topoTextoSeguroCartao(
+    _fundo.topoTexto + _alturaTitulo + .018,
+    _deslocamentoMensagem.dy,
+    _moldura,
+    _alturaMensagem,
+  );
+
+  void _voltarTextoAoLugar() {
+    _deslocamentoTitulo = Offset.zero;
+    _deslocamentoMensagem = Offset.zero;
   }
 
   Color get _cor => _corTexto ?? _fundo.corTextoPadrao;
@@ -623,7 +532,7 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
       _fonteTitulo = fonteCartaoPorNome(e.fonteTitulo);
       _fonteMensagem = fonteCartaoPorNome(e.fonteMensagem);
       _faixaTexto = e.faixa;
-      _deslocamentoTexto = Offset.zero;
+      _voltarTextoAoLugar();
     });
   }
 
@@ -687,22 +596,46 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     );
   }
 
-  /// Arrastar o bloco de texto direto no cartão. O deslocamento é
-  /// fração do cartão; a arte limita dentro da área segura da
-  /// moldura, então o texto nunca sai nem fica cortado.
-  void _arrastarTexto(DragUpdateDetails d, Size tamanhoCartao) {
+  /// Um dedo arrasta o bloco tocado (título ou mensagem) e dois
+  /// dedos em pinça aumentam/diminuem aquele bloco. O
+  /// deslocamento é fração do cartão; a arte limita dentro da
+  /// área segura da moldura, então nada sai nem fica cortado.
+  void _inicioPinca(ScaleStartDetails d, Size tamanhoCartao) {
+    final y = tamanhoCartao.height <= 0
+        ? 0.0
+        : d.localFocalPoint.dy / tamanhoCartao.height;
+    bool dentro(double topo, double altura) =>
+        y >= topo - .03 && y <= topo + altura + .03;
+    if (dentro(_topoTitulo, _alturaTitulo)) {
+      _pincaNoTitulo = true;
+    } else if (dentro(_topoMensagem, _alturaMensagem)) {
+      _pincaNoTitulo = false;
+    } else {
+      final distTitulo = (y - (_topoTitulo + _alturaTitulo / 2)).abs();
+      final distMensagem = (y - (_topoMensagem + _alturaMensagem / 2)).abs();
+      _pincaNoTitulo = distTitulo <= distMensagem;
+    }
+    _escalaInicialPinca = _pincaNoTitulo ? _escalaTitulo : _escalaMensagem;
+  }
+
+  void _atualizarPinca(ScaleUpdateDetails d, Size tamanhoCartao) {
     if (tamanhoCartao.width <= 0 || tamanhoCartao.height <= 0) return;
     setState(() {
-      _deslocamentoTexto = Offset(
-        (_deslocamentoTexto.dx + d.delta.dx / tamanhoCartao.width).clamp(
-          -.25,
-          .25,
-        ),
-        (_deslocamentoTexto.dy + d.delta.dy / tamanhoCartao.height).clamp(
-          -.6,
-          .6,
-        ),
+      final delta = Offset(
+        d.focalPointDelta.dx / tamanhoCartao.width,
+        d.focalPointDelta.dy / tamanhoCartao.height,
       );
+      Offset mover(Offset atual) => Offset(
+        (atual.dx + delta.dx).clamp(-.25, .25),
+        (atual.dy + delta.dy).clamp(-.65, .65),
+      );
+      if (_pincaNoTitulo) {
+        _deslocamentoTitulo = mover(_deslocamentoTitulo);
+        _escalaTitulo = (_escalaInicialPinca * d.scale).clamp(.55, 1.8);
+      } else {
+        _deslocamentoMensagem = mover(_deslocamentoMensagem);
+        _escalaMensagem = (_escalaInicialPinca * d.scale).clamp(.55, 1.7);
+      }
     });
   }
 
@@ -737,10 +670,14 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                       ornamento: _ornamento,
                       moldura: _moldura,
                       alinhamento: _alinhamento,
-                      escalaTexto: _escalaTexto,
-                      deslocamentoTexto: _deslocamentoTexto,
-                      alturaTexto: _alturaTexto,
-                      chaveBlocoTexto: _chaveBlocoTexto,
+                      escalaTitulo: _escalaTitulo,
+                      escalaMensagem: _escalaMensagem,
+                      deslocamentoTitulo: _deslocamentoTitulo,
+                      deslocamentoMensagem: _deslocamentoMensagem,
+                      alturaTitulo: _alturaTitulo,
+                      alturaMensagem: _alturaMensagem,
+                      chaveBlocoTitulo: _chaveBlocoTitulo,
+                      chaveBlocoMensagem: _chaveBlocoMensagem,
                     ),
                   ),
                 ),
@@ -749,17 +686,25 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
                 Positioned.fill(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onPanUpdate: (d) => _arrastarTexto(d, tamanho),
-                    child: _AlcaTexto(
-                      topoFrac: topoTextoSeguroCartao(
-                        _fundo.topoTexto,
-                        _deslocamentoTexto.dy,
-                        _moldura,
-                        _alturaTexto,
-                      ),
-                      alturaFrac: _alturaTexto,
-                      deslocamentoX: _deslocamentoTexto.dx,
-                      margemFrac: margemSeguraCartao(_moldura),
+                    onScaleStart: (d) => _inicioPinca(d, tamanho),
+                    onScaleUpdate: (d) => _atualizarPinca(d, tamanho),
+                    child: Stack(
+                      children: [
+                        _AlcaTexto(
+                          rotulo: 'Título',
+                          topoFrac: _topoTitulo,
+                          alturaFrac: _alturaTitulo,
+                          deslocamentoX: _deslocamentoTitulo.dx,
+                          margemFrac: margemSeguraCartao(_moldura),
+                        ),
+                        _AlcaTexto(
+                          rotulo: 'Texto',
+                          topoFrac: _topoMensagem,
+                          alturaFrac: _alturaMensagem,
+                          deslocamentoX: _deslocamentoMensagem.dx,
+                          margemFrac: margemSeguraCartao(_moldura),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -860,7 +805,14 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: arte,
+            // Arte recortada no raio concêntrico (12 menos a
+            // borda): sem isso ela pintava sobre o anel diagonal
+            // da borda e o canto ficava cortado (Cainã,
+            // 2026-12-24).
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12 - (escolhido ? 2.4 : 1)),
+              child: arte,
+            ),
           ),
           const SizedBox(height: 4),
           SizedBox(
@@ -878,6 +830,86 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Cartãozinho de prévia ISOLADA (pedido do Cainã em
+  /// 24/12/2026): mostra só aquele elemento, sobre fundo
+  /// escuro neutro — a prévia do cartão montado já fica fixa
+  /// em cima, então aqui nada de cartão inteiro.
+  static const _fundoCartaozinho = Color(0xFF0B0F1E);
+
+  Widget _cartaozinhoIsolado(Widget elemento) {
+    return ColoredBox(color: _fundoCartaozinho, child: elemento);
+  }
+
+  /// Textura sozinha: cartãozinho preto com a textura por cima.
+  Widget _miniTextura(TexturaCartao t) {
+    return _cartaozinhoIsolado(
+      t == TexturaCartao.nenhuma
+          ? const SizedBox.expand()
+          : CustomPaint(painter: _PintorTextura(t, .95)),
+    );
+  }
+
+  /// Moldura sozinha no cartãozinho escuro.
+  Widget _miniMoldura(MolduraCartao m) {
+    return _cartaozinhoIsolado(
+      m == MolduraCartao.nenhuma
+          ? const SizedBox.expand()
+          : CustomPaint(painter: _PintorMoldura(m)),
+    );
+  }
+
+  /// Elemento sozinho, grande, no meio do cartãozinho.
+  Widget _miniElemento(OrnamentoCartao o) {
+    return _cartaozinhoIsolado(
+      o == OrnamentoCartao.nenhum
+          ? const SizedBox.expand()
+          : CustomPaint(painter: _PintorOrnamento.isolado(o)),
+    );
+  }
+
+  /// Posição: só o elemento atual naquela posição, sem o
+  /// cartão montado.
+  Widget _miniPosicao(PosicaoElemento pos) {
+    final o = _ornamento == OrnamentoCartao.nenhum
+        ? OrnamentoCartao.estrela
+        : _ornamento;
+    return _cartaozinhoIsolado(
+      CustomPaint(painter: _PintorOrnamento(o, pos, 1.25)),
+    );
+  }
+
+  /// Fonte: só o texto de amostra, no meio do cartãozinho,
+  /// naquela fonte.
+  Widget _miniFonte(FonteCartao fonte, String texto, {required bool titulo}) {
+    return _cartaozinhoIsolado(
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: 52,
+              child: Text(
+                texto,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: fonte.familia,
+                  fontSize:
+                      (titulo ? 15 : 13.5) *
+                      (titulo ? fonte.escalaTitulo : fonte.escalaMensagem),
+                  letterSpacing: titulo ? fonte.espacamentoTitulo * .5 : 0,
+                  fontWeight: FontWeight.w700,
+                  height: 1.15,
+                  color: const Color(0xFFFFF3DC),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -930,7 +962,7 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
               aoTocar: () => setState(() {
                 _fundo = fundo;
                 _estiloNome = null;
-                _deslocamentoTexto = Offset.zero;
+                _voltarTextoAoLugar();
               }),
               arte: CartaoNatalArte(
                 modelo: fundo.modelo ?? ModeloCartao.presepio,
@@ -955,17 +987,18 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
         children: [
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 10,
             alignment: WrapAlignment.center,
             children: [
               for (final t in TexturaCartao.values)
-                ChoiceChip(
-                  label: Text(t.nome),
-                  selected: _textura == t,
-                  onSelected: (_) => setState(() {
+                _miniaturaCartao(
+                  escolhido: _textura == t,
+                  nome: t.nome,
+                  aoTocar: () => setState(() {
                     _textura = t;
                     _estiloNome = null;
                   }),
+                  arte: _miniTextura(t),
                 ),
             ],
           ),
@@ -1002,17 +1035,18 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     return _paginaFerramenta(
       Wrap(
         spacing: 8,
-        runSpacing: 8,
+        runSpacing: 10,
         alignment: WrapAlignment.center,
         children: [
           for (final m in MolduraCartao.values)
-            ChoiceChip(
-              label: Text(m.nome),
-              selected: _moldura == m,
-              onSelected: (_) => setState(() {
+            _miniaturaCartao(
+              escolhido: _moldura == m,
+              nome: m.nome,
+              aoTocar: () => setState(() {
                 _moldura = m;
                 _estiloNome = null;
               }),
+              arte: _miniMoldura(m),
             ),
         ],
       ),
@@ -1025,31 +1059,33 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
         children: [
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 10,
             alignment: WrapAlignment.center,
             children: [
               for (final o in OrnamentoCartao.values)
-                ChoiceChip(
-                  label: Text(o.nome),
-                  selected: _ornamento == o,
-                  onSelected: (_) => setState(() {
+                _miniaturaCartao(
+                  escolhido: _ornamento == o,
+                  nome: o.nome,
+                  aoTocar: () => setState(() {
                     _ornamento = o;
                     _estiloNome = null;
                   }),
+                  arte: _miniElemento(o),
                 ),
             ],
           ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 10,
             alignment: WrapAlignment.center,
             children: [
               for (final pos in PosicaoElemento.values)
-                ChoiceChip(
-                  label: Text(pos.nome),
-                  selected: _posicaoElemento == pos,
-                  onSelected: (_) => setState(() => _posicaoElemento = pos),
+                _miniaturaCartao(
+                  escolhido: _posicaoElemento == pos,
+                  nome: pos.nome,
+                  aoTocar: () => setState(() => _posicaoElemento = pos),
+                  arte: _miniPosicao(pos),
                 ),
             ],
           ),
@@ -1082,6 +1118,45 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     );
   }
 
+  Widget _sliderTamanho({
+    required String rotulo,
+    required double valor,
+    required double maximo,
+    required ValueChanged<double> aoMudar,
+  }) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 132,
+          child: Text(
+            rotulo,
+            style: const TextStyle(fontSize: 13, color: ShemaColors.areia),
+          ),
+        ),
+        const Icon(
+          Icons.text_fields_rounded,
+          size: 18,
+          color: ShemaColors.areia,
+        ),
+        Expanded(
+          child: Slider(
+            value: valor,
+            min: .55,
+            max: maximo,
+            divisions: 25,
+            activeColor: ShemaColors.dourado,
+            onChanged: aoMudar,
+          ),
+        ),
+        const Icon(
+          Icons.text_fields_rounded,
+          size: 28,
+          color: ShemaColors.areia,
+        ),
+      ],
+    );
+  }
+
   Widget _controlesTexto() {
     return Column(
       children: [
@@ -1109,33 +1184,21 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
             ActionChip(
               avatar: const Icon(Icons.restart_alt_rounded, size: 18),
               label: const Text('Voltar texto ao lugar'),
-              onPressed: () => setState(() => _deslocamentoTexto = Offset.zero),
+              onPressed: () => setState(_voltarTextoAoLugar),
             ),
           ],
         ),
-        Row(
-          children: [
-            const Icon(
-              Icons.text_fields_rounded,
-              size: 18,
-              color: ShemaColors.areia,
-            ),
-            Expanded(
-              child: Slider(
-                value: _escalaTexto,
-                min: .7,
-                max: 1.35,
-                divisions: 13,
-                activeColor: ShemaColors.dourado,
-                onChanged: (v) => setState(() => _escalaTexto = v),
-              ),
-            ),
-            const Icon(
-              Icons.text_fields_rounded,
-              size: 28,
-              color: ShemaColors.areia,
-            ),
-          ],
+        _sliderTamanho(
+          rotulo: 'Tamanho do título',
+          valor: _escalaTitulo,
+          maximo: 1.8,
+          aoMudar: (v) => setState(() => _escalaTitulo = v),
+        ),
+        _sliderTamanho(
+          rotulo: 'Tamanho da mensagem',
+          valor: _escalaMensagem,
+          maximo: 1.7,
+          aoMudar: (v) => setState(() => _escalaMensagem = v),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1211,21 +1274,52 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     );
   }
 
+  Widget _seletorFontesCartao({
+    required FonteCartao escolhida,
+    required ValueChanged<FonteCartao> aoEscolher,
+    required String textoAmostra,
+    required bool titulo,
+  }) {
+    return SizedBox(
+      height: 104,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: fontesCartao.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final fonte = fontesCartao[i];
+          return _miniaturaCartao(
+            escolhido: fonte.nome == escolhida.nome,
+            nome: fonte.nome,
+            aoTocar: () => aoEscolher(fonte),
+            arte: _miniFonte(fonte, textoAmostra, titulo: titulo),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _paginaFontes() {
     return _paginaFerramenta(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _RotuloStudio('Fonte do título'),
-          _SeletorFontes(
+          _seletorFontesCartao(
             escolhida: _fonteTitulo,
             aoEscolher: (f) => setState(() => _fonteTitulo = f),
+            textoAmostra: _titulo.text.trim().isEmpty
+                ? 'Feliz Natal!'
+                : _titulo.text,
+            titulo: true,
           ),
           const SizedBox(height: 14),
           _RotuloStudio('Fonte da mensagem'),
-          _SeletorFontes(
+          _seletorFontesCartao(
             escolhida: _fonteMensagem,
             aoEscolher: (f) => setState(() => _fonteMensagem = f),
+            textoAmostra: 'Paz e alegria',
+            titulo: false,
           ),
           const SizedBox(height: 14),
           _controlesTexto(),
@@ -1240,107 +1334,123 @@ class _EditorCartaoScreenState extends State<EditorCartaoScreen> {
     // arrasto e a alça à área segura sem cortar nada.
     WidgetsBinding.instance.addPostFrameCallback((_) => _medirTexto());
     final alturaTeclado = MediaQuery.viewInsetsOf(context).bottom;
-    return Scaffold(
-      body: FundoShema(
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                child: Row(
-                  children: [
-                    _BotaoVidro(
-                      icone: Icons.arrow_back_rounded,
-                      rotulo: 'Voltar',
-                      aoTocar: () => Navigator.of(context).pop(),
+    final conteudo = SafeArea(
+      // Embutido na casca, o respiro do topo já vem da casca
+      // (padding do MediaQuery) e embaixo é preciso parar acima
+      // da barra inferior flutuante.
+      bottom: !widget.embutido,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+            child: Row(
+              children: [
+                if (widget.embutido)
+                  const SizedBox(width: 48)
+                else
+                  _BotaoVidro(
+                    icone: Icons.arrow_back_rounded,
+                    rotulo: 'Voltar',
+                    aoTocar: () => Navigator.of(context).pop(),
+                  ),
+                Expanded(
+                  child: Text(
+                    'Cartão de ${widget.tema.nome}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'ShemaSerif',
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: ShemaColors.marfim,
                     ),
-                    Expanded(
-                      child: Text(
-                        'Cartão de ${widget.tema.nome}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'ShemaSerif',
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: ShemaColors.marfim,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
+                  ),
                 ),
-              ),
-              // O cartão fica fixo e sempre visível enquanto edita.
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
-                  child: _cartaoFixo(),
-                ),
-              ),
-              _barraFerramentas(),
-              SizedBox(
-                height: alturaTeclado > 0 ? 190 : 232,
-                child: PageView(
-                  controller: _paginasFerramentas,
-                  onPageChanged: (i) => setState(() => _ferramenta = i),
-                  children: [
-                    _paginaEstilos(),
-                    _paginaFundo(),
-                    _paginaTextura(),
-                    _paginaMoldura(),
-                    _paginaElementos(),
-                    _paginaTexto(),
-                    _paginaFontes(),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _ocupado ? null : _compartilhar,
-                        icon: const Icon(Icons.share_rounded),
-                        label: const Text('Compartilhar'),
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _ocupado ? null : _salvar,
-                        icon: const Icon(Icons.download_rounded),
-                        label: const Text('Salvar'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          foregroundColor: ShemaColors.douradoClaro,
-                          side: BorderSide(
-                            color: ShemaColors.dourado.withValues(alpha: .6),
-                          ),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                const SizedBox(width: 48),
+              ],
+            ),
           ),
-        ),
+          // O cartão fica fixo e sempre visível enquanto edita.
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+              child: _cartaoFixo(),
+            ),
+          ),
+          _barraFerramentas(),
+          SizedBox(
+            height: alturaTeclado > 0
+                ? 190
+                : widget.embutido
+                ? 204
+                : 232,
+            child: PageView(
+              controller: _paginasFerramentas,
+              onPageChanged: (i) => setState(() => _ferramenta = i),
+              children: [
+                _paginaEstilos(),
+                _paginaFundo(),
+                _paginaTextura(),
+                _paginaMoldura(),
+                _paginaElementos(),
+                _paginaTexto(),
+                _paginaFontes(),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _ocupado ? null : _compartilhar,
+                    icon: const Icon(Icons.share_rounded),
+                    label: const Text('Compartilhar'),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      textStyle: const TextStyle(
+                        fontFamily: 'Roboto',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _ocupado ? null : _salvar,
+                    icon: const Icon(Icons.download_rounded),
+                    label: const Text('Salvar'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      foregroundColor: ShemaColors.douradoClaro,
+                      side: BorderSide(
+                        color: ShemaColors.dourado.withValues(alpha: .6),
+                      ),
+                      textStyle: const TextStyle(
+                        fontFamily: 'Roboto',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (widget.embutido)
+            // Para acima da barra inferior flutuante, somando o
+            // inset real do aparelho.
+            SizedBox(
+              height:
+                  folgaBarraInferior + 6 + MediaQuery.paddingOf(context).bottom,
+            ),
+        ],
       ),
     );
+    if (widget.embutido) return conteudo;
+    return Scaffold(body: FundoShema(child: conteudo));
   }
 }
 
@@ -1370,11 +1480,13 @@ double topoTextoSeguroCartao(
 /// imagem final): mostra onde o texto está e que dá para arrastar.
 class _AlcaTexto extends StatelessWidget {
   const _AlcaTexto({
+    required this.rotulo,
     required this.topoFrac,
     required this.alturaFrac,
     required this.deslocamentoX,
     required this.margemFrac,
   });
+  final String rotulo;
   final double topoFrac;
   final double alturaFrac;
   final double deslocamentoX;
@@ -1404,19 +1516,48 @@ class _AlcaTexto extends StatelessWidget {
                     width: 1.4,
                   ),
                 ),
-                alignment: Alignment.topRight,
-                child: Container(
-                  margin: const EdgeInsets.all(4),
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .45),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.open_with_rounded,
-                    size: 15,
-                    color: ShemaColors.douradoClaro,
-                  ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 10,
+                      top: -11,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .5),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          rotulo,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: ShemaColors.douradoClaro,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 4,
+                      top: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .45),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.open_with_rounded,
+                          size: 15,
+                          color: ShemaColors.douradoClaro,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1480,61 +1621,6 @@ class _BotaoVidro extends StatelessWidget {
   }
 }
 
-/// Seletor de fontes: cada nome escrito na própria fonte.
-class _SeletorFontes extends StatelessWidget {
-  const _SeletorFontes({required this.escolhida, required this.aoEscolher});
-  final FonteCartao escolhida;
-  final ValueChanged<FonteCartao> aoEscolher;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 66,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        itemCount: fontesCartao.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (context, i) {
-          final fonte = fontesCartao[i];
-          final selecionada = fonte.nome == escolhida.nome;
-          return GestureDetector(
-            onTap: () => aoEscolher(fonte),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-              decoration: BoxDecoration(
-                color: selecionada
-                    ? ShemaColors.dourado.withValues(alpha: .16)
-                    : Colors.white.withValues(alpha: .05),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: selecionada
-                      ? ShemaColors.dourado
-                      : Colors.white.withValues(alpha: .18),
-                  width: selecionada ? 2.2 : 1,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                fonte.nome,
-                style: TextStyle(
-                  fontFamily: fonte.familia,
-                  fontSize: 21 * fonte.escalaMensagem.clamp(.92, 1.3),
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: fonte.espacamentoTitulo * .6,
-                  color: selecionada
-                      ? ShemaColors.douradoClaro
-                      : ShemaColors.marfim,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _CampoCartao extends StatelessWidget {
   const _CampoCartao({
     required this.controlador,
@@ -1576,16 +1662,20 @@ class CartaoNatalArte extends StatelessWidget {
     this.ornamento = OrnamentoCartao.nenhum,
     this.moldura = MolduraCartao.nenhuma,
     this.alinhamento = TextAlign.center,
-    this.escalaTexto = 1,
+    this.escalaTitulo = 1,
+    this.escalaMensagem = 1,
     this.fundo,
     this.textura = TexturaCartao.nenhuma,
     this.intensidadeTextura = .7,
     this.posicaoElemento = PosicaoElemento.cantos,
     this.escalaElemento = 1,
     this.faixaTexto = false,
-    this.deslocamentoTexto = Offset.zero,
-    this.alturaTexto = .36,
-    this.chaveBlocoTexto,
+    this.deslocamentoTitulo = Offset.zero,
+    this.deslocamentoMensagem = Offset.zero,
+    this.alturaTitulo = .12,
+    this.alturaMensagem = .24,
+    this.chaveBlocoTitulo,
+    this.chaveBlocoMensagem,
   });
 
   final ModeloCartao modelo;
@@ -1601,7 +1691,8 @@ class CartaoNatalArte extends StatelessWidget {
   final OrnamentoCartao ornamento;
   final MolduraCartao moldura;
   final TextAlign alinhamento;
-  final double escalaTexto;
+  final double escalaTitulo;
+  final double escalaMensagem;
   final FundoCartao? fundo;
   final TexturaCartao textura;
   final double intensidadeTextura;
@@ -1609,13 +1700,16 @@ class CartaoNatalArte extends StatelessWidget {
   final double escalaElemento;
   final bool faixaTexto;
 
-  /// Deslocamento do bloco de texto (fração do cartão), limitado
-  /// à área segura da moldura na hora de desenhar.
-  final Offset deslocamentoTexto;
+  /// Deslocamentos dos blocos separados de título e mensagem
+  /// (fração do cartão), limitados à área segura da moldura.
+  final Offset deslocamentoTitulo;
+  final Offset deslocamentoMensagem;
 
-  /// Altura medida do bloco de texto (fração), para não cortar.
-  final double alturaTexto;
-  final GlobalKey? chaveBlocoTexto;
+  /// Alturas medidas dos blocos (fração), para não cortar.
+  final double alturaTitulo;
+  final double alturaMensagem;
+  final GlobalKey? chaveBlocoTitulo;
+  final GlobalKey? chaveBlocoMensagem;
 
   double get topoTexto => fundo?.topoTexto ?? modelo.topoTexto;
 
@@ -1625,26 +1719,85 @@ class CartaoNatalArte extends StatelessWidget {
       builder: (context, limites) {
         final l = limites.maxWidth;
         final a = limites.maxHeight;
-        final u = l / 400; // unidade: cartão pensado em 400 de largura
-        // Área segura do texto: dentro da moldura, sem corte.
+        final u = l / 400;
         final margem = math.max(34 * u, margemSeguraCartao(moldura) * l);
-        final esquerda = math.max(margem, margem + deslocamentoTexto.dx * l);
-        final direita = math.max(margem, margem - deslocamentoTexto.dx * l);
-        final topoBase = compacto && topoTexto > .42 ? .42 : topoTexto;
-        final topo = topoTextoSeguroCartao(
-          topoBase,
-          compacto ? 0 : deslocamentoTexto.dy,
-          moldura,
-          compacto ? .2 : alturaTexto,
-        );
         final margemY = margemSeguraCartao(moldura) * .8 * a;
+        final topoBase = compacto && topoTexto > .42 ? .42 : topoTexto;
+        final topoTitulo = topoTextoSeguroCartao(
+          topoBase,
+          compacto ? 0 : deslocamentoTitulo.dy,
+          moldura,
+          compacto ? .2 : alturaTitulo,
+        );
+        final topoMensagem = topoTextoSeguroCartao(
+          topoBase + alturaTitulo + .018,
+          deslocamentoMensagem.dy,
+          moldura,
+          alturaMensagem,
+        );
+        final temTitulo = titulo.trim().isNotEmpty;
+        final temMensagem =
+            !compacto &&
+            (mensagem.trim().isNotEmpty || assinatura.trim().isNotEmpty);
+        final sombras = modelo == ModeloCartao.dourado
+            ? null
+            : [
+                Shadow(
+                  color: Colors.black.withValues(alpha: .48),
+                  blurRadius: 11 * u,
+                  offset: Offset(0, 2 * u),
+                ),
+              ];
+
+        Widget bloco({
+          required double topo,
+          required Offset deslocamento,
+          required GlobalKey? chave,
+          required Widget conteudo,
+        }) {
+          final esquerda = math.max(
+            margem,
+            margem + (compacto ? 0 : deslocamento.dx) * l,
+          );
+          final direita = math.max(
+            margem,
+            margem - (compacto ? 0 : deslocamento.dx) * l,
+          );
+          return Positioned(
+            left: esquerda,
+            right: direita,
+            top: topo * a,
+            bottom: margemY,
+            child: Align(
+              alignment: alinhamento == TextAlign.left
+                  ? Alignment.topLeft
+                  : Alignment.topCenter,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: alinhamento == TextAlign.left
+                    ? Alignment.topLeft
+                    : Alignment.topCenter,
+                child: SizedBox(
+                  width: l - esquerda - direita,
+                  child: KeyedSubtree(key: chave, child: conteudo),
+                ),
+              ),
+            ),
+          );
+        }
+
+        final topoFaixa = math.min(
+          temTitulo ? topoTitulo : 1,
+          temMensagem ? topoMensagem : 1,
+        );
+        final baseFaixa = math.max(
+          temTitulo ? topoTitulo + alturaTitulo : 0,
+          temMensagem ? topoMensagem + alturaMensagem : 0,
+        );
         return ClipRect(
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Ordem das camadas: fundo, textura, moldura,
-              // elementos, faixa de leitura e o TEXTO POR CIMA
-              // DE TUDO.
               if (fundo?.asset != null)
                 _ImagemFundoCartao(fundo!.asset!)
               else
@@ -1669,135 +1822,98 @@ class CartaoNatalArte extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (faixaTexto && titulo.trim().isNotEmpty)
+              if (faixaTexto && (temTitulo || temMensagem))
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: topo < .3 ? 0 : a * (topo - .05),
-                  bottom: topo < .3
-                      ? math.max(0, a * (1 - topo - alturaTexto - .06))
-                      : 0,
+                  top: math.max(0, a * (topoFaixa - .06)),
+                  bottom: math.max(0, a * (1 - baseFaixa - .06)),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: topo < .3
-                            ? Alignment.bottomCenter
-                            : Alignment.topCenter,
-                        end: topo < .3
-                            ? Alignment.topCenter
-                            : Alignment.bottomCenter,
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withValues(alpha: .52),
-                          Colors.black.withValues(alpha: .68),
+                          Colors.black.withValues(alpha: .55),
+                          Colors.black.withValues(alpha: .62),
+                          Colors.transparent,
                         ],
-                        stops: const [0, .28, 1],
+                        stops: const [0, .2, .8, 1],
                       ),
                     ),
                   ),
                 ),
-              if (titulo.trim().isNotEmpty)
-                Positioned(
-                  left: esquerda,
-                  right: direita,
-                  top: topo * a,
-                  bottom: margemY,
-                  child: Align(
-                    alignment: alinhamento == TextAlign.left
-                        ? Alignment.topLeft
-                        : Alignment.topCenter,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: alinhamento == TextAlign.left
-                          ? Alignment.topLeft
-                          : Alignment.topCenter,
-                      child: SizedBox(
-                        width: l - esquerda - direita,
-                        child: Column(
-                          key: chaveBlocoTexto,
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: alinhamento == TextAlign.left
-                              ? CrossAxisAlignment.start
-                              : CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              titulo.trim(),
-                              textAlign: alinhamento,
-                              style: TextStyle(
-                                fontFamily: fonteTitulo.familia,
-                                fontSize:
-                                    (compacto ? 44 : 43) *
-                                    u *
-                                    escalaTexto *
-                                    fonteTitulo.escalaTitulo,
-                                letterSpacing:
-                                    fonteTitulo.espacamentoTitulo * u,
-                                fontWeight: FontWeight.w700,
-                                height: 1.12,
-                                color: corTexto,
-                                shadows: modelo == ModeloCartao.dourado
-                                    ? null
-                                    : [
-                                        Shadow(
-                                          color: Colors.black.withValues(
-                                            alpha: .45,
-                                          ),
-                                          blurRadius: 12 * u,
-                                          offset: Offset(0, 2 * u),
-                                        ),
-                                      ],
-                              ),
-                            ),
-                            if (!compacto && mensagem.trim().isNotEmpty) ...[
-                              SizedBox(height: 13 * u),
-                              Text(
-                                mensagem.trim(),
-                                textAlign: alinhamento,
-                                style: TextStyle(
-                                  fontFamily: fonteMensagem.familia,
-                                  fontSize:
-                                      17.5 *
-                                      u *
-                                      escalaTexto *
-                                      fonteMensagem.escalaMensagem,
-                                  height: 1.42,
-                                  color: corTexto.withValues(alpha: .94),
-                                  shadows: modelo == ModeloCartao.dourado
-                                      ? null
-                                      : [
-                                          Shadow(
-                                            color: Colors.black.withValues(
-                                              alpha: .5,
-                                            ),
-                                            blurRadius: 10 * u,
-                                            offset: Offset(0, 1.5 * u),
-                                          ),
-                                        ],
-                                ),
-                              ),
-                            ],
-                            if (!compacto && assinatura.trim().isNotEmpty) ...[
-                              SizedBox(height: 14 * u),
-                              Text(
-                                assinatura.trim(),
-                                textAlign: alinhamento,
-                                style: TextStyle(
-                                  fontFamily: fonteMensagem.familia,
-                                  fontSize:
-                                      18 *
-                                      u *
-                                      escalaTexto *
-                                      fonteMensagem.escalaMensagem,
-                                  fontStyle: FontStyle.italic,
-                                  fontWeight: FontWeight.w700,
-                                  color: corTexto,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+              if (temTitulo)
+                bloco(
+                  topo: topoTitulo,
+                  deslocamento: deslocamentoTitulo,
+                  chave: chaveBlocoTitulo,
+                  conteudo: Text(
+                    titulo.trim(),
+                    textAlign: alinhamento,
+                    style: TextStyle(
+                      fontFamily: fonteTitulo.familia,
+                      fontSize:
+                          (compacto ? 44 : 43) *
+                          u *
+                          escalaTitulo *
+                          fonteTitulo.escalaTitulo,
+                      letterSpacing: fonteTitulo.espacamentoTitulo * u,
+                      fontWeight: FontWeight.w700,
+                      height: 1.12,
+                      color: corTexto,
+                      shadows: sombras,
                     ),
+                  ),
+                ),
+              if (temMensagem)
+                bloco(
+                  topo: topoMensagem,
+                  deslocamento: deslocamentoMensagem,
+                  chave: chaveBlocoMensagem,
+                  conteudo: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: alinhamento == TextAlign.left
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    children: [
+                      if (mensagem.trim().isNotEmpty)
+                        Text(
+                          mensagem.trim(),
+                          textAlign: alinhamento,
+                          style: TextStyle(
+                            fontFamily: fonteMensagem.familia,
+                            fontSize:
+                                17.5 *
+                                u *
+                                escalaMensagem *
+                                fonteMensagem.escalaMensagem,
+                            height: 1.42,
+                            color: corTexto.withValues(alpha: .94),
+                            shadows: sombras,
+                          ),
+                        ),
+                      if (assinatura.trim().isNotEmpty) ...[
+                        SizedBox(height: 14 * u),
+                        Text(
+                          assinatura.trim(),
+                          textAlign: alinhamento,
+                          style: TextStyle(
+                            fontFamily: fonteMensagem.familia,
+                            fontSize:
+                                18 *
+                                u *
+                                escalaMensagem *
+                                fonteMensagem.escalaMensagem,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w700,
+                            color: corTexto,
+                            shadows: sombras,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
             ],
@@ -2677,13 +2793,26 @@ class _PintorOrnamento extends CustomPainter {
     this.ornamento, [
     this.posicao = PosicaoElemento.cantos,
     this.escala = 1,
-  ]);
+  ]) : isolado = false;
+
+  /// Prévia isolada do cartãozinho: um elemento só, grande,
+  /// no meio.
+  const _PintorOrnamento.isolado(this.ornamento)
+    : posicao = PosicaoElemento.cantos,
+      escala = 1,
+      isolado = true;
+
   final OrnamentoCartao ornamento;
   final PosicaoElemento posicao;
   final double escala;
+  final bool isolado;
 
   @override
   void paint(Canvas c, Size s) {
+    if (isolado) {
+      _desenharIsolado(c, s);
+      return;
+    }
     // Posição/tamanho: escala em torno do centro do cartão e
     // desloca o conjunto para o topo ou para a base.
     c.save();
@@ -2694,6 +2823,35 @@ class _PintorOrnamento extends CustomPainter {
     if (posicao == PosicaoElemento.base) c.translate(0, s.height * .035);
     _desenhar(c, s);
     c.restore();
+  }
+
+  void _desenharIsolado(Canvas c, Size s) {
+    final centro = Offset(s.width / 2, s.height / 2);
+    switch (ornamento) {
+      case OrnamentoCartao.nenhum:
+        break;
+      case OrnamentoCartao.estrela:
+        _estrela(c, centro, s.width * .20);
+      case OrnamentoCartao.sino:
+        _sino(c, centro, s.width * .30);
+      case OrnamentoCartao.vela:
+        _vela(c, Offset(centro.dx, s.height * .88), s.width * .62);
+      case OrnamentoCartao.azevinho:
+        _azevinho(c, centro, s.width * 4.2);
+      case OrnamentoCartao.anjo:
+        _anjo(c, centro, s.width * .34);
+      case OrnamentoCartao.luzinhas:
+        c.save();
+        c.translate(0, s.height * .30);
+        _luzinhas(c, s);
+        c.restore();
+      case OrnamentoCartao.guirlanda:
+        _guirlanda(c, centro, s.width * .34);
+      case OrnamentoCartao.presente:
+        _presente(c, Offset(centro.dx, s.height * .80), s.width * .30);
+      case OrnamentoCartao.floco:
+        _floco(c, centro, s.width * .30);
+    }
   }
 
   void _desenhar(Canvas c, Size s) {
@@ -2715,7 +2873,10 @@ class _PintorOrnamento extends CustomPainter {
       case OrnamentoCartao.anjo:
         _anjo(c, Offset(s.width * .87, s.height * .11), s.width * .07);
       case OrnamentoCartao.luzinhas:
+        c.save();
+        c.translate(0, s.height * .30);
         _luzinhas(c, s);
+        c.restore();
       case OrnamentoCartao.guirlanda:
         _guirlanda(c, Offset(s.width * .5, s.height * .115), s.width * .13);
       case OrnamentoCartao.presente:
@@ -2738,7 +2899,8 @@ class _PintorOrnamento extends CustomPainter {
   bool shouldRepaint(_PintorOrnamento old) =>
       old.ornamento != ornamento ||
       old.posicao != posicao ||
-      old.escala != escala;
+      old.escala != escala ||
+      old.isolado != isolado;
 
   void _luzinhas(Canvas c, Size s) {
     const cores = [

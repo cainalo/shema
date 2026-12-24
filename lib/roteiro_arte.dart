@@ -2090,10 +2090,18 @@ class _ArteRoteiroScreenState extends State<ArteRoteiroScreen> {
                               ),
                             ),
                             // Miniatura fiel: a textura de verdade,
-                            // tingida pelo estilo escolhido.
-                            child: TexturaFundoArte(
-                              textura: textura,
-                              estilo: _estilo,
+                            // tingida pelo estilo escolhido,
+                            // recortada no raio concêntrico (12
+                            // menos a borda) para acompanhar o
+                            // arredondamento do cardzinho.
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                12 - (selecionada ? 2.5 : 1),
+                              ),
+                              child: TexturaFundoArte(
+                                textura: textura,
+                                estilo: _estilo,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),

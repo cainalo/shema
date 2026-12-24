@@ -489,20 +489,50 @@ void main() {
     await tester.tap(find.text('Fundo'));
     await tester.pumpAndSettle();
     await capturar('09-editor-fundo.png');
-    // Página Fontes com o cartão visível.
+    // Textura/Moldura/Elementos: opções como cartãozinhos.
+    await tester.tap(find.text('Textura'));
+    await tester.pumpAndSettle();
+    await capturar('13-editor-textura.png');
+    await tester.tap(find.text('Moldura'));
+    await tester.pumpAndSettle();
+    await capturar('14-editor-moldura.png');
+    await tester.tap(find.text('Elementos'));
+    await tester.pumpAndSettle();
+    await capturar('15-editor-elementos.png');
+    // Página Fontes com cartãozinhos e o cartão visível.
     await tester.tap(find.text('Fontes'));
     await tester.pumpAndSettle();
     await capturar('10-editor-fontes.png');
     // Página Texto.
-    await tester.tap(find.text('Texto'));
+    await tester.tap(find.text('Texto').last);
     await tester.pumpAndSettle();
     await capturar('11-editor-texto.png');
-    // Texto arrastado para cima no cartão, sem corte.
-    await tester.drag(
-      find.byType(CartaoNatalArte).first,
-      const Offset(30, -170),
+    // Título arrastado para cima, separado da mensagem.
+    final cartao = tester.getRect(find.byType(CartaoNatalArte).first);
+    await tester.dragFrom(
+      Offset(cartao.center.dx, cartao.top + cartao.height * .42),
+      const Offset(0, -150),
     );
     await tester.pumpAndSettle();
     await capturar('12-texto-arrastado.png');
+    // Pinça de dois dedos ampliando o título.
+    final centroTitulo = Offset(
+      cartao.center.dx,
+      cartao.top + cartao.height * .16,
+    );
+    final dedo1 = await tester.startGesture(
+      centroTitulo + const Offset(-25, 0),
+    );
+    final dedo2 = await tester.startGesture(
+      centroTitulo + const Offset(25, 0),
+    );
+    await tester.pump();
+    await dedo1.moveBy(const Offset(-55, 0));
+    await dedo2.moveBy(const Offset(55, 0));
+    await tester.pump();
+    await dedo1.up();
+    await dedo2.up();
+    await tester.pumpAndSettle();
+    await capturar('16-pinca-titulo.png');
   });
 }

@@ -16,9 +16,10 @@ void main() {
         home: const Scaffold(body: StudioScreen()),
       ),
     );
-    expect(find.text('Cartões de Natal'), findsOneWidget);
-    await tester.tap(find.text('Cartões de Natal'));
+    // Studio abre direto no editor, sem página de entrada.
     await tester.pumpAndSettle();
+    expect(find.text('Cartões de Natal'), findsNothing);
+    expect(find.text('Cartão de Natal'), findsOneWidget);
     // Cartão fixo e botões sempre visíveis, sem rolar a tela.
     expect(find.text('Compartilhar'), findsOneWidget);
     expect(find.text('Salvar'), findsOneWidget);
@@ -49,13 +50,53 @@ void main() {
     expect(find.text('Fonte da mensagem'), findsOneWidget);
     expect(find.text('Feliz Natal!'), findsWidgets);
     expect(find.text('Compartilhar'), findsOneWidget);
-    // Arrastar o bloco de texto no cartão não quebra nem some.
+    // Título e texto são blocos separados, cada um com sua alça.
+    expect(find.text('Título'), findsOneWidget);
+    expect(find.text('Texto'), findsWidgets);
+    // Arrastar no cartão não quebra nem some.
     await tester.drag(
       find.byType(CartaoNatalArte).first,
       const Offset(0, -140),
     );
     await tester.pumpAndSettle();
     expect(find.text('Feliz Natal!'), findsWidgets);
+    // Pinça de dois dedos sobre o título aumenta o bloco.
+    final cartao = tester.getRect(find.byType(CartaoNatalArte).first);
+    final centro = Offset(cartao.center.dx, cartao.top + cartao.height * .55);
+    final dedo1 = await tester.startGesture(centro + const Offset(-30, 0));
+    final dedo2 = await tester.startGesture(centro + const Offset(30, 0));
+    await tester.pump();
+    await dedo1.moveBy(const Offset(-60, 0));
+    await dedo2.moveBy(const Offset(60, 0));
+    await tester.pump();
+    await dedo1.up();
+    await dedo2.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Feliz Natal!'), findsWidgets);
+    expect(find.text('Título'), findsOneWidget);
+    // Textura/Moldura/Elementos/Fontes: cartãozinhos só com o
+    // elemento isolado — o único cartão montado é o fixo em cima.
+    for (final pagina in ['Textura', 'Moldura', 'Elementos', 'Fontes']) {
+      await tester.ensureVisible(find.text(pagina).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(pagina).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(CartaoNatalArte).evaluate().length, 1, reason: pagina);
+    }
+    expect(find.text('Neve caindo'), findsNothing);
+    await tester.ensureVisible(find.text('Textura').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Textura').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Neve caindo'), findsOneWidget);
+  });
+
+  test('bloco de texto fica dentro da área segura da moldura', () {
+    for (final moldura in MolduraCartao.values) {
+      expect(topoTextoSeguroCartao(.5, -2, moldura, .12), greaterThan(0));
+      final topo = topoTextoSeguroCartao(.5, 2, moldura, .24);
+      expect(topo + .24, lessThanOrEqualTo(1));
+    }
   });
 
   test('tema de natal tem seis modelos distintos', () {

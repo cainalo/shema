@@ -185,6 +185,9 @@ class _CardPartilha extends StatelessWidget {
               base64: partilha.base64,
               texto: partilha.legenda,
               altura: double.infinity,
+              // Concêntrico com o card (24) menos o respiro (8):
+              // a mídia acompanha o arredondamento do canto.
+              raio: 16,
             ),
           ),
           const SizedBox(height: 8),

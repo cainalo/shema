@@ -61,6 +61,7 @@ class MidiaView extends StatelessWidget {
     this.base64,
     this.altura = 220,
     this.texto = '',
+    this.raio = 18,
   });
 
   final String tipo;
@@ -68,6 +69,10 @@ class MidiaView extends StatelessWidget {
   final String? base64;
   final double altura;
   final String texto;
+
+  /// Raio dos cantos da mídia; dentro de card arredondado, usar
+  /// o raio concêntrico (card menos respiro).
+  final double raio;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +82,7 @@ class MidiaView extends StatelessWidget {
         width: double.infinity,
         child: Vidro(
           cor: ShemaColors.pastelAzul,
-          raio: BorderRadius.circular(18),
+          raio: BorderRadius.circular(raio),
           padding: const EdgeInsets.all(18),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -113,15 +118,15 @@ class MidiaView extends StatelessWidget {
       } else if (base64 != null) {
         imagem = Image.memory(base64Decode(base64!), fit: BoxFit.cover);
       } else {
-        imagem = const _SemMidia(icone: Icons.photo);
+        imagem = _SemMidia(icone: Icons.photo, raio: raio);
       }
       return Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(raio),
           boxShadow: sombrasFlutuantes(ShemaColors.superficieAlta),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(raio),
           child: SizedBox(
             height: altura,
             width: double.infinity,
@@ -134,29 +139,35 @@ class MidiaView extends StatelessWidget {
       if (caminho == null) {
         return SizedBox(
           height: altura,
-          child: const _SemMidia(
+          child: _SemMidia(
             icone: Icons.videocam,
             texto: 'Vídeo guardado no aparelho de quem partilhou',
+            raio: raio,
           ),
         );
       }
-      return _VideoView(caminho: caminho!, altura: altura);
+      return _VideoView(caminho: caminho!, altura: altura, raio: raio);
     }
-    return BotaoAudio(caminho: caminho, base64: base64);
+    return BotaoAudio(caminho: caminho, base64: base64, raio: raio);
   }
 }
 
 class _SemMidia extends StatelessWidget {
-  const _SemMidia({required this.icone, this.texto = 'Sem imagem'});
+  const _SemMidia({
+    required this.icone,
+    this.texto = 'Sem imagem',
+    this.raio = 18,
+  });
   final IconData icone;
   final String texto;
+  final double raio;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: decoracaoVidro(
         cor: ShemaColors.pastelDourado,
-        raio: BorderRadius.circular(18),
+        raio: BorderRadius.circular(raio),
       ),
       alignment: Alignment.center,
       child: Column(
@@ -175,9 +186,14 @@ class _SemMidia extends StatelessWidget {
 }
 
 class _VideoView extends StatefulWidget {
-  const _VideoView({required this.caminho, required this.altura});
+  const _VideoView({
+    required this.caminho,
+    required this.altura,
+    this.raio = 18,
+  });
   final String caminho;
   final double altura;
+  final double raio;
 
   @override
   State<_VideoView> createState() => _VideoViewState();
@@ -207,11 +223,11 @@ class _VideoViewState extends State<_VideoView> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(widget.raio),
         boxShadow: sombrasFlutuantes(ShemaColors.superficieAlta),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(widget.raio),
         child: SizedBox(
           height: widget.altura,
           width: double.infinity,
@@ -266,11 +282,13 @@ class BotaoAudio extends StatefulWidget {
     this.caminho,
     this.base64,
     this.rotulo = 'Ouvir',
+    this.raio = 24,
   });
 
   final String? caminho;
   final String? base64;
   final String rotulo;
+  final double raio;
 
   @override
   State<BotaoAudio> createState() => _BotaoAudioState();
@@ -350,6 +368,7 @@ class _BotaoAudioState extends State<BotaoAudio> {
         ? 0.0
         : (_posicao.inMilliseconds / _duracao.inMilliseconds).clamp(0.0, 1.0);
     return ShemaCard(
+      raio: widget.raio,
       cor: ShemaColors.pastelAzul,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(

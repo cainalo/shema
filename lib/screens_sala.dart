@@ -1655,11 +1655,14 @@ class _GradeEntradas extends StatelessWidget {
                           tipo: 'foto',
                           base64: entradas[i].base64,
                           altura: double.infinity,
+                          // Concêntrico: card 24 menos respiro 10.
+                          raio: 14,
                         )
                       : Center(
                           child: BotaoAudio(
                             base64: entradas[i].base64,
                             rotulo: 'Ouvir Nº ${i + 1}',
+                            raio: 14,
                           ),
                         ),
                 ),

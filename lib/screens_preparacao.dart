@@ -95,39 +95,56 @@ class _PreparacaoScreenState extends State<PreparacaoScreen> {
               bordaLargura: 1.4,
               padding: EdgeInsets.zero,
               onTap: () => Navigator.of(context).pop(tipo),
-              child: Row(
+              // A borda colorida vai por cima da imagem encostada:
+              // sem isso a imagem cobria a borda nos cantos
+              // arredondados da esquerda (Cainã, 2026-12-24).
+              child: Stack(
                 children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.horizontal(
-                      left: Radius.circular(24),
-                    ),
-                    child: Image.asset(
-                      imagem,
-                      width: 104,
-                      height: 104,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(titulo, style: estiloTitulo(24, cor: cor)),
-                        const SizedBox(height: 3),
-                        Text(
-                          detalhe,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: ShemaColors.areia,
-                          ),
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: const BorderRadius.horizontal(
+                          left: Radius.circular(24),
                         ),
-                      ],
+                        child: Image.asset(
+                          imagem,
+                          width: 104,
+                          height: 104,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(titulo, style: estiloTitulo(24, cor: cor)),
+                            const SizedBox(height: 3),
+                            Text(
+                              detalhe,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: ShemaColors.areia,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, size: 28),
+                      const SizedBox(width: 12),
+                    ],
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: cor, width: 1.4),
+                        ),
+                      ),
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 28),
-                  const SizedBox(width: 12),
                 ],
               ),
             ),

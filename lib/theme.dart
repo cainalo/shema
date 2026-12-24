@@ -1182,6 +1182,7 @@ class ShemaCard extends StatelessWidget {
     this.elevacao = 1,
     this.bordaCor,
     this.bordaLargura = 1.4,
+    this.raio = 24,
   });
 
   final Widget child;
@@ -1189,6 +1190,11 @@ class ShemaCard extends StatelessWidget {
   final EdgeInsets padding;
   final VoidCallback? onTap;
   final double rotacao;
+
+  /// Raio dos cantos; card dentro de card usa raio concêntrico
+  /// (raio do card de fora menos o respiro), para o conteúdo
+  /// acompanhar o arredondamento (Cainã, 2026-12-24).
+  final double raio;
 
   /// Transparência do fundo (0–1); nulo = padrão do vidro.
   final double? alpha;
@@ -1199,7 +1205,7 @@ class ShemaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = TemaLiturgicoScope.de(context);
-    final raio = BorderRadius.circular(24);
+    final raio = BorderRadius.circular(this.raio);
     // Cor viva da área, temperada pela cor do tempo sem apagar.
     final fundo = Color.lerp(
       cor,

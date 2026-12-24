@@ -1713,9 +1713,15 @@ class _CameraFichaScreenState extends State<CameraFichaScreen>
                           alphaTopo: 0.62,
                           alphaBase: 0.50,
                           desfoque: 10,
-                          child: FichaDigitalView(
-                            ficha: _parcial!,
-                            corPapel: ShemaColors.marfim,
+                          // Raio concêntrico (14 menos o respiro
+                          // de 4): a folha acompanha o canto do
+                          // cardzinho, com folga uniforme.
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: FichaDigitalView(
+                              ficha: _parcial!,
+                              corPapel: ShemaColors.marfim,
+                            ),
                           ),
                         ),
                       ),

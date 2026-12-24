@@ -281,8 +281,9 @@ Future<AtualizacaoInfo?> buscarReleasePrivada({
   HttpClient? cliente;
   try {
     cliente = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-    final requisicao =
-        await cliente.getUrl(Uri.parse(conta.config.endpointAtualizacao));
+    final requisicao = await cliente.getUrl(
+      Uri.parse(conta.config.endpointAtualizacao),
+    );
     requisicao.headers.set('Authorization', 'Bearer $token');
     requisicao.headers.set('Accept', 'application/json');
     final resposta = await requisicao.close();
@@ -348,8 +349,11 @@ Future<AtualizacaoInfo?> buscarReleasePublicaGithub() async {
       // NOVIDADES.md para o corpo da release; busca o arquivo
       // da main e só usa se a versão dele for a da release.
       try {
-        final pedido = await cliente.getUrl(Uri.parse(
-            'https://raw.githubusercontent.com/cainalo/shema/main/NOVIDADES.md'));
+        final pedido = await cliente.getUrl(
+          Uri.parse(
+            'https://raw.githubusercontent.com/cainalo/shema/main/NOVIDADES.md',
+          ),
+        );
         final respNov = await pedido.close();
         if (respNov.statusCode == 200) {
           final textoNov = await respNov.transform(utf8.decoder).join();
@@ -1107,7 +1111,9 @@ class _StoryNovidade extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imagem = ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      // Raio concêntrico com o card (28 menos o respiro de 14):
+      // a imagem acompanha o arredondamento do canto.
+      borderRadius: BorderRadius.circular(14),
       child: _ImagemNovidade(novidade: novidade, cor: cor, deitado: deitado),
     );
     final texto = Column(
@@ -1302,6 +1308,7 @@ class _ImagemNovidade extends StatelessWidget {
     return _reserva(context);
   }
 }
+
 /// Print da novidade: mora em base64 (`assets/novidades_b64/`),
 /// embutido no APK novo; na versão antiga, busca o mesmo arquivo
 /// no GitHub para a prévia.
@@ -1309,8 +1316,7 @@ Future<Uint8List?> _buscaPrintNovidade(String caminho) async {
   final nome = caminho.split('/').last.replaceAll('.webp', '.b64');
   // Versão nova: o print vai embutido em base64 e abre sem internet.
   try {
-    final embutido =
-        await rootBundle.loadString('assets/novidades_b64/$nome');
+    final embutido = await rootBundle.loadString('assets/novidades_b64/$nome');
     return base64Decode(embutido.trim());
   } catch (_) {
     // Versão antiga sem o print: busca no GitHub abaixo.
@@ -1324,8 +1330,9 @@ Future<Uint8List?> _buscaPrintNovidade(String caminho) async {
       final clientePrivado = HttpClient()
         ..connectionTimeout = const Duration(seconds: 15);
       try {
-        final pedido = await clientePrivado
-            .getUrl(Uri.parse(conta.config.endpointAtualizacaoPrint(nome)));
+        final pedido = await clientePrivado.getUrl(
+          Uri.parse(conta.config.endpointAtualizacaoPrint(nome)),
+        );
         pedido.headers.set('Authorization', 'Bearer $token');
         final resposta = await pedido.close();
         if (resposta.statusCode == 200) {
@@ -1342,8 +1349,11 @@ Future<Uint8List?> _buscaPrintNovidade(String caminho) async {
   }
   final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
-    final pedido = await cliente.getUrl(Uri.parse(
-        'https://raw.githubusercontent.com/cainalo/shema/main/assets/novidades_b64/$nome'));
+    final pedido = await cliente.getUrl(
+      Uri.parse(
+        'https://raw.githubusercontent.com/cainalo/shema/main/assets/novidades_b64/$nome',
+      ),
+    );
     final resposta = await pedido.close();
     if (resposta.statusCode != 200) return null;
     final texto = await resposta.transform(utf8.decoder).join();

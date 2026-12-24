@@ -338,15 +338,21 @@ Future<Uint8List> _bytesAvatar(String caminho) =>
 /// Caminho do formato do retrato dentro de [rect]: arco (o
 /// clássico do Dabar), círculo, quadrado arredondado, escudo
 /// ou gota. Moldura, resplendor e sombra acompanham o caminho.
-Path caminhoFormatoAvatar(String formato, Rect rect) {
+Path caminhoFormatoAvatar(String formato, Rect rect, {double inset = 0}) {
   final w = rect.width, h = rect.height;
+  // Raio concêntrico: o formato de fora tem raio proporcional à
+  // largura total (w + 2*inset); o de dentro, insetado, subtrai
+  // o inset para a faixa ficar uniforme também na diagonal dos
+  // cantos (Cainã, 2026-12-24).
+  double raioConcentrico(double fracao) =>
+      math.max(0, (w + inset * 2) * fracao - inset);
   final caminho = switch (formato) {
     'circulo' => Path()..addOval(Rect.fromLTWH(0, 0, w, h)),
     'quadrado' =>
       Path()..addRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(0, 0, w, h),
-          Radius.circular(w * 0.22),
+          Radius.circular(raioConcentrico(0.22)),
         ),
       ),
     'escudo' =>
@@ -392,8 +398,8 @@ Path caminhoFormatoAvatar(String formato, Rect rect) {
           Rect.fromLTWH(0, 0, w, h),
           topLeft: Radius.circular(w * 0.5),
           topRight: Radius.circular(w * 0.5),
-          bottomLeft: Radius.circular(w * 0.18),
-          bottomRight: Radius.circular(w * 0.18),
+          bottomLeft: Radius.circular(raioConcentrico(0.18)),
+          bottomRight: Radius.circular(raioConcentrico(0.18)),
         ),
       ),
   };
@@ -401,14 +407,20 @@ Path caminhoFormatoAvatar(String formato, Rect rect) {
 }
 
 class _RecorteFormato extends CustomClipper<Path> {
-  const _RecorteFormato(this.formato);
+  const _RecorteFormato(this.formato, {this.inset = 0});
   final String formato;
 
-  @override
-  Path getClip(Size size) => caminhoFormatoAvatar(formato, Offset.zero & size);
+  /// Quanto o retrato está insetado pelo resplendor, para o
+  /// recorte sair concêntrico com o formato de fora.
+  final double inset;
 
   @override
-  bool shouldReclip(_RecorteFormato old) => old.formato != formato;
+  Path getClip(Size size) =>
+      caminhoFormatoAvatar(formato, Offset.zero & size, inset: inset);
+
+  @override
+  bool shouldReclip(_RecorteFormato old) =>
+      old.formato != formato || old.inset != inset;
 }
 
 /// Brilho da cor escolhida, sombra e resplendor em degradê
@@ -494,7 +506,7 @@ class AvatarJogador extends StatelessWidget {
               tamanho - margem * 2,
             ),
             child: ClipPath(
-              clipper: _RecorteFormato(estilo.formato),
+              clipper: _RecorteFormato(estilo.formato, inset: margem),
               child: FutureBuilder<Uint8List>(
                 future: _bytesAvatar(
                   caminhoAvatar(estilo.personagem, estilo.acessorio),
@@ -625,7 +637,11 @@ class _AvatarVivoState extends State<_AvatarVivo>
 /// acompanha arco, círculo, quadrado, escudo ou gota.
 List<Offset> _pontosFormato(String formato, Size size, int n) {
   final rect = (Offset.zero & size).deflate(size.width * 0.02);
-  final metrica = caminhoFormatoAvatar(formato, rect).computeMetrics().first;
+  final metrica = caminhoFormatoAvatar(
+    formato,
+    rect,
+    inset: size.width * 0.02,
+  ).computeMetrics().first;
   return [
     for (var i = 0; i < n; i++)
       metrica.getTangentForOffset(metrica.length * i / n)!.position,
@@ -650,10 +666,17 @@ class _MolduraPainter extends CustomPainter {
     switch (moldura) {
       case 'ouro':
       case 'arco':
-        canvas.drawPath(caminhoFormatoAvatar(formato, rect), tinta);
+        canvas.drawPath(
+          caminhoFormatoAvatar(formato, rect, inset: w * 0.02),
+          tinta,
+        );
         if (moldura == 'arco') {
           canvas.drawPath(
-            caminhoFormatoAvatar(formato, rect.deflate(w * 0.045)),
+            caminhoFormatoAvatar(
+              formato,
+              rect.deflate(w * 0.045),
+              inset: w * 0.065,
+            ),
             tinta..strokeWidth = math.max(1.2, w * 0.016),
           );
         }

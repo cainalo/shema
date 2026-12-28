@@ -36,6 +36,7 @@ licença típica de cada uma.
 | `flutter_local_notifications` | Aviso local no aparelho quando a celebração estiver chegando (1 dia e 2h antes) | BSD 3-Clause | LICENSE do pacote conferido em 2026-12-19 |
 | `timezone` | Fusos para agendar os avisos locais | BSD 3-Clause | LICENSE do pacote conferido em 2026-12-19 |
 | `wakelock_plus` | Tela acesa na leitura da parte durante a celebração | BSD 3-Clause | LICENSE do pacote conferido em 2026-12-19 |
+| `workmanager` | Checagem periódica de atualização com o app fechado (a cada 6 horas, só com internet) | MIT | LICENSE do pacote conferido em 2026-12-25 |
 
 Observações:
 

@@ -30,7 +30,7 @@ Tiago) se separa em uma entrada por santo nomeado
 quando chegar a vez do dia; companheiros mártires sem
 nome próprio mantêm perfil coletivo do grupo.
 
-Estado: santos=167 dias_cobertos=163/366 moveis=3 frase=27 padroeiro=28 tipo=46 historia_completa=19 imagem=0
+Estado: santos=168 dias_cobertos=163/366 moveis=3 frase=29 padroeiro=28 tipo=47 historia_completa=29 imagem=0
 
 ## Prioridade das próximas levas (Cainã, 2026-12-23 18:37)
 1. Perfil social completo dos santos que JÁ estão no app e

@@ -1383,3 +1383,150 @@ formatos Ogiva e Losango, resplendores Deserto e Jardim, cores de
 roupa roxo e turquesa. Sem imagens do Kiko (removidas na 2.31.3, não
 recolocar). Notificação de atualização continua fora, aguardando
 prints e o "pode publicar" do Cainã.
+
+## Avatares 2.34.0 (2026-12-25 05:00, rotina diária)
+
+Expansão sobre a 2.33.4+67 publicada (head 67adcc7 conferido):
+personagens Oleiro e Faroleira (20 → 22, cada um com terço, vela,
+livro e violão; Fundo real em 15 cores com Esmeralda e Ametista
+novos), molduras Palmas e Âncoras, formatos Oval e Hexágono,
+resplendores Natal e Oliveira, cores novas de destaque (coral e
+verde-pinheiro), roupa (coral e índigo) e cabelo. Sem imagens do
+Kiko (removidas na 2.31.3, não recolocar). Notificação de
+atualização continua fora, aguardando prints e o "pode publicar"
+do Cainã; comentários/santos/orações preparados em 24/12 também
+não entraram (rotina das 07:00).
+
+## Reconhecedor local — núcleo do modo sombra (2026-12-25, rotina diária)
+
+Sem versão nova nem publicação: `lib/ficha_sombra_local.dart`
+(gramática remonta acorde partido Fa maj 7/Re- 9/[La- 6], reconhece
+faixa de acordes pretos, lista revisão) + correções na análise pura
+(acorde espaçado não reparte nem some, "SIM," não vira Si+m,
+`colunaUnica` impede divisória inventada). Medido nas 15 fichas
+reais do conjunto dourado com leitura simulada do gabarito:
+títulos 15/15, 363 versos sem erro de caractere, acordes 591/591
+no verso certo e 590/591 na posição certa. IA/ponte continua o
+caminho principal; ligar a sombra no fluxo (gravar só a medição ao
+salvar pela IA/ponte) fica para a próxima versão aprovada. Plano e
+números em `~/workspace/shema-ia-ficha/RECONHECEDOR-LOCAL.md`.
+
+## Notificação de atualização disponível (2026-12-25, integração)
+
+Pedido do Cainã em 2026-12-23 18:49: “Também quero que o Dabar
+mande notificação de atualização disponível”. Implementado antes
+numa cópia separada (`~/workspace/dabar-notif-atualizacao/`, a
+partir da 2.31.4) e integrado agora na árvore 2.34.0+68, sem
+publicar e sem mexer em versão/NOVIDADES (item do tour fica para
+a entrega aprovada). Versão nova detectada → aviso local uma vez
+só por versão (a versão avisada fica guardada e só marca se o
+aviso saiu de verdade); tocando, abre direto a tela de
+atualização; já atualizou, aviso velho é cancelado. Linha
+própria em Configurações → Notificações → Atualização →
+“Atualização disponível”, ligada por padrão; desligar cancela
+aviso pendente e a permissão só é pedida ali. Detecção sem
+servidor de push: abertura (tela bloqueante continua), voltar ao
+app, timer de 1h com o app aberto (consulta no máximo de 6 em 6
+horas) e WorkManager a cada 6 horas com o app fechado, só com
+internet, horário inexato do Android — se o Android adiar a
+checagem em segundo plano, o aviso espera a próxima. Entra
+`workmanager ^0.10.11` (MIT, crédito em `CREDITOS.md`);
+`lib/atualizacao_aviso.dart` novo, `lib/notificacoes.dart`,
+`lib/main.dart`, `lib/update.dart` reaplicados sobre a árvore
+atual (Studio/avatares/reconhecedor preservados). Não testado em
+aparelho: WorkManager com app fechado, toque no aviso e
+permissão no Android dele.
+
+Na mesma leva, `test/roteiro_arte_test.dart`: o teste sem data
+esperava título “CELEBRAÇÃO” sempre, mas a arte nasce no tema da
+época de hoje e o Natal (caixa normal aprovada) mostra
+“Celebração” — o teste agora espera a caixa da época
+(`temaEpocaParaData`), sem mudar o visual.
+
+## Dabar 2.35.0 (2026-12-25, tudo acumulado, aprovado pelo Cainã)
+
+Publicação com tudo acumulado, aprovação dele em 25/12 12:26
+("Pode publicar com tudo acumulado"): avatares Oleiro/Faroleira da
+2.34.0 (22 personagens, Palmas/Âncoras, Oval/Hexágono, Natal/
+Oliveira, Esmeralda/Ametista), núcleo do reconhecedor local ainda
+não ligado ao fluxo, conteúdo das rotinas de 23–25/12 (1 e 2
+Coríntios completos — 1.661 comentários, 8.994/35.420 versículos;
+10 perfis completos de santos, Basílio e Gregório separados —
+29 perfis de 168 santos; 9 orações novas pt+latim gravadas nas
+duas vozes profundas — 28 orações) e notificação de atualização
+disponível (uma vez por versão, toque abre a tela de atualização,
+linha em Configurações → Notificações, WorkManager 6h com app
+fechado). Teste do roteiro corrigido para o estilo sazonal.
+Sem imagens do Kiko.
+
+## Avatares 2.36.0 (2026-12-26, rotina diária das 05:00)
+
+Expansão integrada na árvore local sobre a 2.35.0+69 ainda NÃO
+publicada (remoto em dd3094a, lotes 1–2/13; faltam 3–13 e o
+cartão de aprovação expirou em 25/12). Para não publicar por
+cima da frente pendente, nada foi enviado: a árvore virou
+2.36.0+70 acumulando tudo (tour mantém os itens da 2.35.0 e
+ganha o dos avatares novos). Personagens Ferreiro (avental de
+couro, martelo) e Hortelã (cesta de mudinhas), 22 → 24, cada
+um com terço, vela, livro e violão reais nas mãos e Fundo real
+(folha tratada pelo processar_fundo_avatares.py); molduras
+Rosas e Sinos, formatos Mandorla e Sino, resplendores Forja e
+Manhã, fundos Cobre e Sálvia, cores novas de destaque (cobre
+e sálvia), roupa e cabelo. Sem imagens do Kiko. Prints em
+~/workspace/shema-apk/prints-avatares-26-12/ e folha em
+~/workspace/dabar-avatares-2026-12-26/folha-avatares.jpg;
+438/438 testes, analyze limpo nos arquivos tocados.
+
+Envio quando o Cainã aprovar os cartões de novo: lotes 3–12 da
+2.35.0 (shema-2350-lote3..12.paths), depois
+shema-2360-lote14.paths (assets novos) e
+shema-2360-lote15.paths (avatar.dart, prints, este arquivo), e
+SÓ POR ÚLTIMO shema-2350-lote13.paths (NOVIDADES.md +
+pubspec.yaml, já na 2.36.0+70) para a release sair completa.
+Os testes v2110/v2250 do lote 12 já esperam 24 personagens.
+
+## Avatares 2.37.0 (2026-12-27, rotina diária das 05:00)
+
+Expansão integrada na árvore local sobre a 2.36.0+70 ainda NÃO
+publicada (remoto segue em dd3094a, lotes 1–2/13 da 2.35.0;
+cartões de aprovação expiraram e a 2.36.0 aguarda o Cainã
+aprovar de novo). Para não publicar por cima da frente
+pendente, nada foi enviado: a árvore virou 2.37.0+71
+acumulando tudo (tour mantém os itens anteriores e ganha o
+dos avatares novos). Personagens Padeiro (avental de linho,
+pão rústico) e Apicultora (véu âmbar, favo de mel), 24 → 26,
+cada um com terço, vela, livro e violão reais nas mãos e
+Fundo real (folha tratada pelo processar_fundo_avatares.py);
+molduras Colmeias e Cálices, formatos Porta e Coração (Cruz
+foi testada e descartada: cortava o rosto), resplendores Mel
+e Rio, fundos Mel e Ardósia, cores novas de destaque (mel e
+ardósia), roupa (mostarda e petróleo) e cabelo. Sem imagens
+do Kiko. Prints em ~/workspace/shema-apk/prints-avatares-27-12/
+e folha em ~/workspace/dabar-avatares-2026-12-27/folha-avatares.jpg.
+
+Envio quando o Cainã aprovar os cartões de novo: lotes 3–12
+da 2.35.0 (shema-2350-lote3..12.paths), shema-2360-lote14.paths
+e shema-2360-lote15.paths (2.36.0), shema-2370-lote16.paths
+(assets novos) e shema-2370-lote17.paths (avatar.dart, testes,
+prints, este arquivo), e SÓ POR ÚLTIMO shema-2350-lote13.paths
+(NOVIDADES.md + pubspec.yaml, já na 2.37.0+71) para a release
+sair completa. Os testes v2110/v2250 do lote 17 já esperam
+26 personagens.
+
+## Reconhecedor local — sombra sobe pela ponte (2026-12-27, rotina diária)
+
+Sem versão nova nem publicação do app (árvore segue 2.37.0+71
+aguardando os cartões): o acumulado da sombra (só números)
+agora sobe pela ponte — backend publicado em cainalo/shem-ia
+(commit 7b734139, estado `sombra`, sanitização no servidor
+descarta qualquer verso/texto), app com `enviarSombra` +
+`sincronizarSombraPonte` (uma vez por conjunto, na abertura e
+após a fila concluir; falha não trava nada) e leitura com
+`tool/ponte_fichas.py sombra`. Arquivos no
+`shema-2370-lote18.paths`, enviar antes do lote 13
+(NOVIDADES/pubspec) na entrega aprovada. Dourado remedido
+igual (15/15 títulos, 591/591 acordes, 590/591 posição),
+109/109 testes de ficha, analyze limpo; ponte sem aguardando
+e ainda sem acumulado (primeira medição real só após instalar
+e uma ficha nova passar). IA/ponte continua o caminho
+principal. Plano em `~/workspace/shema-ia-ficha/RECONHECEDOR-LOCAL.md`.

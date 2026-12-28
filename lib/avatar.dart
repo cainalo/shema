@@ -140,6 +140,12 @@ const personagensAvatar = <(String, String)>[
   ('vigia', 'Vigia'),
   ('carpinteiro', 'Carpinteiro'),
   ('tecela', 'Tecelã'),
+  ('oleiro', 'Oleiro'),
+  ('faroleira', 'Faroleira'),
+  ('ferreiro', 'Ferreiro'),
+  ('hortela', 'Hortelã'),
+  ('padeiro', 'Padeiro'),
+  ('apicultora', 'Apicultora'),
 ];
 
 /// Personagens vetoriais antigos viram o avatar vivo mais próximo,
@@ -182,6 +188,12 @@ const coresAvatar = <Color>[
   Color(0xFFC97B84),
   Color(0xFF7A4E2D),
   Color(0xFFB7A6D9),
+  Color(0xFFE07A5F),
+  Color(0xFF3E6B4F),
+  Color(0xFFB87333),
+  Color(0xFF6B8F71),
+  Color(0xFFE3A008),
+  Color(0xFF5B7A99),
 ];
 
 const acessoriosAvatar = <(String, String)>[
@@ -215,6 +227,12 @@ const moldurasAvatar = <(String, String)>[
   ('trigo', 'Trigo'),
   ('peixes', 'Peixes'),
   ('lirios', 'Lírios'),
+  ('palmas', 'Palmas'),
+  ('ancoras', 'Âncoras'),
+  ('rosas', 'Rosas'),
+  ('sinos', 'Sinos'),
+  ('colmeias', 'Colmeias'),
+  ('calices', 'Cálices'),
 ];
 
 /// Formato do retrato (o recorte acompanha a moldura e o fundo).
@@ -226,6 +244,12 @@ const formatosAvatar = <(String, String)>[
   ('gota', 'Gota'),
   ('ogiva', 'Ogiva'),
   ('losango', 'Losango'),
+  ('oval', 'Oval'),
+  ('hexagono', 'Hexágono'),
+  ('mandorla', 'Mandorla'),
+  ('sino', 'Sino'),
+  ('porta', 'Porta'),
+  ('coracao', 'Coração'),
 ];
 
 /// Resplendor em degradê ao redor do retrato, no mesmo formato
@@ -240,6 +264,12 @@ const resplendoresAvatar = <(String, String)>[
   ('chama', 'Chama'),
   ('deserto', 'Deserto'),
   ('jardim', 'Jardim'),
+  ('natal', 'Natal'),
+  ('oliveira', 'Oliveira'),
+  ('forja', 'Forja'),
+  ('manha', 'Manhã'),
+  ('mel', 'Mel'),
+  ('rio', 'Rio'),
 ];
 
 const coresResplendorAvatar = <String, List<Color>>{
@@ -251,6 +281,12 @@ const coresResplendorAvatar = <String, List<Color>>{
   'chama': [Color(0xFF8E2A32), Color(0xFFE07A2F)],
   'deserto': [Color(0xFFE3C08A), Color(0xFFB07A45)],
   'jardim': [Color(0xFF7FA65A), Color(0xFF3E6B4F)],
+  'natal': [Color(0xFFEAB54E), Color(0xFF7A1F2B)],
+  'oliveira': [Color(0xFFA3B18A), Color(0xFF386641)],
+  'forja': [Color(0xFFFF9E4F), Color(0xFF5C1A1B)],
+  'manha': [Color(0xFFF6D8A8), Color(0xFF7FA65A)],
+  'mel': [Color(0xFFF2C14E), Color(0xFFB07A1E)],
+  'rio': [Color(0xFF7FB6C9), Color(0xFF1E5A6E)],
 };
 
 /// Fundo real da imagem do avatar: a folha ornamentada atrás do
@@ -273,6 +309,12 @@ const fundosImagemAvatar = <(String, String)>[
   ('pedra', 'Pedra'),
   ('noite', 'Noite'),
   ('marfim', 'Marfim'),
+  ('esmeralda', 'Esmeralda'),
+  ('ametista', 'Ametista'),
+  ('cobre', 'Cobre'),
+  ('salvia', 'Sálvia'),
+  ('mel', 'Mel'),
+  ('ardosia', 'Ardósia'),
 ];
 
 /// Degradê de cada fundo da imagem (topo claro, base profunda),
@@ -292,6 +334,12 @@ const coresFundoImagemAvatar = <String, List<Color>>{
   'pedra': [Color(0xFF8A8D94), Color(0xFF55585F)],
   'noite': [Color(0xFF3A4054), Color(0xFF1E222E)],
   'marfim': [Color(0xFFF0E2C4), Color(0xFFD8C49A)],
+  'esmeralda': [Color(0xFF2E8B6E), Color(0xFF14532D)],
+  'ametista': [Color(0xFF9B6BC9), Color(0xFF4C1D95)],
+  'cobre': [Color(0xFFD08A5A), Color(0xFF7A3E21)],
+  'salvia': [Color(0xFFA8BFA5), Color(0xFF4F6B57)],
+  'mel': [Color(0xFFF0BE55), Color(0xFFC07F1A)],
+  'ardosia': [Color(0xFF7A8CA3), Color(0xFF3E4C63)],
 };
 
 const tonsPele = <Color>[
@@ -312,6 +360,10 @@ const coresCabelo = <Color>[
   Color(0xFF9A9A9A),
   Color(0xFFF2EDE4),
   Color(0xFF1F4E79),
+  Color(0xFFA9713C),
+  Color(0xFF3E6B4F),
+  Color(0xFFB07A45),
+  Color(0xFF23283B),
 ];
 
 const coresRoupa = <Color>[
@@ -325,6 +377,12 @@ const coresRoupa = <Color>[
   Color(0xFF4E7FA6),
   Color(0xFF5B3A8E),
   Color(0xFF2A9D8F),
+  Color(0xFFE07A5F),
+  Color(0xFF3D348B),
+  Color(0xFF8C4A2F),
+  Color(0xFF386641),
+  Color(0xFFC99A2C),
+  Color(0xFF14555A),
 ];
 
 final _cacheAvatar = <String, Future<Uint8List>>{};
@@ -391,6 +449,58 @@ Path caminhoFormatoAvatar(String formato, Rect rect, {double inset = 0}) {
         ..quadraticBezierTo(w * 0.44, h * 0.97, w * 0.05, h * 0.56)
         ..quadraticBezierTo(w * 0.01, h * 0.5, w * 0.05, h * 0.44)
         ..quadraticBezierTo(w * 0.44, h * 0.03, w * 0.5, h * 0.01)
+        ..close(),
+    'oval' =>
+      Path()..addOval(Rect.fromLTWH(w * 0.06, h * 0.005, w * 0.88, h * 0.99)),
+    'hexagono' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.01)
+        ..lineTo(w * 0.93, h * 0.25)
+        ..lineTo(w * 0.93, h * 0.75)
+        ..lineTo(w * 0.5, h * 0.99)
+        ..lineTo(w * 0.07, h * 0.75)
+        ..lineTo(w * 0.07, h * 0.25)
+        ..close(),
+    // Mandorla: amêndoa dos ícones, ponta em cima e embaixo.
+    'mandorla' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.005)
+        ..cubicTo(w * 0.9, h * 0.18, w * 0.97, h * 0.38, w * 0.97, h * 0.5)
+        ..cubicTo(w * 0.97, h * 0.62, w * 0.9, h * 0.82, w * 0.5, h * 0.995)
+        ..cubicTo(w * 0.1, h * 0.82, w * 0.03, h * 0.62, w * 0.03, h * 0.5)
+        ..cubicTo(w * 0.03, h * 0.38, w * 0.1, h * 0.18, w * 0.5, h * 0.005)
+        ..close(),
+    // Sino: topo estreito e arredondado, boca larga embaixo.
+    'sino' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.01)
+        ..cubicTo(w * 0.72, h * 0.01, w * 0.8, h * 0.16, w * 0.82, h * 0.4)
+        ..cubicTo(w * 0.84, h * 0.66, w * 0.92, h * 0.82, w * 0.97, h * 0.92)
+        ..quadraticBezierTo(w * 0.99, h * 0.99, w * 0.9, h * 0.99)
+        ..lineTo(w * 0.1, h * 0.99)
+        ..quadraticBezierTo(w * 0.01, h * 0.99, w * 0.03, h * 0.92)
+        ..cubicTo(w * 0.08, h * 0.82, w * 0.16, h * 0.66, w * 0.18, h * 0.4)
+        ..cubicTo(w * 0.2, h * 0.16, w * 0.28, h * 0.01, w * 0.5, h * 0.01)
+        ..close(),
+    // Porta: vão de porta antiga, topo em arco e laterais retas.
+    'porta' =>
+      Path()
+        ..moveTo(w * 0.08, h * 0.995)
+        ..lineTo(w * 0.08, h * 0.34)
+        ..cubicTo(w * 0.08, h * 0.12, w * 0.26, h * 0.01, w * 0.5, h * 0.01)
+        ..cubicTo(w * 0.74, h * 0.01, w * 0.92, h * 0.12, w * 0.92, h * 0.34)
+        ..lineTo(w * 0.92, h * 0.995)
+        ..close(),
+    // Coração: dois lóbulos em cima e ponta embaixo.
+    'coracao' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.99)
+        ..cubicTo(w * 0.16, h * 0.72, w * 0.03, h * 0.52, w * 0.03, h * 0.32)
+        ..cubicTo(w * 0.03, h * 0.12, w * 0.17, h * 0.01, w * 0.31, h * 0.01)
+        ..cubicTo(w * 0.42, h * 0.01, w * 0.49, h * 0.07, w * 0.5, h * 0.14)
+        ..cubicTo(w * 0.51, h * 0.07, w * 0.58, h * 0.01, w * 0.69, h * 0.01)
+        ..cubicTo(w * 0.83, h * 0.01, w * 0.97, h * 0.12, w * 0.97, h * 0.32)
+        ..cubicTo(w * 0.97, h * 0.52, w * 0.84, h * 0.72, w * 0.5, h * 0.99)
         ..close(),
     _ =>
       Path()..addRRect(
@@ -703,6 +813,12 @@ class _MolduraPainter extends CustomPainter {
       case 'trigo':
       case 'peixes':
       case 'lirios':
+      case 'palmas':
+      case 'ancoras':
+      case 'rosas':
+      case 'sinos':
+      case 'colmeias':
+      case 'calices':
         final cheio = Paint()..color = cor;
         final pontos = _pontosFormato(formato, size, 16);
         for (final p in pontos) {
@@ -811,6 +927,205 @@ class _MolduraPainter extends CustomPainter {
                 canvas.restore();
               }
               canvas.drawCircle(Offset(0, w * 0.012), w * 0.016, cheio);
+            case 'palmas':
+              // Três ramos de palmeira abrindo em leque.
+              // Um ramo de palmeira por ponto: haste curvada
+              // com folíolos longos dos dois lados.
+              final ramo = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.2, w * 0.011)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(0, w * 0.055)
+                  ..quadraticBezierTo(
+                    w * 0.02,
+                    -w * 0.01,
+                    0,
+                    -w * 0.07,
+                  ),
+                ramo,
+              );
+              for (var i = 0; i < 6; i++) {
+                final t = i / 5;
+                final y = w * (0.035 - t * 0.09);
+                final comp = w * (0.016 + 0.026 * (1 - (t - 0.4).abs()));
+                canvas.drawLine(
+                  Offset(w * 0.008 * (1 - t), y),
+                  Offset(-comp, y - comp * 0.5),
+                  ramo,
+                );
+                canvas.drawLine(
+                  Offset(w * 0.008 * (1 - t), y),
+                  Offset(comp, y - comp * 0.5),
+                  ramo,
+                );
+              }
+            case 'ancoras':
+              // Âncora: argola, haste, travessão e braços curvos.
+              final ferro = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawCircle(Offset(0, -w * 0.038), w * 0.014, ferro);
+              canvas.drawLine(
+                Offset(0, -w * 0.024),
+                Offset(0, w * 0.045),
+                ferro,
+              );
+              canvas.drawLine(
+                Offset(-w * 0.03, -w * 0.008),
+                Offset(w * 0.03, -w * 0.008),
+                ferro,
+              );
+              canvas.drawPath(
+                Path()
+                  ..moveTo(-w * 0.042, w * 0.012)
+                  ..quadraticBezierTo(
+                    -w * 0.042,
+                    w * 0.045,
+                    0,
+                    w * 0.045,
+                  )
+                  ..quadraticBezierTo(
+                    w * 0.042,
+                    w * 0.045,
+                    w * 0.042,
+                    w * 0.012,
+                  ),
+                ferro,
+              );
+              canvas.drawLine(
+                Offset(-w * 0.042, w * 0.012),
+                Offset(-w * 0.028, w * 0.004),
+                ferro,
+              );
+              canvas.drawLine(
+                Offset(w * 0.042, w * 0.012),
+                Offset(w * 0.028, w * 0.004),
+                ferro,
+              );
+            case 'rosas':
+              // Rosa: espiral de pétalas com duas folhinhas.
+              for (var i = 0; i < 5; i++) {
+                final ang = i * math.pi * 2 / 5;
+                canvas.drawCircle(
+                  Offset(math.cos(ang) * w * 0.026, math.sin(ang) * w * 0.026),
+                  w * 0.024,
+                  cheio,
+                );
+              }
+              canvas.drawCircle(Offset.zero, w * 0.02, cheio);
+              for (final lado in [-1.0, 1.0]) {
+                canvas.save();
+                canvas.translate(lado * w * 0.04, w * 0.045);
+                canvas.rotate(lado * 0.8);
+                canvas.drawOval(
+                  Rect.fromCenter(
+                    center: Offset.zero,
+                    width: w * 0.024,
+                    height: w * 0.055,
+                  ),
+                  cheio,
+                );
+                canvas.restore();
+              }
+            case 'sinos':
+              // Sino: argola, corpo aberto e badalo.
+              final sino = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawCircle(Offset(0, -w * 0.045), w * 0.013, sino);
+              canvas.drawPath(
+                Path()
+                  ..moveTo(0, -w * 0.032)
+                  ..cubicTo(
+                    w * 0.032,
+                    -w * 0.032,
+                    w * 0.036,
+                    -w * 0.005,
+                    w * 0.04,
+                    w * 0.02,
+                  )
+                  ..lineTo(w * 0.052, w * 0.038)
+                  ..lineTo(-w * 0.052, w * 0.038)
+                  ..lineTo(-w * 0.04, w * 0.02)
+                  ..cubicTo(
+                    -w * 0.036,
+                    -w * 0.005,
+                    -w * 0.032,
+                    -w * 0.032,
+                    0,
+                    -w * 0.032,
+                  ),
+                sino,
+              );
+              canvas.drawCircle(Offset(0, w * 0.052), w * 0.014, cheio);
+            case 'colmeias':
+              // Favo: hexágono com ponto de mel no centro.
+              final favo = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeJoin = StrokeJoin.round;
+              final r = w * 0.045;
+              final hex = Path();
+              for (var i = 0; i < 6; i++) {
+                final a = math.pi / 6 + i * math.pi / 3;
+                final pt = Offset(math.cos(a) * r, math.sin(a) * r);
+                if (i == 0) {
+                  hex.moveTo(pt.dx, pt.dy);
+                } else {
+                  hex.lineTo(pt.dx, pt.dy);
+                }
+              }
+              hex.close();
+              canvas.drawPath(hex, favo);
+              canvas.drawCircle(Offset.zero, w * 0.014, cheio);
+            case 'calices':
+              // Cálice: copa, haste com nó e pé.
+              final calice = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(-w * 0.042, -w * 0.045)
+                  ..lineTo(w * 0.042, -w * 0.045)
+                  ..cubicTo(
+                    w * 0.04,
+                    -w * 0.005,
+                    w * 0.02,
+                    w * 0.012,
+                    0,
+                    w * 0.012,
+                  )
+                  ..cubicTo(
+                    -w * 0.02,
+                    w * 0.012,
+                    -w * 0.04,
+                    -w * 0.005,
+                    -w * 0.042,
+                    -w * 0.045,
+                  ),
+                calice,
+              );
+              canvas.drawLine(
+                Offset(0, w * 0.012),
+                Offset(0, w * 0.04),
+                calice,
+              );
+              canvas.drawCircle(Offset(0, w * 0.026), w * 0.011, cheio);
+              canvas.drawLine(
+                Offset(-w * 0.032, w * 0.05),
+                Offset(w * 0.032, w * 0.05),
+                calice,
+              );
             case 'trigo':
               final haste = Paint()
                 ..color = cor

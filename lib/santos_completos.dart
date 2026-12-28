@@ -1048,8 +1048,7 @@ const santosCompletos = <String, SantoCompleto>{
         texto: '«Eu, João, vosso irmão e companheiro na tribulação, estava na ilha chamada Patmos, por causa da Palavra de Deus e do testemunho de Jesus». A tradição situa o exílio na perseguição de Domiciano.',
       ),
     ],
-    atributos:
-        'Águia, livro do Evangelho, pena de escrever, cálice com serpente (tradição da taça envenenada)',
+    atributos: 'Águia, livro do Evangelho, pena de escrever, cálice com serpente (tradição da taça envenenada)',
     imagem: 'assets/santos_b64/joao-evangelista.jpg.b64',
     imagemCredito: 'Domenichino (Domenico Zampieri), São João Evangelista (1621–1629), National Gallery, Londres, domínio público via Wikimedia Commons. Cenas dos stories geradas das características pesquisadas dele.',
     historia: [
@@ -1200,7 +1199,8 @@ const santosCompletos = <String, SantoCompleto>{
       ),
     ],
     atributos: 'Mitra e báculo de arcebispo, pálio, cruz arquiepiscopal',
-    imagemCredito: 'Cenas dos stories geradas das características pesquisadas dele.',
+    imagemCredito:
+        'Cenas dos stories geradas das características pesquisadas dele.',
     historia: [
       'Tomás nasceu em Londres, por volta de 1119, no bairro mercantil de Cheapside, filho de Gilberto e Matilde, comerciantes vindos da Normandia. Formou-se com os cônegos de Merton e estudou no continente, inclusive direito, até entrar para a casa de Teobaldo, arcebispo de Cantuária, que percebeu o talento do jovem clérigo e o fez arquidiácono em 1154.',
       'No ano seguinte, Teobaldo o recomendou ao novo rei, Henrique II, que o nomeou chanceler do reino. Tomás tornou-se o homem de maior confiança do rei e seu amigo próximo, vivendo com o esplendor da corte. Quando Teobaldo morreu, Henrique o fez arcebispo de Cantuária, certo de que teria a Igreja inglesa sob controle. Aconteceu o contrário: sagrado bispo em 1162, Tomás mudou de vida — jejum, vigílias, cilício sob as vestes e esmolas constantes — e começou a defender os direitos da Igreja contra o antigo amigo.',
@@ -1278,8 +1278,7 @@ const santosCompletos = <String, SantoCompleto>{
         texto: 'Félix morreu no fim de 274 e foi sepultado na catacumba de São Calisto, na Via Ápia, entre os bispos de Roma dos primeiros séculos. É esse dia, 30 de dezembro, que a Igreja guarda como a sua memória.',
       ),
     ],
-    atributos:
-        'Túnica simples de bispo romano, rolo de carta, lamparina, túmulo de mártir',
+    atributos: 'Túnica simples de bispo romano, rolo de carta, lamparina, túmulo de mártir',
     imagemCredito: 'Sem retrato antigo conhecido. Cenas dos stories geradas das características pesquisadas dele: bispo romano do século III, túnica simples, sem insígnias de épocas posteriores.',
     historia: [
       'De São Félix I sabe-se pouco, e é bom dizer isso de saída. Não conhecemos a data do seu nascimento; a tradição posterior o apresenta como romano de nascimento. Ele se tornou bispo de Roma no começo de janeiro de 269, logo depois da morte do papa Dionísio, como 26º sucessor de Pedro, e governou a Igreja até o fim de 274, nos anos do imperador Aureliano — um tempo de relativa paz para os cristãos, entre as grandes perseguições de antes e as que ainda viriam.',
@@ -1357,7 +1356,8 @@ const santosCompletos = <String, SantoCompleto>{
         texto: 'Silvestre morreu em 31 de dezembro de 335 e foi sepultado no cemitério de Priscila, na Via Salária. A data da morte virou a festa dele — e, no Brasil, sinônimo da virada do ano.',
       ),
     ],
-    atributos: 'Vestes de papa e cruz processional nas representações posteriores',
+    atributos:
+        'Vestes de papa e cruz processional nas representações posteriores',
     imagem: '',
     imagemCredito: 'Cenas dos stories geradas das características pesquisadas dele (Roma do século IV).',
     historia: [
@@ -1367,6 +1367,655 @@ const santosCompletos = <String, SantoCompleto>{
       'Silvestre morreu em Roma em 31 de dezembro de 335 e foi sepultado no cemitério de Priscila; a festa dele ficou no último dia do ano. A fama posterior cresceu sobre lendas: os relatos de que teria batizado e curado Constantino e recebido a Doação de Constantino são criações de séculos depois, sem base histórica — e é justamente separando o fato da lenda que se vê a grandeza real dele: o pastor silencioso da Igreja que saía das catacumbas para a luz do dia.',
     ],
     oracao: 'Vinde, Senhor, em auxílio do vosso povo, que confia na intercessão do papa são Silvestre, para que, conduzido por Vós ao longo da vida presente, mereça alcançar a felicidade da vida eterna. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos. Amém. São Silvestre I, rogai por nós! (Oração coleta da memória de São Silvestre I)',
+  ),
+  'Santa Maria, Mãe de Deus': SantoCompleto(
+    arroba: '@maria.maededeus',
+    bio: 'Mãe de Jesus, verdadeiro Deus e verdadeiro homem. Serva do Senhor: guardava tudo e meditava no coração.',
+    localAnos: 'Nazaré · Belém · Jerusalém · século I',
+    destaques: [
+      SantoDestaque('Nazaré', [
+        SantoTelaStory(
+          'O anjo chegou',
+          'Em Nazaré, o anjo Gabriel me anunciou que conceberia o Filho do Altíssimo. Respondi: eis a serva do Senhor.',
+          quando: 'Nazaré · Lc 1,26-38',
+        ),
+      ]),
+      SantoDestaque('Belém', [
+        SantoTelaStory(
+          'Na manjedoura',
+          'Dei à luz o meu primogênito, envolvi-o em panos e deitei-o numa manjedoura, porque não havia lugar para nós na hospedaria.',
+          quando: 'Belém · Lc 2,7',
+        ),
+      ]),
+      SantoDestaque('Caná', [
+        SantoTelaStory(
+          'Fazei o que ele vos disser',
+          'Nas bodas de Caná, faltou o vinho. Disse aos serventes: fazei tudo o que ele vos disser.',
+          quando: 'Caná da Galileia · Jo 2,5',
+        ),
+      ]),
+      SantoDestaque('Cenáculo', [
+        SantoTelaStory(
+          'Com os discípulos',
+          'Depois da Ascensão, permaneci em oração com os apóstolos, esperando o Espírito Santo prometido.',
+          quando: 'Jerusalém · At 1,14',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Magnificat',
+        texto: '«A minha alma engrandece o Senhor, e o meu espírito se alegra em Deus, meu Salvador, porque olhou para a humildade da sua serva» (Lc 1,46-48).',
+        quando: 'Frase · Lc 1',
+      ),
+      SantoPost(
+        titulo: 'Theotókos',
+        texto: 'No Concílio de Éfeso, em 431, a Igreja confessou solenemente Maria como Theotókos, Mãe de Deus: não porque ela seja origem da divindade, mas porque o Filho nascido dela é uma só Pessoa, verdadeiro Deus e verdadeiro homem.',
+        quando: '431 · Éfeso',
+      ),
+      SantoPost(
+        titulo: 'Junto à cruz',
+        texto: 'Maria permaneceu de pé junto à cruz do Filho e ali ouviu: «Mulher, eis o teu filho» — e ao discípulo amado: «Eis a tua mãe» (Jo 19,26-27).',
+        quando: 'Calvário · Jo 19',
+      ),
+      SantoPost(
+        titulo: '1º de janeiro',
+        texto: 'A solenidade abre o ano civil, na Oitava do Natal, recordando também o dia em que Jesus recebeu o nome. Paulo VI restaurou em 1969 a antiga festa romana de Maria, Mãe de Deus, neste dia, que é também o Dia Mundial da Paz.',
+        quando: '1º de janeiro',
+      ),
+    ],
+    historia: [
+      'Maria de Nazaré é apresentada pelos Evangelhos como a jovem que recebe o anúncio do anjo Gabriel e responde com o seu sim: «Eis a serva do Senhor; faça-se em mim segundo a tua palavra» (Lc 1,38). Concebe Jesus pelo Espírito Santo, visita a prima Isabel e canta o Magnificat, o cântico dos humildes exaltados por Deus. Com José, dá à luz em Belém, apresenta o menino no Templo, foge para o Egito diante da ameaça de Herodes e depois vive os anos escondidos de Nazaré, guardando e meditando tudo no coração.',
+      'Na vida pública do Filho, Maria aparece em Caná, onde a sua intercessão antecede o primeiro sinal de Jesus, e no caminho da cruz, permanecendo de pé junto a ele até o fim. Ali, Jesus a entrega ao discípulo amado como mãe. Depois da Ressurreição e da Ascensão, ela está no Cenáculo com os apóstolos, em oração, na espera do Pentecostes. Os Evangelhos não contam a sua morte; a tradição da Igreja confessa que, terminado o curso da vida terrena, foi assumida em corpo e alma à glória do céu.',
+      'O título que a solenidade de 1º de janeiro celebra diz, antes de tudo, quem é Jesus. Desde os primeiros séculos os cristãos chamaram Maria de Theotókos, Mãe de Deus, e o Concílio de Éfeso, em 431, o definiu contra quem separava em Cristo o homem e Deus como se fossem duas pessoas. Porque o Filho de Maria é o Filho eterno do Pai feito homem, ela é verdadeiramente Mãe de Deus — sem ser, por isso, origem da natureza divina. O Catecismo resume: Maria é Mãe de Deus porque é Mãe de Jesus, verdadeiro Deus e verdadeiro homem.',
+      'A Igreja também confessa que Maria foi preservada do pecado original desde a concepção, pela graça do Filho, e que a sua maternidade se estende a todos os discípulos de Cristo, que a invocam como mãe e intercessora. Começar o ano com ela é começar como ela começou: escutando a Palavra, guardando-a no coração e dizendo sim.',
+    ],
+    oracao: 'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres, e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora da nossa morte. Amém. (Oração tradicional da Igreja)',
+    atributos: 'Manto azul; o Menino Jesus nos braços; coroa de doze estrelas.',
+  ),
+
+  'São Basílio Magno': SantoCompleto(
+    arroba: '@basilio.magno',
+    bio: 'Bispo de Cesareia da Capadócia, monge e doutor da Igreja. Regra para os monges, hospital para os pobres, fé de Niceia sem medo do imperador.',
+    localAnos: 'Cesareia da Capadócia · c. 329-379',
+    destaques: [
+      SantoDestaque('Ponto', [
+        SantoTelaStory(
+          'Mosteiro no rio Íris',
+          'Deixei a carreira de retórico e fui viver como monge nas terras da família, no Ponto. Vida comum: oração, trabalho e estudo, juntos.',
+          quando: 'Ponto · depois de 356',
+        ),
+      ]),
+      SantoDestaque('Fome', [
+        SantoTelaStory(
+          'Servindo à mesa',
+          'Na fome de 368, vendi o que restava da minha herança, abri cozinhas para os famintos e servi eu mesmo às mesas.',
+          quando: 'Cesareia · 368',
+        ),
+      ]),
+      SantoDestaque('Basiliade', [
+        SantoTelaStory(
+          'A cidade nova',
+          'Fora dos muros, levantei hospital, hospedaria, casa para os pobres e um bairro para os leprosos, que eu mesmo cuidava e abraçava.',
+          quando: 'Cesareia · c. 372',
+        ),
+      ]),
+      SantoDestaque('Estudo', [
+        SantoTelaStory(
+          'Noite de cartas',
+          'Escrevo a bispos, monges e amigos: a Igreja se defende também com cartas, uma por uma, até de madrugada.',
+          quando: 'Cesareia',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'O pão guardado',
+        texto: '«O pão que guardas pertence ao faminto; o manto que jaz no teu armário pertence ao nu; os sapatos que deixas apodrecer pertencem ao descalço» (Homilia sobre Lc 12,18, «Destruirei os meus celeiros»).',
+        quando: 'Frase · homilia',
+      ),
+      SantoPost(
+        titulo: 'Diante do prefeito',
+        texto: 'O prefeito Modesto, enviado pelo imperador ariano Valente, ameaçou-o com confisco, exílio, tortura e morte. Basílio respondeu que nada tinha para confiscar, que toda terra é de Deus e que a morte o enviaria mais cedo para casa. Modesto disse que ninguém lhe falara assim; Basílio: «Talvez nunca tenhas encontrado um bispo» (relato de São Gregório Nazianzeno, Discurso 43).',
+        quando: '372 · Cesareia',
+      ),
+      SantoPost(
+        titulo: 'Bispo de Cesareia',
+        texto: 'Eleito bispo de Cesareia e metropolita da Capadócia em 370, governou uma província imensa defendendo a fé de Niceia contra o arianismo, sem romper a caridade nem com os adversários.',
+        quando: '370-379',
+      ),
+      SantoPost(
+        titulo: 'Morte e memória',
+        texto: 'Morreu em 1º de janeiro de 379, esgotado aos cerca de 49 anos, pouco antes do Concílio de Constantinopla que confirmaria a fé que ele defendeu. No Ocidente, é celebrado em 2 de janeiro, junto ao amigo Gregório.',
+        quando: '1º de janeiro de 379',
+      ),
+    ],
+    historia: [
+      'Basílio nasceu por volta de 329 em Cesareia da Capadócia, numa família cristã rica e culta que daria vários santos à Igreja: a avó Macrina, os pais Basílio e Emélia, a irmã Macrina, o irmão Gregório de Nissa. Estudou em Cesareia, Constantinopla e Atenas, onde selou a amizade com Gregório Nazianzeno, e voltou para casa com reputação de grande retórico. Então fez o que ninguém esperava: distribuiu os bens, visitou os monges do Egito, da Palestina e da Mesopotâmia e retirou-se para a vida monástica nas terras da família, junto ao rio Íris, no Ponto.',
+      'Ali deu forma à vida comum dos monges — oração, trabalho e refeição em comunidade, sob um superior — nas Regras que até hoje moldam o monaquismo oriental. Ordenado padre por volta de 362, tornou-se o braço direito do bispo de Cesareia; na grande fome de 368, vendeu a herança, organizou a distribuição de alimentos e pregou contra os ricos que escondiam o trigo esperando o preço subir. Em 370, morto o bispo, foi eleito seu sucessor, apesar da oposição, e passou a governar a vasta província da Capadócia.',
+      'O episcopado de Basílio foi uma luta em duas frentes. Contra o imperador ariano Valente, que depunha bispos fiéis a Niceia, ele não cedeu um palmo, nem diante das ameaças do prefeito Modesto. E, ao mesmo tempo, construiu: fora dos muros de Cesareia ergueu a Basiliade, um complexo com hospital de pessoal permanente, hospedaria para viajantes, casa para os pobres, oficinas e um setor para leprosos — chamado pelo povo de «cidade nova» e contado entre os primeiros hospitais da história. Escreveu ainda o tratado Sobre o Espírito Santo, as homilias do Hexaémero sobre a criação e centenas de cartas.',
+      'Com o amigo Gregório Nazianzeno e o irmão Gregório de Nissa, Basílio forma o trio dos Padres Capadócios, que deram à fé de Niceia a sua expressão definitiva sobre a Trindade. Morreu em 1º de janeiro de 379, com o corpo gasto pelo ascetismo e pelo trabalho, dois anos antes do Concílio de Constantinopla. A Igreja o venera como doutor, e a liturgia bizantina ainda celebra a Divina Liturgia que leva o seu nome.',
+    ],
+    oracao: '',
+    atributos: 'Mitra e livro; o hospital da Basiliade; hábito de monge sob as vestes de bispo.',
+  ),
+
+  'São Gregório Nazianzeno': SantoCompleto(
+    arroba: '@gregorio.nazianzeno',
+    bio: 'Bispo, pregador e poeta da Capadócia, chamado o Teólogo. Queria o silêncio; a Igreja lhe pediu a palavra — e ele a deu como ninguém.',
+    localAnos: 'Arianzos · Nazianzo · Constantinopla · c. 329-390',
+    destaques: [
+      SantoDestaque('Atenas', [
+        SantoTelaStory(
+          'Estudante em Atenas',
+          'Anos de estudo de retórica em Atenas, morando e rezando com o meu amigo Basílio: uma só alma em dois corpos.',
+          quando: 'Atenas · c. 350-358',
+        ),
+      ]),
+      SantoDestaque('Fuga', [
+        SantoTelaStory(
+          'Ordenado à força',
+          'Meu pai me ordenou padre quase de surpresa, no Natal. Fugi para o mosteiro de Basílio no Ponto; voltei na Páscoa para explicar a fuga.',
+          quando: 'Nazianzo e Ponto · 361-362',
+        ),
+      ]),
+      SantoDestaque('Anastásia', [
+        SantoTelaStory(
+          'Capela da Ressurreição',
+          'Em Constantinopla, os arianos tinham todas as igrejas. Preguei numa casa, que chamei Anastásia: a fé haveria de ressuscitar ali.',
+          quando: 'Constantinopla · 379-380',
+        ),
+      ]),
+      SantoDestaque('Arianzos', [
+        SantoTelaStory(
+          'Velhice escrevendo',
+          'De volta à terra da família, passo os últimos anos entre a oração e a poesia, contando a minha própria vida em versos.',
+          quando: 'Arianzos · depois de 383',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Luz três vezes',
+        texto: '«O Pai era a Luz verdadeira que ilumina todo homem que vem a este mundo; o Filho era a Luz verdadeira; o outro Consolador era a Luz verdadeira. Era, era e era — mas era uma só coisa: luz repetida três vezes, mas uma só Luz e um só Deus» (Discurso teológico 31).',
+        quando: 'Frase · 380',
+      ),
+      SantoPost(
+        titulo: 'Os cinco discursos',
+        texto: 'Na pequena capela da Anastásia, pregou em 380 os cinco Discursos teológicos sobre a Trindade e a divindade do Filho e do Espírito Santo — os sermões que lhe valeram o título de o Teólogo, dado na tradição só também a São João Evangelista.',
+        quando: '380 · Constantinopla',
+      ),
+      SantoPost(
+        titulo: 'Renúncia no concílio',
+        texto: 'Instalado na catedral pelo imperador Teodósio e presidente do Concílio de Constantinopla em 381 após a morte de Melécio, viu a sua transferência de Sásima ser contestada. Para não dividir a Igreja, renunciou, fez o discurso de despedida e voltou para casa.',
+        quando: '381 · Constantinopla',
+      ),
+      SantoPost(
+        titulo: 'Morte e memória',
+        texto: 'Morreu em Arianzos em 25 de janeiro de 390, depois de anos escrevendo cartas, discursos e quase dezoito mil versos de poesia. No Ocidente é celebrado em 2 de janeiro, junto ao amigo Basílio.',
+        quando: '25 de janeiro de 390',
+      ),
+    ],
+    historia: [
+      'Gregório nasceu por volta de 329 em Arianzos, perto de Nazianzo, na Capadócia, filho de Gregório, o Velho, bispo de Nazianzo, e de Nona, mulher de fé forte que o consagrou a Deus desde o ventre. Estudou em Cesareia, na Palestina, em Alexandria e por cerca de dez anos em Atenas, onde fez amizade definitiva com Basílio e conheceu o futuro imperador Juliano. Na viagem de navio para Atenas, uma tempestade quase o matou ainda catecúmeno, e ele fez voto de se entregar a Deus se sobrevivesse.',
+      'De volta à Capadócia, foi batizado e dividiu o tempo entre ajudar o pai idoso e o retiro monástico de Basílio no Ponto, onde os dois compuseram juntos a Filocalia, antologia dos escritos de Orígenes. O que Gregório queria era silêncio, estudo e oração; o que recebeu foi o contrário. O pai o ordenou padre quase à força, no Natal de 361, e ele fugiu para o Ponto; voltou na Páscoa seguinte e explicou a fuga no Discurso 2, que se tornou o primeiro grande tratado sobre o sacerdócio. Em 372, Basílio o consagrou bispo de Sásima, uma aldeia miserável num posto de estrada, que Gregório nunca chegou a ocupar — episódio que abalou a amizade dos dois.',
+      'Em 379, morto Basílio, a pequena comunidade fiel a Niceia chamou Gregório para Constantinopla, capital onde os arianos detinham todas as igrejas havia quarenta anos. Ele pregou numa casa transformada em capela, a Anastásia, e ali pronunciou os cinco Discursos teológicos, exposição clássica da doutrina da Trindade. No fim de 380, o imperador Teodósio devolveu as igrejas aos nicenos e o instalou na catedral; em 381, o concílio o confirmou bispo da capital e, morto o presidente Melécio, Gregório presidiu as sessões. Contestada a sua transferência, renunciou pelo bem da paz, despediu-se num discurso célebre e retirou-se.',
+      'Governou ainda por um tempo a igreja de Nazianzo, combateu a heresia de Apolinário e, enfim, recolheu-se a Arianzos, onde passou os últimos anos escrevendo: quarenta e cinco discursos, cartas e uma vasta obra poética, incluindo o poema autobiográfico Sobre a própria vida, fonte principal do que sabemos dele. Morreu em 25 de janeiro de 390. Com Basílio e Gregório de Nissa, forma os três Padres Capadócios, e a Igreja o venera como doutor, com o título de o Teólogo.',
+    ],
+    oracao: '',
+    atributos:
+        'Mitra e livro dos discursos; pena de poeta; a capela da Anastásia.',
+  ),
+
+  'Santa Ângela de Foligno': SantoCompleto(
+    arroba: '@angela.defoligno',
+    bio: 'Esposa e mãe de Foligno, convertida aos 37 anos, terciária franciscana e mística. O seu Livro lhe valeu o título de mestra dos teólogos.',
+    localAnos: 'Foligno, Úmbria, Itália · c. 1248-1309',
+    destaques: [
+      SantoDestaque('Confissão', [
+        SantoTelaStory(
+          'Tudo, sem esconder nada',
+          'Depois de uma confissão escondendo o pior, invoquei São Francisco e, em 1285, fiz a confissão geral da minha vida com um frade em São Feliciano.',
+          quando: 'Foligno · 1285',
+        ),
+      ]),
+      SantoDestaque('Desapego', [
+        SantoTelaStory(
+          'Vendi tudo',
+          'Em poucos meses perdi a mãe, o marido e todos os filhos. Vendi os meus bens, dei aos pobres e entrei para a Ordem Terceira de São Francisco.',
+          quando: 'Foligno · 1291',
+        ),
+      ]),
+      SantoDestaque('O Livro', [
+        SantoTelaStory(
+          'Ditando ao frei Arnaldo',
+          'Não sei escrever teologia: conto o que Deus faz em mim, no meu dialeto, e o meu confessor, frei Arnaldo, escreve em latim.',
+          quando: 'Foligno · c. 1292-1296',
+        ),
+      ]),
+      SantoDestaque('Pobres', [
+        SantoTelaStory(
+          'Junto aos doentes',
+          'A oração me manda para a rua: cuidar dos pobres e dos doentes de Foligno faz parte do mesmo caminho.',
+          quando: 'Foligno',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'A crucifixão por mim',
+        texto: '«Ainda não entendia qual era o maior bem: a minha libertação do pecado e do inferno pela conversão e pela penitência, ou a crucifixão dele por mim» (Livro, oitavo passo, citado por Bento XVI na catequese de 13 de outubro de 2010).',
+        quando: 'Frase · o Livro',
+      ),
+      SantoPost(
+        titulo: 'Livro aprovado',
+        texto: 'O Memorial das suas visões, concluído por volta de 1298, foi submetido ao cardeal Tiago Colonna e a oito frades menores, que o aprovaram. Junto às 36 Instruções aos filhos espirituais, forma o Livro da Beata Ângela de Foligno.',
+        quando: 'c. 1298',
+      ),
+      SantoPost(
+        titulo: 'Mestra dos teólogos',
+        texto: 'Sem formação escolar em teologia, ditou um dos cumes da mística medieval. A tradição lhe deu um título raro: Magistra Theologorum, mestra dos teólogos.',
+        quando: 'Foligno',
+      ),
+      SantoPost(
+        titulo: 'Canonização',
+        texto: 'Morreu em Foligno em 4 de janeiro de 1309. O culto foi confirmado por Clemente XI em 1701 e, em 9 de outubro de 2013, o Papa Francisco a declarou santa por canonização equipolente, estendendo a veneração a toda a Igreja.',
+        quando: '9 de outubro de 2013, Roma',
+      ),
+    ],
+    historia: [
+      'Ângela nasceu por volta de 1248 em Foligno, na Úmbria, a poucos quilômetros de Assis, numa família abastada. Casou-se por volta dos vinte anos, teve filhos e, pelo seu próprio relato posterior, viveu a primeira metade da vida entregue ao conforto, à vaidade e ao pecado, chegando a olhar com desprezo os religiosos de vida pobre. A crise veio por dentro: tomada pelo remorso, foi se confessar, mas por vergonha escondeu os pecados mais graves — e comungou assim mesmo. A angústia dessa comunhão sacrílega a quebrou.',
+      'Invocou São Francisco, que lhe apareceu em visão, e em 1285 fez a confissão geral da vida com um frade na igreja de São Feliciano, em Foligno. Começava a conversão, que ela mesma descreveria como uma subida por degraus: conhecimento dos pecados, penitência, humildade e tribulação. Três anos depois, em poucos meses, morreram a mãe, o marido e todos os filhos. Ângela vendeu os bens, deu o dinheiro aos pobres e, em 1291, entrou para a Ordem Terceira de São Francisco, dedicando-se à oração, à penitência e ao cuidado dos pobres e doentes.',
+      'O que fez dela uma das grandes místicas da Igreja foi o que ditou. O seu confessor e parente, o frade Arnaldo, passou a escrever em latim, traduzindo enquanto ela falava no dialeto úmbrio, o relato da conversão e das experiências interiores: é o Memorial, concluído por volta de 1296-1298 e aprovado pelo cardeal Tiago Colonna e por oito frades menores. A ele se juntaram 36 Instruções aos filhos e filhas espirituais que se reuniam em torno dela. Juntos formam o Livro da Beata Ângela, lido por teólogos durante séculos.',
+      'Ângela morreu em Foligno em 4 de janeiro de 1309, deixando um último ensinamento sobre o amor. Venerada localmente por séculos, teve o culto confirmado em 1701 e foi declarada santa pelo Papa Francisco em 9 de outubro de 2013, por canonização equipolente. Bento XVI resumiu o seu caminho assim: olhos fixos no Crucificado e coração tomado pelo amor dele — da conversão à união, o caminho passa pela cruz.',
+    ],
+    oracao: '',
+    atributos:
+        'Hábito de terciária franciscana; o Livro ditado; o Crucificado.',
+  ),
+
+  'São João Nepomuceno Neumann': SantoCompleto(
+    arroba: '@joao.nepomuceno.neumann',
+    bio: 'Redentorista boêmio, bispo da Filadélfia e pai do sistema de escolas paroquiais dos Estados Unidos. Imigrante que cuidou de imigrantes.',
+    localAnos: 'Prachatice, Boêmia · Filadélfia, Estados Unidos · 1811-1860',
+    destaques: [
+      SantoDestaque('Niágara', [
+        SantoTelaStory(
+          'Missionário a pé',
+          'Perto das cataratas do Niágara, atendo umas 400 famílias alemãs espalhadas: missa, confissão, escola quatro horas por dia e remédios de ervas que eu mesmo preparo.',
+          quando: 'Região de Buffalo · 1836-1840',
+        ),
+      ]),
+      SantoDestaque('Visitas', [
+        SantoTelaStory(
+          'Visita pastoral',
+          'Visito as paróquias grandes todo ano e as pequenas a cada dois, ficando vários dias: pregar, confessar, crismar, ungir os doentes. Uma vez andei 25 milhas ida e volta para crismar um só menino.',
+          quando: 'Diocese da Filadélfia',
+        ),
+      ]),
+      SantoDestaque('Quarenta Horas', [
+        SantoTelaStory(
+          'Adoração sem medo',
+          'Apesar do clima anticatólico, introduzi a devoção das Quarenta Horas na diocese, começando pela paróquia de São Filipe Néri.',
+          quando: '26 de maio de 1853, Filadélfia',
+        ),
+      ]),
+      SantoDestaque('Línguas', [
+        SantoTelaStory(
+          'Aprendendo irlandês',
+          'Já falo alemão, inglês e várias línguas eslavas; agora aprendo irlandês para atender os imigrantes da minha diocese na língua deles.',
+          quando: 'Filadélfia',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Sem escola',
+        texto: '«Não receberam instrução alguma. Falam mal o alemão, e o inglês igualmente mal. Logo terão de trabalhar, e não haverá tempo para a instrução religiosa» (diário do jovem missionário, sobre os filhos dos imigrantes alemães).',
+        quando: 'Frase · diário',
+      ),
+      SantoPost(
+        titulo: 'Escolas paroquiais',
+        texto: 'Como bispo, organizou o primeiro sistema diocesano de escolas católicas dos Estados Unidos: as escolas da diocese passaram de duas para cerca de cem, e os alunos, de 500 para 9.000 em três anos.',
+        quando: '1852-1860, Filadélfia',
+      ),
+      SantoPost(
+        titulo: 'Primeiro redentorista',
+        texto: 'Chegou a Nova York em 1836 quase sem nada e foi ordenado padre no mesmo ano. Em 16 de janeiro de 1842 fez os votos entre os redentoristas em Baltimore, o primeiro a professar na congregação nos Estados Unidos.',
+        quando: '1836-1842',
+      ),
+      SantoPost(
+        titulo: 'Canonização',
+        texto: 'Morreu de repente na rua, na Filadélfia, em 5 de janeiro de 1860, aos 48 anos. Beatificado por Paulo VI em 13 de outubro de 1963, foi canonizado pelo mesmo papa em 19 de junho de 1977, o primeiro homem cidadão dos Estados Unidos elevado aos altares.',
+        quando: '19 de junho de 1977, Roma',
+      ),
+    ],
+    historia: [
+      'João Nepomuceno Neumann nasceu em 28 de março de 1811 em Prachatice, na Boêmia, filho de Filipe Neumann e Inês Lebis, numa família de fala alemã. Estudou em Budweis e Praga, onde se destacou em teologia e ciências naturais, e aprendeu línguas com facilidade rara: além de latim, grego e hebraico, falava pelo menos oito línguas modernas. Sem vaga para ordenação na Boêmia e desejando ser missionário, embarcou para os Estados Unidos e chegou a Nova York em 1836, quase sem recursos; foi ordenado padre naquele mesmo ano.',
+      'Enviado para atender os imigrantes alemães na região de Buffalo e das cataratas do Niágara, passou quatro anos percorrendo povoados dispersos, celebrando, confessando, ensinando escola e preparando remédios com ervas, que conhecia pela botânica. Vendo no diário que os filhos dos imigrantes cresciam sem instrução, nasceu nele a convicção que marcaria a vida inteira. Em busca de vida comunitária, entrou para os redentoristas, a congregação de Santo Afonso de Ligório dedicada aos pobres e abandonados, e professou em Baltimore em 16 de janeiro de 1842, o primeiro redentorista professo nos Estados Unidos. Foi superior em Pittsburgh e vice-provincial da congregação na América.',
+      'Em 1852, Pio IX o nomeou quarto bispo da Filadélfia, diocese de imigrantes pobres, alemães e irlandeses, num ambiente marcado por hostilidade anticatólica. Em menos de oito anos de episcopado, construiu mais de oitenta igrejas, organizou o primeiro sistema diocesano de escolas paroquiais do país — de duas para cerca de cem escolas —, trouxe congregações religiosas de ensino da Europa, fundou as Irmãs Franciscanas da Filadélfia e o seminário menor, e introduziu a devoção das Quarenta Horas de adoração ao Santíssimo, em 1853, apesar do medo dos padres de profanações. Aprendeu até irlandês para atender os fiéis na língua deles.',
+      'De estatura pequena e saúde frágil, Neumann caiu morto numa rua da Filadélfia em 5 de janeiro de 1860, aos 48 anos, enquanto fazia uma visita. O Martirológio Romano resume a sua obra em dois traços: a ajuda aos imigrantes pobres e o cuidado com a formação cristã das crianças. Beatificado em 1963, foi canonizado por Paulo VI em 19 de junho de 1977 e é padroeiro da educação católica.',
+    ],
+    oracao: '',
+    atributos: 'Hábito redentorista com cruz peitoral; escola paroquial; ostensório das Quarenta Horas.',
+  ),
+  'São Raimundo de Penafort': SantoCompleto(
+    arroba: '@raimundo.depenafort',
+    bio: 'Dominicano catalão, canonista e padroeiro dos canonistas. Ordenou o direito da Igreja e teve misericórdia dos pecadores e dos cativos.',
+    localAnos: 'Catalunha · Bolonha · Roma · Barcelona · c. 1175/1185-1275',
+    destaques: [
+      SantoDestaque('Bolonha', [
+        SantoTelaStory(
+          'Ensinando direito',
+          'Estudei e ensinei direito canônico em Bolonha. Depois voltei a Barcelona e, em 1222, entrei para a Ordem dos Pregadores.',
+          quando: 'Bolonha e Barcelona · 1218-1222',
+        ),
+      ]),
+      SantoDestaque('Confessores', [
+        SantoTelaStory(
+          'Manual para confessar',
+          'Escrevi a Summa de casos de penitência: um manual para os confessores discernirem, caso a caso, o caminho de volta do pecador.',
+          quando: 'Summa de casibus poenitentiae',
+        ),
+      ]),
+      SantoDestaque('Roma', [
+        SantoTelaStory(
+          'Chamado pelo papa',
+          'Gregório IX me chamou a Roma como capelão e penitenciário e me encarregou de ordenar as decisões papais desde Graciano. Anos de trabalho, decretal por decretal.',
+          quando: 'Roma · 1230-1234',
+        ),
+      ]),
+      SantoDestaque('Barcelona', [
+        SantoTelaStory(
+          'Escolas de línguas',
+          'Na velhice, em Barcelona, promovi escolas de árabe e hebraico para os missionários aprenderem a língua de quem iam anunciar.',
+          quando: 'Barcelona · c. 1255',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Contemplai Jesus',
+        texto: '«Contemplai o autor e sustentador da fé, Jesus, que, sendo inocente, padeceu por obra dos seus e foi contado entre os malfeitores. E vós, bebendo o excelso cálice de Jesus Cristo, dai graças ao Senhor, doador de todos os bens» (Carta às monjas de Santa Inês de Bolonha).',
+        quando: 'Frase · carta',
+      ),
+      SantoPost(
+        titulo: 'As Decretais',
+        texto: 'Promulgadas por Gregório IX em 1234, as Decretais ordenadas por Raimundo — o Liber Extra — foram o coração do direito da Igreja latina até o Código de 1917: seleção e ordem de decisões de muitos papas, com autoridade da promulgação pontifícia.',
+        quando: '1234 · Roma',
+      ),
+      SantoPost(
+        titulo: 'Não ao arcebispado',
+        texto: 'Concluído o trabalho, Gregório IX lhe ofereceu o arcebispado de Tarragona. Raimundo recusou e voltou para a Espanha: preferiu a cela de frade à mitra.',
+        quando: '1236',
+      ),
+      SantoPost(
+        titulo: 'Mestre-geral que renunciou',
+        texto: 'Eleito mestre-geral dos dominicanos em 1238, terceiro depois de São Domingos e Jordão da Saxônia, revisou as Constituições da Ordem e renunciou dois anos depois, em 1240. Morreu em Barcelona em 6 de janeiro de 1275, em idade muito avançada, e foi canonizado em 1601.',
+        quando: '1238-1240 · 6 de janeiro de 1275',
+      ),
+    ],
+    historia: [
+      'Raimundo nasceu na Catalunha, na região do Penedès, perto de Barcelona, no fim do século XII — as fontes oscilam entre 1175 e cerca de 1185, e é dessa incerteza que nasce a tradição de que morreu quase centenário. Formou-se em direito canônico e ensinou em Bolonha, a grande escola jurídica da Europa, entre 1218 e 1221. De volta a Barcelona, entrou em 1222 para a Ordem dos Pregadores, fundada poucos anos antes por São Domingos, e pôs a ciência do direito a serviço da salvação das almas: a sua Summa de casos de penitência tornou-se o manual dos confessores de toda a Idade Média tardia.',
+      'Em 1230, o papa Gregório IX o chamou a Roma e lhe confiou uma tarefa imensa: reunir, selecionar e ordenar as decretais pontifícias posteriores ao Decreto de Graciano. O resultado, promulgado em 1234 como Decretales Gregorii IX, o Liber Extra, governou o direito da Igreja latina por quase setecentos anos, até o Código de 1917. Raimundo recusou o arcebispado de Tarragona que o papa lhe ofereceu e voltou à Espanha, onde a tradição o liga estreitamente a São Pedro Nolasco e aos mercedários, a ordem do resgate dos cristãos cativos — apoio espiritual e jurídico que a memória da Ordem das Mercês sempre lhe atribuiu.',
+      'Em 1238 foi eleito mestre-geral dos dominicanos e deu às Constituições da Ordem uma redação ordenada que duraria séculos; dois anos depois, renunciou ao governo. Passou o resto da vida sobretudo em Barcelona, no convento de Santa Catarina, promovendo escolas de árabe e hebraico para os frades missionários e, segundo uma tradição antiga, pedindo a Santo Tomás de Aquino a obra que seria a Suma contra os gentios. A memória popular guardou ainda a lenda da capa estendida sobre o mar, navegando de Maiorca a Barcelona depois de repreender o rei Jaime I — episódio da tradição hagiográfica, que inspirou a sua iconografia de capa feita vela.',
+      'Morreu em Barcelona em 6 de janeiro de 1275 e foi canonizado por Clemente VIII em 1601; a Igreja o celebra em 7 de janeiro e o invoca como padroeiro dos advogados, especialmente dos canonistas. A coleta da sua memória resume o seu retrato melhor que qualquer título: insigne misericórdia para com os pecadores e para com os cativos — o jurista que ordenou leis para libertar, não para prender.',
+    ],
+    oracao: 'Ó Deus, que ornastes o bem-aventurado presbítero Raimundo com a virtude de insigne misericórdia para com os pecadores e os cativos, concedei-nos, por sua intercessão, que, libertos da servidão do pecado, cumpramos com ânimo livre o que é do vosso agrado. Por nosso Senhor. (Coleta da memória de 7 de janeiro, tradução de trabalho do Missale Romanum)',
+    atributos: 'Hábito dominicano branco com capa preta; livro das Decretais; capa estendida sobre o mar como vela, segundo a tradição.',
+  ),
+
+  'São Severino': SantoCompleto(
+    arroba: '@severino.donorico',
+    bio: 'Monge e abade do Danúbio no século V, apóstolo da Nórica. Quando o Império caía, ele ficou: defendeu cidades, alimentou pobres e resgatou cativos.',
+    localAnos: 'Nórica, junto ao Danúbio, atual Áustria · † 482',
+    destaques: [
+      SantoDestaque('Chegada', [
+        SantoTelaStory(
+          'Depois de Átila',
+          'Vim do Oriente, onde vivi em solidão, para a Nórica ribeirinha, depois da morte de Átila. As cidades romanas do Danúbio estavam sem defesa.',
+          quando: 'Danúbio · depois de 453',
+        ),
+      ]),
+      SantoDestaque('Pobres', [
+        SantoTelaStory(
+          'Dízimo dos pobres',
+          'Organizei a coleta de víveres e roupas para os pobres e fiz liberar o cereal escondido em tempo de fome. Quase todos os pobres das cidades eram alimentados graças a isso.',
+          quando: 'Favianis e Lauriacum',
+        ),
+      ]),
+      SantoDestaque('Cativos', [
+        SantoTelaStory(
+          'Negociando com reis',
+          'Fui falar com os reis bárbaros, um por um, para libertar cativos e poupar as populações. Às vezes com dinheiro, às vezes só com a palavra.',
+          quando: 'Nórica',
+        ),
+      ]),
+      SantoDestaque('Mosteiro', [
+        SantoTelaStory(
+          'Perto de Favianis',
+          'Fundei pequenos mosteiros ao longo do rio, o principal perto de Favianis. Ofereceram-me o episcopado; recusei: o meu lugar era entre os monges e os pobres.',
+          quando: 'Favianis, hoje Mautern',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Embaixador de Cristo',
+        texto: '«Venho como embaixador de Cristo, a fim de pedir misericórdia para os seus súbditos» — palavras de Severino ao príncipe dos rúgios, que queria deportar os habitantes das cidades, registradas pelo discípulo Eugípio na Vida de São Severino, capítulo 31.',
+        quando: 'Frase · Vida, cap. 31',
+      ),
+      SantoPost(
+        titulo: 'A Vida de Eugípio',
+        texto: 'Quase tudo o que sabemos dele vem da Vida escrita em 511 pelo discípulo Eugípio, a partir de memórias próprias e de testemunhas. É uma das fontes históricas mais preciosas sobre o fim do domínio romano no Danúbio.',
+        quando: '511 · Lucullanum, Nápoles',
+      ),
+      SantoPost(
+        titulo: 'Morte cantando',
+        texto: 'Morreu em 8 de janeiro de 482, depois de exortar os discípulos à penitência e à piedade e receber a comunhão. Segundo Eugípio, entoou ele mesmo o Salmo 150: «Todo ser que respira louve o Senhor».',
+        quando: '8 de janeiro de 482 · Favianis',
+      ),
+      SantoPost(
+        titulo: 'O corpo que viajou',
+        texto: 'Em 488, quando a população romana da Nórica foi transferida para a Itália, os monges levaram o corpo de Severino consigo. Depositado perto de Nápoles, depois dentro da cidade e, em 1807, em Frattamaggiore, onde repousa até hoje.',
+        quando: '488 · 1807',
+      ),
+    ],
+    historia: [
+      'De Severino não sabemos nem onde nasceu nem a sua família — ele próprio recusava revelá-las. Sabe-se que era um romano de fala culta, que viveu como eremita no Oriente e que, depois da morte de Átila em 453, apareceu na Nórica ribeirinha, a província romana ao longo do Danúbio, na atual Áustria. Era um mundo em desmoronamento: as legiões recuavam, as cidades ficavam sem defesa e povos como alamanos, rúgios, hérulos e godos atravessavam a fronteira em busca de terra e saque.',
+      'Severino fez o que nenhuma autoridade conseguia mais fazer. Percorreu as cidades ameaçadas pregando penitência, jejum e oração; organizou a coleta de dízimos de víveres e roupas para os pobres; socorreu cidades famintas; e negociou pessoalmente com os reis bárbaros — inclusive Odoacro, o futuro senhor da Itália — a libertação de cativos e a poupança das populações. Fundou pequenos mosteiros ao longo do rio, o principal perto de Favianis, e recusou o episcopado que lhe ofereciam, preferindo servir como monge. João Paulo II o chamou, com Eugípio, homem plenamente latino, e o Martirológio Romano resume: defendeu as populações indefesas, aplacou os mais ferozes, converteu os infiéis, edificou mosteiros e instruiu os necessitados.',
+      'Morreu em Favianis em 8 de janeiro de 482, exortando os discípulos e cantando o Salmo 150, segundo a Vida escrita pelo discípulo Eugípio em 511 — fonte de primeira ordem para conhecer o fim do Império Romano do Ocidente na fronteira do Danúbio. Seis anos depois, quando os romanos da Nórica foram evacuados para a Itália, os monges levaram o corpo do abade com eles, como quem leva o pai para casa. Repousou perto de Nápoles, depois na própria Nápoles e, desde 1807, em Frattamaggiore.',
+      'A Igreja o celebra em 8 de janeiro, dia da sua morte, e ele é venerado como padroeiro da Áustria. A sua grandeza não foi governar um império, mas ficar quando o império ia embora: numa fronteira sem soldados, um monge descalço foi a última autoridade que os pobres e os reis ainda escutavam.',
+    ],
+    oracao: '',
+    atributos: 'Hábito de monge e bastão de abade; as cidades do Danúbio; o pão dos pobres.',
+  ),
+
+  'Santo Adriano de Cantuária': SantoCompleto(
+    arroba: '@adriano.decantuaria',
+    bio: 'Monge africano, abade em Cantuária e mestre da Inglaterra anglo-saxã. Recusou ser arcebispo; formou gerações de monges e bispos.',
+    localAnos: 'África · Nápoles · Cantuária, Inglaterra · † 709/710',
+    destaques: [
+      SantoDestaque('Nápoles', [
+        SantoTelaStory(
+          'Abade na Campânia',
+          'Eu era abade de um mosteiro perto de Nápoles, versado na Escritura, na disciplina monástica e no grego e no latim, quando o papa me chamou a Roma.',
+          quando: 'Perto de Nápoles · antes de 668',
+        ),
+      ]),
+      SantoDestaque('Roma', [
+        SantoTelaStory(
+          'Não eu, Teodoro',
+          'O papa Vitaliano queria me fazer arcebispo de Cantuária. Respondi que era indigno de tamanha dignidade e indiquei Teodoro de Tarso, monge instruído nas letras sagradas e profanas.',
+          quando: 'Roma · 667-668',
+        ),
+      ]),
+      SantoDestaque('Viagem', [
+        SantoTelaStory(
+          'Retido na Gália',
+          'Partimos em maio de 668, por mar até Marselha e depois pela Gália. Teodoro chegou a Cantuária; eu fiquei retido por Ebroin, sob suspeita de missão do imperador, até ser liberado.',
+          quando: 'Gália · 668-669',
+        ),
+      ]),
+      SantoDestaque('Escola', [
+        SantoTelaStory(
+          'Grego e latim',
+          'Na escola de Cantuária, ensinamos Escritura, poesia, astronomia e aritmética. Alguns alunos chegaram a falar grego e latim tão bem quanto a língua materna.',
+          quando: 'Cantuária · segundo Beda',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Abade de Santo Agostinho',
+        texto: 'Ao chegar à Inglaterra, Adriano recebeu de Teodoro o mosteiro dos Santos Pedro e Paulo em Cantuária, depois chamado Santo Agostinho, fundado pelo apóstolo da Inglaterra. Governou-o por cerca de quarenta anos.',
+        quando: 'Cantuária · c. 670-710',
+      ),
+      SantoPost(
+        titulo: 'Visitas com Teodoro',
+        texto: 'Acompanhou o arcebispo Teodoro nas visitas por toda a Inglaterra, ensinando a reta regra de vida e o costume canônico de celebrar a Páscoa, unindo os costumes da Igreja anglo-saxã aos de Roma.',
+        quando: 'Inglaterra · segundo Beda',
+      ),
+      SantoPost(
+        titulo: 'Discípulos',
+        texto: 'Entre os seus alunos contam-se Albino, que lhe sucedeu como abade, Tobias, depois bispo de Rochester, e Santo Aldhelmo, que em carta o chama pai venerável e mestre respeitado, apresentando-se como seu humilde aluno.',
+        quando: 'Cantuária',
+      ),
+      SantoPost(
+        titulo: 'Morte e memória',
+        texto: 'Morreu em 9 de janeiro, em 709 ou 710 — tradicionalmente 710 —, após cerca de quarenta anos na Inglaterra, e foi sepultado na igreja da Mãe de Deus do seu mosteiro, em Cantuária. O Martirológio Romano o recorda neste dia.',
+        quando: '9 de janeiro de 709/710',
+      ),
+    ],
+    historia: [
+      'Adriano era africano de nação, como escreve São Beda, o Venerável, a nossa principal fonte: versado na Sagrada Escritura, na disciplina monástica e eclesiástica e excelente conhecedor de grego e latim. Era abade de um mosteiro perto de Nápoles quando, morta a sé de Cantuária e morto em Roma o escolhido para sucedê-la, o papa São Vitaliano quis nomeá-lo arcebispo da Inglaterra. Adriano recusou, dizendo-se indigno de tamanha dignidade, indicou primeiro um monge vizinho, impedido por enfermidade, e por fim apresentou Teodoro de Tarso, monge grego de 66 anos que vivia em Roma.',
+      'Vitaliano aceitou, com uma condição: Adriano conduziria Teodoro à Inglaterra — já atravessara a Gália duas vezes e conhecia o caminho —, colaboraria no ensino e vigiaria para que nada contrário à fé fosse introduzido. Partiram em 27 de maio de 668, por mar até Marselha e depois por terra. Teodoro chegou a Cantuária em maio de 669; Adriano foi retido na Gália por Ebroin, mordomo do palácio franco, que suspeitava de uma missão do imperador bizantino, e só depois de liberado seguiu viagem.',
+      'Em Cantuária, recebeu o mosteiro dos Santos Pedro e Paulo, o futuro Santo Agostinho, e tornou-se, com Teodoro, o grande mestre da Igreja inglesa. Juntos percorreram o país em visitas pastorais, ensinando a regra de vida e o cômputo romano da Páscoa, e reuniram na escola de Cantuária uma multidão de discípulos: além da Escritura, ensinavam poesia, astronomia e aritmética, e Beda testemunha que alguns alunos dominavam grego e latim como a língua materna. Dessa escola saíram abades e bispos que moldaram a Inglaterra cristã, como Albino, Tobias de Rochester e Aldhelmo.',
+      'Adriano morreu em 9 de janeiro de 709 ou 710, após cerca de quarenta anos de abaciado, e foi sepultado no seu mosteiro. Não se conserva nenhuma frase literal sua, e o perfil não inventa: fica o retrato de Beda e do Martirológio — o monge africano que atravessou a Europa, recusou uma mitra e, ensinando, instruiu muitos discípulos na ciência da salvação.',
+    ],
+    oracao: '',
+    atributos: 'Hábito de abade com livro e alunos ao redor; o mosteiro de Santo Agostinho em Cantuária.',
+  ),
+
+  'São Gregório de Nissa': SantoCompleto(
+    arroba: '@gregorio.denissa',
+    bio: 'Bispo de Nissa, irmão de São Basílio Magno e um dos três Padres Capadócios. Teólogo da subida sem fim da alma para Deus.',
+    localAnos: 'Cesareia da Capadócia · Nissa · c. 335-c. 394',
+    destaques: [
+      SantoDestaque('Família', [
+        SantoTelaStory(
+          'Formado em casa',
+          'A minha formação cristã foi cuidada pelo meu irmão Basílio, a quem chamei pai e mestre, e pela minha irmã mais velha, Macrina.',
+          quando: 'Cesareia da Capadócia',
+        ),
+      ]),
+      SantoDestaque('Nissa', [
+        SantoTelaStory(
+          'Bispo de uma cidade pequena',
+          'Basílio me consagrou bispo de Nissa, cidade pequena da Capadócia, na luta pela fé de Niceia contra os arianos.',
+          quando: 'Nissa · 371/372',
+        ),
+      ]),
+      SantoDestaque('Exílio', [
+        SantoTelaStory(
+          'Deposto e banido',
+          'Acusado na campanha ariana do imperador Valente, fui deposto e banido, vagando de cidade em cidade. Morto Valente, voltei e a comunidade me recebeu com alegria.',
+          quando: '376-378',
+        ),
+      ]),
+      SantoDestaque('Macrina', [
+        SantoTelaStory(
+          'Junto ao leito da irmã',
+          'Conversei com Macrina, no leito de morte, sobre a alma, a ressurreição e o fim último. Dessa conversa nasceu o meu diálogo Sobre a alma e a ressurreição.',
+          quando: 'Capadócia · 379',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Ver Deus',
+        texto: '«E isto é verdadeiramente ver Deus: nunca encontrar saciedade no desejo. Mas é preciso, sempre, vendo pelos meios pelos quais é possível ver, inflamar-se no desejo de ver mais» (Vida de Moisés, II, 239).',
+        quando: 'Frase · Vida de Moisés',
+      ),
+      SantoPost(
+        titulo: 'Constantinopla, 381',
+        texto: 'No Concílio de Constantinopla, que confirmou Niceia e definiu a divindade do Espírito Santo, Gregório foi protagonista: pregou na entronização de Gregório Nazianzeno e fez a oração fúnebre por Melécio de Antioquia. Bento XVI o chamou coluna da ortodoxia.',
+        quando: '381 · Constantinopla',
+      ),
+      SantoPost(
+        titulo: 'Contra Eunômio',
+        texto: 'Nos doze livros Contra Eunômio, defendeu o irmão Basílio e o Credo de Niceia contra o arianismo radical: obra de importância capital na história da controvérsia ariana.',
+        quando: 'Depois de 379',
+      ),
+      SantoPost(
+        titulo: 'Grande Catequese',
+        texto: 'A Grande Catequese expõe a fé em quarenta capítulos, como referência para catequistas diante de judeus, pagãos e hereges. Participou ainda de um sínodo em Constantinopla em 394, último registro seguro da sua vida.',
+        quando: '394 · Constantinopla',
+      ),
+    ],
+    historia: [
+      'Gregório nasceu por volta de 335 em Cesareia da Capadócia, numa família que daria à Igreja uma constelação de santos: a mãe Emélia, o irmão mais velho Basílio Magno, a irmã Macrina e o irmão Pedro de Sebaste. Formado sobretudo por Basílio — a quem chamou pai e mestre — e por Macrina, estudou filosofia e retórica e dedicou-se primeiro ao ensino. Com Basílio e Gregório Nazianzeno forma o trio dos Padres Capadócios, que deram à fé de Niceia a sua expressão definitiva sobre a Trindade.',
+      'Consagrado bispo de Nissa por Basílio em 371 ou 372, no meio da disputa com os arianos, Gregório pagou o preço: acusado de má administração na campanha arianizante do imperador Valente, foi deposto por um sínodo em 376 e banido, vagando de cidade em cidade até a morte de Valente, em 378, quando voltou à sua sede recebido com alegria. O Martirológio Romano o resume assim: insigne pela vida e pela doutrina, expulso da sua cidade sob o imperador ariano por confessar a fé ortodoxa.',
+      'O seu grande momento foi o Concílio de Constantinopla, em 381, que afirmou Niceia e definiu a divindade do Espírito Santo: Gregório pregou, escreveu e foi reconhecido por edito de Teodósio como referência de comunhão na região. A obra escrita é vasta: os doze livros Contra Eunômio, em defesa de Basílio e do Credo; a Grande Catequese, exposição sistemática da fé para os catequistas; o diálogo Sobre a alma e a ressurreição, conversa com Macrina no leito de morte; e a Vida de Moisés, em que a subida do Sinai se torna imagem da subida da alma para Deus.',
+      'É dessa última obra a sua doutrina mais amada: a vida espiritual não é perfeição parada, mas progresso incessante — a epectase, o esticar-se sempre para o que está adiante, porque Deus é infinito e o desejo dele nunca se sacia. A data da morte é desconhecida; o último registro seguro é um sínodo em Constantinopla em 394. A Igreja o celebra em 10 de janeiro: o irmão mais novo de Basílio que se tornou, ele mesmo, mestre da vida que sobe sem fim.',
+    ],
+    oracao: '',
+    atributos:
+        'Vestes de bispo com livro; a subida do monte Sinai; a irmã Macrina.',
+  ),
+
+  'São Higino': SantoCompleto(
+    arroba: '@higino.papa',
+    bio: 'Bispo de Roma na primeira metade do século II, oitavo sucessor de São Pedro. Dele quase nada se sabe — e o perfil não inventa o que as fontes calam.',
+    localAnos: 'Roma · pontificado c. 136/138-140/142',
+    destaques: [
+      SantoDestaque('Roma', [
+        SantoTelaStory(
+          'Na sucessão de Pedro',
+          'Irineu de Lião, escrevendo poucas décadas depois, me coloca na lista dos bispos de Roma depois de Telésforo e antes de Pio.',
+          quando: 'Roma · século II',
+        ),
+      ]),
+      SantoDestaque('Gnósticos', [
+        SantoTelaStory(
+          'Mestres novos na cidade',
+          'No meu tempo chegaram a Roma Valentim e Cerdão, mestres gnósticos, como conta Irineu. O que exatamente coube a mim fazer, as fontes não dizem.',
+          quando: 'Roma · segundo Irineu',
+        ),
+      ]),
+      SantoDestaque('Memória', [
+        SantoTelaStory(
+          'O que ficou',
+          'Não se conserva nenhum escrito meu. As decretais que circularam em meu nome na Idade Média são falsificações de séculos depois, e não palavras minhas.',
+          quando: 'Tradição posterior',
+        ),
+      ]),
+    ],
+    posts: [
+      SantoPost(
+        titulo: 'Oitavo sucessor',
+        texto: 'O Martirológio Romano diz, em 11 de janeiro, apenas isto: «Em Roma, santo Higino, papa, que ocupou por oitavo a cátedra do apóstolo Pedro». Contando o próprio Pedro, é o nono papa.',
+        quando: '11 de janeiro · Martirológio',
+      ),
+      SantoPost(
+        titulo: 'Datas incertas',
+        texto: 'As referências divergem: cerca de 136-140 na Britannica, cerca de 138-142 na Catholic Encyclopedia, e a Santa Sé mantém o fim em aberto, 142 ou 149. A cronologia dos primeiros bispos de Roma não se determina com exatidão.',
+        quando: 'Século II',
+      ),
+      SantoPost(
+        titulo: 'Mártir sem prova antiga',
+        texto: 'A tradição posterior o honrou como mártir, mas as autoridades antigas nada dizem do seu martírio. Por isso, em 1969, a festa saiu do calendário geral — sem deixar de ser santo no Martirológio, onde é chamado apenas papa.',
+        quando: '1969',
+      ),
+    ],
+    historia: [
+      'De São Higino sabe-se muito pouco, e dizê-lo com honestidade faz parte do seu perfil. O núcleo seguro é este: foi bispo de Roma na primeira metade do século II, entre Telésforo e Pio I, como registra Santo Irineu de Lião na lista dos bispos de Roma do Contra as Heresias, escrito por volta de 180. O Martirológio Romano o chama oitavo sucessor do apóstolo Pedro; contando Pedro, é o nono papa. As datas do pontificado divergem entre as referências — cerca de 136 a 140, cerca de 138 a 142, ou até 149 segundo uma das tradições antigas — porque a cronologia dos primeiros bispos de Roma não pode ser fixada com exatidão.',
+      'O dado antigo mais concreto do seu tempo também vem de Irineu: foi no tempo de Higino que chegaram a Roma Valentim e Cerdão, os mestres gnósticos que ensinariam uma salvação por conhecimento secreto, estranha à fé recebida dos apóstolos. Cerdão frequentava a Igreja, confessava em público e ensinava em segredo, até ser separado da assembleia dos irmãos. Quanto disso aconteceu ainda sob Higino, e qual foi a ação pessoal dele, as fontes não dizem — não há registro de debate, carta ou decisão sua contra os dois.',
+      'O resto é tradição tardia e deve ser lido como tal. O Liber Pontificalis, compilado séculos depois, diz que era grego, de Atenas, antes filósofo — admitindo não ter encontrado a sua genealogia —, que organizou o clero e que foi sepultado junto a São Pedro no Vaticano em 11 de janeiro. A tradição posterior atribuiu-lhe ainda a instituição dos padrinhos de batismo e o honrou como mártir; mas nenhuma autoridade antiga fala do seu martírio, e foi por isso, e pela data de morte desconhecida, que a reforma de 1969 retirou a sua festa do calendário geral, mantendo-o no Martirológio Romano em 11 de janeiro, chamado simplesmente papa.',
+      'Não se conserva nenhum escrito autêntico de Higino; as decretais em seu nome são falsificações do século IX. Resta, mesmo assim, um retrato verdadeiro e suficiente: um pastor da Igreja de Roma ainda pequena e perseguida, guardando a sucessão de Pedro numa cidade onde começavam a soprar os ventos da gnose. A santidade dele não precisa de lendas: basta ter ocupado fielmente, no seu tempo, a cátedra que hoje o recorda.',
+    ],
+    oracao: '',
+    atributos: 'Vestes pontificais nas representações posteriores; a cátedra de Pedro; nenhum retrato autêntico.',
   ),
 };
 

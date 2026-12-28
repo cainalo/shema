@@ -1,6 +1,7 @@
 /// Notificações do Dabar, por tipos: Orações (rotina do dia),
-/// Liturgia e Fichas (aviso de ficha pronta quando a reconstrução
-/// volta pela ponte — Cainã, 2026-12-22).
+/// Liturgia, Fichas (aviso de ficha pronta quando a reconstrução
+/// volta pela ponte — Cainã, 2026-12-22) e Atualização (aviso
+/// de versão nova disponível — Cainã, 2026-12-23).
 ///
 /// Rotina de orações recomendada (Cainã, 2026-12-22): guia ao
 /// longo do dia com horários tradicionais — Angelus às 06:00,
@@ -92,6 +93,7 @@ class PreferenciasNotificacao {
     this.misericordia = false,
     this.angelusTarde = false,
     this.fichaPronta = true,
+    this.atualizacaoDisponivel = true,
     this.horaLiturgia = 7 * 60,
     this.horaTerco = 18 * 60,
     this.horaExame = 21 * 60 + 30,
@@ -114,6 +116,9 @@ class PreferenciasNotificacao {
   /// Avisa quando a ficha reconstruída volta pela ponte e o app
   /// salva Digital+Transcrita na página do canto.
   final bool fichaPronta;
+
+  /// Avisa quando há versão nova do Dabar para baixar.
+  final bool atualizacaoDisponivel;
 
   /// Minutos desde a meia-noite.
   final int horaLiturgia;
@@ -157,6 +162,7 @@ class PreferenciasNotificacao {
     bool? misericordia,
     bool? angelusTarde,
     bool? fichaPronta,
+    bool? atualizacaoDisponivel,
     int? horaLiturgia,
     int? horaTerco,
     int? horaExame,
@@ -175,6 +181,7 @@ class PreferenciasNotificacao {
     misericordia: misericordia ?? this.misericordia,
     angelusTarde: angelusTarde ?? this.angelusTarde,
     fichaPronta: fichaPronta ?? this.fichaPronta,
+    atualizacaoDisponivel: atualizacaoDisponivel ?? this.atualizacaoDisponivel,
     horaLiturgia: horaLiturgia ?? this.horaLiturgia,
     horaTerco: horaTerco ?? this.horaTerco,
     horaExame: horaExame ?? this.horaExame,
@@ -227,12 +234,15 @@ class PreferenciasNotificacao {
       misericordia: prefs.getBool('notif_misericordia') ?? false,
       angelusTarde: prefs.getBool('notif_angelus_tarde') ?? false,
       fichaPronta: prefs.getBool('notif_ficha_pronta') ?? true,
+      atualizacaoDisponivel:
+          prefs.getBool('notif_atualizacao_disponivel') ?? true,
       horaLiturgia: prefs.getInt('notif_hora_liturgia') ?? 7 * 60,
       horaTerco: prefs.getInt('notif_hora_terco') ?? 18 * 60,
       horaExame: prefs.getInt('notif_hora_exame') ?? 21 * 60 + 30,
       horaOferecimento: prefs.getInt('notif_hora_oferecimento') ?? 6 * 60 + 30,
       horaAngelusManha: prefs.getInt('notif_hora_angelus_manha') ?? 6 * 60,
-      horaAngelusMeioDia: prefs.getInt('notif_hora_angelus_meio_dia') ?? 12 * 60,
+      horaAngelusMeioDia:
+          prefs.getInt('notif_hora_angelus_meio_dia') ?? 12 * 60,
       horaMisericordia: prefs.getInt('notif_hora_misericordia') ?? 15 * 60,
       horaAngelusTarde: prefs.getInt('notif_hora_angelus_tarde') ?? 18 * 60,
     );
@@ -249,6 +259,7 @@ class PreferenciasNotificacao {
     await prefs.setBool('notif_misericordia', misericordia);
     await prefs.setBool('notif_angelus_tarde', angelusTarde);
     await prefs.setBool('notif_ficha_pronta', fichaPronta);
+    await prefs.setBool('notif_atualizacao_disponivel', atualizacaoDisponivel);
     await prefs.setInt('notif_hora_liturgia', horaLiturgia);
     await prefs.setInt('notif_hora_terco', horaTerco);
     await prefs.setInt('notif_hora_exame', horaExame);
@@ -388,6 +399,10 @@ List<NotificacaoPlanejada> planejarNotificacoes(
   return plano;
 }
 
+/// Versão já avisada na notificação de atualização, para não
+/// repetir o mesmo aviso a cada abertura.
+const chaveVersaoAtualizacaoAvisada = 'notif_atualizacao_versao_avisada';
+
 class NotificacoesDabar {
   NotificacoesDabar._();
   static final instancia = NotificacoesDabar._();
@@ -404,6 +419,10 @@ class NotificacoesDabar {
   /// Quem abre a Liturgia / o terço ao tocar no aviso.
   static void Function()? aoTocarLiturgia;
   static void Function()? aoTocarTerco;
+
+  /// Quem abre a tela de atualização ao tocar no aviso de
+  /// versão nova. Recebe a versão avisada (ex.: `2.32.0+62`).
+  static void Function(String versao)? aoTocarAtualizacao;
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _inicializado = false;
@@ -423,6 +442,8 @@ class NotificacoesDabar {
       aoTocarLiturgia?.call();
     } else if (payload == 'terco') {
       aoTocarTerco?.call();
+    } else if (payload.startsWith('atualizacao:')) {
+      aoTocarAtualizacao?.call(payload.substring('atualizacao:'.length));
     }
   }
 
@@ -589,6 +610,76 @@ class NotificacoesDabar {
     }
   }
 
+  /// Id fixo do aviso de atualização: versão nova troca o aviso
+  /// em vez de empilhar outro, e atualizar cancela o mesmo id.
+  static const idAvisoAtualizacao = 930000;
+
+  Future<bool> _permitido() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled() ??
+          false;
+    }
+    return (await _plugin
+                .resolvePlatformSpecificImplementation<
+                  IOSFlutterLocalNotificationsPlugin
+                >()
+                ?.checkPermissions())
+            ?.isEnabled ??
+        false;
+  }
+
+  /// Aviso imediato de atualização disponível. Respeita a
+  /// preferência e a permissão já dada — nunca pede permissão
+  /// aqui; pedir é só nas Configurações. Tocando, abre a tela
+  /// de atualização. `true` só quando o aviso foi mostrado,
+  /// para quem chama marcar a versão como já avisada.
+  Future<bool> avisarAtualizacaoDisponivel(String versao) async {
+    if (!_suportado) return false;
+    final prefs = await PreferenciasNotificacao.carregar();
+    if (!prefs.atualizacaoDisponivel) return false;
+    await _inicializar();
+    if (!_inicializado) return false;
+    try {
+      if (!await _permitido()) return false;
+      await _plugin.show(
+        id: idAvisoAtualizacao,
+        title: 'Atualização disponível',
+        body: 'Versão ${versao.split('+').first} do Dabar',
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'dabar_atualizacao',
+            'Atualização do Dabar',
+            channelDescription: 'Versão nova do Dabar para baixar',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        payload: 'atualizacao:$versao',
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Tira o aviso de atualização da barra: já atualizou, ou a
+  /// versão avisada não é mais a mais nova.
+  Future<void> cancelarAvisoAtualizacao() async {
+    if (!_suportado) return;
+    await _inicializar();
+    if (!_inicializado) return;
+    try {
+      await _plugin.cancel(id: idAvisoAtualizacao);
+    } catch (_) {
+      // Sem plugin: nada a cancelar.
+    }
+  }
+
   /// Teste na hora, a partir das Configurações: pede permissão e
   /// mostra a Liturgia de hoje agora. `false` = sem permissão.
   Future<bool> testarAgora() async {
@@ -618,7 +709,10 @@ class NotificacoesDabar {
   TipoNotificacao.exame => (Icons.nightlight_round, ShemaColors.azul),
   TipoNotificacao.oferecimento => (Icons.wb_sunny, ShemaColors.terracota),
   TipoNotificacao.angelusManha => (Icons.wb_twilight, ShemaColors.douradoClaro),
-  TipoNotificacao.angelusMeioDia => (Icons.notifications_active, ShemaColors.dourado),
+  TipoNotificacao.angelusMeioDia => (
+    Icons.notifications_active,
+    ShemaColors.dourado,
+  ),
   TipoNotificacao.misericordia => (Icons.favorite_border, ShemaColors.tijolo),
   TipoNotificacao.angelusTarde => (Icons.nights_stay, ShemaColors.ceu),
 };
@@ -632,7 +726,7 @@ String nomeTipoHoje(TipoNotificacao tipo, [DateTime? dia]) {
 }
 
 /// Configurações → Notificações, por tipos: Orações (rotina do
-/// dia), Liturgia e Fichas. Sem letrinha miúda.
+/// dia), Liturgia, Fichas e Atualização. Sem letrinha miúda.
 class NotificacoesScreen extends StatefulWidget {
   const NotificacoesScreen({
     super.key,
@@ -779,6 +873,44 @@ class _NotificacoesScreenState extends State<NotificacoesScreen> {
     );
   }
 
+  Widget _linhaAtualizacao() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .04),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: ShemaColors.dourado.withValues(alpha: .45)),
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
+      child: Row(
+        children: [
+          const Icon(Icons.system_update, color: ShemaColors.dourado),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Text(
+              'Atualização disponível',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Switch(
+            value: _prefs.atualizacaoDisponivel,
+            onChanged: _carregado
+                ? (ligado) async {
+                    if (ligado && !await _permitiu()) return;
+                    await _aplicar(
+                      _prefs.copiar(atualizacaoDisponivel: ligado),
+                    );
+                    if (!ligado) {
+                      await NotificacoesDabar.instancia
+                          .cancelarAvisoAtualizacao();
+                    }
+                  }
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -817,6 +949,8 @@ class _NotificacoesScreenState extends State<NotificacoesScreen> {
                       _linha(TipoNotificacao.liturgia),
                       _secao('Fichas'),
                       _linhaFichaPronta(),
+                      _secao('Atualização'),
+                      _linhaAtualizacao(),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -1010,10 +1144,7 @@ class _RotinaOracoesScreenState extends State<RotinaOracoesScreen> {
                         style: const TextStyle(fontSize: 17),
                       ),
                     ),
-                    Switch(
-                      value: ligada,
-                      onChanged: (v) => _alternar(tipo, v),
-                    ),
+                    Switch(value: ligada, onChanged: (v) => _alternar(tipo, v)),
                   ],
                 ),
               ),

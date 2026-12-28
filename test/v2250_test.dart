@@ -18,11 +18,47 @@ void main() {
       }
     });
 
+    test('Oleiro e Faroleira com os quatro acessórios reais', () {
+      for (final id in ['oleiro', 'faroleira']) {
+        expect(personagensAvatar.map((p) => p.$1), contains(id));
+        expect(File(caminhoAvatar(id)).existsSync(), isTrue, reason: id);
+        for (final acc in ['terco', 'vela', 'livro', 'violao']) {
+          final arquivo = File(caminhoAvatar(id, acc));
+          expect(arquivo.existsSync(), isTrue, reason: '$id-$acc');
+          expect(arquivo.lengthSync(), greaterThan(20000), reason: '$id-$acc');
+        }
+      }
+    });
+
+    test('Ferreiro e Hortelã com os quatro acessórios reais', () {
+      for (final id in ['ferreiro', 'hortela']) {
+        expect(personagensAvatar.map((p) => p.$1), contains(id));
+        expect(File(caminhoAvatar(id)).existsSync(), isTrue, reason: id);
+        for (final acc in ['terco', 'vela', 'livro', 'violao']) {
+          final arquivo = File(caminhoAvatar(id, acc));
+          expect(arquivo.existsSync(), isTrue, reason: '$id-$acc');
+          expect(arquivo.lengthSync(), greaterThan(20000), reason: '$id-$acc');
+        }
+      }
+    });
+
+    test('Padeiro e Apicultora com os quatro acessórios reais', () {
+      for (final id in ['padeiro', 'apicultora']) {
+        expect(personagensAvatar.map((p) => p.$1), contains(id));
+        expect(File(caminhoAvatar(id)).existsSync(), isTrue, reason: id);
+        for (final acc in ['terco', 'vela', 'livro', 'violao']) {
+          final arquivo = File(caminhoAvatar(id, acc));
+          expect(arquivo.existsSync(), isTrue, reason: '$id-$acc');
+          expect(arquivo.lengthSync(), greaterThan(20000), reason: '$id-$acc');
+        }
+      }
+    });
+
     test('catálogos cresceram sem id repetido', () {
-      expect(coresAvatar.length, 12);
-      expect(moldurasAvatar.length, 13);
-      expect(formatosAvatar.length, 7);
-      expect(resplendoresAvatar.length, 9);
+      expect(coresAvatar.length, 18);
+      expect(moldurasAvatar.length, 19);
+      expect(formatosAvatar.length, 13);
+      expect(resplendoresAvatar.length, 15);
       for (final lista in [
         personagensAvatar,
         acessoriosAvatar,
@@ -77,7 +113,7 @@ void main() {
       final antigo = EstiloAvatar.decodificar('v1|p=vigia|c=3|a=terco|m=ouro');
       expect(antigo.formato, 'arco');
       expect(antigo.resplendor, 'nenhum');
-      final estranho = EstiloAvatar.decodificar('v1|f=hexagono|fu=arco-iris');
+      final estranho = EstiloAvatar.decodificar('v1|f=triangulo|fu=arco-iris');
       expect(estranho.formato, 'arco');
       expect(estranho.resplendor, 'nenhum');
     });

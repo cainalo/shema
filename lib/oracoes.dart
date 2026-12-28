@@ -482,6 +482,119 @@ const oracaoExameNoite = Oracao(
       'custos es mei, me illumina, custodi, rege et guberna. Amen.',
 );
 
+/// Fontes dos textos latinos conferidas em 2026-12-23:
+/// São Miguel (forma curta de Leão XIII):
+/// https://pt.wikipedia.org/wiki/Ora%C3%A7%C3%A3o_de_S%C3%A3o_Miguel_Arcanjo
+/// Sub tuum praesidium (texto da Liturgia das Horas, edição típica de 2010):
+/// https://locusmariologicus.org/en/antifona-mariana-sub-tuum-praesidium-en/
+/// Magnificat (Vulgata, Lc 1,46-55, sem a doxologia final):
+/// https://catholicbible.online/vulgate/NT/Lc
+/// O português foi traduzido por mim a partir do latim, em palavras simples
+/// e forma tradicional, sem copiar tradução editorial moderna protegida.
+const oracaoSaoMiguelArcanjo = Oracao(
+  id: 'sao-miguel-arcanjo',
+  titulo: 'Oração a São Miguel Arcanjo',
+  tituloLatim: 'Sancte Michael Archangele',
+  simbolo: 'asa',
+  portugues: 'São Miguel Arcanjo, defendei-nos no combate; sede nossa proteção contra a maldade e as ciladas do demônio. Que Deus lhe ordene, suplicamos humildemente; e vós, Príncipe da milícia celeste, pelo poder de Deus, precipitai no inferno Satanás e os outros espíritos malignos, que andam pelo mundo para perder as almas. Amém.',
+  latim: 'Sancte Michael Archangele, defende nos in proelio; contra nequitiam et insidias diaboli esto praesidium. Imperet illi Deus, supplices deprecamur: tuque, Princeps militiae caelestis, Satanam aliosque spiritus malignos, qui ad perditionem animarum pervagantur in mundo, divina virtute, in infernum detrude. Amen.',
+);
+
+const oracaoAVossaProtecao = Oracao(
+  id: 'a-vossa-protecao',
+  titulo: 'À vossa proteção',
+  tituloLatim: 'Sub tuum praesidium',
+  simbolo: 'flor',
+  portugues: 'À vossa proteção recorremos, santa Mãe de Deus; não desprezeis as nossas súplicas em nossas necessidades, mas livrai-nos sempre de todos os perigos, ó Virgem gloriosa e bendita. Amém.',
+  latim: 'Sub tuum praesidium confugimus, Sancta Dei Genetrix. Nostras deprecationes ne despicias in necessitatibus, sed a periculis cunctis libera nos semper, Virgo gloriosa et benedicta. Amen.',
+);
+
+const oracaoMagnificat = Oracao(
+  id: 'magnificat',
+  titulo: 'Magnificat',
+  tituloLatim: 'Magnificat',
+  simbolo: 'estrela',
+  portugues: 'A minha alma engrandece o Senhor,\ne o meu espírito exultou em Deus, meu Salvador,\nporque olhou para a humildade de sua serva.\nEis que, desde agora, todas as gerações me chamarão bem-aventurada,\nporque o Poderoso fez em mim grandes coisas,\ne santo é o seu nome,\ne a sua misericórdia, de geração em geração, sobre os que o temem.\nFez proezas com o seu braço;\ndispersou os soberbos no pensamento de seu coração.\nDepôs os poderosos de seus tronos\ne exaltou os humildes.\nEncheu de bens os famintos\ne despediu vazios os ricos.\nAcolheu Israel, seu servo,\nlembrado de sua misericórdia,\ncomo falou aos nossos pais,\na Abraão e à sua descendência, para sempre.',
+  latim: 'Magnificat anima mea Dominum,\net exsultavit spiritus meus in Deo salutari meo,\nquia respexit humilitatem ancillae suae.\nEcce enim ex hoc beatam me dicent omnes generationes,\nquia fecit mihi magna qui potens est,\net sanctum nomen eius,\net misericordia eius a progenie in progenies timentibus eum.\nFecit potentiam in brachio suo,\ndispersit superbos mente cordis sui.\nDeposuit potentes de sede\net exaltavit humiles.\nEsurientes implevit bonis\net divites dimisit inanes.\nSuscepit Israel puerum suum,\nrecordatus misericordiae suae,\nsicut locutus est ad patres nostros,\nAbraham et semini eius in saecula.',
+);
+
+/// Fontes dos textos latinos conferidas em 2026-12-24:
+/// Benedictus (Vulgata, Lc 1,68-79, sem a doxologia final; "visitavit"
+/// como na Vulgata, não o "visitabit" da Liturgia das Horas):
+/// https://catholicbible.online/vulgate/NT/Lc
+/// Nunc dimittis (Vulgata, Lc 2,29-32):
+/// https://www.biblegateway.com/passage/?search=Lucas%202&version=VULGATE;NABRE;NRSVCE;NIV;NKJV
+/// Adoro te devote (hino eucarístico de Santo Tomás de Aquino, século
+/// XIII, domínio público; texto tradicional, 7 estrofes):
+/// https://en.wikipedia.org/wiki/Adoro_te_devote
+/// O português foi traduzido por mim a partir do latim, em forma
+/// tradicional, sem copiar tradução editorial moderna protegida.
+const oracaoBenedictus = Oracao(
+  id: 'benedictus',
+  titulo: 'Benedictus — Cântico de Zacarias',
+  tituloLatim: 'Benedictus',
+  simbolo: 'sol',
+  portugues: 'Bendito seja o Senhor, Deus de Israel,\nporque visitou e realizou a redenção do seu povo,\ne suscitou para nós uma força de salvação\nna casa de Davi, seu servo,\ncomo havia falado pela boca dos seus santos profetas,\ndesde os tempos antigos:\nsalvação dos nossos inimigos\ne da mão de todos os que nos odeiam;\npara usar de misericórdia com os nossos pais\ne recordar-se da sua santa aliança,\ndo juramento que fez a Abraão, nosso pai,\nde nos conceder que, sem temor,\nlivres da mão dos nossos inimigos, o sirvamos\nem santidade e justiça diante dele,\ntodos os dias da nossa vida.\nE tu, menino, serás chamado profeta do Altíssimo,\nporque irás adiante do Senhor a preparar os seus caminhos,\npara dar ao seu povo o conhecimento da salvação,\nno perdão dos seus pecados,\npelas entranhas de misericórdia do nosso Deus,\ncom as quais nos visitou o Sol nascente do alto,\npara iluminar os que estão sentados nas trevas e na sombra da morte\ne dirigir os nossos passos no caminho da paz.',
+  latim: 'Benedictus Dominus Deus Israel,\nquia visitavit, et fecit redemptionem plebis suae,\net erexit cornu salutis nobis\nin domo David pueri sui,\nsicut locutus est per os sanctorum,\nqui a saeculo sunt, prophetarum eius:\nsalutem ex inimicis nostris,\net de manu omnium qui oderunt nos:\nad faciendam misericordiam cum patribus nostris:\net memorari testamenti sui sancti:\niusiurandum, quod iuravit ad Abraham patrem nostrum,\ndaturum se nobis\nut sine timore, de manu inimicorum nostrorum liberati,\nserviamus illi\nin sanctitate et iustitia coram ipso,\nomnibus diebus nostris.\nEt tu puer, propheta Altissimi vocaberis:\npraeibis enim ante faciem Domini parare vias eius,\nad dandam scientiam salutis plebi eius\nin remissionem peccatorum eorum\nper viscera misericordiae Dei nostri,\nin quibus visitavit nos, oriens ex alto:\nilluminare his qui in tenebris et in umbra mortis sedent:\nad dirigendos pedes nostros in viam pacis.',
+);
+
+const oracaoNuncDimittis = Oracao(
+  id: 'nunc-dimittis',
+  titulo: 'Nunc dimittis — Cântico de Simeão',
+  tituloLatim: 'Nunc dimittis',
+  simbolo: 'estrela',
+  portugues: 'Agora, Senhor, deixai o vosso servo partir em paz,\nsegundo a vossa palavra,\nporque os meus olhos viram a vossa salvação,\nque preparastes diante de todos os povos:\nluz para revelação das nações\ne glória do vosso povo Israel.',
+  latim: 'Nunc dimittis servum tuum Domine,\nsecundum verbum tuum in pace:\nquia viderunt oculi mei salutare tuum,\nquod parasti ante faciem omnium populorum:\nlumen ad revelationem gentium,\net gloriam plebis tuae Israel.',
+);
+
+const oracaoAdoroTeDevote = Oracao(
+  id: 'adoro-te-devote',
+  titulo: 'Adoro te devote',
+  tituloLatim: 'Adoro te devote',
+  simbolo: 'pao',
+  portugues: 'Adoro-vos devotamente, Divindade escondida,\nque sob estas aparências verdadeiramente vos ocultais;\na vós o meu coração se submete por inteiro,\nporque, contemplando-vos, todo desfalece.\n\nA vista, o tato e o gosto em vós se enganam,\nmas só pelo ouvido com segurança se crê;\ncreio tudo o que disse o Filho de Deus:\nnada é mais verdadeiro que esta palavra da Verdade.\n\nNa cruz estava oculta somente a Divindade,\nmas aqui se oculta também a Humanidade;\ncrendo e confessando, porém, uma e outra,\npeço o que pediu o ladrão arrependido.\n\nNão vejo as chagas, como Tomé,\nmas vos confesso, contudo, meu Deus;\nfazei-me crer sempre mais em vós,\nem vós esperar e vos amar.\n\nÓ memorial da morte do Senhor,\nPão vivo, que dais vida ao homem,\nconcedei à minha alma viver de vós\ne sempre saborear-vos com doçura.\n\nPiedoso Pelicano, Jesus Senhor,\npurificai-me, impuro, com o vosso Sangue,\ndo qual uma só gota pode salvar\no mundo inteiro de todo pecado.\n\nJesus, a quem agora vejo velado,\npeço que se realize o que tanto desejo:\nque, vendo-vos com o rosto revelado,\nseja bem-aventurado com a visão da vossa glória. Amém.',
+  latim: 'Adoro te devote, latens Deitas,\nquae sub his figuris vere latitas;\ntibi se cor meum totum subiicit,\nquia te contemplans totum deficit.\n\nVisus, tactus, gustus in te fallitur,\nsed auditu solo tuto creditur;\ncredo quidquid dixit Dei Filius:\nnil hoc verbo veritatis verius.\n\nIn cruce latebat sola Deitas,\nat hic latet simul et humanitas;\nambo tamen credens atque confitens,\npeto quod petivit latro paenitens.\n\nPlagas, sicut Thomas, non intueor,\nDeum tamen meum te confiteor;\nfac me tibi semper magis credere,\nin te spem habere, te diligere.\n\nO memoriale mortis Domini,\nPanis vivus, vitam praestans homini,\npraesta meae menti de te vivere\net te illi semper dulce sapere.\n\nPie Pelicane, Iesu Domine,\nme immundum munda tuo Sanguine,\ncuius una stilla salvum facere\ntotum mundum quit ab omni scelere.\n\nIesu, quem velatum nunc aspicio,\noro, fiat illud quod tam sitio:\nut te revelata cernens facie,\nvisu sim beatus tuae gloriae. Amen.',
+);
+
+/// Fontes dos textos latinos conferidas em 2026-12-25:
+/// Tantum ergo (duas últimas estrofes do Pange lingua de Santo Tomás de
+/// Aquino, c. 1264, domínio público; texto tradicional):
+/// https://en.wikipedia.org/wiki/Pange_lingua_gloriosi_corporis_mysterium
+/// Veni Creator Spiritus (hino do século IX atribuído a Rabano Mauro,
+/// domínio público; revisão litúrgica de 1632, como na Liturgia das Horas):
+/// https://en.wikipedia.org/wiki/Veni_Creator_Spiritus
+/// Te Deum (hino antigo, séc. IV–V, autor incerto, domínio público;
+/// texto romano tradicional com os versículos finais):
+/// https://www.ewtn.com/catholicism/teachings/te-deum-12745
+/// O português foi traduzido por mim a partir do latim, em forma
+/// tradicional, sem copiar tradução editorial moderna protegida.
+const oracaoTantumErgo = Oracao(
+  id: 'tantum-ergo',
+  titulo: 'Tantum ergo',
+  tituloLatim: 'Tantum ergo',
+  simbolo: 'calice',
+  portugues: 'Adoremos, prostrados, tão grande Sacramento,\ne a antiga figura ceda lugar ao novo rito;\na fé supra o que falta aos sentidos.\n\nAo Pai que gera e ao Filho gerado\nsejam louvor e júbilo,\nsalvação, honra, poder e também bênção;\ne ao que de ambos procede\nseja igual louvor. Amém.',
+  latim: 'Tantum ergo Sacramentum\nveneremur cernui:\net antiquum documentum\nnovo cedat ritui:\npraestet fides supplementum\nsensuum defectui.\n\nGenitori, Genitoque\nlaus et iubilatio,\nsalus, honor, virtus quoque\nsit et benedictio:\nprocedenti ab utroque\ncompar sit laudatio. Amen.',
+);
+
+const oracaoVeniCreatorSpiritus = Oracao(
+  id: 'veni-creator-spiritus',
+  titulo: 'Veni Creator Spiritus — Vinde, Espírito Criador',
+  tituloLatim: 'Veni Creator Spiritus',
+  simbolo: 'chama',
+  portugues: 'Vinde, Espírito Criador,\nvisitai as mentes dos vossos,\nenchei da graça do alto\nos corações que criastes.\n\nVós, que sois chamado Paráclito,\ndom do Deus altíssimo,\nfonte viva, fogo, caridade\ne unção espiritual.\n\nVós, cujo dom é sete vezes,\ndedo da mão direita do Pai,\nvós, promessa fiel do Pai,\nenriqueceis os lábios com a palavra.\n\nAcendei a luz nos sentidos,\nderramai o amor nos corações,\ne a fraqueza do nosso corpo\nfirmai com força que não passa.\n\nAfastai para longe o inimigo\ne dai-nos logo a paz;\nindo vós à frente como guia,\nevitemos todo mal.\n\nConcedei que por vós conheçamos o Pai\ne conheçamos também o Filho,\ne que em vós, Espírito de ambos,\ncreiamos em todo tempo.\n\nGlória a Deus Pai,\ne ao Filho, que dos mortos\nressuscitou, e ao Paráclito,\npelos séculos dos séculos. Amém.',
+  latim: 'Veni, Creator Spiritus,\nmentes tuorum visita,\nimple superna gratia,\nquae tu creasti pectora.\n\nQui diceris Paraclitus,\naltissimi donum Dei,\nfons vivus, ignis, caritas,\net spiritalis unctio.\n\nTu septiformis munere,\ndigitus paternae dexterae,\ntu rite promissum Patris,\nsermone ditans guttura.\n\nAccende lumen sensibus,\ninfunde amorem cordibus,\ninfirma nostri corporis\nvirtute firmans perpeti.\n\nHostem repellas longius,\npacemque dones protinus;\nductore sic te praevio\nvitemus omne noxium.\n\nPer te sciamus da Patrem,\nnoscamus atque Filium,\nteque utriusque Spiritum\ncredamus omni tempore.\n\nDeo Patri sit gloria,\net Filio, qui a mortuis\nsurrexit, ac Paraclito,\nin saeculorum saecula. Amen.',
+);
+
+const oracaoTeDeum = Oracao(
+  id: 'te-deum',
+  titulo: 'Te Deum — A vós, ó Deus, louvamos',
+  tituloLatim: 'Te Deum laudamus',
+  simbolo: 'coroa',
+  portugues: 'A vós, ó Deus, louvamos; a vós, Senhor, confessamos.\nA vós, Pai eterno, toda a terra venera.\nA vós todos os anjos, a vós os céus e todas as potestades,\na vós os querubins e os serafins com voz incessante proclamam:\nSanto, Santo, Santo, Senhor Deus dos exércitos.\nOs céus e a terra estão cheios da majestade da vossa glória.\nA vós o glorioso coro dos apóstolos,\na vós o louvável número dos profetas,\na vós o exército dos mártires, vestido de branco, louva.\nA vós, por toda a terra, a santa Igreja confessa:\nPai de imensa majestade,\no vosso venerando, verdadeiro e único Filho,\ne também o Santo Espírito Paráclito.\nVós sois o Rei da glória, ó Cristo.\nVós sois o Filho eterno do Pai.\nVós, para libertar o homem, tomando a sua natureza,\nnão rejeitastes o seio da Virgem.\nVós, vencido o aguilhão da morte,\nabristes aos crentes o reino dos céus.\nVós estais sentado à direita de Deus, na glória do Pai.\nCremos que haveis de vir como Juiz.\nA vós, pois, suplicamos: socorrei os vossos servos,\nque remistes com o vosso precioso Sangue.\nFazei que sejamos contados com os vossos santos na glória eterna.\n℣. Salvai o vosso povo, Senhor, e abençoai a vossa herança.\n℟. E governai-os e elevai-os para sempre.\n℣. Dia após dia vos bendizemos.\n℟. E louvamos o vosso nome pelos séculos, e pelos séculos dos séculos.\n℣. Dignai-vos, Senhor, neste dia guardar-nos sem pecado.\n℟. Tende piedade de nós, Senhor, tende piedade de nós.\n℣. Seja a vossa misericórdia, Senhor, sobre nós,\ncomo em vós esperamos.\n℟. Em vós, Senhor, esperei: não serei confundido para sempre.',
+  latim: 'Te Deum laudamus: te Dominum confitemur.\nTe aeternum Patrem omnis terra veneratur.\nTibi omnes Angeli; tibi caeli et universae Potestates;\ntibi Cherubim et Seraphim incessabili voce proclamant:\nSanctus, Sanctus, Sanctus, Dominus Deus Sabaoth.\nPleni sunt caeli et terra maiestatis gloriae tuae.\nTe gloriosus Apostolorum chorus,\nte Prophetarum laudabilis numerus,\nte Martyrum candidatus laudat exercitus.\nTe per orbem terrarum sancta confitetur Ecclesia,\nPatrem immensae maiestatis:\nvenerandum tuum verum et unicum Filium;\nSanctum quoque Paraclitum Spiritum.\nTu Rex gloriae, Christe.\nTu Patris sempiternus es Filius.\nTu ad liberandum suscepturus hominem,\nnon horruisti Virginis uterum.\nTu, devicto mortis aculeo,\naperuisti credentibus regna caelorum.\nTu ad dexteram Dei sedes, in gloria Patris.\nIudex crederis esse venturus.\nTe ergo quaesumus, tuis famulis subveni,\nquos pretioso sanguine redemisti.\nAeterna fac cum sanctis tuis in gloria numerari.\n℣. Salvum fac populum tuum, Domine, et benedic hereditati tuae.\n℟. Et rege eos, et extolle illos usque in aeternum.\n℣. Per singulos dies benedicimus te.\n℟. Et laudamus nomen tuum in saeculum, et in saeculum saeculi.\n℣. Dignare, Domine, die isto sine peccato nos custodire.\n℟. Miserere nostri, Domine, miserere nostri.\n℣. Fiat misericordia tua, Domine, super nos,\nquemadmodum speravimus in te.\n℟. In te, Domine, speravi: non confundar in aeternum.',
+);
+
 /// Ó meu Jesus como o Cainã reza depois de cada Glória, com o
 /// Abençoai Santo Padre em seguida, numa só oração.
 const textoOhMeuJesusTerco =
@@ -517,6 +630,15 @@ const oracoesConhecidas = <Oracao>[
   oracaoOferecimentoDia,
   oracaoHoraMisericordia,
   oracaoExameNoite,
+  oracaoSaoMiguelArcanjo,
+  oracaoAVossaProtecao,
+  oracaoMagnificat,
+  oracaoBenedictus,
+  oracaoNuncDimittis,
+  oracaoAdoroTeDevote,
+  oracaoTantumErgo,
+  oracaoVeniCreatorSpiritus,
+  oracaoTeDeum,
 ];
 
 Oracao oracaoPorId(String id) => oracoesConhecidas.firstWhere(

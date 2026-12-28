@@ -931,11 +931,35 @@ const santosBase = <SantoInfo>[
     tipo: 'Papa',
     incerteza: 'Martírio é tradição tardia; calendários antigos o listam entre os bispos.',
   ),
-  SantoInfo('São Basílio Magno e São Gregório Nazianzeno', '1-2', 'Memória', [
-    'Bispos e doutores do século IV, amigos desde os estudos em Atenas.',
-    'Basílio organizou a vida monástica e a caridade em Cesareia; Gregório, grande pregador da Trindade.',
-    'Juntos defenderam a fé de Niceia contra o arianismo.',
-  ], tipo: 'Bispos e doutores'),
+  SantoInfo(
+    'São Basílio Magno',
+    '1-2',
+    'Memória',
+    [
+      'Bispo de Cesareia da Capadócia e doutor da Igreja (c. 329-379), amigo de São Gregório Nazianzeno desde os estudos em Atenas.',
+      'Organizou a vida monástica comum no Oriente, com as Regras que os monges orientais ainda seguem.',
+      'Na fome de 368 alimentou os famintos e construiu a Basiliade, complexo de hospital e acolhida dos pobres fora de Cesareia.',
+      'Defendeu a fé de Niceia contra o arianismo do imperador Valente, sem ceder às ameaças.',
+    ],
+    frase: '«O pão que guardas pertence ao faminto; o manto que jaz no teu armário pertence ao nu» (Homilia sobre Lc 12,18).',
+    tipo: 'Bispo e doutor',
+    fonte: 'http://www.newadvent.org/cathen/02330b.htm',
+  ),
+  SantoInfo(
+    'São Gregório Nazianzeno',
+    '1-2',
+    'Memória',
+    [
+      'Bispo e doutor da Igreja (c. 329-390), amigo de São Basílio Magno desde os estudos em Atenas, chamado o Teólogo.',
+      'Grande pregador da Trindade: os cinco Discursos teológicos, pregados em Constantinopla em 380, expõem a divindade do Filho e do Espírito Santo.',
+      'Presidiu o Concílio de Constantinopla em 381 e renunciou ao cargo pelo bem da paz da Igreja.',
+      'Poeta e orador, deixou discursos, cartas e um poema autobiográfico, fonte principal da sua vida.',
+    ],
+    frase: '«Luz repetida três vezes, mas uma só Luz e um só Deus» (Discurso teológico 31).',
+    tipo: 'Bispo e doutor',
+    incerteza: 'Ano exato do nascimento e da morte oscila nas fontes (c. 329-330; 389 ou 390, em 25 de janeiro).',
+    fonte: 'https://www.ewtn.com/learn/saints/gregory-nazianzen',
+  ),
   SantoInfo('Santíssimo Nome de Jesus', '1-3', 'Memória facultativa', [
     'Venera o nome de Jesus, dado pelo anjo antes da concepção (Lc 1,31).',
     'São Bernardino de Sena difundiu a devoção no século XV.',
@@ -949,7 +973,7 @@ const santosBase = <SantoInfo>[
   SantoInfo('São João Nepomuceno Neumann', '1-5', 'Martirológio', [
     'Redentorista boêmio (1811-1860), bispo da Filadélfia, nos Estados Unidos.',
     'Organizou escolas paroquiais para imigrantes pobres.',
-    'Primeiro bispo canonizado nos Estados Unidos (1977).',
+    'Primeiro homem cidadão dos Estados Unidos canonizado (1977).',
   ], tipo: 'Bispo'),
   SantoInfo('Epifania do Senhor', '1-6', 'Solenidade', [
     'Manifestação de Jesus às nações, representada pelos magos do Oriente (Mt 2,1-12).',

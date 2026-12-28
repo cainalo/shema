@@ -360,9 +360,21 @@ void main() {
         const MaterialApp(home: ArteRoteiroScreen(roteiro: roteiro)),
       );
       await tester.pump();
-      expect(find.text('CELEBRAÇÃO'), findsOneWidget);
+      // Sem data, a arte nasce no tema da época de hoje: o título
+      // segue a caixa aprovada da época (Natal e Páscoa em caixa
+      // normal, Advento/Quaresma em maiúsculas), idem o rótulo.
+      final temaHoje = temaEpocaParaData(DateTime.now());
+      expect(
+        find.text(temaHoje.tituloMaiusculas ? 'CELEBRAÇÃO' : 'Celebração'),
+        findsOneWidget,
+      );
       // Detalhe vazio: cai para o nome da parte, nunca card em branco.
-      expect(find.text('CANTO DE ENTRADA'), findsOneWidget);
+      expect(
+        find.text(
+          temaHoje.rotuloMaiusculas ? 'CANTO DE ENTRADA' : 'Canto de entrada',
+        ),
+        findsOneWidget,
+      );
       final um = tester.getRect(find.text('Ana'));
       final tres = tester.getRect(find.text('Todos'));
       expect((tres.left - um.left).abs(), lessThan(2));

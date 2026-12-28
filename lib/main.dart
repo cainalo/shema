@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'atualizacao_aviso.dart';
 import 'avisos.dart';
 import 'cantos_caminho.dart';
 import 'conta_dabar.dart';
@@ -36,6 +37,9 @@ Future<void> main() async {
   unawaited(AvisosCelebracao.instancia.reagendarTodas(store.preparacoes));
   // Liturgia/terço/exame: reagenda a fila de 30 dias a cada abertura.
   unawaited(NotificacoesDabar.instancia.reagendar());
+  // Aviso de atualização disponível: checagem periódica com o
+  // app fechado (Android, a cada 6 horas, só com internet).
+  unawaited(agendarChecagemAtualizacao());
   runApp(ShemaApp(store: store));
 }
 
@@ -64,6 +68,8 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
   final _navegador = GlobalKey<NavigatorState>();
   bool _entrou = false;
   Timer? _timerFilaIa;
+  Timer? _timerAtualizacao;
+  bool _abrindoAtualizacao = false;
   bool _checagemAberturaPronta = false;
   bool? _contaPronta;
 
@@ -86,18 +92,14 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
     NotificacoesDabar.aoTocarOracao = (oracaoId) {
       _navegador.currentState?.push(
         MaterialPageRoute(
-          builder: (_) => OracaoScreen(
-            store: widget.store,
-            oracao: oracaoPorId(oracaoId),
-          ),
+          builder: (_) =>
+              OracaoScreen(store: widget.store, oracao: oracaoPorId(oracaoId)),
         ),
       );
     };
     NotificacoesDabar.aoTocarLiturgia = () {
       _navegador.currentState?.push(
-        MaterialPageRoute(
-          builder: (_) => LiturgiaScreen(store: widget.store),
-        ),
+        MaterialPageRoute(builder: (_) => LiturgiaScreen(store: widget.store)),
       );
     };
     NotificacoesDabar.aoTocarTerco = () {
@@ -106,6 +108,10 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
           builder: (_) => TercoInicioScreen(store: widget.store),
         ),
       );
+    };
+    // Tocar no aviso de atualização abre direto a tela dela.
+    NotificacoesDabar.aoTocarAtualizacao = (versao) {
+      unawaited(_abrirTelaAtualizacao());
     };
     // App aberto pelo toque num aviso: abre o destino agora que
     // quem abre cada tela já está registrado.
@@ -142,12 +148,19 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
         const Duration(minutes: 15),
         (_) => unawaited(_processarFilaIa()),
       );
+      // Com o app aberto por horas, confere de tempos em tempos
+      // se saiu versão nova e avisa uma vez só por versão.
+      _timerAtualizacao = Timer.periodic(
+        const Duration(hours: 1),
+        (_) => unawaited(verificarAtualizacaoSeVencida()),
+      );
     });
   }
 
   @override
   void dispose() {
     _timerFilaIa?.cancel();
+    _timerAtualizacao?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -164,6 +177,32 @@ class _ShemaAppState extends State<ShemaApp> with WidgetsBindingObserver {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       ShemaSom.instancia.trilhaHome();
       unawaited(_processarFilaIa());
+      // Voltou ao app depois de horas: se saiu versão nova,
+      // avisa uma vez só (a tela bloqueante é da abertura).
+      unawaited(verificarAtualizacaoSeVencida());
+    }
+  }
+
+  /// Abre a tela de atualização a partir do toque no aviso,
+  /// conferindo a release de verdade antes de mostrar.
+  Future<void> _abrirTelaAtualizacao() async {
+    if (_abrindoAtualizacao) return;
+    _abrindoAtualizacao = true;
+    try {
+      final atualizacao = await verificarAtualizacao();
+      final navegador = _navegador.currentState;
+      if (atualizacao == null || navegador == null || !mounted) return;
+      await navegador.push<void>(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) =>
+              TelaAtualizacao(atualizacao: atualizacao, store: widget.store),
+        ),
+      );
+    } catch (_) {
+      // Sem internet: a próxima abertura mostra a tela de novo.
+    } finally {
+      _abrindoAtualizacao = false;
     }
   }
 

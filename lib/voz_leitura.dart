@@ -108,7 +108,7 @@ abstract interface class VozLeitura {
 /// idiomas. O latim foi gravado na mesma voz de cada perfil.
 const perfisComVozGravada = {'serena', 'forte'};
 
-/// Tudo que o narrador lê: as 19 orações do catálogo, as partes
+/// Tudo que o narrador lê: as 28 orações do catálogo, as partes
 /// próprias do terço (oferecimento, Angelus, Ó meu Jesus com o
 /// Abençoai, Infinitas graças, anúncio das intenções), os 20
 /// mistérios e a leitura completa de cada mistério (modal).
@@ -132,6 +132,15 @@ final oracoesComVozGravada = <String>{
   'oferecimento-do-dia',
   'hora-da-misericordia',
   'exame-da-noite',
+  'sao-miguel-arcanjo',
+  'a-vossa-protecao',
+  'magnificat',
+  'benedictus',
+  'nunc-dimittis',
+  'adoro-te-devote',
+  'tantum-ergo',
+  'veni-creator-spiritus',
+  'te-deum',
   'oferecimento',
   'angelus-1',
   'angelus-2',

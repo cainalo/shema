@@ -442,7 +442,11 @@ String tokenAcordeLimpo(String token) => token
 bool ehTokenAcordeDigital(String token, {bool exigirSufixo = false}) {
   final limpo = tokenAcordeLimpo(token);
   if (limpo.isEmpty) return false;
-  if (const {'mim', 'dom'}.contains(limpo.toLowerCase())) return false;
+  // Palavra do verso que casa com solfejo + m: Mim, Dom, Sim
+  // ("SIM, ESTAMOS CERTOS" não é acorde Si menor).
+  if (const {'mim', 'dom', 'sim'}.contains(limpo.toLowerCase())) {
+    return false;
+  }
   if (_regexAcorde.hasMatch(limpo)) return true;
   if (exigirSufixo) return false;
   return _regexAcordeNu.hasMatch(limpo);
@@ -452,7 +456,9 @@ bool ehTokenAcordeDigital(String token, {bool exigirSufixo = false}) {
 /// vira hífen, espaços somem e a capitalização do solfejo é
 /// normalizada sem inventar acento que a ficha não tinha.
 String normalizarAcorde(String token) {
-  var limpo = tokenAcordeLimpo(token).replaceAll(RegExp(r'\s+'), '');
+  // Espaço da grafia fica (Fa maj 7, Re- 9, Sol 7): é como a
+  // ficha imprime e como o gabarito aprovado guarda.
+  var limpo = tokenAcordeLimpo(token).replaceAll(RegExp(r'\s+'), ' ');
   const grafias = {
     'do': 'Do',
     'dó': 'Dó',
@@ -699,6 +705,7 @@ FichaDigital analisarElementosFichaDigital(
   List<ElementoVisualFicha> elementos, {
   double? divisoria,
   String tituloFallback = '',
+  bool colunaUnica = false,
 }) {
   final uteis = [
     for (final e in elementos)
@@ -782,7 +789,10 @@ FichaDigital analisarElementosFichaDigital(
   // Divisória: a medida na imagem manda; sem ela, o maior vão
   // entre centros na faixa central; sem vão, coluna única.
   var corte = divisoria?.clamp(0.35, 0.65);
-  if (corte == null) {
+  // Coluna única medida na imagem manda: sem isso a estimativa
+  // abaixo inventava divisória no vão entre palavras do verso
+  // largo e partia a ficha de uma coluna em duas.
+  if (corte == null && !colunaUnica) {
     final centros = [
       for (final e in corpo)
         if (e.caixa != null) e.caixa!.center.dx,
@@ -875,7 +885,15 @@ List<BlocoDigital> _montarColuna(
     // Tokens da linha: elemento pode ser palavra ou linha inteira.
     final tokens = <(String, ElementoVisualFicha)>[];
     for (final elemento in linha.elementos) {
-      final partes = elemento.texto.trim().split(RegExp(r'\s+'));
+      // Acorde espaçado já remontado (Fa maj 7) não se reparte
+      // em três notas falsas (Fa, maj, 7).
+      final textoElemento = elemento.texto.trim();
+      final partes =
+          elemento.vermelho &&
+              textoElemento.contains(' ') &&
+              ehTokenAcordeDigital(textoElemento.replaceAll(' ', ''))
+          ? [textoElemento]
+          : textoElemento.split(RegExp(r'\s+'));
       for (var i = 0; i < partes.length; i++) {
         if (partes[i].isEmpty) continue;
         // Posição estimada do token dentro do elemento-linha.
@@ -906,9 +924,12 @@ List<BlocoDigital> _montarColuna(
       final (texto, elemento) = token;
       if (elemento.vermelho) {
         // Vermelho curto é nota; vermelho longo é título/refrão
-        // que escapou do cabeçalho e não some.
-        return texto.length <= 8 &&
-            (ehTokenAcordeDigital(texto) || !texto.contains(' '));
+        // que escapou do cabeçalho e não some. Acorde espaçado
+        // remontado (Sol 7, Fa maj 7) é nota pelo compacto.
+        return texto.length <= 10 &&
+            (ehTokenAcordeDigital(texto) ||
+                ehTokenAcordeDigital(texto.replaceAll(' ', '')) ||
+                !texto.contains(' '));
       }
       return ehTokenAcordeDigital(texto, exigirSufixo: true);
     }

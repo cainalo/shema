@@ -38,10 +38,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ficha_ia.dart';
 import 'marca.dart';
 import 'models.dart';
+import 'notificacoes.dart';
 import 'store.dart';
 import 'tempo_liturgico.dart';
 import 'theme.dart';
@@ -442,7 +444,17 @@ Future<void> checarAtualizacaoETour(
   }
   store.atualizar();
 
-  if (release == null || compararVersoes(release.versao, atual) <= 0) return;
+  if (release == null) return;
+  if (compararVersoes(release.versao, atual) <= 0) {
+    // Já atualizou: tira aviso velho de atualização da barra.
+    unawaited(NotificacoesDabar.instancia.cancelarAvisoAtualizacao());
+    final prefs = await SharedPreferences.getInstance();
+    final avisada = prefs.getString(chaveVersaoAtualizacaoAvisada) ?? '';
+    if (avisada.isNotEmpty && compararVersoes(avisada, atual) <= 0) {
+      await prefs.remove(chaveVersaoAtualizacaoAvisada);
+    }
+    return;
+  }
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       fullscreenDialog: true,

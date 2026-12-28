@@ -383,31 +383,29 @@ class _HistoriaSantoScreenState extends State<HistoriaSantoScreen> {
                 ),
                 if (doDia.length > 1) ...[
                   const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final s in doDia)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: GestureDetector(
-                              onTap: () => setState(() {
-                                _selecionado = s.nome;
-                                _verHistoria = false;
-                                if (_rolagem.hasClients) _rolagem.jumpTo(0);
-                              }),
-                              child: Selo(
-                                texto: s.nome,
-                                cor: s.nome == nome
-                                    ? d.paleta.acento
-                                    : ShemaColors.azul,
-                                icone: Icons.person,
-                              ),
-                            ),
+                  // Wrap, não rolagem lateral: com dois nomes longos
+                  // (Basílio e Gregório, 2/1) o chip cortava na borda.
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final s in doDia)
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            _selecionado = s.nome;
+                            _verHistoria = false;
+                            if (_rolagem.hasClients) _rolagem.jumpTo(0);
+                          }),
+                          child: Selo(
+                            texto: s.nome,
+                            cor: s.nome == nome
+                                ? d.paleta.acento
+                                : ShemaColors.azul,
+                            icone: Icons.person,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 10),

@@ -229,3 +229,16 @@ zoom), corrigindo qualquer deslocamento. Se a posição não der
 para ler com certeza na escaneada, não inventar: marcar para
 revisão. O modelo guarda a posição como fração fina do verso
 (`AcordeDigital.posicao`), suficiente para a sílaba exata.
+
+## Sombra do reconhecedor local sobe pela ponte (2026-12-27)
+
+O acumulado da medição em sombra (`.sombra-local.json`, só
+números, nenhum verso/foto) sobe como `tipo=sombra`, slug
+`sombra-local`, estado `sombra` — uma vez por conjunto
+(`.ponte-sombra.json` no aparelho), na abertura e logo depois
+de a fila concluir a ficha que gerou a medição. O servidor
+sanitiza: só campos numéricos conhecidos entram. Leitura do
+Muse: `python3 tool/ponte_fichas.py sombra` (resumo contra o
+critério de troca do plano). Nada volta para o aparelho.
+Backend publicado em 2026-12-27 (commit `7b734139`); o lado do
+app vai na próxima versão aprovada.

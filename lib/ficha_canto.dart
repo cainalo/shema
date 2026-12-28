@@ -31,11 +31,13 @@ import 'ficha_digital.dart';
 import 'ficha_fusao.dart';
 import 'fichas_embutidas.dart';
 import 'ficha_ia.dart';
+import 'ficha_sombra_local.dart';
 import 'ponte_fichas.dart';
 import 'theme.dart';
 
 export 'ficha_digital.dart';
 export 'ficha_ia.dart' show ReconstrutorIa, ResultadoIaFicha;
+export 'ficha_sombra_local.dart' show RegistroSombraLocal, resumoSombraLocal;
 
 // ---------------------------------------------------------------------------
 // Guardado só no aparelho
@@ -796,6 +798,122 @@ Future<int> sincronizarFichasProntasPonte({
   return subiram;
 }
 
+/// Leitura local injetável da sombra (teste sem ML Kit).
+typedef LeitorSombraFicha = Future<LeituraCapturaFicha> Function(
+  Uint8List imagemTratada,
+);
+
+/// Registros da sombra guardados no aparelho
+/// (`.sombra-local.json` na pasta das fichas): só números e
+/// revisões curtas, nenhum verso. É o acumulado que um dia diz
+/// se o critério de troca do plano foi atingido.
+Future<List<RegistroSombraLocal>> lerRegistrosSombraLocal([
+  Directory? base,
+]) async => _lerRegistrosSombraPasta(await pastaFichas(base));
+
+Future<List<RegistroSombraLocal>> _lerRegistrosSombraPasta(
+  Directory pasta,
+) async {
+  try {
+    final arquivo = File('${pasta.path}/.sombra-local.json');
+    if (!await arquivo.exists()) return const [];
+    final json = jsonDecode(await arquivo.readAsString());
+    if (json is! List) return const [];
+    return [
+      for (final item in json)
+        if (item is Map) item.cast<String, Object?>(),
+    ];
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// Sobe o acumulado da sombra para a ponte (só números), uma
+/// vez por conjunto: `.ponte-sombra.json` guarda a assinatura
+/// do que já subiu, então reabrir o app não reenvia e medição
+/// nova sobe na próxima abertura (ou logo depois da fila
+/// concluir a ficha que a gerou). Devolve 1 se subiu agora.
+/// Falha aqui nunca trava a fila nem desfaz ficha: quem chama
+/// trata como sincronização em segundo plano.
+Future<int> sincronizarSombraPonte({
+  Directory? base,
+  required PonteFichas ponte,
+}) async {
+  final pasta = await pastaFichas(base);
+  final registros = await _lerRegistrosSombraPasta(pasta);
+  if (registros.isEmpty) return 0;
+  final assinatura = _assinaturaFichaIa(
+    Uint8List.fromList(utf8.encode(jsonEncode(registros))),
+  );
+  final arquivo = File('${pasta.path}/.ponte-sombra.json');
+  try {
+    if (await arquivo.exists()) {
+      final json = jsonDecode(await arquivo.readAsString());
+      if (json is Map && json['assinatura'] == assinatura) return 0;
+    }
+  } catch (_) {
+    // Registro ilegível: sobe de novo, a ponte é idempotente.
+  }
+  await ponte.enviarSombra(assinatura: assinatura, registros: registros);
+  await arquivo.writeAsString(
+    jsonEncode({'assinatura': assinatura}),
+    flush: true,
+  );
+  return 1;
+}
+
+/// Modo sombra ligado ao salvar pela IA/ponte (plano do
+/// reconhecedor local, 2026-12-26): roda a leitura local
+/// (ML Kit + gramática) sobre a mesma foto tratada, mede contra
+/// a Digital que a IA/ponte acabou de entregar e guarda só o
+/// registro da medição. Não mostra, não substitui e nunca
+/// desfaz a ficha salva — qualquer falha aqui some em
+/// silêncio. A mesma foto não mede duas vezes; correção
+/// manual e troca de tom não entram (o gabarito tem de ser a
+/// entrega da IA/ponte, não edição dele).
+Future<void> medirSombraAoSalvarFicha({
+  required Directory pasta,
+  required String slug,
+  required Uint8List imagemTratada,
+  required FichaDigital gabarito,
+  required String origem,
+  LeitorSombraFicha? leitor,
+  DateTime? agora,
+}) async {
+  try {
+    if (gabarito.vazia) return;
+    final assinatura = _assinaturaFichaIa(imagemTratada);
+    final registros = [...await _lerRegistrosSombraPasta(pasta)];
+    if (registroSombraJaExiste(registros, slug, assinatura)) return;
+    final relogio = Stopwatch()..start();
+    final leitura = await (leitor ?? lerCapturaFicha)(imagemTratada);
+    final resultado = medirSombraLocal(
+      elementos: leitura.elementos,
+      gabarito: gabarito,
+      divisoria: leitura.divisoria,
+      tituloFallback: _nomeCantoDoSlug(slug),
+      // Sem divisória medida a ficha é tratada como coluna
+      // única: nada de divisória inventada no vão das palavras
+      // (defeito corrigido na medição de 2026-12-25).
+      colunaUnica: leitura.divisoria == null,
+    );
+    relogio.stop();
+    registros.add({
+      'slug': slug,
+      'assinatura': assinatura,
+      'origem': origem,
+      'quando': (agora ?? DateTime.now()).toIso8601String(),
+      'tempoMs': relogio.elapsedMilliseconds,
+      ...resultado.toJson(),
+    });
+    await File('${pasta.path}/.sombra-local.json')
+        .writeAsString(jsonEncode(registros), flush: true);
+  } catch (_) {
+    // Sombra é medição, não caminho principal: falhar aqui
+    // nunca pode travar a fila nem desfazer a ficha pronta.
+  }
+}
+
 /// Processa a fila uma ficha por vez. Sem saldo não há como
 /// consultar os créditos sem gastar: a própria tentativa na
 /// ficha mais antiga é a verificação. Se voltar
@@ -835,6 +953,9 @@ class FilaFichasIa {
     /// vez quando o retorno da ponte é salvo no aparelho.
     /// Sincronização de ficha já pronta não avisa.
     Future<void> Function(String nomeCanto)? avisarFichaPronta,
+
+    /// Leitura local da sombra injetável (teste sem ML Kit).
+    LeitorSombraFicha? leitorSombra,
   }) {
     final rodando = _rodando;
     if (rodando != null) return rodando;
@@ -853,6 +974,7 @@ class FilaFichasIa {
           intervalo: intervalo,
           forcar: forcar,
           avisarFichaPronta: avisarFichaPronta,
+          leitorSombra: leitorSombra,
         ).whenComplete(() {
           if (identical(_rodando, futuro)) _rodando = null;
         });
@@ -868,6 +990,7 @@ class FilaFichasIa {
     required Duration intervalo,
     required bool forcar,
     required Future<void> Function(String nomeCanto)? avisarFichaPronta,
+    required LeitorSombraFicha? leitorSombra,
   }) async {
     final pasta = await pastaFichas(base);
     final estado = await _lerEstadoFilaIa(base);
@@ -878,6 +1001,11 @@ class FilaFichasIa {
         await sincronizarFichasProntasPonte(base: base, ponte: ponteFichas);
       } catch (_) {
         // Sincronização em segundo plano nunca trava a fila.
+      }
+      try {
+        await sincronizarSombraPonte(base: base, ponte: ponteFichas);
+      } catch (_) {
+        // Idem: a medição espera a próxima abertura.
       }
     }
     var pendentes = await fichasPendentesIa(base);
@@ -948,6 +1076,17 @@ class FilaFichasIa {
           } catch (_) {
             // Aviso nunca desfaz a ficha já salva.
           }
+          // Sombra depois do aviso: medir a leitura local
+          // contra a entrega da ponte sem atrasar a notícia
+          // nem mostrar/substituir nada.
+          await medirSombraAoSalvarFicha(
+            pasta: pasta,
+            slug: slug,
+            imagemTratada: bytes,
+            gabarito: retorno.digital,
+            origem: 'ponte',
+            leitor: leitorSombra,
+          );
           continue;
         } on PonteIndisponivel {
           // Backend sem a rota, sem internet ou sem sessão:
@@ -989,6 +1128,14 @@ class FilaFichasIa {
           base,
           resultado.digital,
         );
+        await medirSombraAoSalvarFicha(
+          pasta: pasta,
+          slug: slug,
+          imagemTratada: bytes,
+          gabarito: resultado.digital,
+          origem: 'ia',
+          leitor: leitorSombra,
+        );
         estado.bloqueadas.remove(slug);
         concluidas++;
         nomes.add(_nomeCantoDoSlug(slug));
@@ -1010,6 +1157,13 @@ class FilaFichasIa {
     if (concluidas > 0) {
       estado.ultimaSemCreditos = null;
       versao.value++;
+      // Medição que acabou de nascer sobe já, sem esperar a
+      // próxima abertura — mas falhar aqui não desfaz nada.
+      if (ponteFichas != null) {
+        try {
+          await sincronizarSombraPonte(base: base, ponte: ponteFichas);
+        } catch (_) {}
+      }
     }
     await _gravarEstadoFilaIa(estado, base);
     pendentes = await fichasPendentesIa(base);
@@ -4041,13 +4195,27 @@ Future<FichaGuardada?> _reconstruirComIa({
     reconstrutorIa: reconstrutorIa,
     aoStatus: aoStatus,
   );
-  return guardarFicha(
+  final guardada = await guardarFicha(
     nomeCanto,
     imagemTratada,
     resultado.poema,
     base,
     resultado.digital,
   );
+  // Sombra em segundo plano: a pessoa já tem a ficha pronta
+  // na tela; a medição local não segura ninguém.
+  unawaited(
+    pastaFichas(base).then(
+      (pasta) => medirSombraAoSalvarFicha(
+        pasta: pasta,
+        slug: slugFicha(nomeCanto),
+        imagemTratada: imagemTratada,
+        gabarito: resultado.digital,
+        origem: 'ia',
+      ),
+    ),
+  );
+  return guardada;
 }
 
 /// Barra de ferramentas da ficha, só ícones de vidro: corrigir

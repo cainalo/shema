@@ -8,6 +8,11 @@
 /// A fila da IA continua como reserva quando a ponte não responde
 /// (sem internet ou sem sessão).
 ///
+/// O acumulado do reconhecedor local em modo sombra também sobe
+/// por aqui (2026-12-27): só números da medição, nenhum verso
+/// nem foto, para o Muse acompanhar o critério de troca do
+/// plano sem o Cainã precisar exportar nada do aparelho.
+///
 /// Ficha já reconstruída/transcrita no aparelho também sincroniza
 /// (correção dele no mesmo dia): sobe cópia marcada como pronta
 /// para o Muse ler a citação marcada nela, ligar canto ↔ leitura
@@ -73,6 +78,14 @@ abstract interface class PonteFichas {
     Uint8List? imagemTratada,
     required FichaDigital digital,
     required String poema,
+  });
+
+  /// Sobe o acumulado da sombra local (registros só com números,
+  /// ver `RegistroSombraLocal`). Idempotente pela assinatura do
+  /// conjunto; nada volta para o aparelho.
+  Future<void> enviarSombra({
+    required String assinatura,
+    required List<Map<String, Object?>> registros,
   });
 }
 
@@ -198,6 +211,49 @@ class ClientePonteFichas implements PonteFichas {
       req.add(campos);
       if (imagemTratada != null) req.add(imagemTratada);
       req.add(pe);
+      final resp = await req.close().timeout(const Duration(minutes: 2));
+      await resp.drain<void>();
+      if (resp.statusCode < 200 || resp.statusCode >= 300) {
+        throw PonteIndisponivel('backend respondeu ${resp.statusCode}');
+      }
+    } on SocketException {
+      throw const PonteIndisponivel('sem internet');
+    } finally {
+      cliente.close();
+    }
+  }
+
+  @override
+  Future<void> enviarSombra({
+    required String assinatura,
+    required List<Map<String, Object?>> registros,
+  }) async {
+    final token = await _token();
+    final fronteira = 'dabar-ponte-${DateTime.now().microsecondsSinceEpoch}';
+    String campo(String nomeCampo, String valor) =>
+        '--$fronteira\r\nContent-Disposition: form-data; '
+        'name="$nomeCampo"\r\n\r\n$valor\r\n';
+    final corpo = utf8.encode(
+      [
+        campo('slug', 'sombra-local'),
+        campo('nome', 'Reconhecedor local (sombra)'),
+        campo('assinatura', assinatura),
+        campo('tipo', 'sombra'),
+        campo('sombra', jsonEncode(registros)),
+        '--$fronteira--\r\n',
+      ].join(),
+    );
+    final cliente = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 30);
+    try {
+      final req = await cliente.postUrl(Uri.parse(config.endpointPonte));
+      req.headers.set('Authorization', 'Bearer $token');
+      req.headers.set(
+        'Content-Type',
+        'multipart/form-data; boundary=$fronteira',
+      );
+      req.contentLength = corpo.length;
+      req.add(corpo);
       final resp = await req.close().timeout(const Duration(minutes: 2));
       await resp.drain<void>();
       if (resp.statusCode < 200 || resp.statusCode >= 300) {

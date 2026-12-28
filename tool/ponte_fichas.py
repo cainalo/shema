@@ -15,6 +15,7 @@ então não há segredo para configurar no Netlify nem no Lovable.
 
 Uso:
   python3 tool/ponte_fichas.py listar
+  python3 tool/ponte_fichas.py sombra   # acumulado do reconhecedor local
   python3 tool/ponte_fichas.py baixar <slug> <assinatura>
   python3 tool/ponte_fichas.py entregar <slug> <assinatura> \
       --digital ficha.json --transcrita ficha.txt
@@ -35,6 +36,14 @@ abrangência (nunca como verso), notas de rodapé e diagramas
 de acorde do pé da folha (ver tool/elementos_ficha.py). A
 entrega valida esses campos.
 
+O acumulado do reconhecedor local em modo sombra sobe como
+estado "sombra" (slug sombra-local, só números da medição,
+nenhum verso/foto): `sombra` baixa o mais recente e resume
+contra o critério de troca do plano (30 fichas reais, título
+100%, >=99% dos caracteres, >=98% dos acordes na posição,
+linha inventada/perdida em <=2% das fichas). Até o critério
+fechar, IA/ponte continua o caminho principal.
+
 Ficha já pronta no aparelho sincroniza como estado
 "sincronizada" (cópia escaneada/Digital/Transcrita + citação):
 listar mostra, baixar grava os três arquivos e confere a
@@ -45,6 +54,7 @@ sobrescrever o aparelho.
 import argparse
 import base64
 import hashlib
+import http.client
 import json
 import os
 import subprocess
@@ -108,7 +118,14 @@ def chamar(metodo: str, caminho: str, corpo=None):
     )
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
-            return json.loads(resp.read().decode())
+            try:
+                corpo_resp = resp.read()
+            except http.client.IncompleteRead as e:
+                # O Netlify às vezes fecha sem o terminador do
+                # último chunk, mas o corpo já veio inteiro:
+                # só aceita o parcial se for JSON válido.
+                corpo_resp = e.partial
+            return json.loads(corpo_resp.decode())
     except urllib.error.HTTPError as e:
         try:
             detalhe = e.read().decode(errors="replace")[:300]
@@ -235,6 +252,76 @@ def entregar(args):
     print(f"Entregue: {dados}")
 
 
+def sombra(_args):
+    """Acumulado da sombra local: resumo contra o critério."""
+    dados = chamar("GET", "/api/public/ponte/muse/fichas")
+    entradas = [f for f in dados.get("fichas", [])
+                if f.get("estado") == "sombra"]
+    if not entradas:
+        print("Nenhum acumulado da sombra na ponte ainda — a "
+              "primeira medição real só existe depois de ele "
+              "instalar a versão com a sombra ligada e uma ficha "
+              "nova passar pela ponte/IA.")
+        return
+    ultima = entradas[-1]
+    q = urllib.parse.urlencode(
+        {"slug": ultima["slug"], "assinatura": ultima["assinatura"]}
+    )
+    detalhe = chamar("GET", f"/api/public/ponte/muse/fichas?{q}")
+    registros = detalhe.get("sombra") or []
+    # Mesma régua do app (resumoSombraLocal): só a medição mais
+    # recente de cada canto conta; reescanear não vira ficha nova.
+    recentes = {}
+    for r in registros:
+        if r.get("slug"):
+            recentes[r["slug"]] = r
+    medicoes = list(recentes.values())
+    caracteres = sum(r.get("caracteresGabarito") or 0 for r in medicoes)
+    erros = sum(r.get("errosCaracteres") or 0 for r in medicoes)
+    acordes = sum(r.get("acordesGabarito") or 0 for r in medicoes)
+    posicao = sum(r.get("acordesPosicaoCerta") or 0 for r in medicoes)
+    titulos = sum(1 for r in medicoes if r.get("tituloCerto"))
+    linha_errada = sum(
+        1 for r in medicoes
+        if (r.get("versosPerdidos") or 0) + (r.get("versosInventados") or 0) > 0
+    )
+    tempos = [r["tempoMs"] for r in medicoes
+              if isinstance(r.get("tempoMs"), (int, float))]
+    print(f"Sombra local: {len(medicoes)} ficha(s) medida(s) "
+          f"({len(registros)} registro(s) no histórico), "
+          f"desde {ultima.get('criado_em', '')}")
+    for r in sorted(medicoes, key=lambda r: r["slug"]):
+        print(f"  {r['slug']}: título {'certo' if r.get('tituloCerto') else 'ERRADO'}, "
+              f"caracteres {r.get('errosCaracteres')}/{r.get('caracteresGabarito')} erros, "
+              f"acordes na posição {r.get('acordesPosicaoCerta')}/{r.get('acordesGabarito')}, "
+              f"versos perdidos {r.get('versosPerdidos')} inventados "
+              f"{r.get('versosInventados')}, {r.get('tempoMs')} ms")
+    frac_car = 1 - erros / caracteres if caracteres else 1
+    frac_aco = posicao / acordes if acordes else 1
+    print(f"Títulos {titulos}/{len(medicoes)}; caracteres certos "
+          f"{frac_car:.2%} (critério >=99%); acordes na posição "
+          f"{frac_aco:.2%} (critério >=98%); fichas com linha "
+          f"errada {linha_errada}/{len(medicoes)} (critério <=2%)"
+          + (f"; tempo médio {sum(tempos)//len(tempos)} ms" if tempos else ""))
+    faltas = []
+    if len(medicoes) < 30:
+        faltas.append(f"só {len(medicoes)} fichas (critério: pelo menos 30)")
+    if titulos < len(medicoes):
+        faltas.append("título errado em alguma ficha (critério: 100%)")
+    if frac_car < 0.99:
+        faltas.append("caracteres abaixo de 99%")
+    if frac_aco < 0.98:
+        faltas.append("acordes na posição abaixo de 98%")
+    if medicoes and linha_errada / len(medicoes) > 0.02:
+        faltas.append("linha inventada/perdida em mais de 2% das fichas")
+    if faltas:
+        print("Ainda NÃO troca o padrão — falta: " + "; ".join(faltas)
+              + ". IA/ponte continua o caminho principal.")
+    else:
+        print("Critério numérico fechado; ainda faltam teste cego "
+              "contra a IA e tempo no aparelho antes de trocar.")
+
+
 def apagar(args):
     dados = chamar(
         "POST",
@@ -248,6 +335,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("listar").set_defaults(func=listar)
+    sub.add_parser("sombra").set_defaults(func=sombra)
     p = sub.add_parser("baixar")
     p.add_argument("slug")
     p.add_argument("assinatura")

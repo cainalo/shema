@@ -34,6 +34,7 @@ class _PonteFake implements PonteFichas {
   final bool retornoInvalido;
   final envios = <String>[];
   final prontas = <String>[];
+  final sombras = <int>[];
   var buscas = 0;
 
   @override
@@ -58,6 +59,15 @@ class _PonteFake implements PonteFichas {
   }) async {
     if (indisponivel) throw const PonteIndisponivel('sem rota');
     prontas.add('$slug:${digital.referencia}:$poema');
+  }
+
+  @override
+  Future<void> enviarSombra({
+    required String assinatura,
+    required List<Map<String, Object?>> registros,
+  }) async {
+    if (indisponivel) throw const PonteIndisponivel('sem rota');
+    sombras.add(registros.length);
   }
 
   @override

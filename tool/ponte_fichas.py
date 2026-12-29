@@ -295,7 +295,10 @@ def sombra(_args):
               f"caracteres {r.get('errosCaracteres')}/{r.get('caracteresGabarito')} erros, "
               f"acordes na posição {r.get('acordesPosicaoCerta')}/{r.get('acordesGabarito')}, "
               f"versos perdidos {r.get('versosPerdidos')} inventados "
-              f"{r.get('versosInventados')}, {r.get('tempoMs')} ms")
+              f"{r.get('versosInventados')}, confiança baixa "
+              f"{r.get('tokensBaixaConfianca')} token(s) em "
+              f"{r.get('faixasBaixaConfianca')} faixa(s), "
+              f"{r.get('tempoMs')} ms")
     frac_car = 1 - erros / caracteres if caracteres else 1
     frac_aco = posicao / acordes if acordes else 1
     print(f"Títulos {titulos}/{len(medicoes)}; caracteres certos "

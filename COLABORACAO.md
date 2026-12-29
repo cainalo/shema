@@ -1530,3 +1530,66 @@ igual (15/15 títulos, 591/591 acordes, 590/591 posição),
 e ainda sem acumulado (primeira medição real só após instalar
 e uma ficha nova passar). IA/ponte continua o caminho
 principal. Plano em `~/workspace/shema-ia-ficha/RECONHECEDOR-LOCAL.md`.
+
+## Avatares 2.38.0 (2026-12-28, rotina diária das 05:00)
+
+Expansão publicada sobre a 2.37.0+71 (remoto conferido igual
+ao local antes de começar). Personagens Lenhador (camisa
+verde-musgo, machado) e Costureira (tecido bordado, agulha e
+dedal), 26 → 28, cada um com terço, vela, livro e violão
+reais nas mãos e Fundo real (folha tratada pelo
+processar_fundo_avatares.py); molduras Candeias e Sementes,
+formatos Torre e Barco, resplendores Floresta e Linho,
+fundos Musgo e Anil, cores novas de destaque (musgo e anil),
+roupa e cabelo. Sem imagens do Kiko. Prints em
+~/workspace/shema-apk/prints-avatares-28-12/ e folha em
+~/workspace/dabar-avatares-2026-12-28/folha-avatares.jpg.
+Os pacotes de conteúdo de 26–27/12 seguem aguardando as
+gravações de voz e não entraram nesta versão.
+
+## Avatares 2.39.0 (2026-12-29, rotina diária das 05:00)
+
+Expansão preparada LOCALMENTE sobre a 2.38.0+72, sem publicar:
+a 2.38.0 (Lenhador/Costureira) segue aguardando aprovação pelos
+prints e os pacotes de conteúdo de 26–28/12 seguem bloqueados
+pelas 36 gravações de voz, então a 2.39.0+73 acumula para a
+próxima entrega única. Personagens Moleiro (barba grisalha,
+camisa de linho bege, colete marrom, saco de farinha com
+espigas) e Marinheira (lenço azul-marinho, blusa listrada azul
+e branca, rede de pesca dobrada), 28 → 30, cada um com terço,
+vela, livro e violão reais nas mãos e Fundo real (folha tratada
+pelo processar_fundo_avatares.py); molduras Ondas e Espigas,
+formatos Peixe e Chama (rosto inteiro nos dois, conferido nos
+prints), resplendores Trigal e Porto, fundos Areia e Petróleo,
+cores novas de destaque (trigo e petróleo), roupa e cabelo.
+Sem imagens do Kiko. Prints em
+~/workspace/shema-apk/prints-avatares-29-12/ e folha em
+~/workspace/dabar-avatares-2026-12-29/folha-avatares.jpg.
+NOVIDADES.md acumula os itens da 2.39.0 e da 2.38.0, pois
+nenhuma das duas foi entregue ainda.
+
+## 2.40.0+74 (2026-12-29, publicação acumulada aprovada pelo Cainã)
+
+Cainã aprovou pelos prints os avatares de 28/12 (Lenhador/
+Costureira) e 29/12 (Moleiro/Marinheira) e mandou publicar o
+acumulado. Entrou junto o conteúdo das rotinas de 26–29/12:
+Apocalipse, Tobias, Esdras e Judite completos nos comentários
+(1.951 comentários, 9.936/35.420 versículos); 20 perfis novos
+de santos de 12 a 30/1 (49 perfis completos; São Timóteo e
+São Tito separados também na base, que vai a 169 santos, chips
+do dia 26/1 conferidos no print); 12 orações novas (40 no
+catálogo) com as 48 gravações Serena/Forte pt+latim geradas
+(tool/gerar_vozes_oracoes_2026_12_26_29.py; na Crux fidelis
+latina a detecção de idioma do TTS rejeitava a estrofe do
+refrão — gravada em blocos de estrofes com a pronúncia
+eclesiástica "dulche" só no texto falado). Reconhecedor local:
+confiança baixa do OCR marca revisão focada, só números sobem
+pela ponte; backend da ponte publicado antes (cainalo/shem-ia
+f1411e0, lista branca tokensBaixaConfianca/faixasBaixaConfianca,
+ponte respondendo). Decisões registradas: São Canuto segue
+19/1 e São Paulo eremita 15/1 no app (datas tradicionais;
+Martirológio atual diverge, perfis registram); Sebastião
+segundo as Atas do séc. V, dito como tal. Sem imagens do
+Kiko/símbolos do Caminho, Fundo real, rolagem vertical do
+avatar, fichas sem etapa/número, BIS lateral. Prints em
+~/workspace/shema-apk/prints-2400/ e prints-avatares-28/29-12/.

@@ -136,8 +136,6 @@ aparelho, em sombra, sem trocar o padrão.
 - Versos: $versos, caracteres $caracteres, erros $errosCaracteres
 - Acordes certos no verso certo: $acordesCertos/$acordes
 - Acordes na posição certa (tolerância 0,04): $posicaoCerta/$acordes
-  — o que falta é o teto de ancoragem 0,92 da análise pura em
-  acorde no fim de verso longo, limitação conhecida e medida.
 
 | ficha | versos exatos | acordes certos | posição certa |
 |---|---|---|---|

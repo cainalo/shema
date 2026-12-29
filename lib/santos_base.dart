@@ -635,10 +635,15 @@ const santosBase = <SantoInfo>[
     'Escreveu a Introdução à Vida Devota (Filoteia), clássico da espiritualidade.',
     'Doutor da Igreja e padroeiro dos jornalistas e escritores.',
   ], frase: '«Nada pela força, tudo pelo amor» (atribuída).'),
-  SantoInfo('São Timóteo e São Tito', '1-26', 'Memória', [
-    'Discípulos e colaboradores de São Paulo, destinatários das cartas pastorais.',
-    'Timóteo foi bispo de Éfeso; Tito, bispo de Creta, segundo a tradição.',
-    'Acompanharam Paulo em viagens missionárias e na fundação de comunidades.',
+  SantoInfo('São Timóteo', '1-26', 'Memória', [
+    'Discípulo e colaborador de São Paulo, destinatário de duas cartas pastorais.',
+    'Foi bispo de Éfeso, segundo a tradição.',
+    'Acompanhou Paulo em viagens missionárias e na fundação de comunidades.',
+  ]),
+  SantoInfo('São Tito', '1-26', 'Memória', [
+    'Discípulo e colaborador de São Paulo, destinatário de uma carta pastoral.',
+    'Foi bispo de Creta, segundo a tradição.',
+    'Acompanhou Paulo em viagens missionárias e na fundação de comunidades.',
   ]),
   SantoInfo('Santo Tomás de Aquino', '1-28', 'Memória', [
     'Dominicano italiano (1225-1274), maior teólogo da escolástica medieval.',

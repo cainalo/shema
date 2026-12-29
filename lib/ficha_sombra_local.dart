@@ -22,7 +22,13 @@
 ///   por exigir sufixo no token preto;
 /// - confusão de OCR corrigida pela gramática (M1- → Mi-) e
 ///   token vermelho não reconhecido entram na lista de revisão
-///   focada, nunca em silêncio.
+///   focada, nunca em silêncio;
+/// - token de verso/acorde com confiança baixa do ML Kit também
+///   entra na revisão focada (2026-12-29, semana 4 do plano):
+///   sem isso, erro de verso passava em silêncio — a revisão só
+///   enxergava acorde. A revisão de confiança não carrega texto
+///   de verso (só contagem e menor confiança), porque o registro
+///   sobe pela ponte prometendo só números.
 library;
 
 import 'dart:math' as math;
@@ -34,12 +40,20 @@ import 'ficha_metricas.dart';
 /// Resultado de uma rodada em sombra: a Digital que o caminho
 /// local produziria, a medição contra o gabarito aprovado e o
 /// que a revisão focada teria de conferir.
+/// Abaixo disto, o token do ML Kit vai para a revisão focada.
+/// O limiar é do plano (semana 4: confiança por linha/acorde);
+/// a medição real em sombra é que vai dizer se 0,70 separa bem
+/// erro de leitura certa nesta fonte impressa.
+const limiarConfiancaRevisaoSombra = 0.70;
+
 class ResultadoSombraLocal {
   const ResultadoSombraLocal({
     required this.digitalLocal,
     required this.medicao,
     required this.revisoes,
     required this.correcoesAplicadas,
+    this.tokensBaixaConfianca = 0,
+    this.faixasBaixaConfianca = 0,
   });
 
   final FichaDigital digitalLocal;
@@ -51,6 +65,13 @@ class ResultadoSombraLocal {
 
   /// Quantos acordes a gramática corrigiu ou remontou.
   final int correcoesAplicadas;
+
+  /// Tokens com confiança do OCR abaixo de
+  /// [limiarConfiancaRevisaoSombra] e em quantas faixas
+  /// (linhas) eles caem — o tamanho da revisão focada que a
+  /// troca de padrão exigiria dele por ficha.
+  final int tokensBaixaConfianca;
+  final int faixasBaixaConfianca;
 
   /// Registro enxuto para guardar no aparelho e acumular a
   /// medição entre fichas — só números e revisões, sem texto
@@ -68,6 +89,8 @@ class ResultadoSombraLocal {
     'acordesPosicaoCerta': medicao.acordesPosicaoCerta,
     'erroPosicaoMedio': medicao.erroPosicaoMedio,
     'correcoesAplicadas': correcoesAplicadas,
+    'tokensBaixaConfianca': tokensBaixaConfianca,
+    'faixasBaixaConfianca': faixasBaixaConfianca,
     'revisoes': revisoes,
   };
 }
@@ -180,18 +203,47 @@ List<(ElementoVisualFicha, AcordeInterpretado)>? _faixaDeAcordes(
 /// acordes pela gramática e marca faixa de acordes pretos como
 /// vermelha (é o sinal que a análise usa para "nota acima do
 /// verso"). Token de verso passa intacto.
-({List<ElementoVisualFicha> elementos, List<String> revisoes, int correcoes})
+({
+  List<ElementoVisualFicha> elementos,
+  List<String> revisoes,
+  int correcoes,
+  int tokensBaixaConfianca,
+  int faixasBaixaConfianca,
+})
 prepararElementosSombra(
   List<ElementoVisualFicha> elementos, {
   double? divisoria,
 }) {
   final revisoes = <String>[];
   var correcoes = 0;
+  var tokensBaixaConfianca = 0;
+  var faixasBaixaConfianca = 0;
   final saida = <ElementoVisualFicha>[];
   // Token sem caixa não entra em faixa; passa como está.
   saida.addAll(elementos.where((e) => e.caixa == null));
 
   for (final faixa in _faixas(elementos, divisoria)) {
+    // Confiança baixa vira revisão focada por faixa, sem texto
+    // de verso: o registro sobe pela ponte só com números.
+    // Token de 1 caractere (S./A., pontuação) não conta sozinho.
+    final baixos = [
+      for (final e in faixa)
+        if (e.confianca != null &&
+            e.confianca! < limiarConfiancaRevisaoSombra &&
+            e.texto.trim().length >= 2)
+          e,
+    ];
+    if (baixos.isNotEmpty) {
+      tokensBaixaConfianca += baixos.length;
+      faixasBaixaConfianca++;
+      final menor = baixos
+          .map((e) => e.confianca!)
+          .reduce((a, b) => a < b ? a : b);
+      revisoes.add(
+        'confiança baixa do OCR numa faixa: ${baixos.length} '
+        'token(s), menor ${menor.toStringAsFixed(2).replaceAll('.', ',')}',
+      );
+    }
     final acordes = _faixaDeAcordes(faixa);
     // Faixa de acordes de verdade: ou algum token já veio
     // vermelho, ou todos são acordes e pelo menos um tem
@@ -269,7 +321,13 @@ prepararElementosSombra(
       );
     }
   }
-  return (elementos: saida, revisoes: revisoes, correcoes: correcoes);
+  return (
+    elementos: saida,
+    revisoes: revisoes,
+    correcoes: correcoes,
+    tokensBaixaConfianca: tokensBaixaConfianca,
+    faixasBaixaConfianca: faixasBaixaConfianca,
+  );
 }
 
 /// Rodada em sombra completa: leitura local dos [elementos]
@@ -305,6 +363,8 @@ ResultadoSombraLocal medirSombraLocal({
     medicao: medicao,
     revisoes: preparado.revisoes,
     correcoesAplicadas: preparado.correcoes,
+    tokensBaixaConfianca: preparado.tokensBaixaConfianca,
+    faixasBaixaConfianca: preparado.faixasBaixaConfianca,
   );
 }
 
@@ -362,6 +422,8 @@ bool registroSombraJaExiste(
   double fracaoAcordesPosicaoCerta,
   int fichasComLinhaErrada,
   int? tempoMedioMs,
+  int tokensBaixaConfianca,
+  int faixasBaixaConfianca,
   List<String> faltas,
 })
 resumoSombraLocal(List<RegistroSombraLocal> registros) {
@@ -393,6 +455,14 @@ resumoSombraLocal(List<RegistroSombraLocal> registros) {
     tempoMedioMs: tempos.isEmpty
         ? null
         : tempos.fold(0, (s, t) => s + t) ~/ tempos.length,
+    tokensBaixaConfianca: recentes.values.fold(
+      0,
+      (s, r) => s + _inteiroRegistro(r, 'tokensBaixaConfianca'),
+    ),
+    faixasBaixaConfianca: recentes.values.fold(
+      0,
+      (s, r) => s + _inteiroRegistro(r, 'faixasBaixaConfianca'),
+    ),
     faltas: faltasParaTrocarPadrao(medicoes),
   );
 }

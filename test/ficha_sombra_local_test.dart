@@ -221,4 +221,75 @@ void main() {
     expect(json['acordesGabarito'], resultado.medicao.acordesGabarito);
     expect(json.containsKey('versos'), isFalse);
   });
+
+  test('confiança baixa do OCR vira revisão sem texto de verso', () {
+    final gabarito = FichaDigital(
+      titulo: 'Teste',
+      colunas: [
+        [
+          BlocoDigital(
+            indicacao: 'S.',
+            linhas: [
+              LinhaDigital(texto: 'Cantai ao Senhor um canto novo'),
+              LinhaDigital(texto: 'porque ele fez maravilhas'),
+            ],
+          ),
+        ],
+      ],
+    );
+    List<ElementoVisualFicha> comConfianca(double? confianca) => [
+      for (final e in _tokensDoGabarito(gabarito, acordeVermelho: false))
+        ElementoVisualFicha(
+          e.texto,
+          caixa: e.caixa,
+          vermelho: e.vermelho,
+          // Só uma palavra do primeiro verso vem incerta.
+          confianca: e.texto == 'Senhor' ? confianca : 0.95,
+        ),
+    ];
+    final incerto = medirSombraLocal(
+      elementos: comConfianca(0.42),
+      gabarito: gabarito,
+      colunaUnica: true,
+    );
+    expect(incerto.tokensBaixaConfianca, 1);
+    expect(incerto.faixasBaixaConfianca, 1);
+    expect(incerto.revisoes.length, 1);
+    expect(incerto.revisoes.single, contains('confiança baixa'));
+    expect(incerto.revisoes.single, contains('0,42'));
+    // O registro sobe pela ponte só com números: nada do verso.
+    expect(incerto.revisoes.single, isNot(contains('Senhor')));
+    expect(incerto.toJson()['tokensBaixaConfianca'], 1);
+    expect(incerto.toJson()['faixasBaixaConfianca'], 1);
+
+    final certo = medirSombraLocal(
+      elementos: comConfianca(0.95),
+      gabarito: gabarito,
+      colunaUnica: true,
+    );
+    expect(certo.tokensBaixaConfianca, 0);
+    expect(certo.faixasBaixaConfianca, 0);
+    expect(certo.revisoes, isEmpty);
+
+    // Sem confiança informada (leitura antiga), nada é marcado:
+    // ausência de dado não vira revisão falsa.
+    final semDado = medirSombraLocal(
+      elementos: _tokensDoGabarito(gabarito, acordeVermelho: false),
+      gabarito: gabarito,
+      colunaUnica: true,
+    );
+    expect(semDado.tokensBaixaConfianca, 0);
+    expect(semDado.revisoes, isEmpty);
+  });
+
+  test('acorde na última sílaba não é cortado para 0,92', () {
+    // Caso real do conjunto dourado (A voz do meu amado): acorde
+    // a 0,97 do verso caía para 0,92 pelo teto de ancoragem e
+    // saía da tolerância de posição (0,04).
+    final coluna = colunaDaRevisao(
+      'Eis que ele vem saltando pelos montes [Mi] fim',
+    );
+    final acorde = coluna.single.linhas.single.acordes.single;
+    expect(acorde.posicao, greaterThan(0.92));
+  });
 }

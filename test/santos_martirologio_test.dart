@@ -37,7 +37,7 @@ void main() {
   });
 
   test('páginas completas com história, oração e imagem', () {
-    expect(santosCompletos.length, greaterThanOrEqualTo(29));
+    expect(santosCompletos.length, greaterThanOrEqualTo(49));
     for (final e in santosCompletos.entries) {
       expect(santoInfoPorNome(e.key), isNotNull, reason: e.key);
       expect(e.value.historia.length, greaterThanOrEqualTo(3), reason: e.key);

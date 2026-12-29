@@ -35,8 +35,8 @@ void main() {
           'REV',
         ]),
       );
-      expect(comentariosBiblia.length, greaterThanOrEqualTo(1661));
-      expect(versiculosComComentario, greaterThanOrEqualTo(8994));
+      expect(comentariosBiblia.length, greaterThanOrEqualTo(1951));
+      expect(versiculosComComentario, greaterThanOrEqualTo(9936));
       for (final livro in ['MAT', 'MRK', 'LUK', 'JHN']) {
         expect(
           comentariosBiblia.where((c) => c.livro == livro).length,

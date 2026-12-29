@@ -146,6 +146,10 @@ const personagensAvatar = <(String, String)>[
   ('hortela', 'Hortelã'),
   ('padeiro', 'Padeiro'),
   ('apicultora', 'Apicultora'),
+  ('lenhador', 'Lenhador'),
+  ('costureira', 'Costureira'),
+  ('moleiro', 'Moleiro'),
+  ('marinheira', 'Marinheira'),
 ];
 
 /// Personagens vetoriais antigos viram o avatar vivo mais próximo,
@@ -194,6 +198,10 @@ const coresAvatar = <Color>[
   Color(0xFF6B8F71),
   Color(0xFFE3A008),
   Color(0xFF5B7A99),
+  Color(0xFF556B2F),
+  Color(0xFF2E4A8F),
+  Color(0xFFD9B45B),
+  Color(0xFF0F4C5C),
 ];
 
 const acessoriosAvatar = <(String, String)>[
@@ -233,6 +241,10 @@ const moldurasAvatar = <(String, String)>[
   ('sinos', 'Sinos'),
   ('colmeias', 'Colmeias'),
   ('calices', 'Cálices'),
+  ('candeias', 'Candeias'),
+  ('sementes', 'Sementes'),
+  ('ondas', 'Ondas'),
+  ('espigas', 'Espigas'),
 ];
 
 /// Formato do retrato (o recorte acompanha a moldura e o fundo).
@@ -250,6 +262,10 @@ const formatosAvatar = <(String, String)>[
   ('sino', 'Sino'),
   ('porta', 'Porta'),
   ('coracao', 'Coração'),
+  ('torre', 'Torre'),
+  ('barco', 'Barco'),
+  ('peixe', 'Peixe'),
+  ('chama', 'Chama'),
 ];
 
 /// Resplendor em degradê ao redor do retrato, no mesmo formato
@@ -270,6 +286,10 @@ const resplendoresAvatar = <(String, String)>[
   ('manha', 'Manhã'),
   ('mel', 'Mel'),
   ('rio', 'Rio'),
+  ('floresta', 'Floresta'),
+  ('linho', 'Linho'),
+  ('trigal', 'Trigal'),
+  ('porto', 'Porto'),
 ];
 
 const coresResplendorAvatar = <String, List<Color>>{
@@ -287,6 +307,10 @@ const coresResplendorAvatar = <String, List<Color>>{
   'manha': [Color(0xFFF6D8A8), Color(0xFF7FA65A)],
   'mel': [Color(0xFFF2C14E), Color(0xFFB07A1E)],
   'rio': [Color(0xFF7FB6C9), Color(0xFF1E5A6E)],
+  'floresta': [Color(0xFF4F7A4A), Color(0xFF1E3A24)],
+  'linho': [Color(0xFFF2E8D5), Color(0xFFC9B18C)],
+  'trigal': [Color(0xFFE8C872), Color(0xFF9A7B2D)],
+  'porto': [Color(0xFF3E7CB1), Color(0xFF16324F)],
 };
 
 /// Fundo real da imagem do avatar: a folha ornamentada atrás do
@@ -315,6 +339,10 @@ const fundosImagemAvatar = <(String, String)>[
   ('salvia', 'Sálvia'),
   ('mel', 'Mel'),
   ('ardosia', 'Ardósia'),
+  ('musgo', 'Musgo'),
+  ('anil', 'Anil'),
+  ('areia', 'Areia'),
+  ('petroleo', 'Petróleo'),
 ];
 
 /// Degradê de cada fundo da imagem (topo claro, base profunda),
@@ -340,6 +368,10 @@ const coresFundoImagemAvatar = <String, List<Color>>{
   'salvia': [Color(0xFFA8BFA5), Color(0xFF4F6B57)],
   'mel': [Color(0xFFF0BE55), Color(0xFFC07F1A)],
   'ardosia': [Color(0xFF7A8CA3), Color(0xFF3E4C63)],
+  'musgo': [Color(0xFF7A9455), Color(0xFF42542C)],
+  'anil': [Color(0xFF4A63B8), Color(0xFF27356E)],
+  'areia': [Color(0xFFF0D9A8), Color(0xFFC9A86A)],
+  'petroleo': [Color(0xFF1E6E7E), Color(0xFF0B3542)],
 };
 
 const tonsPele = <Color>[
@@ -364,6 +396,10 @@ const coresCabelo = <Color>[
   Color(0xFF3E6B4F),
   Color(0xFFB07A45),
   Color(0xFF23283B),
+  Color(0xFF6E4A2F),
+  Color(0xFF8F2D56),
+  Color(0xFF7F5539),
+  Color(0xFFB7B7A4),
 ];
 
 const coresRoupa = <Color>[
@@ -383,6 +419,10 @@ const coresRoupa = <Color>[
   Color(0xFF386641),
   Color(0xFFC99A2C),
   Color(0xFF14555A),
+  Color(0xFF556B2F),
+  Color(0xFF2E4A8F),
+  Color(0xFFB08968),
+  Color(0xFF1D3557),
 ];
 
 final _cacheAvatar = <String, Future<Uint8List>>{};
@@ -501,6 +541,51 @@ Path caminhoFormatoAvatar(String formato, Rect rect, {double inset = 0}) {
         ..cubicTo(w * 0.51, h * 0.07, w * 0.58, h * 0.01, w * 0.69, h * 0.01)
         ..cubicTo(w * 0.83, h * 0.01, w * 0.97, h * 0.12, w * 0.97, h * 0.32)
         ..cubicTo(w * 0.97, h * 0.52, w * 0.84, h * 0.72, w * 0.5, h * 0.99)
+        ..close(),
+    // Torre: topo ameado de torre antiga, laterais retas.
+    'torre' =>
+      Path()
+        ..moveTo(w * 0.08, h * 0.995)
+        ..lineTo(w * 0.08, h * 0.14)
+        ..lineTo(w * 0.08, h * 0.03)
+        ..lineTo(w * 0.24, h * 0.03)
+        ..lineTo(w * 0.24, h * 0.12)
+        ..lineTo(w * 0.42, h * 0.12)
+        ..lineTo(w * 0.42, h * 0.03)
+        ..lineTo(w * 0.58, h * 0.03)
+        ..lineTo(w * 0.58, h * 0.12)
+        ..lineTo(w * 0.76, h * 0.12)
+        ..lineTo(w * 0.76, h * 0.03)
+        ..lineTo(w * 0.92, h * 0.03)
+        ..lineTo(w * 0.92, h * 0.995)
+        ..close(),
+    // Barco: laterais que sobem nas pontas e casco curvo embaixo.
+    'barco' =>
+      Path()
+        ..moveTo(w * 0.04, h * 0.06)
+        ..cubicTo(w * 0.3, h * 0.0, w * 0.7, h * 0.0, w * 0.96, h * 0.06)
+        ..cubicTo(w * 0.94, h * 0.45, w * 0.88, h * 0.78, w * 0.72, h * 0.93)
+        ..cubicTo(w * 0.6, h * 1.0, w * 0.4, h * 1.0, w * 0.28, h * 0.93)
+        ..cubicTo(w * 0.12, h * 0.78, w * 0.06, h * 0.45, w * 0.04, h * 0.06)
+        ..close(),
+    // Peixe: corpo do ichthys deitado, pontas nas laterais e
+    // barriga larga no meio — o rosto fica inteiro no centro.
+    'peixe' =>
+      Path()
+        ..moveTo(w * 0.02, h * 0.5)
+        ..cubicTo(w * 0.28, h * 0.05, w * 0.72, h * 0.05, w * 0.98, h * 0.5)
+        ..cubicTo(w * 0.72, h * 0.95, w * 0.28, h * 0.95, w * 0.02, h * 0.5)
+        ..close(),
+    // Chama: ponta curvada no topo e base redonda larga, como
+    // a gota mas com a língua de fogo inclinada.
+    'chama' =>
+      Path()
+        ..moveTo(w * 0.56, h * 0.005)
+        ..cubicTo(w * 0.78, h * 0.18, w * 0.97, h * 0.38, w * 0.97, h * 0.62)
+        ..cubicTo(w * 0.97, h * 0.86, w * 0.76, h * 0.99, w * 0.5, h * 0.99)
+        ..cubicTo(w * 0.24, h * 0.99, w * 0.03, h * 0.86, w * 0.03, h * 0.62)
+        ..cubicTo(w * 0.03, h * 0.42, w * 0.16, h * 0.28, w * 0.32, h * 0.16)
+        ..cubicTo(w * 0.42, h * 0.09, w * 0.5, h * 0.05, w * 0.56, h * 0.005)
         ..close(),
     _ =>
       Path()..addRRect(
@@ -819,6 +904,10 @@ class _MolduraPainter extends CustomPainter {
       case 'sinos':
       case 'colmeias':
       case 'calices':
+      case 'candeias':
+      case 'sementes':
+      case 'ondas':
+      case 'espigas':
         final cheio = Paint()..color = cor;
         final pontos = _pontosFormato(formato, size, 16);
         for (final p in pontos) {
@@ -939,12 +1028,7 @@ class _MolduraPainter extends CustomPainter {
               canvas.drawPath(
                 Path()
                   ..moveTo(0, w * 0.055)
-                  ..quadraticBezierTo(
-                    w * 0.02,
-                    -w * 0.01,
-                    0,
-                    -w * 0.07,
-                  ),
+                  ..quadraticBezierTo(w * 0.02, -w * 0.01, 0, -w * 0.07),
                 ramo,
               );
               for (var i = 0; i < 6; i++) {
@@ -983,12 +1067,7 @@ class _MolduraPainter extends CustomPainter {
               canvas.drawPath(
                 Path()
                   ..moveTo(-w * 0.042, w * 0.012)
-                  ..quadraticBezierTo(
-                    -w * 0.042,
-                    w * 0.045,
-                    0,
-                    w * 0.045,
-                  )
+                  ..quadraticBezierTo(-w * 0.042, w * 0.045, 0, w * 0.045)
                   ..quadraticBezierTo(
                     w * 0.042,
                     w * 0.045,
@@ -1126,6 +1205,133 @@ class _MolduraPainter extends CustomPainter {
                 Offset(w * 0.032, w * 0.05),
                 calice,
               );
+            case 'candeias':
+              // Candeia: tigela de barro com chama acesa.
+              final barro = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.018)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(-w * 0.05, w * 0.005)
+                  ..quadraticBezierTo(0, w * 0.055, w * 0.05, w * 0.005)
+                  ..lineTo(w * 0.062, -w * 0.012),
+                barro,
+              );
+              final s = w * 0.04;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(s * 0.25, -s * 1.5)
+                  ..cubicTo(s * 0.8, -s * 0.7, s * 0.55, -s * 0.1, 0, 0)
+                  ..cubicTo(
+                    -s * 0.6,
+                    -s * 0.1,
+                    -s * 0.65,
+                    -s * 0.65,
+                    -s * 0.2,
+                    -s * 1.05,
+                  )
+                  ..cubicTo(
+                    -s * 0.02,
+                    -s * 0.85,
+                    s * 0.08,
+                    -s * 1.15,
+                    s * 0.25,
+                    -s * 1.5,
+                  )
+                  ..close(),
+                cheio,
+              );
+            case 'sementes':
+              // Semente: grão oval com brotinho de duas folhas.
+              canvas.save();
+              canvas.rotate(0.5);
+              canvas.drawOval(
+                Rect.fromCenter(
+                  center: Offset(0, w * 0.018),
+                  width: w * 0.045,
+                  height: w * 0.07,
+                ),
+                cheio,
+              );
+              canvas.restore();
+              for (final lado in [-1.0, 1.0]) {
+                canvas.save();
+                canvas.translate(lado * w * 0.02, -w * 0.035);
+                canvas.rotate(lado * 0.9);
+                canvas.drawOval(
+                  Rect.fromCenter(
+                    center: Offset(0, -w * 0.02),
+                    width: w * 0.026,
+                    height: w * 0.055,
+                  ),
+                  cheio,
+                );
+                canvas.restore();
+              }
+            case 'ondas':
+              // Onda: duas cristas curvas empilhadas, como o
+              // mar em gravura antiga.
+              final onda = Paint()
+                ..color = cor
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = math.max(1.6, w * 0.02)
+                ..strokeCap = StrokeCap.round;
+              for (final dy in [-0.02, 0.022]) {
+                canvas.drawPath(
+                  Path()
+                    ..moveTo(-w * 0.055, w * dy)
+                    ..quadraticBezierTo(-w * 0.028, w * (dy - 0.035), 0, w * dy)
+                    ..quadraticBezierTo(
+                      w * 0.028,
+                      w * (dy + 0.035),
+                      w * 0.055,
+                      w * dy,
+                    ),
+                  onda,
+                );
+              }
+            case 'espigas':
+              // Espiga: três pares de grãos finos subindo a
+              // haste, com aristas delicadas no topo.
+              final haste = Paint()
+                ..color = cor
+                ..strokeWidth = math.max(1.2, w * 0.011)
+                ..strokeCap = StrokeCap.round;
+              canvas.drawLine(Offset(0, w * 0.05), Offset(0, -w * 0.04), haste);
+              for (var i = 0; i < 3; i++) {
+                final y = w * (0.028 - i * 0.028);
+                for (final lado in [-1.0, 1.0]) {
+                  canvas.save();
+                  canvas.translate(lado * w * 0.008, y);
+                  canvas.rotate(lado * 0.5);
+                  canvas.drawOval(
+                    Rect.fromCenter(
+                      center: Offset(0, -w * 0.016),
+                      width: w * 0.017,
+                      height: w * 0.04,
+                    ),
+                    cheio,
+                  );
+                  canvas.restore();
+                }
+              }
+              canvas.drawOval(
+                Rect.fromCenter(
+                  center: Offset(0, -w * 0.05),
+                  width: w * 0.017,
+                  height: w * 0.04,
+                ),
+                cheio,
+              );
+              for (final lado in [-1.0, 1.0]) {
+                canvas.drawLine(
+                  Offset(0, -w * 0.045),
+                  Offset(lado * w * 0.02, -w * 0.07),
+                  haste,
+                );
+              }
             case 'trigo':
               final haste = Paint()
                 ..color = cor

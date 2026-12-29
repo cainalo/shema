@@ -6,7 +6,7 @@ void main() {
   test('santos completos têm perfil social rico', () {
     // 19 até 31/12 + 10 das levas 2026-12-24/25 (1/1 a 11/1, Basílio e
     // Gregório separados em 2/1).
-    expect(santosCompletos.length, 29);
+    expect(santosCompletos.length, 49);
     for (final e in santosCompletos.entries) {
       expect(e.value.arroba, startsWith('@'), reason: e.key);
       expect(e.value.bio, isNotEmpty, reason: e.key);

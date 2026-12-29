@@ -878,8 +878,11 @@ List<BlocoDigital> _montarColuna(
     indicacaoBloco = null;
   }
 
+  // Sem teto artificial: acorde na última sílaba mora perto de
+  // 1,0 e o desenho já puxa a nota para dentro da coluna. O teto
+  // antigo (0,92) deslocava essa nota para a sílaba errada.
   double posicao(ElementoVisualFicha e) =>
-      (((e.caixa?.left ?? x0) - x0) / math.max(0.05, x1 - x0)).clamp(0.0, 0.92);
+      (((e.caixa?.left ?? x0) - x0) / math.max(0.05, x1 - x0)).clamp(0.0, 1.0);
 
   for (final linha in linhas) {
     // Tokens da linha: elemento pode ser palavra ou linha inteira.
@@ -990,7 +993,7 @@ List<BlocoDigital> _montarColuna(
         .fold(0.0, (a, b) => math.max(a, b));
     final larguraVerso = math.max(0.08, direitaVerso - esquerdaVerso);
     double ancora(double posicaoColuna) =>
-        ((posicaoColuna - esquerdaVerso) / larguraVerso).clamp(0.0, 0.92);
+        ((posicaoColuna - esquerdaVerso) / larguraVerso).clamp(0.0, 1.0);
     final acordes = [
       for (final acorde in acordesPendentes)
         AcordeDigital(texto: acorde.texto, posicao: ancora(acorde.posicao)),
@@ -1275,7 +1278,7 @@ List<BlocoDigital> colunaDaRevisao(String fonte) {
                 texto: acorde.texto,
                 posicao: verso.isEmpty
                     ? 0
-                    : (acorde.posicao / verso.length).clamp(0.0, 0.92),
+                    : (acorde.posicao / verso.length).clamp(0.0, 1.0),
               ),
           ],
         ),

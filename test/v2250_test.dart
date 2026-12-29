@@ -54,11 +54,37 @@ void main() {
       }
     });
 
+
+    test('Lenhador e Costureira com os quatro acessórios reais', () {
+      for (final id in ['lenhador', 'costureira']) {
+        expect(personagensAvatar.map((p) => p.$1), contains(id));
+        expect(File(caminhoAvatar(id)).existsSync(), isTrue, reason: id);
+        for (final acc in ['terco', 'vela', 'livro', 'violao']) {
+          final arquivo = File(caminhoAvatar(id, acc));
+          expect(arquivo.existsSync(), isTrue, reason: '$id-$acc');
+          expect(arquivo.lengthSync(), greaterThan(20000), reason: '$id-$acc');
+        }
+      }
+    });
+
+    test('Moleiro e Marinheira com os quatro acessórios reais', () {
+      for (final id in ['moleiro', 'marinheira']) {
+        expect(personagensAvatar.map((p) => p.$1), contains(id));
+        expect(File(caminhoAvatar(id)).existsSync(), isTrue, reason: id);
+        for (final acc in ['terco', 'vela', 'livro', 'violao']) {
+          final arquivo = File(caminhoAvatar(id, acc));
+          expect(arquivo.existsSync(), isTrue, reason: '$id-$acc');
+          expect(arquivo.lengthSync(), greaterThan(20000), reason: '$id-$acc');
+        }
+      }
+      expect(personagensAvatar.length, 30);
+    });
+
     test('catálogos cresceram sem id repetido', () {
-      expect(coresAvatar.length, 18);
-      expect(moldurasAvatar.length, 19);
-      expect(formatosAvatar.length, 13);
-      expect(resplendoresAvatar.length, 15);
+      expect(coresAvatar.length, greaterThanOrEqualTo(22));
+      expect(moldurasAvatar.length, greaterThanOrEqualTo(23));
+      expect(formatosAvatar.length, greaterThanOrEqualTo(17));
+      expect(resplendoresAvatar.length, greaterThanOrEqualTo(19));
       for (final lista in [
         personagensAvatar,
         acessoriosAvatar,

@@ -610,6 +610,335 @@ const textoOhMeuJesusTercoLatim =
     'Papam, episcopum nostrum, totum clerum; benedic et sanctifica '
     'familias nostras et da nobis pacem.';
 
+const oracaoOSalutarisHostia = Oracao(
+  id: 'o-salutaris-hostia',
+  titulo: 'O salutaris Hostia',
+  tituloLatim: 'O salutaris Hostia',
+  simbolo: 'pao',
+  portugues: 'Ó Hóstia salutar,\nque abris a porta do céu,\nas guerras inimigas nos apertam:\ndai-nos força, prestai-nos auxílio.\n\nAo Senhor uno e trino\nseja glória sempiterna;\nele nos conceda, na pátria,\na vida sem fim. Amém.',
+  latim: 'O salutaris Hostia,\nquae caeli pandis ostium,\nbella premunt hostilia,\nda robur, fer auxilium.\n\nUni trinoque Domino\nsit sempiterna gloria,\nqui vitam sine termino\nnobis donet in patria. Amen.',
+);
+
+const oracaoAveVerumCorpus = Oracao(
+  id: 'ave-verum-corpus',
+  titulo: 'Ave verum corpus — Salve, verdadeiro Corpo',
+  tituloLatim: 'Ave verum corpus',
+  simbolo: 'coracao',
+  portugues: 'Salve, verdadeiro Corpo, nascido\nde Maria Virgem,\nque verdadeiramente padeceu e foi imolado\nna cruz pelo homem,\nde cujo lado traspassado\ncorreram água e sangue:\nsede para nós penhor antecipado\nna prova da morte.\n\nÓ Jesus doce, ó Jesus piedoso,\nó Jesus, filho de Maria.\nTende piedade de mim. Amém.',
+  latim: 'Ave verum corpus, natum\nde Maria Virgine,\nvere passum, immolatum\nin cruce pro homine,\ncuius latus perforatum\nfluxit aqua et sanguine:\nesto nobis praegustatum\nin mortis examine.\n\nO Iesu dulcis, O Iesu pie,\nO Iesu, fili Mariae.\nMiserere mei. Amen.',
+);
+
+const oracaoStabatMater = Oracao(
+  id: 'stabat-mater',
+  titulo: 'Stabat Mater — Estava a Mãe dolorosa',
+  tituloLatim: 'Stabat Mater dolorosa',
+  simbolo: 'cruz',
+  portugues: 'Estava a Mãe dolorosa\njunto à cruz, em lágrimas,\nenquanto pendia o Filho.\n\nSua alma gemente,\ncontristada e dolente,\numa espada traspassou.\n\nÓ quão triste e aflita\nesteve aquela bendita\nMãe do Unigênito!\n\nEla se afligia e se doía,\na piedosa Mãe, ao ver\nas penas do Filho glorioso.\n\nQuem é o homem que não choraria,\nse visse a Mãe de Cristo\nem tamanho suplício?\n\nQuem poderia não se entristecer,\nao contemplar a Mãe de Cristo\ndolente com o Filho?\n\nPelos pecados do seu povo,\nviu Jesus em tormentos\ne submetido aos flagelos.\n\nViu seu doce Filho,\nmorrendo desamparado,\nquando entregou o espírito.\n\nEia, Mãe, fonte de amor,\nfazei-me sentir a força da dor,\npara que convosco eu chore.\n\nFazei que arda o meu coração\nno amor a Cristo Deus,\npara que eu lhe agrade.\n\nSanta Mãe, fazei isto:\nimprimi as chagas do Crucificado\nfortemente no meu coração.\n\nDo vosso Filho ferido,\nque tanto se dignou padecer por mim,\nreparti comigo as penas.\n\nFazei-me chorar piedosamente convosco,\ndoer-me com o Crucificado,\nenquanto eu viver.\n\nJunto à cruz estar convosco\ne associar-me a vós\nno pranto, é o que desejo.\n\nVirgem das virgens, ilustre,\nnão sejais agora amarga para mim:\nfazei-me prantear convosco.\n\nFazei que eu traga a morte de Cristo,\nfazei-me participante da paixão\ne recordar as chagas.\n\nFazei-me ferir pelas chagas,\nembriagar-me com a cruz\ne com o sangue do Filho.\n\nPara que eu não arda, abrasado nas chamas,\npor vós, Virgem, eu seja defendido\nno dia do juízo.\n\nCristo, quando for hora de partir daqui,\nconcedei-me, pela Mãe, chegar\nà palma da vitória.\n\nQuando o corpo morrer,\nfazei que à alma seja dada\na glória do paraíso. Amém.',
+  latim: 'Stabat Mater dolorosa\niuxta crucem lacrimosa,\ndum pendebat Filius.\n\nCuius animam gementem,\ncontristatam et dolentem,\npertransivit gladius.\n\nO quam tristis et afflicta\nfuit illa benedicta\nMater Unigeniti!\n\nQuae maerebat et dolebat,\npia Mater, dum videbat\nnati poenas incliti.\n\nQuis est homo qui non fleret,\nMatrem Christi si videret\nin tanto supplicio?\n\nQuis non posset contristari,\nChristi Matrem contemplari\ndolentem cum Filio?\n\nPro peccatis suae gentis\nvidit Iesum in tormentis\net flagellis subditum.\n\nVidit suum dulcem natum\nmoriendo desolatum,\ndum emisit spiritum.\n\nEia, Mater, fons amoris,\nme sentire vim doloris\nfac, ut tecum lugeam.\n\nFac ut ardeat cor meum\nin amando Christum Deum,\nut sibi complaceam.\n\nSancta Mater, istud agas,\ncrucifixi fige plagas\ncordi meo valide.\n\nTui nati vulnerati,\ntam dignati pro me pati,\npoenas mecum divide.\n\nFac me tecum pie flere,\ncrucifixo condolere,\ndonec ego vixero.\n\nIuxta crucem tecum stare,\net me tibi sociare\nin planctu desidero.\n\nVirgo virginum praeclara,\nmihi iam non sis amara,\nfac me tecum plangere.\n\nFac ut portem Christi mortem,\npassionis fac consortem,\net plagas recolere.\n\nFac me plagis vulnerari,\nfac me cruce inebriari,\net cruore Filii.\n\nFlammis ne urar succensus,\nper te, Virgo, sim defensus\nin die iudicii.\n\nChriste, cum sit hinc exire,\nda per Matrem me venire\nad palmam victoriae.\n\nQuando corpus morietur,\nfac ut animae donetur\nparadisi gloria. Amen.',
+);
+
+// Integração: acrescentar oracaoOSalutarisHostia, oracaoAveVerumCorpus e
+// oracaoStabatMater à lista oracoesConhecidas em lib/oracoes.dart.
+// Gravar as três nas duas vozes profundas do perfil, em português e em
+// latim, um narrador só (a música para enquanto ele lê), como as demais.
+// Fontes dos textos latinos conferidas em 2026-12-26:
+// O salutaris Hostia (duas últimas estrofes do Verbum supernum prodiens
+// de Santo Tomás de Aquino, c. 1264, domínio público; texto tradicional):
+// https://www.crshj.org/liturgy-1-eucharistic-exp-1
+// Ave verum corpus (hino eucarístico medieval, séc. XIII/XIV, autor
+// incerto, domínio público; forma do Liber Usualis, com a invocação
+// final O Iesu dulcis):
+// https://en.wikipedia.org/wiki/Ave_verum_corpus
+// Stabat Mater (sequência do séc. XIII atribuída a Jacopone da Todi,
+// domínio público; forma litúrgica atual com 20 estrofes de três versos,
+// conferida no texto do Breviário Romano de 1853 e no Missale Romanum —
+// divergências de grafia/leitura entre fontes: contristatam (missal) x
+// contristantem (breviário de 1853); Matrem Christi x matrem Christi;
+// Fac me tecum pie flere x Fac me vere tecum flere em algumas edições;
+// adotadas as leituras do missal):
+// https://en.wikipedia.org/wiki/Stabat_Mater
+// http://www.unavoce-ve.it/mr-septdol=lat.htm
+// O português foi traduzido por mim a partir do latim, em forma
+// tradicional, sem copiar tradução editorial moderna protegida.
+
+const oracaoPangeLingua = Oracao(
+  id: 'pange-lingua',
+  titulo: 'Pange lingua — Cantai, ó língua',
+  tituloLatim: 'Pange lingua gloriosi',
+  simbolo: 'pao',
+  portugues: 'Cantai, ó língua, o mistério\ndo Corpo glorioso\ne do Sangue precioso,\nque, para resgate do mundo,\no fruto de um ventre generoso,\no Rei das nações, derramou.\n\nA nós dado, para nós nascido\nda Virgem intacta,\ne, tendo vivido no mundo,\nespalhada a semente da palavra,\nencerrou o tempo de sua morada\nem ordem admirável.\n\nNa noite da última Ceia,\nreclinado com os irmãos,\nobservada plenamente a lei\nnos alimentos legais,\nà turba dos Doze\nele mesmo se dá com as próprias mãos.\n\nO Verbo feito carne, com a palavra\nfaz do pão verdadeiro a sua carne;\ne o vinho se torna Sangue de Cristo;\ne, se o sentido falha,\npara firmar o coração sincero,\nsó a fé basta.\n\nAdoremos, prostrados, tão grande Sacramento,\ne a antiga figura ceda lugar ao novo rito;\na fé supra o que falta aos sentidos.\n\nAo Pai que gera e ao Filho gerado\nsejam louvor e júbilo,\nsalvação, honra, poder e também bênção;\ne ao que de ambos procede\nseja igual louvor. Amém.',
+  latim: 'Pange, lingua, gloriosi\nCorporis mysterium,\nSanguinisque pretiosi,\nquem in mundi pretium\nfructus ventris generosi\nRex effudit gentium.\n\nNobis datus, nobis natus\nex intacta Virgine,\net in mundo conversatus,\nsparso verbi semine,\nsui moras incolatus\nmiro clausit ordine.\n\nIn supremae nocte coenae\nrecumbens cum fratribus,\nobservata lege plene\ncibis in legalibus,\ncibum turbae duodenae\nse dat suis manibus.\n\nVerbum caro, panem verum\nverbo carnem efficit:\nfitque sanguis Christi merum,\net si sensus deficit,\nad firmandum cor sincerum\nsola fides sufficit.\n\nTantum ergo Sacramentum\nveneremur cernui:\net antiquum documentum\nnovo cedat ritui:\npraestet fides supplementum\nsensuum defectui.\n\nGenitori, Genitoque\nlaus et iubilatio,\nsalus, honor, virtus quoque\nsit et benedictio:\nprocedenti ab utroque\ncompar sit laudatio. Amen.',
+);
+
+const oracaoVeniSancteSpiritus = Oracao(
+  id: 'veni-sancte-spiritus',
+  titulo:
+      'Veni Sancte Spiritus — Vinde, Espírito Santo (sequência de Pentecostes)',
+  tituloLatim: 'Veni Sancte Spiritus',
+  simbolo: 'chama',
+  portugues: 'Vinde, Espírito Santo,\ne enviai do céu\no raio da vossa luz.\n\nVinde, pai dos pobres,\nvinde, doador dos dons,\nvinde, luz dos corações.\n\nConsolador excelso,\ndoce hóspede da alma,\ndoce refrigério.\n\nNo trabalho, descanso;\nno ardor, temperança;\nno pranto, consolo.\n\nÓ luz beatíssima,\nenchei o íntimo do coração\ndos vossos fiéis.\n\nSem o vosso poder divino,\nnada há no homem,\nnada há de inocente.\n\nLavai o que está manchado,\nregai o que está árido,\ncurai o que está ferido.\n\nDobrai o que é rígido,\naquecei o que está frio,\nconduzi o que se desviou.\n\nDai aos vossos fiéis,\nque em vós confiam,\no dom sagrado dos sete dons.\n\nDai o prêmio da virtude,\ndai um fim de salvação,\ndai a alegria perene. Amém. Aleluia.',
+  latim: 'Veni, Sancte Spiritus,\net emitte caelitus\nlucis tuae radium.\n\nVeni, pater pauperum,\nveni, dator munerum,\nveni, lumen cordium.\n\nConsolator optime,\ndulcis hospes animae,\ndulce refrigerium.\n\nIn labore requies,\nin aestu temperies,\nin fletu solatium.\n\nO lux beatissima,\nreple cordis intima\ntuorum fidelium.\n\nSine tuo numine\nnihil est in homine,\nnihil est innoxium.\n\nLava quod est sordidum,\nriga quod est aridum,\nsana quod est saucium.\n\nFlecte quod est rigidum,\nfove quod est frigidum,\nrege quod est devium.\n\nDa tuis fidelibus,\nin te confidentibus,\nsacrum septenarium.\n\nDa virtutis meritum,\nda salutis exitum,\nda perenne gaudium. Amen. Alleluia.',
+);
+
+const oracaoAlmaRedemptorisMater = Oracao(
+  id: 'alma-redemptoris-mater',
+  titulo: 'Alma Redemptoris Mater — Ó Mãe do Redentor',
+  tituloLatim: 'Alma Redemptoris Mater',
+  simbolo: 'estrela',
+  portugues: 'Ó Mãe amorosa do Redentor, que permaneceis\na porta aberta do céu e estrela do mar,\nsocorrei o povo que cai e procura levantar-se;\nvós que gerastes, com admiração da natureza,\no vosso santo Criador,\nVirgem antes e depois, recebendo da boca de Gabriel\naquele Ave, tende piedade dos pecadores.\n\n[Do Advento até a véspera do Natal]\n℣. O anjo do Senhor anunciou a Maria.\n℟. E ela concebeu do Espírito Santo.\n\nOremos. Infundi, Senhor, em nossos corações a vossa graça, para que, conhecendo pela anunciação do anjo a encarnação de Cristo, vosso Filho, cheguemos, pela sua paixão e cruz, à glória da ressurreição. Por Cristo, nosso Senhor. Amém.\n\n[Do Natal até a Apresentação do Senhor]\n℣. Depois do parto, ó Virgem, permanecestes intacta.\n℟. Mãe de Deus, intercedei por nós.\n\nOremos. Ó Deus, que pela virgindade fecunda da bem-aventurada Maria destes ao gênero humano os prêmios da salvação eterna, concedei-nos, vos pedimos, sentir a intercessão daquela por quem merecemos receber o Autor da vida, nosso Senhor Jesus Cristo, vosso Filho. Amém.',
+  latim: 'Alma Redemptoris Mater, quae pervia caeli\nporta manes, et stella maris, succurre cadenti,\nsurgere qui curat populo: tu quae genuisti,\nnatura mirante, tuum sanctum Genitorem,\nVirgo prius ac posterius, Gabrielis ab ore\nsumens illud Ave, peccatorum miserere.\n\n[A prima Dominica Adventus usque ad Vigiliam Nativitatis]\n℣. Angelus Domini nuntiavit Mariae.\n℟. Et concepit de Spiritu Sancto.\n\nOremus. Gratiam tuam, quaesumus, Domine, mentibus nostris infunde; ut qui, angelo nuntiante, Christi Filii tui incarnationem cognovimus, per passionem eius et crucem ad resurrectionis gloriam perducamur. Per eundem Christum Dominum nostrum. Amen.\n\n[A primis Vesperis Nativitatis usque ad Praesentationem Domini]\n℣. Post partum, Virgo, inviolata permansisti.\n℟. Dei Genitrix, intercede pro nobis.\n\nOremus. Deus, qui salutis aeternae beatae Mariae virginitate fecunda humano generi praemia praestitisti: tribue, quaesumus, ut ipsam pro nobis intercedere sentiamus, per quam meruimus auctorem vitae suscipere, Dominum nostrum Iesum Christum, Filium tuum. Amen.',
+);
+
+// Integração: acrescentar oracaoPangeLingua, oracaoVeniSancteSpiritus e
+// oracaoAlmaRedemptorisMater à lista oracoesConhecidas em
+// lib/oracoes.dart. Atenção: oracaoVeniSancteSpiritus é a SEQUÊNCIA de
+// Pentecostes (10 estrofes), distinta da antífona vinde-espirito-santo
+// já no app (Veni, Sancte Spiritus, reple tuorum corda...) e do
+// Veni Creator; o Pange lingua entra inteiro (6 estrofes), embora as
+// duas últimas já existam separadas como tantum-ergo — a tradução
+// dessas duas estrofes foi mantida idêntica à do tantum-ergo do app,
+// para não haver duas versões da mesma estrofe. Símbolos usados, todos
+// já existentes em lib/oracoes.dart: 'pao' (Pange lingua), 'chama'
+// (Veni Sancte Spiritus) e 'estrela' (Alma Redemptoris Mater, estrela
+// do mar). Gravar as três nas duas vozes profundas do perfil, em
+// português e em latim, um narrador só (a música para enquanto ele
+// lê), como as demais.
+// Fontes dos textos latinos conferidas em 2026-12-27:
+// Pange lingua gloriosi (hino de Santo Tomás de Aquino para Corpus
+// Christi, c. 1264, domínio público; 6 estrofes conferidas):
+// https://en.wikipedia.org/wiki/Pange_Lingua_Gloriosi_Corporis_Mysterium
+// https://pt.wikipedia.org/wiki/Pange_lingua_gloriosi_corporis_mysterium
+// Divergências de leitura: grafia com acentos de tonicidade nas fontes
+// (gloriósi, mystérium) não reproduzida, como nas demais orações do
+// app; iubilatio (forma já usada no tantum-ergo do app) x jubilátio
+// nas fontes; supremae/coenae e turbae com ditongo aberto, sem
+// ligadura æ; Amen final presente nas duas fontes.
+// Veni Sancte Spiritus (sequência de Pentecostes, séc. XII/XIII,
+// atribuída a Estêvão Langton ou ao Papa Inocêncio III, domínio
+// público; 10 estrofes conferidas):
+// https://en.wikipedia.org/wiki/Veni_Sancte_Spiritus
+// https://pt.wikipedia.org/wiki/Veni_sancte_spiritus
+// Divergências de leitura: ligaduras cælitus/æstu/animæ na fonte em
+// inglês, abertas para caelitus/aestu/animae; Amen. Alleluia. final
+// presente na fonte em português e ausente no quadro da fonte em
+// inglês — incluído, por ser a forma cantada da sequência.
+// Alma Redemptoris Mater (antífona mariana do Advento e do Natal,
+// atribuída a Hermann de Reichenau, séc. XI, domínio público; com os
+// dois conjuntos tradicionais de versículo e oração: do Advento até a
+// véspera do Natal, Angelus Domini + Gratiam tuam; do Natal até a
+// Apresentação, Post partum + Deus, qui salutis aeternae):
+// https://en.wikipedia.org/wiki/Alma_Redemptoris_Mater
+// https://www.ewtn.com/catholicism/teachings/alma-redemptoris-mater-o-loving-mother-of-our-redeemer-12735
+// Divergências de leitura: succurre (forma correta, fonte em inglês)
+// x sucurre (grafia da EWTN, erro de digitação); virginitate fecunda
+// x fecudna (idem, EWTN); fronteira dos dois conjuntos expressa como
+// até 23/12 e desde 24/12 na EWTN e como véspera/primeiras vésperas
+// do Natal na outra fonte — adotada a segunda forma; Genitorem com
+// vírgula na EWTN e sem na outra — adotada sem vírgula, ligando ao
+// verso seguinte.
+// O português foi traduzido por mim a partir do latim, em forma
+// tradicional, sem copiar tradução editorial moderna protegida.
+
+const oracaoAveReginaCaelorum = Oracao(
+  id: 'ave-regina-caelorum',
+  titulo: 'Ave Regina Caelorum — Ave, Rainha dos céus',
+  tituloLatim: 'Ave Regina caelorum',
+  simbolo: 'coroa',
+  portugues: 'Ave, Rainha dos céus,\nave, Senhora dos anjos:\nsalve, raiz, salve, porta,\nda qual nasceu para o mundo a luz:\n\nAlegrai-vos, Virgem gloriosa,\nformosa acima de todas,\nadeus, ó muito formosa,\ne rogai a Cristo por nós.\n\n℣. Dignai-vos que eu vos louve, Virgem sagrada.\n℟. Dai-me força contra os vossos inimigos.\n\nOremos. Concedei, Deus misericordioso, proteção à nossa fraqueza, para que, celebrando a memória da santa Mãe de Deus, pelo auxílio da sua intercessão nos levantemos das nossas iniquidades. Pelo mesmo Cristo, nosso Senhor. Amém.',
+  latim: 'Ave, Regina caelorum,\nAve, Domina Angelorum:\nSalve, radix, salve, porta,\nEx qua mundo lux est orta:\n\nGaude, Virgo gloriosa,\nSuper omnes speciosa,\nVale, o valde decora,\nEt pro nobis Christum exora.\n\n℣. Dignare me laudare te, Virgo sacrata.\n℟. Da mihi virtutem contra hostes tuos.\n\nOremus. Concede, misericors Deus, fragilitati nostrae praesidium: ut, qui sanctae Dei Genetricis memoriam agimus, intercessionis eius auxilio a nostris iniquitatibus resurgamus. Per eundem Christum Dominum nostrum. Amen.',
+);
+
+const oracaoOSacrumConvivium = Oracao(
+  id: 'o-sacrum-convivium',
+  titulo: 'O sacrum convivium — Ó sagrado banquete',
+  tituloLatim: 'O sacrum convivium',
+  simbolo: 'calice',
+  portugues: 'Ó sagrado banquete,\nno qual Cristo é recebido,\nrenova-se a memória da sua Paixão,\na alma se enche de graça\ne nos é dado o penhor da glória futura. Aleluia.\n\n℣. Destes-lhes o pão do céu.\n℟. Que contém em si toda a doçura.\n\nOremos. Ó Deus, que sob um Sacramento admirável nos deixastes a memória da vossa Paixão, concedei-nos, vos pedimos, venerar de tal modo os sagrados mistérios do vosso Corpo e do vosso Sangue, que sintamos sempre em nós o fruto da vossa redenção. Vós que viveis e reinais pelos séculos dos séculos. Amém.\n\n[No tempo pascal]\nOremos. Infundi em nós, Senhor, o espírito da vossa caridade, para que, saciados pelos sacramentos pascais, sejamos concordes pela vossa piedade. Por nosso Senhor Jesus Cristo, vosso Filho, que convosco vive e reina na unidade do Espírito Santo, Deus, por todos os séculos dos séculos. Amém.',
+  latim: 'O sacrum convivium,\nin quo Christus sumitur:\nrecolitur memoria passionis eius:\nmens impletur gratia:\net futurae gloriae nobis pignus datur. Alleluia.\n\n℣. Panem de caelo praestitisti eis.\n℟. Omnem delectamentum in se habentem.\n\nOremus. Deus, qui nobis sub Sacramento mirabili Passionis tuae memoriam reliquisti; tribue, quaesumus, ita nos Corporis et Sanguinis tui sacra mysteria venerari, ut redemptionis tuae fructum in nobis iugiter sentiamus: Qui vivis et regnas in saecula saeculorum. Amen.\n\n[Tempore paschali]\nOremus. Spiritum nobis, Domine, tuae caritatis infunde, ut, quos Sacramentis paschalibus satiasti, tua facias pietate concordes. Per Dominum nostrum Iesum Christum Filium tuum, qui tecum vivit et regnat in unitate eiusdem Spiritus Sancti Deus per omnia saecula saeculorum. Amen.',
+);
+
+const oracaoAveMarisStella = Oracao(
+  id: 'ave-maris-stella',
+  titulo: 'Ave maris stella — Ave, estrela do mar',
+  tituloLatim: 'Ave maris stella',
+  simbolo: 'estrela',
+  portugues: 'Ave, estrela do mar,\nMãe amorosa de Deus,\ne sempre Virgem,\nfeliz porta do céu.\n\nRecebendo aquele Ave\nda boca de Gabriel,\nfirmai-nos na paz,\nmudando o nome de Eva.\n\nSoltai as cadeias dos culpados,\ntrazei luz aos cegos,\nafastai os nossos males,\npedi todos os bens.\n\nMostrai que sois mãe:\nreceba por vós a súplica\naquele que, nascido por nós,\naceitou ser vosso.\n\nVirgem singular,\nmansa entre todas,\nlivres das culpas,\nfazei-nos mansos e castos.\n\nDai-nos uma vida pura,\npreparai um caminho seguro,\npara que, vendo Jesus,\nnos alegremos sempre juntos.\n\nSeja louvor a Deus Pai,\nglória a Cristo altíssimo,\nao Espírito Santo,\naos Três uma só honra. Amém.',
+  latim: 'Ave, maris stella,\nDei Mater alma,\natque semper Virgo,\nfelix caeli porta.\n\nSumens illud Ave\nGabrielis ore,\nfunda nos in pace,\nmutans Evae nomen.\n\nSolve vincla reis,\nprofer lumen caecis,\nmala nostra pelle,\nbona cuncta posce.\n\nMonstra te esse matrem,\nsumat per te precem\nqui pro nobis natus\ntulit esse tuus.\n\nVirgo singularis,\ninter omnes mitis,\nnos culpis solutos\nmites fac et castos.\n\nVitam praesta puram,\niter para tutum,\nut videntes Iesum\nsemper collaetemur.\n\nSit laus Deo Patri,\nsummo Christo decus,\nSpiritui Sancto,\ntribus honor unus. Amen.',
+);
+
+// Integração: acrescentar oracaoAveReginaCaelorum,
+// oracaoOSacrumConvivium e oracaoAveMarisStella à lista
+// oracoesConhecidas em lib/oracoes.dart. Atenção: o Sub tuum
+// praesidium sugerido para hoje JÁ ESTÁ no app como
+// a-vossa-protecao (tituloLatim 'Sub tuum praesidium'), por isso não
+// foi repetido; no lugar dele entrou o Ave maris stella. Com isso
+// fecha-se também o conjunto das antífonas marianas sazonais
+// (Alma Redemptoris Mater e Ave Regina Caelorum junto da Salve
+// Rainha e do Regina caeli já no app). Símbolos usados, todos já
+// existentes em lib/oracoes.dart: 'coroa' (Ave Regina Caelorum,
+// como Salve Rainha e Regina caeli), 'calice' (O sacrum convivium)
+// e 'estrela' (Ave maris stella, estrela do mar). Contagem:
+// 28 orações no app + 6 dos pacotes de 26-27/12 aguardando
+// integração (O Salutaris Hostia, Ave verum corpus, Stabat Mater,
+// Pange lingua, Veni Sancte Spiritus e Alma Redemptoris Mater)
+// = 34; com as 3 de hoje, 37 ao integrar tudo. Gravar as três nas
+// duas vozes profundas do perfil, em português e em latim, um
+// narrador só (a música para enquanto ele lê), como as demais.
+// Fontes dos textos latinos conferidas em 2026-12-28:
+// Ave Regina caelorum (antífona mariana da Apresentação do Senhor
+// até a Quarta-feira Santa, autor desconhecido, manuscritos desde o
+// séc. XII, domínio público; antífona de 2 estrofes com o versículo
+// e a oração tradicionais do Breviário Romano — nas Completas
+// atuais reza-se a antífona sozinha):
+// https://en.wikipedia.org/wiki/Ave_Regina_caelorum
+// https://www.cpdl.org/wiki/index.php?title=Ave_Regina_caelorum&direction=next&oldid=122658
+// Divergências de leitura: caelorum (ligadura æ aberta) x coelorum
+// nas fontes de grafia antiga; Per eundem Christum Dominum nostrum
+// (CPDL e demais fontes do Breviário) x Per Christum Dominum
+// nostrum (quadro da fonte em inglês) — adotada a primeira;
+// Genetricis com e nas duas fontes (Genitricis é variante de outros
+// livros); variantes antigas radix sancta e Christum semper exora
+// registradas na CPDL, não adotadas. Vale traduzido ao pé da letra
+// por "adeus" (despedida), não por "salve".
+// O sacrum convivium (antífona do Magnificat das II Vésperas de
+// Corpus Christi, do ofício atribuído a Santo Tomás de Aquino,
+// séc. XIII, domínio público; com versículo, oração e a oração
+// própria do tempo pascal):
+// https://en.wikipedia.org/wiki/O_sacrum_convivium
+// https://www.ewtn.com/catholicism/teachings/o-sacrum-convivium-o-sacred-banquet-831
+// Divergências de leitura: Alleluia final presente na pontuação do
+// Liber Usualis (fonte em inglês) e entre parênteses na CPDL,
+// ausente na EWTN — incluído; eius x ejus nas fontes de grafia
+// antiga; mens traduzido por "a alma" (ao pé da letra, a mente).
+// Ave maris stella (hino mariano anônimo, conhecido desde o séc. IX,
+// domínio público; 7 estrofes, texto da Liturgia das Horas):
+// https://en.wikipedia.org/wiki/Ave_maris_stella
+// https://locusmariologicus.org/en/ave-maris-stella-en/
+// Divergências de leitura: precem, no singular (Liturgia das Horas
+// / Liber hymnarius) x preces, no plural (Breviário Romano antigo e
+// livros de devoção) — adotado precem, traduzido "a súplica";
+// Evae x Hevae; Iesum x Jesum; vincla x vincula (forma plena em
+// edições antigas); ligaduras caeli/caecis/collaetemur abertas,
+// sem æ, como nas demais orações do app.
+// O português foi traduzido por mim a partir do latim, em forma
+// tradicional, sem copiar tradução editorial moderna protegida.
+
+const oracaoLaudaSion = Oracao(
+  id: 'lauda-sion',
+  titulo: 'Lauda Sion Salvatorem — Louva, Sião, o Salvador',
+  tituloLatim: 'Lauda Sion Salvatorem',
+  simbolo: 'pao',
+  portugues: 'Louva, Sião, o Salvador,\nlouva o guia e pastor\ncom hinos e cânticos.\n\nQuanto puderes, tanto ousa:\npois ele é maior que todo louvor,\nnem és suficiente para louvá-lo.\n\nTema especial do louvor,\no Pão vivo e vivificante,\nhoje é proposto.\n\nQue na mesa da sagrada Ceia\nao grupo dos doze irmãos\nfoi dado, não se duvida.\n\nSeja pleno o louvor, seja sonoro,\nseja jubiloso, seja decoroso\no júbilo da mente.\n\nPois se celebra o dia solene\nem que se recorda a primeira\ninstituição desta mesa.\n\nNesta mesa do novo Rei,\na nova Páscoa da nova lei\npõe fim à antiga Páscoa.\n\nA novidade afasta a velhice,\na verdade afasta a sombra,\na luz elimina a noite.\n\nO que Cristo fez na Ceia,\nmandou expressamente fazer\nem memória dele.\n\nInstruídos pelos sagrados preceitos,\nconsagramos o pão e o vinho\nem hóstia de salvação.\n\nÉ dado aos cristãos como dogma\nque o pão se converte em carne\ne o vinho em sangue.\n\nO que não compreendes, o que não vês,\na fé firme o confirma,\nalém da ordem das coisas.\n\nSob espécies diversas,\napenas sinais, e não as coisas,\nescondem-se realidades sublimes.\n\nA carne é comida, o sangue é bebida:\npermanece, porém, Cristo inteiro\nsob cada uma das espécies.\n\nPor quem o recebe não é cortado,\nnão é quebrado, não é dividido:\né recebido inteiro.\n\nRecebe-o um, recebem-no mil:\nquanto estes, tanto aquele,\ne, recebido, não se consome.\n\nRecebem-no os bons, recebem-no os maus,\nmas com sorte desigual,\nde vida ou de morte.\n\nÉ morte para os maus, vida para os bons:\nvê de igual recepção\nquão diverso é o desfecho.\n\nPartido enfim o Sacramento,\nnão vaciles, mas lembra-te:\ntanto há sob o fragmento\nquanto se encerra no todo.\n\nNenhuma divisão se faz da realidade:\nsó do sinal se faz a fração,\npela qual nem o estado nem a estatura\ndo significado diminui.\n\nEis o Pão dos anjos,\nfeito alimento dos peregrinos,\nverdadeiro pão dos filhos,\nque não se deve lançar aos cães.\n\nNas figuras é prefigurado,\nquando Isaac é imolado,\no cordeiro pascal é destinado,\no maná é dado aos pais.\n\nBom Pastor, Pão verdadeiro,\nJesus, tem piedade de nós:\napascenta-nos, guarda-nos,\nfaze-nos ver os bens\nna terra dos viventes.\n\nTu, que tudo sabes e podes,\nque aqui nos apascentas, mortais,\nfaze-nos aí teus convivas,\ncoerdeiros e companheiros\ndos santos cidadãos. Amém. Aleluia.',
+  latim: 'Lauda Sion Salvatorem,\nlauda ducem et pastorem\nin hymnis et canticis.\n\nQuantum potes, tantum aude:\nquia maior omni laude,\nnec laudare sufficis.\n\nLaudis thema specialis,\nPanis vivus et vitalis,\nhodie proponitur.\n\nQuem in sacrae mensa coenae\nturbae fratrum duodenae\ndatum non ambigitur.\n\nSit laus plena, sit sonora,\nsit iucunda, sit decora\nmentis iubilatio.\n\nDies enim solemnis agitur,\nin qua mensae prima recolitur\nhuius institutio.\n\nIn hac mensa novi Regis,\nNovum Pascha novae legis\nPhase vetus terminat.\n\nVetustatem novitas,\numbram fugat veritas,\nnoctem lux eliminat.\n\nQuod in coena Christus gessit,\nfaciendum hoc expressit\nin sui memoriam.\n\nDocti sacris institutis,\npanem, vinum in salutis\nconsecramus hostiam.\n\nDogma datur Christianis,\nquod in carnem transit panis\net vinum in sanguinem.\n\nQuod non capis, quod non vides,\nanimosa firmat fides\npraeter rerum ordinem.\n\nSub diversis speciebus,\nsignis tantum, et non rebus,\nlatent res eximiae.\n\nCaro cibus, sanguis potus:\nmanet tamen Christus totus\nsub utraque specie.\n\nA sumente non concisus,\nnon confractus, non divisus,\ninteger accipitur.\n\nSumit unus, sumunt mille:\nquantum isti, tantum ille,\nnec sumptus consumitur.\n\nSumunt boni, sumunt mali,\nsorte tamen inaequali,\nvitae vel interitus.\n\nMors est malis, vita bonis:\nvide paris sumptionis\nquam sit dispar exitus.\n\nFracto demum Sacramento,\nne vacilles, sed memento:\ntantum esse sub fragmento,\nquantum toto tegitur.\n\nNulla rei fit scissura:\nsigni tantum fit fractura,\nqua nec status nec statura\nsignati minuitur.\n\nEcce panis Angelorum,\nfactus cibus viatorum,\nvere panis filiorum,\nnon mittendus canibus.\n\nIn figuris praesignatur,\ncum Isaac immolatur,\nAgnus Paschae deputatur,\ndatur manna patribus.\n\nBone pastor, panis vere,\nIesu, nostri miserere:\ntu nos pasce, nos tuere,\ntu nos bona fac videre\nin terra viventium.\n\nTu, qui cuncta scis et vales,\nqui nos pascis hic mortales,\ntuos ibi commensales,\ncohaeredes et sodales\nfac sanctorum civium. Amen. Alleluia.',
+);
+
+const oracaoVictimaePaschaliLaudes = Oracao(
+  id: 'victimae-paschali-laudes',
+  titulo: 'Victimae paschali laudes — À Vítima pascal os louvores',
+  tituloLatim: 'Victimae paschali laudes',
+  simbolo: 'sol',
+  portugues: 'À Vítima pascal\nofereçam os cristãos os louvores.\n\nO Cordeiro redimiu as ovelhas:\nCristo inocente reconciliou\nos pecadores com o Pai.\n\nMorte e vida travaram\nduelo admirável:\no chefe da vida, morto,\nreina vivo.\n\nDiz-nos, Maria,\nque viste no caminho?\n\nO sepulcro de Cristo vivente\ne a glória vi do Ressuscitado:\n\nos anjos testemunhas,\no sudário e as vestes.\n\nRessuscitou Cristo, minha esperança:\nprecederá os seus na Galileia.\n\n[Deve-se crer mais só em Maria veraz\ndo que na turba falaz dos judeus.]\n\nSabemos que Cristo ressuscitou\nverdadeiramente dos mortos:\ntu, Rei vencedor, tem piedade de nós.\nAmém. Aleluia.',
+  latim: 'Victimae paschali laudes\nimmolent Christiani.\n\nAgnus redemit oves:\nChristus innocens Patri\nreconciliavit peccatores.\n\nMors et vita duello\nconflixere mirando:\ndux vitae mortuus,\nregnat vivus.\n\nDic nobis, Maria,\nquid vidisti in via?\n\nSepulcrum Christi viventis,\net gloriam vidi resurgentis:\n\nAngelicos testes,\nsudarium et vestes.\n\nSurrexit Christus spes mea:\npraecedet suos in Galilaeam.\n\n[Credendum est magis soli\nMariae veraci\nquam Iudaeorum turbae fallaci.]\n\nScimus Christum surrexisse\na mortuis vere:\ntu nobis, victor Rex, miserere.\nAmen. Alleluia.',
+);
+
+const oracaoCruxFidelis = Oracao(
+  id: 'crux-fidelis',
+  titulo: 'Crux fidelis — Cruz fiel (Pange lingua gloriosi)',
+  tituloLatim: 'Pange lingua gloriosi proelium certaminis',
+  simbolo: 'cruz',
+  portugues: 'Canta, língua, o combate\nda gloriosa luta\ne sobre o troféu da Cruz\ndiz o triunfo nobre,\ncomo o Redentor do mundo,\nimolado, venceu.\n\nDo engano do primeiro pai\ncondoendo-se o Criador,\nquando, pela mordida do fruto nocivo,\ncaiu na morte,\nele mesmo então assinalou um lenho\npara reparar os danos do lenho.\n\nEsta obra da nossa salvação\na ordem exigira:\nque a arte enganasse a arte\ndo multiforme destruidor\ne trouxesse o remédio de onde\no inimigo ferira.\n\nQuando veio, pois, a plenitude\ndo tempo sagrado,\nfoi enviado da morada do Pai\no Filho, criador do mundo,\ne do ventre virginal\nsaiu feito carne.\n\nChora o menino posto\nnas estreitas manjedouras:\nos membros envoltos em panos\na Virgem Mãe ata,\ne os pés, as mãos e as pernas\ncinge com faixa apertada.\n\nCumpridos já seis lustros,\ncompletando o tempo do corpo,\npor sua vontade, nascido para isto,\nentregue à Paixão,\no Cordeiro é levantado na Cruz,\npara ser imolado no madeiro.\n\nAqui vinagre, fel, cana,\ncuspes, cravos, lança:\no corpo manso é perfurado;\nsangue e água brotam,\ncom que terra, mar, astros e mundo\nsão lavados nesse rio.\n\n[Refrão — Crux fidelis]\nCruz fiel, entre todas\núnica árvore nobre:\nnenhuma floresta produz tal,\nem flor, folha e fruto.\nDoce lenho, com doce cravo,\nsustentas doce peso.\n\nDobra os ramos, árvore alta,\nafrouxa as entranhas tensas,\ne abrande-se aquela rigidez\nque a natureza deu,\npara estenderes os membros do Rei supremo\ncom tronco manso.\n\nSó tu foste digna\nde trazer o preço do mundo\ne, como piloto, preparar porto\npara o mundo náufrago,\na ti que ungiu o sangue sagrado\nderramado do corpo do Cordeiro.\n\nIgual ao Pai e ao Filho,\nao ínclito Paráclito,\nglória sempiterna seja\nà bem-aventurada Trindade,\ncuja graça amorosa nos redimiu\ne nos guarda. Amém.',
+  latim: 'Pange, lingua, gloriosi\nproelium certaminis,\net super Crucis trophaeo\ndic triumphum nobilem,\nqualiter Redemptor orbis\nimmolatus vicerit.\n\nDe parentis protoplasti\nfraude Factor condolens,\nquando pomi noxialis\nmorte morsu corruit,\nipse lignum tunc notavit,\ndamna ligni ut solveret.\n\nHoc opus nostrae salutis\nordo depoposcerat:\nmultiformis perditoris\narte ut artem falleret\net medelam ferret inde,\nhostis unde laeserat.\n\nQuando venit ergo sacri\nplenitudo temporis,\nmissus est ab arce Patris\nnatus, orbis Conditor,\natque ventre virginali\ncarne factus prodiit.\n\nVagit infans inter arta\nconditus praesaepia:\nmembra pannis involuta\nVirgo Mater alligat,\net pedes manusque crura\nstricta cingit fascia.\n\nLustra sex qui iam peracta\ntempus implens corporis,\nse volente, natus ad hoc,\npassioni deditus,\nAgnus in crucis levatur\nimmolandus stipite.\n\nHic acetum, fel, arundo,\nsputa, clavi, lancea:\nmite corpus perforatur;\nsanguis, unda profluit,\nterra, pontus, astra, mundus\nquo lavantur flumine.\n\n[Refrão — Crux fidelis]\nCrux fidelis, inter omnes\narbor una nobilis:\nnulla talem silva profert\nflore, fronde, germine.\nDulce lignum, dulci clavo,\ndulce pondus sustinens.\n\nFlecte ramos, arbor alta,\ntensa laxa viscera,\net rigor lentescat ille\nquem dedit nativitas,\nut superni membra Regis\nmiti tendas stipite.\n\nSola digna tu fuisti\nferre pretium saeculi\natque portum praeparare\nnauta mundo naufrago,\nquem sacer cruor perunxit\nfusus Agni corpore.\n\nAequa Patri Filioque,\ninclito Paraclito,\nsempiterna sit beatae\nTrinitati gloria,\ncuius alma nos redemit\natque servat gratia. Amen.',
+);
+
+// Integração: acrescentar oracaoLaudaSion,
+// oracaoVictimaePaschaliLaudes e oracaoCruxFidelis à lista
+// oracoesConhecidas em lib/oracoes.dart. Conferido em
+// 2026-12-29: nenhuma das três está no app (28 ids em
+// lib/oracoes.dart) nem nos pacotes de 26-28/12 (o-salutaris-hostia,
+// ave-verum-corpus, stabat-mater, pange-lingua,
+// veni-sancte-spiritus, alma-redemptoris-mater,
+// ave-regina-caelorum, o-sacrum-convivium, ave-maris-stella).
+// ATENÇÃO — dois Pange lingua distintos: o 'pange-lingua' do pacote
+// de 26-27/12 é o Pange lingua gloriosi corporis mysterium, de
+// Santo Tomás de Aquino (Corpus Christi); o de hoje,
+// 'crux-fidelis', é o Pange lingua gloriosi proelium certaminis,
+// de Venâncio Fortunato (séc. VI, Paixão/Sexta-feira Santa), do
+// qual o Crux fidelis é a 8ª estrofe, usada como refrão na
+// adoração da Cruz. Não são o mesmo hino nem se substituem.
+// Símbolos usados, todos já existentes em lib/oracoes.dart:
+// 'pao' (Lauda Sion, como Adoro te devote), 'sol' (Victimae
+// paschali laudes, manhã da Ressurreição) e 'cruz' (Crux fidelis).
+// Contagem: 28 orações no app + 9 dos pacotes de 26-28/12
+// aguardando integração = 37; com as 3 de hoje, 40 ao integrar
+// tudo. Gravar as três nas duas vozes profundas do perfil, em
+// português e em latim, um narrador só (a música para enquanto
+// ele lê): 12 gravações novas; total aguardando 36 + 12 = 48.
+// Fontes dos textos latinos conferidas em 2026-12-29:
+// Lauda Sion Salvatorem (sequência de Corpus Christi, Santo Tomás
+// de Aquino, c. 1264, a pedido de Urbano IV, domínio público;
+// 24 estrofes na forma tradicional: 18 tercetos, depois 2
+// estrofes de 4 versos no Fracto demum Sacramento, 2 de 4 no
+// Ecce panis Angelorum e 2 de 5 no Bone pastor — a CPDL numera
+// 12 grupos, juntando os tercetos em pares):
+// https://en.wikipedia.org/wiki/Lauda_Sion_Salvatorem
+// https://www.cpdl.org/wiki/index.php?title=Lauda_Sion_Salvatorem&oldid=930299
+// Divergências de leitura: Amen. Alleluia. final na fonte em
+// inglês, só Amen na EWTN, ausente na CPDL — incluídos os dois;
+// maior x major, iucunda/iubilatio com i x jucunda/jubilatio,
+// huius x hujus, Iesu x Jesu nas grafias antigas; ligaduras
+// sacrae/coenae/prae- abertas, sem æ, como nas demais orações do
+// app. Ecce panis Angelorum (estrofes 21-24) costuma cantar-se
+// sozinho, mas aqui vai o hino inteiro, sem truncar.
+// Victimae paschali laudes (sequência pascal atribuída a Wipo de
+// Borgonha, séc. XI, domínio público; 9 versos na forma completa
+// 1, 2a, 2b, 3a, 3b, 4a, 4b, 5a, 5b, com o diálogo Dic nobis,
+// Maria):
+// https://en.wikipedia.org/wiki/Victimae_paschali_laudes
+// https://www.cpdl.org/wiki/index.php/Victimae_paschali_laudes
+// Divergências de leitura: o verso 5a Credendum est magis soli
+// Mariae veraci / quam Iudaeorum turbae fallaci foi omitido desde
+// o Missal de 1570, após Trento (CPDL e fonte em inglês, que o
+// traz entre colchetes) — incluído entre colchetes, traduzido,
+// para o texto ficar completo sem fingir que é o texto litúrgico
+// atual, que tem 8 versos; na gravação e no uso litúrgico pode
+// ser saltado. praecedet suos (CPDL) x praecedet vos em algumas
+// fontes antigas — adotado suos, "os seus"; Iudaeorum x
+// Judaeorum; ligaduras Victimae/paschali abertas, sem æ.
+// Crux fidelis / Pange lingua gloriosi proelium certaminis
+// (Venâncio Fortunato, séc. VI, para a procissão da relíquia da
+// Cruz a Santa Radegunda em 570, domínio público; 10 estrofes do
+// autor + a doxologia final acrescentada depois, 11 ao todo,
+// cada uma de 3 versos longos partidos aqui em 6 meios-versos;
+// a 8ª estrofe, Crux fidelis, é o refrão que na Sexta-feira
+// Santa se alterna com os versos na adoração da Cruz, e o hino
+// também se divide na Liturgia das Horas em Pange lingua
+// gloriosi, Lustra sex e Crux fidelis):
+// https://en.wikipedia.org/wiki/Pange_lingua_gloriosi_proelium_certaminis
+// https://www.preces-latinae.org/thesaurus/Hymni/PangeF.html
+// Divergências de leitura: adotada em geral a forma antiga (séc.
+// VI) da fonte em inglês, conferida com a Preces Latinae
+// (Liturgia Horarum); a revisão de Urbano VIII (1632) para o
+// Breviário Romano trocou proelium por lauream, morte morsu
+// corruit por in necem morsu ruit, perditoris por proditoris,
+// carne factus por carne amictus, Lustra sex qui iam peracta por
+// peregit, se volente, natus ad hoc por sponte libera Redemptor,
+// Hic acetum por Felle potus ecce languet etc. (lista na Preces
+// Latinae) — nenhuma dessas foi adotada. Entre as fontes antigas:
+// perditoris (destruidor) x proditoris (traidor); arte ut artem
+// (fonte em inglês) x ars ut artem (Preces) — adotado arte;
+// arta/praesaepia x arcta/praesepia; alligat x adligat; pedes
+// manusque crura x manus pedesque et crura; stricta cingit fascia
+// (Preces) x stricta pingit fascia (fonte em inglês) — adotado
+// cingit, "cinge"; Hic acetum x En acetum; flore, fronde, germine
+// x fronde, flore, germine; dulce clavo x dulci clavo — adotado
+// dulci; mite tendas stipite x miti tendas stipite — adotado
+// miti; ferre pretium saeculi x ferre saeculi pretium. A doxologia
+// Aequa Patri Filioque não é de Fortunato, foi acrescentada depois
+// (Preces Latinae), e a forma do Breviário antigo começa
+// Sempiterna sit beatae Trinitati gloria.
+// O português foi traduzido por mim a partir do latim, em forma
+// tradicional, sem copiar tradução editorial moderna protegida.
+
 const oracoesConhecidas = <Oracao>[
   oracaoPaiNosso,
   oracaoAveMaria,
@@ -639,6 +968,18 @@ const oracoesConhecidas = <Oracao>[
   oracaoTantumErgo,
   oracaoVeniCreatorSpiritus,
   oracaoTeDeum,
+  oracaoOSalutarisHostia,
+  oracaoAveVerumCorpus,
+  oracaoStabatMater,
+  oracaoPangeLingua,
+  oracaoVeniSancteSpiritus,
+  oracaoAlmaRedemptorisMater,
+  oracaoAveReginaCaelorum,
+  oracaoOSacrumConvivium,
+  oracaoAveMarisStella,
+  oracaoLaudaSion,
+  oracaoVictimaePaschaliLaudes,
+  oracaoCruxFidelis,
 ];
 
 Oracao oracaoPorId(String id) => oracoesConhecidas.firstWhere(

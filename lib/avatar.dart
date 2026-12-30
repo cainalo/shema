@@ -150,6 +150,8 @@ const personagensAvatar = <(String, String)>[
   ('costureira', 'Costureira'),
   ('moleiro', 'Moleiro'),
   ('marinheira', 'Marinheira'),
+  ('vidreiro', 'Vidreiro'),
+  ('rendeira', 'Rendeira'),
 ];
 
 /// Personagens vetoriais antigos viram o avatar vivo mais próximo,
@@ -202,6 +204,8 @@ const coresAvatar = <Color>[
   Color(0xFF2E4A8F),
   Color(0xFFD9B45B),
   Color(0xFF0F4C5C),
+  Color(0xFF1E7A6E),
+  Color(0xFFB03060),
 ];
 
 const acessoriosAvatar = <(String, String)>[
@@ -245,6 +249,8 @@ const moldurasAvatar = <(String, String)>[
   ('sementes', 'Sementes'),
   ('ondas', 'Ondas'),
   ('espigas', 'Espigas'),
+  ('vitrais', 'Vitrais'),
+  ('rendas', 'Rendas'),
 ];
 
 /// Formato do retrato (o recorte acompanha a moldura e o fundo).
@@ -266,6 +272,8 @@ const formatosAvatar = <(String, String)>[
   ('barco', 'Barco'),
   ('peixe', 'Peixe'),
   ('chama', 'Chama'),
+  ('estrela', 'Estrela'),
+  ('folha', 'Folha'),
 ];
 
 /// Resplendor em degradê ao redor do retrato, no mesmo formato
@@ -290,6 +298,8 @@ const resplendoresAvatar = <(String, String)>[
   ('linho', 'Linho'),
   ('trigal', 'Trigal'),
   ('porto', 'Porto'),
+  ('vidro', 'Vidro'),
+  ('renda', 'Renda'),
 ];
 
 const coresResplendorAvatar = <String, List<Color>>{
@@ -311,6 +321,8 @@ const coresResplendorAvatar = <String, List<Color>>{
   'linho': [Color(0xFFF2E8D5), Color(0xFFC9B18C)],
   'trigal': [Color(0xFFE8C872), Color(0xFF9A7B2D)],
   'porto': [Color(0xFF3E7CB1), Color(0xFF16324F)],
+  'vidro': [Color(0xFF8FD8D2), Color(0xFF3E6B8E)],
+  'renda': [Color(0xFFF6EDE0), Color(0xFFC98A9A)],
 };
 
 /// Fundo real da imagem do avatar: a folha ornamentada atrás do
@@ -343,6 +355,8 @@ const fundosImagemAvatar = <(String, String)>[
   ('anil', 'Anil'),
   ('areia', 'Areia'),
   ('petroleo', 'Petróleo'),
+  ('lagoa', 'Lagoa'),
+  ('carmim', 'Carmim'),
 ];
 
 /// Degradê de cada fundo da imagem (topo claro, base profunda),
@@ -372,6 +386,8 @@ const coresFundoImagemAvatar = <String, List<Color>>{
   'anil': [Color(0xFF4A63B8), Color(0xFF27356E)],
   'areia': [Color(0xFFF0D9A8), Color(0xFFC9A86A)],
   'petroleo': [Color(0xFF1E6E7E), Color(0xFF0B3542)],
+  'lagoa': [Color(0xFF3FA08A), Color(0xFF17594A)],
+  'carmim': [Color(0xFFC44A6E), Color(0xFF7A1F3D)],
 };
 
 const tonsPele = <Color>[
@@ -400,6 +416,8 @@ const coresCabelo = <Color>[
   Color(0xFF8F2D56),
   Color(0xFF7F5539),
   Color(0xFFB7B7A4),
+  Color(0xFF4A2C1A),
+  Color(0xFF8E8E93),
 ];
 
 const coresRoupa = <Color>[
@@ -423,6 +441,8 @@ const coresRoupa = <Color>[
   Color(0xFF2E4A8F),
   Color(0xFFB08968),
   Color(0xFF1D3557),
+  Color(0xFF7A1F3D),
+  Color(0xFF1E7A6E),
 ];
 
 final _cacheAvatar = <String, Future<Uint8List>>{};
@@ -586,6 +606,30 @@ Path caminhoFormatoAvatar(String formato, Rect rect, {double inset = 0}) {
         ..cubicTo(w * 0.24, h * 0.99, w * 0.03, h * 0.86, w * 0.03, h * 0.62)
         ..cubicTo(w * 0.03, h * 0.42, w * 0.16, h * 0.28, w * 0.32, h * 0.16)
         ..cubicTo(w * 0.42, h * 0.09, w * 0.5, h * 0.05, w * 0.56, h * 0.005)
+        ..close(),
+    // Estrela: oito pontas suaves ao redor do retrato, vales
+    // rasos para o rosto ficar inteiro no centro.
+    'estrela' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.005)
+        ..quadraticBezierTo(w * 0.652, h * 0.126, w * 0.843, h * 0.15)
+        ..quadraticBezierTo(w * 0.867, h * 0.345, w * 0.985, h * 0.5)
+        ..quadraticBezierTo(w * 0.867, h * 0.655, w * 0.843, h * 0.85)
+        ..quadraticBezierTo(w * 0.652, h * 0.874, w * 0.5, h * 0.995)
+        ..quadraticBezierTo(w * 0.348, h * 0.874, w * 0.157, h * 0.85)
+        ..quadraticBezierTo(w * 0.133, h * 0.655, w * 0.015, h * 0.5)
+        ..quadraticBezierTo(w * 0.133, h * 0.345, w * 0.157, h * 0.15)
+        ..quadraticBezierTo(w * 0.348, h * 0.126, w * 0.5, h * 0.005)
+        ..close(),
+    // Folha: ponta no topo e na base, barriga larga dos dois
+    // lados como uma folha de oliveira.
+    'folha' =>
+      Path()
+        ..moveTo(w * 0.5, h * 0.005)
+        ..cubicTo(w * 0.85, h * 0.18, w * 0.97, h * 0.42, w * 0.9, h * 0.68)
+        ..cubicTo(w * 0.82, h * 0.88, w * 0.66, h * 0.97, w * 0.5, h * 0.995)
+        ..cubicTo(w * 0.34, h * 0.97, w * 0.18, h * 0.88, w * 0.1, h * 0.68)
+        ..cubicTo(w * 0.03, h * 0.42, w * 0.15, h * 0.18, w * 0.5, h * 0.005)
         ..close(),
     _ =>
       Path()..addRRect(
@@ -908,6 +952,8 @@ class _MolduraPainter extends CustomPainter {
       case 'sementes':
       case 'ondas':
       case 'espigas':
+      case 'vitrais':
+      case 'rendas':
         final cheio = Paint()..color = cor;
         final pontos = _pontosFormato(formato, size, 16);
         for (final p in pontos) {
@@ -1331,6 +1377,51 @@ class _MolduraPainter extends CustomPainter {
                   Offset(lado * w * 0.02, -w * 0.07),
                   haste,
                 );
+              }
+            case 'vitrais':
+              // Vitral: losango de vidro colorido com chumbo
+              // no meio, como os das janelas das igrejas.
+              final s = w * 0.05;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(0, -s * 1.25)
+                  ..lineTo(s * 0.72, 0)
+                  ..lineTo(0, s * 1.25)
+                  ..lineTo(-s * 0.72, 0)
+                  ..close(),
+                cheio,
+              );
+              final chumbo = Paint()
+                ..color = const Color(0xFF2A2118)
+                ..strokeWidth = math.max(1.2, w * 0.01);
+              canvas.drawLine(
+                Offset(0, -s * 1.25),
+                Offset(0, s * 1.25),
+                chumbo,
+              );
+              canvas.drawLine(
+                Offset(-s * 0.72, 0),
+                Offset(s * 0.72, 0),
+                chumbo,
+              );
+            case 'rendas':
+              // Renda: bico semicircular com furinhos, como a
+              // borda da renda de bilro.
+              final s = w * 0.052;
+              canvas.drawPath(
+                Path()
+                  ..moveTo(-s, s * 0.55)
+                  ..arcToPoint(
+                    Offset(s, s * 0.55),
+                    radius: Radius.circular(s),
+                    clockwise: false,
+                  )
+                  ..close(),
+                cheio,
+              );
+              final furo = Paint()..color = const Color(0xFF17171A);
+              for (final dx in [-0.55, 0.0, 0.55]) {
+                canvas.drawCircle(Offset(s * dx, s * 0.18), w * 0.008, furo);
               }
             case 'trigo':
               final haste = Paint()

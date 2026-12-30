@@ -1593,3 +1593,18 @@ segundo as Atas do séc. V, dito como tal. Sem imagens do
 Kiko/símbolos do Caminho, Fundo real, rolagem vertical do
 avatar, fichas sem etapa/número, BIS lateral. Prints em
 ~/workspace/shema-apk/prints-2400/ e prints-avatares-28/29-12/.
+
+## Avatares 2.41.0 (2026-12-30, rotina diária das 05:00)
+
+Expansão sobre a 2.40.0+74 publicada (shema-157). Personagens
+Vidreiro (túnica verde-azulada, avental de couro, vaso de vidro
+azul soprado) e Rendeira (lenço e gola de renda creme, vestido
+bordô, almofada de bilros), 30 → 32, cada um com terço, vela,
+livro e violão reais nas mãos e Fundo real (folha tratada pelo
+processar_fundo_avatares.py, conferência das 10 em
+~/workspace/dabar-avatares-2026-12-30/conferencia-10.jpg, sem
+halo dourado); molduras Vitrais e Rendas, formatos Estrela e
+Folha (rosto inteiro nos dois), resplendores Vidro e Renda,
+fundos Lagoa e Carmim, cores novas de destaque (lagoa e
+carmim), roupa e cabelo. Sem imagens do Kiko/símbolos do
+Caminho. Prints em ~/workspace/shema-apk/prints-avatares-30-12/.
